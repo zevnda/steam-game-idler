@@ -759,16 +759,13 @@
           "description": "Aralıklarla Steam durumunuzu yeniler bu sayede steam de boşta durumda gözükmezsiniz."
         },
         "runAtStartup": {
-          "label": "Açılışta çalıştır",
-          "description": "Steam Game Idler Windows'a giriş yaptığınızda otomatik açılır."
+          "label": "Açılışta çalıştır"
         },
         "startMinimized": {
-          "label": "Simge durumunda başlat",
-          "description": "Pencereyi göstermek yerine sistem tepsisinde gizli olan Steam Game Idler'ı başlatın."
+          "label": "Simge durumunda başlat"
         },
         "closeToTray": {
-          "label": "Küçük simge olarak kapat",
-          "description": "Pencereyi kapattığınızda Steam Game Idler'ı sistem tepsisinde çalışır durumda tutun."
+          "label": "Küçük simge olarak kapat"
         }
       }
     }

@@ -830,16 +830,13 @@
           "description": "Recharge périodiquement votre statut Steam pour que vous ne soyez pas absent lors de l'idling."
         },
         "runAtStartup": {
-          "label": "Exécuter au démarrage",
-          "description": "Lancer automatiquement Steam Game Idler lors de la connexion à Windows."
+          "label": "Exécuter au démarrage"
         },
         "startMinimized": {
-          "label": "Démarrage minimisé",
-          "description": "Lancer Steam Game Idler caché dans la barre d'éata système à la place de montrer la fenêtre."
+          "label": "Démarrage minimisé"
         },
         "closeToTray": {
-          "label": "Fermer dans la barre d'état",
-          "description": "Garder Steam Game Idler actif dans la barre d'état système lorsque vous fermez la fenêtre."
+          "label": "Fermer dans la barre d'état"
         },
         "autoUpdateGamesList": {
           "label": "Mettre à jour automatiquement la liste des jeux",
@@ -1055,7 +1052,6 @@
         "title": "Impossible de charger les paramètres",
         "ioFailed": "Impossible de lire ou écrire le fichier de paramètres.",
         "apiKeyInvalid": "Steam a rejeté cette clé API. Vérifiez-la à nouveau et réessayez.",
-        "credentialStoreFailed": "Impossible d'accéder au Gestionnaire d'Identifiants Windows pour stocker votre clé API.",
         "generic": "Une erreur s'est produite lors de la mise à jour des paramètres. Veuillez réessayer. ({{code}})"
       }
     }

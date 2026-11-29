@@ -850,16 +850,13 @@
           "description": "Sempre atualize seu status Steam para que não apareça ausente enquanto farma."
         },
         "runAtStartup": {
-          "label": "Iniciar ao ligar o computador",
-          "description": "Abrir automaticamente o Steam Game Idler quando abrir o windows."
+          "label": "Iniciar ao ligar o computador"
         },
         "startMinimized": {
-          "label": "Abrir minimizado",
-          "description": "Abrir o Steam Game Idler escondido na bandeja do sistema ao invés de mostrar a janela."
+          "label": "Abrir minimizado"
         },
         "closeToTray": {
-          "label": "Fechar para a bandeja",
-          "description": "Manter o Steam Game Idler rodando no sistema quando você fecha a janela."
+          "label": "Fechar para a bandeja"
         },
         "autoUpdateGamesList": {
           "label": "Atualizar automaticamente a lista de jogos",
@@ -1075,7 +1072,6 @@
         "title": "Não foi possível carregar as configurações",
         "ioFailed": "Não foi possível ler ou escrever no arquivo de configuração.",
         "apiKeyInvalid": "Steam rejeitou essa API key. Confira novamente e tente de novo.",
-        "credentialStoreFailed": "Nçao foi possível acessar o Administrador de Crendencial do Windows para salvar sua API Key.",
         "generic": "Algo deu errado ao atualizar as configurações. Por favor, tente novamente ({{code}})"
       }
     }
