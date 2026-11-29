@@ -22,7 +22,7 @@ by a human before it is committed or merged.
   local Steam client, Windows-only) and a persistent agent daemon (SteamKit2, no client needed).
 - `docs/` - separate Next.js/Fumadocs docs + marketing site, deployed independently to Vercel.
 
-Platforms: Windows (CLI + agent sign-in) and Linux (agent mode only).
+Platforms: Windows (CLI + agent sign-in), Linux and macOS (Apple Silicon) (agent mode only).
 
 ## Commands
 
