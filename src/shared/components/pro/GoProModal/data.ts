@@ -8,6 +8,7 @@ import {
   TbClock,
   TbCurrencyDollar,
   TbGift,
+  TbHammer,
   TbHeadset,
   TbKey,
   TbPalette,
@@ -123,6 +124,7 @@ export function getComparisonRows(t: TFunction) {
     { label: t('proMode.tier.gamer.freeGames'), icon: TbGift, tier: 'gamer' },
     { label: t('proMode.cards.autoFarmCards.title'), icon: TbCards, tier: 'gamer' },
     { label: t('proMode.tier.gamer.sellDupes'), icon: TbCurrencyDollar, tier: 'gamer' },
+    { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer, tier: 'gamer' },
     { label: t('proMode.tier.gamer.importTimings'), icon: TbClock, tier: 'gamer' },
     { label: t('proMode.cards.customPresence.title'), icon: TbUserCircle, tier: 'gamer' },
   ] satisfies ComparisonRowDef[]

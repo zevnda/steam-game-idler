@@ -28,6 +28,7 @@ const KNOWN_ERROR_KEYS: Record<string, TranslationKey> = {
   inventory_item_not_found: 'dashboard.inventoryManager.errors.itemNotFound',
   market_listings_fetch_failed: 'dashboard.inventoryManager.errors.listingsFetchFailed',
   inventory_settings_io_failed: 'dashboard.inventoryManager.errors.settingsIoFailed',
+  badge_scan_failed: 'dashboard.inventoryManager.errors.scanFailed',
 }
 
 // A separate typed constant, not an inline literal - an explicit return-type annotation on an

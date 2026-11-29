@@ -84,3 +84,61 @@ export interface SteamCookies {
   sls: string
   sma?: string
 }
+
+// Mirrors src-tauri/src/inventory/badges.rs (badge crafting).
+export interface BadgeCard {
+  name: string
+  image: string
+  // Copies of this card in the inventory - 0 if not owned.
+  quantity: number
+}
+
+export interface CraftableBadge {
+  appId: number
+  appName: string
+  foil: boolean
+  currentLevel: number
+  maxLevel: number
+  // Already capped at `maxLevel - currentLevel`.
+  craftableLevels: number
+  cards: BadgeCard[]
+}
+
+export interface BadgeScanResult {
+  badges: CraftableBadge[]
+  // Games Steam marked craftable whose details couldn't be read - left out of `badges`.
+  failedAppIds: number[]
+}
+
+// Mirrors src-tauri/src/inventory/badge_exclusions.rs::BadgeKey - a game's regular and foil badges
+// are separate entries.
+export interface BadgeKey {
+  appId: number
+  foil: boolean
+}
+
+export interface BadgeCraftRequest extends BadgeKey {
+  levels: number
+}
+
+export type BadgeCraftSkipReason = 'nothingToCraft' | 'rateLimited' | 'cancelled'
+
+export type BadgeCraftOutcome =
+  | { status: 'crafted'; levels: number; newLevel: number }
+  | { status: 'skipped'; reason: BadgeCraftSkipReason }
+  | { status: 'failed'; message: string }
+
+export interface BadgeCraftResult extends BadgeKey {
+  outcome: BadgeCraftOutcome
+}
+
+export interface BadgeCraftSummary {
+  results: BadgeCraftResult[]
+}
+
+// Payload of the backend's `badge-scan-progress` / `badge-craft-progress` events.
+export interface BadgeProgressEvent {
+  steamId: string
+  done: number
+  total: number
+}

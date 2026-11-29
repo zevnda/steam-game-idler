@@ -5,6 +5,7 @@
 //! the exact same acquire-or-derive-or-manual resolution flow (see [`session`]'s doc comment), so
 //! this was extracted to the crate level once `inventory` became a second real consumer.
 
+pub(crate) mod badge_pages;
 pub mod commands;
 pub mod credentials;
 pub mod session;

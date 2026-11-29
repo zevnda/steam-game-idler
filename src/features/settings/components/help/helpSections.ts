@@ -201,6 +201,13 @@ export const HELP_SECTIONS: HelpSection[] = [
           "They're used to check your card drops and access the Steam marketplace, for both Card Farming and the Inventory Manager. Gamer tier accounts using Steam Sign-in get them automatically. Otherwise, add them in Settings → Steam Credentials.",
         href: `${DOCS_URL}/steam-credentials`,
       },
+      {
+        id: 'craftBadges',
+        question: 'Can SGI craft badges from my cards?',
+        answer:
+          "Yes. Badges you have a full card set for appear on the Inventory Manager's Badges tab. Crafting one at a time is free; Craft all is part of the Gamer tier. Crafting uses up the cards and can't be undone.",
+        href: `${DOCS_URL}/features/inventory-manager/badge-crafting`,
+      },
     ],
   },
   {

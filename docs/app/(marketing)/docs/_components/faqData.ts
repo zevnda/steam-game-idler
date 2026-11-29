@@ -135,6 +135,12 @@ export const faqData = [
       '**Why does Card Farming need Steam Credentials?**\n' +
       '> SGI requires [Steam Credentials](/docs/steam-credentials) for the account you plan to farm cards or manage inventory on, to check card drops and access the Steam marketplace. If you used [Steam Sign-in](/docs/get-started/how-to-sign-in#steam-sign-in) on a Gamer tier account this is handled automatically — otherwise, read the [Steam Credentials](/docs/steam-credentials) page for how to add them.',
   },
+  {
+    question: 'Can SGI craft badges from my trading cards?',
+    markdown:
+      '**Can SGI craft badges from my trading cards?**\n' +
+      "> Yes. Once you own a full set of a game's trading cards, its badge appears on the **Badges** tab of the [Inventory Manager](/docs/features/inventory-manager/badge-crafting). Crafting one badge at a time is free; crafting several at once with **Craft all** is part of the [Gamer tier](/pro). Crafting uses up the cards and can't be undone.",
+  },
   { section: 'Idling games' },
   {
     question: 'Can I idle family shared games?',

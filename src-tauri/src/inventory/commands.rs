@@ -5,6 +5,8 @@ use crate::games::commands::{resolve_steam_id, GamesAccount};
 use crate::steam_agent::AgentManager;
 use crate::steam_community::{session, SteamCookies};
 
+use super::badge_exclusions::{self, BadgeKey};
+use super::badges::{self, BadgeCraftRequest, BadgeCraftSummary, BadgeScanResult};
 use super::{
     cache, market, scraper, settings, InventoryItem, ListItemsResult, PriceData,
     RemoveListingsResult,
@@ -168,4 +170,92 @@ pub async fn set_inventory_settings(
 ) -> AppResult<InventorySettings> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
     super::settings::set(&app_handle, &steam_id, settings).await
+}
+
+/// Every badge `account` can craft right now - see `badges::scan_craftable_badges`. Reports
+/// progress through `badges::BADGE_SCAN_PROGRESS_EVENT`. `manual_cookies` behaves exactly like
+/// [`get_inventory`]'s.
+#[tauri::command]
+pub async fn scan_craftable_badges(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+) -> AppResult<BadgeScanResult> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    badges::scan_craftable_badges(&app_handle, &steam_id, &cookies).await
+}
+
+/// Crafts each badge in `badges`, in order - see `badges::craft_badges`. One entry is the free
+/// "Craft" button, several is the Gamer-tier "Craft all"; that gate lives in the frontend only.
+/// Reports progress through `badges::BADGE_CRAFT_PROGRESS_EVENT`.
+#[tauri::command]
+pub async fn craft_badges(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+    badges: Vec<BadgeCraftRequest>,
+) -> AppResult<BadgeCraftSummary> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    badges::craft_badges(&app_handle, &steam_id, &cookies, badges).await
+}
+
+/// Stops `account`'s running craft run before its next game (the game being crafted finishes).
+#[tauri::command]
+pub async fn cancel_badge_crafting(
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+) -> AppResult<()> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    badges::cancel_craft(&steam_id);
+    Ok(())
+}
+
+/// Badges `account` keeps unticked in the "Craft all" review list.
+#[tauri::command]
+pub async fn get_badge_craft_exclusions(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+) -> AppResult<Vec<BadgeKey>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    badge_exclusions::read(&app_handle, &steam_id).await
+}
+
+/// Remembers (or forgets) one badge as unticked in the "Craft all" review list.
+#[tauri::command]
+pub async fn set_badge_craft_excluded(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    badge: BadgeKey,
+    excluded: bool,
+) -> AppResult<Vec<BadgeKey>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let list = badge_exclusions::set_excluded(&app_handle, &steam_id, badge, excluded).await?;
+    tracing::info!(
+        steam_id,
+        app_id = badge.app_id,
+        foil = badge.foil,
+        excluded,
+        "inventory: updated badge craft exclusion"
+    );
+    Ok(list)
 }

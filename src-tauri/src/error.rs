@@ -200,6 +200,19 @@ pub enum AppError {
     #[error("failed to read/write the inventory settings cache: {0}")]
     InventorySettingsIo(String),
 
+    /// A badge overview or gamecards page couldn't be read or wasn't the page expected (a Steam
+    /// error/throttle page served in its place) while looking for badges to craft.
+    #[error("failed to fetch/parse badge crafting data: {0}")]
+    BadgeScanFailed(String),
+
+    /// A badge craft run is already going for this account - two runs at once would both see the
+    /// same cards as a complete set.
+    #[error("a badge craft run is already in progress for this account")]
+    BadgeCraftRunning,
+
+    #[error("failed to read/write the badge craft exclusions file: {0}")]
+    BadgeExclusionsIo(String),
+
     #[error("failed to read/write the card-farming settings cache: {0}")]
     CardFarmingSettingsIo(String),
 
@@ -307,6 +320,9 @@ impl AppError {
             AppError::InventoryItemNotFound(_) => "inventory_item_not_found".to_string(),
             AppError::MarketListingsFetchFailed(_) => "market_listings_fetch_failed".to_string(),
             AppError::InventorySettingsIo(_) => "inventory_settings_io_failed".to_string(),
+            AppError::BadgeScanFailed(_) => "badge_scan_failed".to_string(),
+            AppError::BadgeCraftRunning => "badge_craft_running".to_string(),
+            AppError::BadgeExclusionsIo(_) => "badge_exclusions_io_failed".to_string(),
             AppError::CardFarmingSettingsIo(_) => "card_farming_settings_io_failed".to_string(),
             AppError::IdlingSettingsIo(_) => "idling_settings_io_failed".to_string(),
             AppError::MaxPlaytimeSettingsIo(_) => "max_playtime_settings_io_failed".to_string(),

@@ -31,7 +31,7 @@ export const FAQ = [
   {
     question: 'How does SGI farm trading cards?',
     answer:
-      'SGI runs each game in a lightweight idle process that Steam recognizes as a running game. Cards drop at the same rate as they would during normal play. It works through every game in your library that still has drops, up to 32 at a time. Sell the cards on the Community Market, or craft them into badges to level up your Steam profile.',
+      'SGI runs each game in a lightweight idle process that Steam recognizes as a running game. Cards drop at the same rate as they would during normal play. It works through every game in your library that still has drops, up to 32 at a time. Sell the cards on the Community Market, or craft them into badges to level up your Steam profile, both from the Inventory Manager in SGI.',
   },
   {
     question: 'Can SGI farm Steam hours?',

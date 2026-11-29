@@ -7,6 +7,7 @@ import {
   TbClock,
   TbCurrencyDollar,
   TbGift,
+  TbHammer,
   TbHeadset,
   TbKey,
   TbPalette,
@@ -206,6 +207,16 @@ export const allFeatures: Feature[] = [
     id: 'sell-duplicate-items',
   },
   {
+    icon: TbHammer,
+    title: 'Craft All Badges',
+    description: 'Craft every badge you have a full card set for in one go.',
+    detail:
+      'Crafting badges one at a time is free. With Gamer, Craft all reviews every badge you can craft, lets you untick any you want to keep the cards for, and crafts the rest one after another.',
+    tier: 'gamer',
+    tierLabel: 'Craft All Badges At Once',
+    id: 'craft-all-badges',
+  },
+  {
     icon: TbClock,
     title: 'Import Achievement Unlock Timings',
     description:
@@ -263,6 +274,7 @@ export const comparisonRows: ComparisonRow[] = [
   { label: 'Automatic Free Game Redemption', icon: TbGift, tier: 'gamer' },
   { label: 'Trading Card Monitor', icon: TbCards, tier: 'gamer' },
   { label: 'List Duplicate Inventory Items', icon: TbCurrencyDollar, tier: 'gamer' },
+  { label: 'Craft All Badges At Once', icon: TbHammer, tier: 'gamer' },
   { label: 'Import Achievement Unlock Timings', icon: TbClock, tier: 'gamer' },
   { label: 'Custom Idle Status Message', icon: TbUserCircle, tier: 'gamer' },
 ]
@@ -286,6 +298,7 @@ const FEATURE_DETAILS_ORDER = [
   'free-game-redemption',
   'automatic-card-farming',
   'sell-duplicate-items',
+  'craft-all-badges',
   'import-achievement-unlock-timings',
   'custom-online-status',
 ]

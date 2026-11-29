@@ -250,6 +250,13 @@ export const useInventory = () => {
     }
   }, [connect])
 
+  // Re-fetches the items in place, without `refresh`'s full-page skeleton - used after crafting
+  // badges (cards used up, reward items added), where the user is on the Badges tab and the Items
+  // grid just needs to be current by the time they switch back.
+  const reloadInventory = useCallback(async () => {
+    await connect(manualCookiesRef.current)
+  }, [connect])
+
   const fetchItemPrice = useCallback(
     // `silent` skips the toast and rethrows the raw error instead - used by sellCandidates so it
     // can distinguish a rate-limit error (and stop the batch) from any other failure (and just
@@ -352,6 +359,14 @@ export const useInventory = () => {
     }
   }, [enforceCookieGate, account, refresh, t, toastActionError])
 
+  // The `account` + `manualCookies` pair every cookie-authenticated command takes, or null when
+  // `enforceCookieGate` refuses - shared with useBadgeCrafting so the Badges tab goes through the
+  // exact same session and tier checks as listing items, instead of a second copy of them.
+  const getSessionArgs = useCallback(() => {
+    if (!account || !enforceCookieGate(manualCookiesRef.current)) return null
+    return { account, manualCookies: manualCookiesRef.current ?? null }
+  }, [account, enforceCookieGate])
+
   return {
     items,
     settings,
@@ -366,9 +381,13 @@ export const useInventory = () => {
     errorCode,
     connect,
     refresh,
+    reloadInventory,
     refreshSettings,
     fetchItemPrice,
     listItems,
     removeListings,
+    resolvedSteamId,
+    getSessionArgs,
+    toastActionError,
   }
 }
