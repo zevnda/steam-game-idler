@@ -1,11 +1,16 @@
-import type { InventoryItem, PriceData } from '../types'
+import type { BadgeCraftRequest, CraftableBadge, InventoryItem, PriceData } from '../types'
 import type { FilterKey } from './InventoryFilterPanel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TbHammer, TbRefresh } from 'react-icons/tb'
+import { useBadgeCrafting } from '../hooks/useBadgeCrafting'
 import { useInventory } from '../hooks/useInventory'
 import { useLockedItems } from '../hooks/useLockedItems'
 import { getCurrencyDecimalPlaces } from '../utils/currency'
 import { errorMessageKey } from '../utils/errorMessageKey'
+import { CraftAllModal } from './badges/CraftAllModal'
+import { CraftBadgeDialog } from './badges/CraftBadgeDialog'
+import { InventoryBadgesTab } from './badges/InventoryBadgesTab'
 import { InventoryConnectPanel } from './InventoryConnectPanel'
 import { InventoryEmptyBanner } from './InventoryEmptyBanner'
 import { InventoryFilterPanel } from './InventoryFilterPanel'
@@ -13,14 +18,32 @@ import { InventoryItemGrid } from './InventoryItemGrid'
 import { InventoryPageHeader } from './InventoryPageHeader'
 import { InventorySkeleton } from './InventorySkeleton'
 import { PriceOrderModal } from './PriceOrderModal'
-import { Alert, toast } from '@heroui/react'
+import {
+  Alert,
+  Button,
+  cn,
+  Tab,
+  TabIndicator,
+  TabList,
+  TabListContainer,
+  TabPanel,
+  TabsRoot,
+  toast,
+} from '@heroui/react'
 import { useRouter } from 'next/router'
 import { PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
+import { CountChip } from '@/shared/components/dashboard/PageToolbar'
+import { GameListTabPanel } from '@/shared/components/GameListTabPanel'
+import { TierBadge } from '@/shared/components/TierBadge'
 import { useAutoConnectSteamCookies } from '@/shared/hooks/useAutoConnectSteamCookies'
+import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
 import { useSortPreferencesStore } from '@/shared/stores/sortPreferencesStore'
+import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
+import { switchViewWithTransition } from '@/shared/utils/pageTransition'
+import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 
 // Manual "fetch price" clicks only (see handleOpenPriceModal) - bulk flows (sellCandidates) call
 // fetchItemPrice directly and are already spaced out server-side via settings.sellDelay, so this
@@ -34,6 +57,8 @@ const TYPE_FILTER_TO_ITEM_TYPE: Partial<Record<FilterKey, string>> = {
   boosters: 'item_class_5',
   sale: 'item_class_10',
 }
+
+type InventoryTab = 'items' | 'badges'
 
 // Steam Community inventory/market management - trading cards, backgrounds, emoticons, boosters,
 // and sale items (see src-tauri/src/inventory/mod.rs's doc comment for why this isn't card-
@@ -49,6 +74,11 @@ const TYPE_FILTER_TO_ITEM_TYPE: Partial<Record<FilterKey, string>> = {
 // mirrors CardFarmingStartPanel's identical gamer-tier automatic-vs-manual cookie split
 // (the same template every cookie-gated feature follows), applied here to a one-shot fetch instead
 // of a background farming cycle.
+//
+// Two tabs: Items (everything above) and Badges (crafting game badges from complete card sets - see
+// useBadgeCrafting and src-tauri/src/inventory/badges.rs). Both share the one connected session and
+// the toolbar; the Badges tab only scans Steam when it's first opened. The open tab resets to Items
+// on every visit, since Items is what most people come here for.
 export const InventoryManagerPage = () => {
   const { t } = useTranslation()
   const router = useRouter()
@@ -72,7 +102,23 @@ export const InventoryManagerPage = () => {
     fetchItemPrice,
     listItems,
     removeListings,
+    reloadInventory,
+    resolvedSteamId,
+    getSessionArgs,
+    toastActionError,
   } = useInventory()
+  const badgeCrafting = useBadgeCrafting({
+    getSessionArgs,
+    toastActionError,
+    resolvedSteamId,
+    onInventoryChanged: reloadInventory,
+  })
+  const subscriptionTier = useSubscriptionStore(state => state.subscriptionTier)
+  const canCraftAll = hasGamerAccess(subscriptionTier)
+  const openProModalWithTier = useProModalStore(state => state.openWithTier)
+  const [activeTab, setActiveTab] = useState<InventoryTab>('items')
+  const [craftTarget, setCraftTarget] = useState<CraftableBadge | null>(null)
+  const [isCraftAllOpen, setIsCraftAllOpen] = useState(false)
   const { isLocked, toggleLock } = useLockedItems()
   const { isChecking, isAutoConnecting } = useAutoConnectSteamCookies(account, connect)
   const currency = settings?.currency ?? '1'
@@ -438,10 +484,35 @@ export const InventoryManagerPage = () => {
   // (which also needs the individual flags below for each button's own spinner) and the item grid
   // (whose per-card "list single" button has no per-action flag of its own to check). See
   // InventoryPageHeader.tsx's doc comment on why this must gate every action, not just its own.
-  const isBusy = isListing || isSellingAll || isSellingDupes || isRemovingListings
+  // Crafting counts too: it uses up cards, so selling while a craft runs could list a card the
+  // craft is about to need (or the other way round).
+  const isBusy =
+    isListing || isSellingAll || isSellingDupes || isRemovingListings || badgeCrafting.isCrafting
 
   const isShowingConnectPanel =
     !(isInitializing || isChecking || isAutoConnecting || isManualRefreshing) && !canAccessInventory
+
+  // The Badges tab scans when it's first opened (and again only on an explicit rescan) - see
+  // useBadgeCrafting's doc comment.
+  const { hasScanned, isScanning, scan, craft } = badgeCrafting
+  useEffect(() => {
+    if (activeTab === 'badges' && canAccessInventory && !hasScanned && !isScanning) {
+      scan()
+    }
+  }, [activeTab, canAccessInventory, hasScanned, isScanning, scan])
+
+  // Re-checks the tier when the list is submitted, not only when the button rendered, so a
+  // downgrade while the list was open can't still run a multi-badge craft.
+  const handleCraftAll = useCallback(
+    (requests: BadgeCraftRequest[]) => {
+      if (!hasGamerAccess(useSubscriptionStore.getState().subscriptionTier)) {
+        openProModalWithTier('gamer')
+        return
+      }
+      craft(requests)
+    },
+    [craft, openProModalWithTier],
+  )
 
   if (!account) {
     return null
@@ -453,95 +524,194 @@ export const InventoryManagerPage = () => {
         {/* Its action buttons are gated on `canAccessInventory` (see useInventory.ts's doc comment
             for why raw `hasLoaded` alone isn't sufficient). Left out entirely while the credentials
             prompt shows, which has its own settings button, since nothing in it can be used yet. */}
-        {!isShowingConnectPanel && (
-          <InventoryPageHeader
-            dupesCount={dupeCandidates.length}
-            hasItems={items.length > 0}
-            hasLoaded={canAccessInventory}
-            isBusy={isBusy}
-            isFetching={isFetching}
-            isListing={isListing}
-            isRemovingListings={isRemovingListings}
-            isSellingAll={isSellingAll}
-            isSellingDupes={isSellingDupes}
-            itemCount={filteredItems.length}
-            selectedCount={selectedCount}
-            sellDelaySeconds={settings?.sellDelay ?? 10}
-            onListSelected={handleListSelected}
-            onOpenSettings={() => openSettings('inventoryManager')}
-            onRefresh={refresh}
-            onRemoveListings={removeListings}
-            onSellAll={handleSellAll}
-            onSellDupes={handleSellDupes}
-          />
-        )}
-
-        {canAccessInventory && errorCode && (
-          <div className='px-6 pt-4'>
-            <Alert status='danger'>
-              <Alert.Indicator />
-              <Alert.Content>
-                <Alert.Title>{t('dashboard.inventoryManager.errors.title')}</Alert.Title>
-                <Alert.Description>
-                  {t(errorMessageKey(errorCode), { code: errorCode })}
-                </Alert.Description>
-              </Alert.Content>
-            </Alert>
-          </div>
-        )}
-
-        {isInitializing || isChecking || isAutoConnecting || isManualRefreshing ? (
-          // Folds the shared credentials check (and any trusted auto-connect attempt it kicks off -
-          // see useAutoConnectSteamCookies's doc comment) into the same skeleton branch as the
-          // cache-read init - an account with already-valid cookies never flashes the connect panel
-          // first. `isManualRefreshing` (not the broader `isFetching`, which also covers the first
-          // connect above) replaces the grid with the skeleton again on an explicit refresh-button
-          // click - real, visible feedback that the click did something, matching GamesPage's
-          // identical `isManualRefreshing` pattern instead of refreshing silently in place.
-          <InventorySkeleton />
-        ) : !canAccessInventory ? (
-          <InventoryConnectPanel
-            errorCode={errorCode}
-            isConnecting={isFetching}
-            onConnect={connect}
-            onOpenSettings={() => openSettings('inventoryManager')}
-          />
-        ) : items.length === 0 && !errorCode ? (
-          <PageBannerArea hasToolbar>
-            <InventoryEmptyBanner />
-          </PageBannerArea>
-        ) : (
-          <div className='flex min-h-0 flex-1'>
-            <InventoryFilterPanel
-              filterValues={filterValues}
-              isDisabled={items.length === 0}
-              searchQuery={searchQuery}
-              sortStyle={sortStyle}
-              onFilterValuesChange={setFilterValues}
-              onSearchQueryChange={setSearchQuery}
-              onSortStyleChange={style => setSortPreference('inventory', style)}
+        <TabsRoot
+          className='tabs-transition-area flex min-h-0 flex-1 flex-col'
+          isDisabled={!canAccessInventory}
+          selectedKey={activeTab}
+          onSelectionChange={key =>
+            switchViewWithTransition('tabs', () => setActiveTab(key as InventoryTab))
+          }
+        >
+          {/* Hidden, not unmounted, while the credentials prompt shows (nothing in it can be used yet,
+            and the prompt has its own settings button) - the tab list has to stay registered. */}
+          <div className={cn(isShowingConnectPanel && 'hidden')}>
+            <InventoryPageHeader
+              activeTab={activeTab}
+              badgeActions={
+                <>
+                  {/* A Gamer gate stays a real, pressable button styled to look disabled, opening the
+                    upsell instead - see the "List dupes" button in InventoryPageHeader. */}
+                  <Button
+                    className={!canCraftAll ? 'opacity-50' : undefined}
+                    isDisabled={
+                      badgeCrafting.badges.length === 0 || isBusy || badgeCrafting.isScanning
+                    }
+                    isPending={badgeCrafting.isCrafting}
+                    variant='secondary'
+                    onPress={() =>
+                      canCraftAll ? setIsCraftAllOpen(true) : openProModalWithTier('gamer')
+                    }
+                  >
+                    <TbHammer fontSize={16} />
+                    {t('dashboard.inventoryManager.badges.craftAll')}
+                    {!canCraftAll && <TierBadge tier='gamer' />}
+                  </Button>
+                  <Button
+                    isIconOnly
+                    aria-label={t('common.actions.refresh')}
+                    isDisabled={isBusy}
+                    isPending={badgeCrafting.isScanning}
+                    variant='secondary'
+                    onPress={scan}
+                  >
+                    <TbRefresh fontSize={18} />
+                  </Button>
+                </>
+              }
+              dupesCount={dupeCandidates.length}
+              hasLoaded={canAccessInventory}
+              isBusy={isBusy}
+              isFetching={isFetching}
+              isListing={isListing}
+              isRemovingListings={isRemovingListings}
+              isSellingAll={isSellingAll}
+              isSellingDupes={isSellingDupes}
+              itemCount={filteredItems.length}
+              selectedCount={selectedCount}
+              sellDelaySeconds={settings?.sellDelay ?? 10}
+              onListSelected={handleListSelected}
+              onOpenSettings={() => openSettings('inventoryManager')}
+              onRefresh={refresh}
+              onRemoveListings={removeListings}
+              onSellAll={handleSellAll}
+              onSellDupes={handleSellDupes}
+              tabs={
+                <TabListContainer className='shrink-0'>
+                  <TabList aria-label={t('dashboard.sidebar.nav.inventoryManager')}>
+                    <Tab className='gap-2 whitespace-nowrap' id='items'>
+                      {t('dashboard.inventoryManager.tabs.items')}
+                      {canAccessInventory && <CountChip count={filteredItems.length} />}
+                      <TabIndicator />
+                    </Tab>
+                    <Tab className='gap-2 whitespace-nowrap' id='badges'>
+                      {t('dashboard.inventoryManager.tabs.badges')}
+                      {badgeCrafting.hasScanned && (
+                        <CountChip count={badgeCrafting.badges.length} />
+                      )}
+                      <TabIndicator />
+                    </Tab>
+                  </TabList>
+                </TabListContainer>
+              }
             />
-            {/* `overflow-hidden`, not `-auto` - InventoryItemGrid is virtualized (react-window's Grid
-              owns its own scroll container), matching GamesPage's identical wrapper for GamesList. */}
-            <div className='min-h-0 flex-1 overflow-hidden'>
-              <InventoryItemGrid
-                currency={currency}
-                isBusy={isBusy}
-                isFetchingPriceFor={marketHashName => pricePendingIds.has(marketHashName)}
-                isListing={isListing}
-                isLocked={isLocked}
-                isSelected={id => selectedIds.has(id)}
-                items={sortedItems}
-                priceValueFor={id => priceDrafts[id] ?? 0}
-                onListSingle={handleListSingle}
-                onOpenPriceModal={handleOpenPriceModal}
-                onPriceChange={setPriceDraft}
-                onToggleLock={toggleLock}
-                onToggleSelect={toggleSelect}
-              />
-            </div>
           </div>
-        )}
+
+          {canAccessInventory && errorCode && (
+            <div className='px-6 pt-4'>
+              <Alert status='danger'>
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Title>{t('dashboard.inventoryManager.errors.title')}</Alert.Title>
+                  <Alert.Description>
+                    {t(errorMessageKey(errorCode), { code: errorCode })}
+                  </Alert.Description>
+                </Alert.Content>
+              </Alert>
+            </div>
+          )}
+
+          {isInitializing || isChecking || isAutoConnecting || isManualRefreshing ? (
+            // Folds the shared credentials check (and any trusted auto-connect attempt it kicks off -
+            // see useAutoConnectSteamCookies's doc comment) into the same skeleton branch as the
+            // cache-read init - an account with already-valid cookies never flashes the connect panel
+            // first. `isManualRefreshing` (not the broader `isFetching`, which also covers the first
+            // connect above) replaces the grid with the skeleton again on an explicit refresh-button
+            // click - real, visible feedback that the click did something, matching GamesPage's
+            // identical `isManualRefreshing` pattern instead of refreshing silently in place.
+            <InventorySkeleton />
+          ) : !canAccessInventory ? (
+            <InventoryConnectPanel
+              errorCode={errorCode}
+              isConnecting={isFetching}
+              onConnect={connect}
+              onOpenSettings={() => openSettings('inventoryManager')}
+            />
+          ) : (
+            <>
+              <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='items'>
+                {items.length === 0 && !errorCode ? (
+                  <PageBannerArea hasToolbar>
+                    <InventoryEmptyBanner />
+                  </PageBannerArea>
+                ) : (
+                  <div className='flex min-h-0 flex-1'>
+                    <InventoryFilterPanel
+                      filterValues={filterValues}
+                      isDisabled={items.length === 0}
+                      searchQuery={searchQuery}
+                      sortStyle={sortStyle}
+                      onFilterValuesChange={setFilterValues}
+                      onSearchQueryChange={setSearchQuery}
+                      onSortStyleChange={style => setSortPreference('inventory', style)}
+                    />
+                    {/* `overflow-hidden`, not `-auto` - InventoryItemGrid is virtualized (react-window's Grid
+              owns its own scroll container), matching GamesPage's identical wrapper for GamesList. */}
+                    <div className='min-h-0 flex-1 overflow-hidden'>
+                      <InventoryItemGrid
+                        currency={currency}
+                        isBusy={isBusy}
+                        isFetchingPriceFor={marketHashName => pricePendingIds.has(marketHashName)}
+                        isListing={isListing}
+                        isLocked={isLocked}
+                        isSelected={id => selectedIds.has(id)}
+                        items={sortedItems}
+                        priceValueFor={id => priceDrafts[id] ?? 0}
+                        onListSingle={handleListSingle}
+                        onOpenPriceModal={handleOpenPriceModal}
+                        onPriceChange={setPriceDraft}
+                        onToggleLock={toggleLock}
+                        onToggleSelect={toggleSelect}
+                      />
+                    </div>
+                  </div>
+                )}
+              </TabPanel>
+
+              <GameListTabPanel id='badges'>
+                <InventoryBadgesTab
+                  badges={badgeCrafting.badges}
+                  craftProgress={badgeCrafting.craftProgress}
+                  failedAppIds={badgeCrafting.failedAppIds}
+                  hasScanned={badgeCrafting.hasScanned}
+                  isBusy={isBusy}
+                  isCancelling={badgeCrafting.isCancelling}
+                  isCrafting={badgeCrafting.isCrafting}
+                  isScanning={badgeCrafting.isScanning}
+                  lastRun={badgeCrafting.lastRun}
+                  scanProgress={badgeCrafting.scanProgress}
+                  onCancel={badgeCrafting.cancel}
+                  onCraft={setCraftTarget}
+                  onDismissLastRun={badgeCrafting.dismissLastRun}
+                />
+              </GameListTabPanel>
+            </>
+          )}
+        </TabsRoot>
+
+        <CraftBadgeDialog
+          badge={craftTarget}
+          onClose={() => setCraftTarget(null)}
+          onConfirm={(badge, levels) => craft([{ appId: badge.appId, foil: badge.foil, levels }])}
+        />
+
+        <CraftAllModal
+          badges={badgeCrafting.badges}
+          exclusions={badgeCrafting.exclusions}
+          isOpen={isCraftAllOpen}
+          onConfirm={handleCraftAll}
+          onExcludedChange={badgeCrafting.setExcluded}
+          onOpenChange={setIsCraftAllOpen}
+        />
 
         <PriceOrderModal
           currency={currency}

@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbRefresh, TbSettings } from 'react-icons/tb'
 import { AlertDialog, Button } from '@heroui/react'
-import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
+import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -14,6 +15,11 @@ import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 const REMOVE_LISTING_DELAY_SECONDS = 1
 
 interface InventoryPageHeaderProps {
+  // The Items / Badges tab list, in the toolbar's title slot (each tab carries its own count).
+  tabs: ReactNode
+  activeTab: 'items' | 'badges'
+  // The Badges tab's own toolbar buttons, shown in place of the item actions while it's active.
+  badgeActions: ReactNode
   itemCount: number
   selectedCount: number
   dupesCount: number
@@ -26,8 +32,6 @@ interface InventoryPageHeaderProps {
   // The title/count row itself always renders (see InventoryManagerPage's own doc comment on why -
   // every other page's header mounts unconditionally too).
   hasLoaded: boolean
-  // Whether the inventory itself has anything in it, regardless of search and filters.
-  hasItems: boolean
   isFetching: boolean
   isListing: boolean
   isSellingAll: boolean
@@ -45,19 +49,23 @@ interface InventoryPageHeaderProps {
   onRemoveListings: () => void
 }
 
-// This page's toolbar: title/count, bulk actions (list selected / list all / list dupes / remove listings), a
-// refresh button, and the settings-gear shortcut - mirrors `main`'s PageHeader scope minus
-// pagination (InventoryItemGrid is now virtualized - a single scrolling view, no per-page split),
-// with HeroUI v3's `AlertDialog` replacing `main`'s `CustomModal`-based confirmations (same
-// component Sidebar's sign-out confirm already established). "List dupes" is the one gamer-tier
-// gate here - enforced only at this call site, no Rust-side check.
+// This page's toolbar: the Items/Badges tabs (each with its own count), the Items tab's bulk actions
+// (list selected / list all / list dupes / remove listings) and refresh button - or, on the Badges
+// tab, the `badgeActions` the page passes in - and the settings-gear shortcut. Mirrors `main`'s
+// PageHeader scope minus pagination (InventoryItemGrid is now virtualized - a single scrolling
+// view, no per-page split), with HeroUI v3's `AlertDialog` replacing `main`'s `CustomModal`-based
+// confirmations (same component Sidebar's sign-out confirm already established). "List dupes" is
+// this file's one gamer-tier gate ("Craft all" lives in the page's `badgeActions`) - enforced only
+// at the call site, no Rust-side check.
 export const InventoryPageHeader = ({
+  tabs,
+  activeTab,
+  badgeActions,
   itemCount,
   selectedCount,
   dupesCount,
   sellDelaySeconds,
   hasLoaded,
-  hasItems,
   isFetching,
   isListing,
   isSellingAll,
@@ -83,15 +91,10 @@ export const InventoryPageHeader = ({
 
   return (
     <>
-      <PageToolbar
-        start={
-          hasLoaded &&
-          hasItems && (
-            <PageTitle count={itemCount} title={t('dashboard.sidebar.nav.inventoryManager')} />
-          )
-        }
-      >
-        {hasLoaded && (
+      <PageToolbar start={tabs}>
+        {hasLoaded && activeTab === 'badges' && badgeActions}
+
+        {hasLoaded && activeTab === 'items' && (
           <>
             <Button
               isDisabled={!hasLoaded || selectedCount === 0 || isBusy}

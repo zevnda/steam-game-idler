@@ -17,10 +17,16 @@
 //! selling preferences (`settings` - `get_inventory_settings`/`set_inventory_settings`) round out
 //! the surface.
 //!
+//! Badge crafting (`badges` - `scan_craftable_badges`/`craft_badges`/`cancel_badge_crafting`, plus
+//! `badge_exclusions` for the "Craft all" review list's remembered unticked badges) shares the same
+//! session resolution - see `badges`' module doc comment.
+//!
 //! [`InventoryItem`] is a real typed struct with the usual `#[serde(rename_all = "camelCase")]`
 //! rather than an ad hoc untyped JSON blob, so the frontend consumes `fullName`/`marketHashName`/
 //! `badgeLevel`/`itemType` like every other feature's types.
 
+pub mod badge_exclusions;
+pub mod badges;
 pub mod cache;
 pub mod commands;
 mod market;

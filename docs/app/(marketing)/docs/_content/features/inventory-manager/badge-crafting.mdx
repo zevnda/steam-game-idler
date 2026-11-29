@@ -1,0 +1,79 @@
+---
+title: Badge Crafting
+description: Craft Steam game badges from your trading card sets in SGI's Inventory Manager, one at a time or all at once.
+keywords: ['steam badge crafting', 'craft steam badges', 'steam trading card badges', 'level up steam profile']
+---
+
+import DocsCTA from '@/app/(marketing)/docs/_components/DocsCTA';
+import MockButton from '@/app/(marketing)/docs/_components/MockButton';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# How to Craft Steam Badges From Your Trading Cards
+
+Once you own a full set of a game's trading cards, you can craft them into that game's badge. Each badge level gives your Steam account **100 XP**, which raises your Steam level, and crafting also gives you a random reward item such as a profile background or emoticon.
+
+The **Badges** tab in the [Inventory Manager](/docs/features/inventory-manager) lists every badge you can craft right now and crafts it for you - the same thing Steam's own "Craft Badge" button on your profile does.
+
+<Callout type="warn">
+    Crafting a badge uses up one of each card in the set for every level, and **can't be undone**. If you'd rather sell some of your cards, choose fewer levels before crafting.
+</Callout>
+
+<Callout type="info">
+    You must add your [Steam Credentials](/docs/steam-credentials) before you can use this feature.
+
+    Users using [Steam Sign-in](/docs/get-started/how-to-sign-in) with a [Gamer tier subscription](/pro) do not need to manually enter their Steam credentials.
+</Callout>
+
+## What can be crafted
+
+- **Regular badges** go up to level 5. Each level needs one full set of the game's cards.
+- **Foil badges** have a single level and need a full set of the game's foil cards. Foil cards are rare and usually sell for more than regular ones, so think about whether you'd rather sell them first.
+
+A badge only shows up on the Badges tab once you have every card in its set. If a badge you expected is missing, check its page on your [Steam badges page](https://steamcommunity.com/my/badges/) to see which cards you still need.
+
+## Craft a single badge
+
+<Steps>
+  <Step>
+    Click <MockButton type='inventory-manager' /> in the sidebar, then open the <MockButton type='badges-tab' /> tab. SGI checks your Steam badges the first time you open it
+  </Step>
+  <Step>
+    Click <MockButton type='craft-badge' /> on the badge you want to craft. Each card shows the badge's current level, how many levels you can craft and the XP you'll get
+  </Step>
+  <Step>
+    If you have enough cards for more than one level, choose how many to craft. Then click **Craft**
+  </Step>
+</Steps>
+
+## Craft all your badges
+
+<Callout type="info">
+    **Craft all** is part of the [Gamer tier](/pro). Crafting badges one at a time is free for everyone.
+</Callout>
+
+<Steps>
+  <Step>
+    On the <MockButton type='badges-tab' /> tab, click <MockButton type='craft-all' /> in the page's toolbar
+  </Step>
+  <Step>
+    Review the list. Untick any badge you don't want to craft and change the number of levels where you want fewer. The total XP is shown at the bottom
+  </Step>
+  <Step>
+    Click **Craft** to start. SGI crafts the badges one after another with a short pause between each, and shows its progress. You can click **Stop** to finish after the badge being crafted
+  </Step>
+</Steps>
+
+Every regular badge starts ticked. Badges you untick are remembered for that account and start unticked next time. Foil badges always start unticked, so including one is always a deliberate choice.
+
+## If a badge isn't crafted
+
+Before crafting each badge, SGI checks again that you still have the full set, so a card you sold or traded in the meantime doesn't cause a failed craft. When something can't be crafted, a list above the badges says which ones and why:
+
+- **Card set no longer complete** - one of the cards is gone since SGI last checked.
+- **Steam is limiting requests** - Steam turned away too many requests in a row, so SGI stopped instead of retrying endlessly. Wait a few minutes and try again.
+- **Stopped before crafting** - you clicked **Stop** before SGI reached it.
+- **Steam didn't accept the craft** - Steam returned an error. Try again later.
+
+Click the refresh button in the toolbar at any time to check your badges again.
+
+<DocsCTA />

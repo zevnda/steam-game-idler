@@ -278,6 +278,7 @@
         "name": "Gamer",
         "freeGames": "Automatic Free Game Redemption",
         "sellDupes": "List Duplicate Inventory Items",
+        "craftAll": "Craft All Badges At Once",
         "importTimings": "Import Achievement Unlock Timings",
         "multipleUnlockerGames": "Unlock 32 Games At Once",
         "multiAccount": "10 Concurrent Accounts"
@@ -1036,7 +1037,48 @@
         "itemNotFound": "That item couldn't be found in your cached inventory.",
         "listingsFetchFailed": "Couldn't read your active market listings.",
         "settingsIoFailed": "Couldn't read or write your inventory settings.",
-        "generic": "Something went wrong updating your inventory. Please try again. ({{code}})"
+        "generic": "Something went wrong updating your inventory. Please try again. ({{code}})",
+        "scanFailed": "Couldn't check your badges on Steam. Try again in a moment."
+      },
+      "tabs": {
+        "items": "Items",
+        "badges": "Badges"
+      },
+      "badges": {
+        "craftAll": "Craft all",
+        "craft": "Craft",
+        "readyLevels_one": "{{count}} level ready · +{{xp}} XP",
+        "readyLevels_other": "{{count}} levels ready · +{{xp}} XP",
+        "levelsToCraft": "Levels to craft",
+        "levelChange": "Level {{from}} → {{to}} · +{{xp}} XP",
+        "total_one": "{{count}} badge · +{{xp}} XP",
+        "total_other": "{{count}} badges · +{{xp}} XP",
+        "someFailed": "Some badges couldn't be checked. Refresh to try again.",
+        "progress": {
+          "scanning": "Checking your badges…",
+          "crafting": "Crafting badges…",
+          "count": "{{done}} of {{total}}"
+        },
+        "empty": {
+          "title": "No badges ready to craft",
+          "description": "Once you own a full set of a game's trading cards, its badge shows up here ready to craft."
+        },
+        "confirm": {
+          "title": "Craft the {{name}} badge?",
+          "warning": "Crafting uses up the cards and can't be undone."
+        },
+        "toasts": {
+          "crafted_one": "Crafted {{count}} badge (+{{xp}} XP)",
+          "crafted_other": "Crafted {{count}} badges (+{{xp}} XP)"
+        },
+        "results": {
+          "title_one": "{{count}} badge wasn't crafted",
+          "title_other": "{{count}} badges weren't crafted",
+          "nothingToCraft": "Card set no longer complete",
+          "rateLimited": "Steam is limiting requests. Try again later.",
+          "cancelled": "Stopped before crafting",
+          "failed": "Steam didn't accept the craft"
+        }
       }
     },
     "settings": {

@@ -11,6 +11,7 @@ import {
   TbDeviceGamepad2,
   TbExternalLink,
   TbGift,
+  TbHammer,
   TbHeart,
   TbHourglassLow,
   TbLock,
@@ -63,6 +64,9 @@ type ButtonType =
   | 'checkbox'
   | 'copy-another-player'
   | 'sell-dupes'
+  | 'badges-tab'
+  | 'craft-badge'
+  | 'craft-all'
   | 'steam-sign-in'
   | 'local-sign-in'
   | 'qr-sign-in'
@@ -314,6 +318,24 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbCopy fontSize={16} className='inline' /> List Dupes
+      </span>
+    )
+  } else if (type === 'badges-tab') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        Badges
+      </span>
+    )
+  } else if (type === 'craft-badge') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-white text-black w-7 h-7 rounded-lg shadow-sm select-none'>
+        <TbHammer fontSize={16} className='inline' />
+      </span>
+    )
+  } else if (type === 'craft-all') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbHammer fontSize={16} className='inline' /> Craft all
       </span>
     )
   } else if (type === 'steam-sign-in') {
