@@ -102,11 +102,20 @@ export default function ShowcaseHero({
             downloads
           </span>
           <span className='w-1 h-1 rounded-full bg-white/25' aria-hidden='true' />
-          <span className='inline-flex items-center gap-1.5'>
-            <FaWindows className='w-3.5 h-3.5' aria-hidden='true' />
-            <FaLinux className='w-3.5 h-3.5' aria-hidden='true' />
-            <FaApple className='w-3.5 h-3.5' aria-hidden='true' />
-            Windows, Linux & macOS
+          {/* each platform keeps its icon beside its name; only whole pairs wrap */}
+          <span className='inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1'>
+            {(
+              [
+                ['Windows', FaWindows],
+                ['Linux', FaLinux],
+                ['macOS', FaApple],
+              ] as const
+            ).map(([name, Icon]) => (
+              <span key={name} className='inline-flex items-center gap-1.5 whitespace-nowrap'>
+                <Icon className='w-3.5 h-3.5' aria-hidden='true' />
+                {name}
+              </span>
+            ))}
           </span>
           <span className='w-1 h-1 rounded-full bg-white/25' aria-hidden='true' />
           <Link

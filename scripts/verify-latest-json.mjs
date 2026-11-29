@@ -73,9 +73,7 @@ function assertPinnedUpdaterConfig() {
   }
 }
 
-// `allowMissing` lists platforms a manifest may lack: only the dry run's check of what's live right
-// now passes it, since the live manifest predates a newly added platform until its first release.
-function assertManifestShape(manifest, expectedVersion, allowMissing = []) {
+function assertManifestShape(manifest, expectedVersion) {
   if (typeof manifest.version !== 'string' || !manifest.version) {
     throw new VerifyError('latest.json has no version')
   }
@@ -89,14 +87,13 @@ function assertManifestShape(manifest, expectedVersion, allowMissing = []) {
   }
 
   const found = Object.keys(manifest.platforms ?? {}).sort()
-  const expected = PLATFORMS.filter(p => found.includes(p) || !allowMissing.includes(p)).sort()
-  if (JSON.stringify(found) !== JSON.stringify(expected)) {
+  if (JSON.stringify(found) !== JSON.stringify([...PLATFORMS].sort())) {
     throw new VerifyError(
       `latest.json platforms are [${found.join(', ')}], expected [${PLATFORMS.join(', ')}]`,
     )
   }
 
-  for (const platform of expected) {
+  for (const platform of PLATFORMS) {
     const { url, signature } = manifest.platforms[platform]
     if (typeof signature !== 'string' || !signature) {
       throw new VerifyError(`${platform} has no signature`)
@@ -261,15 +258,14 @@ async function download(url) {
   throw new VerifyError(`could not download ${url}: ${lastError.message}`)
 }
 
-async function runRemote({ latest, version, 'allow-missing': allowMissing = [] }) {
+async function runRemote({ latest, version }) {
   if (!latest) throw new VerifyError('remote needs --latest')
   assertPinnedUpdaterConfig()
 
   const manifest = readJson(latest)
-  assertManifestShape(manifest, version, allowMissing)
+  assertManifestShape(manifest, version)
 
-  const present = PLATFORMS.filter(platform => manifest.platforms[platform])
-  await checkPlatforms(present, async platform => {
+  await checkPlatforms(PLATFORMS, async platform => {
     const { url, signature } = manifest.platforms[platform]
     const data = await download(url)
     assertSignatureMatches({
@@ -353,13 +349,12 @@ async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
-      'latest': { type: 'string' },
-      'version': { type: 'string' },
-      'dist': { type: 'string', multiple: true },
-      'in': { type: 'string' },
-      'out': { type: 'string' },
-      'current': { type: 'string' },
-      'allow-missing': { type: 'string', multiple: true },
+      latest: { type: 'string' },
+      version: { type: 'string' },
+      dist: { type: 'string', multiple: true },
+      in: { type: 'string' },
+      out: { type: 'string' },
+      current: { type: 'string' },
     },
   })
 

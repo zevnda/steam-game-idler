@@ -1062,11 +1062,11 @@
         },
         "startMinimized": {
           "label": "Start minimized",
-          "description": "Launch Steam Game Idler hidden in the system tray (menu bar on macOS) instead of showing the window."
+          "description": "Start Steam Game Idler in the background without opening its window."
         },
         "closeToTray": {
           "label": "Close to tray",
-          "description": "Keep Steam Game Idler running in the system tray (menu bar on macOS) when you close the window."
+          "description": "Keep Steam Game Idler running in the background when you close the window."
         },
         "autoUpdateGamesList": {
           "label": "Automatically update games list",

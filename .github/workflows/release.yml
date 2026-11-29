@@ -1344,9 +1344,8 @@ jobs:
           set -euo pipefail
           curl -fsSL https://raw.githubusercontent.com/zevnda/steam-game-idler/main/latest.json -o published-github.json
           curl -fsSL https://cdn-steamgameidler.com/updater/latest.json -o published-r2.json
-          # darwin-aarch64 is only live after the first macOS release; drop the flag after that.
-          node scripts/verify-latest-json.mjs remote --latest published-github.json --allow-missing darwin-aarch64
-          node scripts/verify-latest-json.mjs remote --latest published-r2.json --allow-missing darwin-aarch64
+          node scripts/verify-latest-json.mjs remote --latest published-github.json
+          node scripts/verify-latest-json.mjs remote --latest published-r2.json
 
       - name: Generate release notes
         if: github.event.inputs.dry_run != 'true'
