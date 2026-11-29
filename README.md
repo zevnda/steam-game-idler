@@ -33,7 +33,7 @@ See how it stacks up against other software, such as **[ArchiSteamFarm](https://
     * **Windows (installer)**: Run the installer and follow the steps
     * **Windows (portable)**: Extract the contents of the `.zip` file and run `Steam Game Idler.exe`
     * **Linux**: See the **[Linux install guide](https://steamgameidler.com/docs/get-started/install#linux)** for the full steps
-    * **macOS**: See the **[macOS install guide](https://steamgameidler.com/docs/get-started/install#macos)** for the full steps, including allowing SGI past Gatekeeper on first launch
+    * **macOS**: See the **[macOS install guide](https://steamgameidler.com/docs/get-started/install#macos)** for the full steps
 2. Choose between **[Steam Sign-in](https://steamgameidler.com/docs/get-started/how-to-sign-in#steam-sign-in)** or **[Local Sign-in](https://steamgameidler.com/docs/get-started/how-to-sign-in#local-sign-in)** mode
 3. Start idling!
 
