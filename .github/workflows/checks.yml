@@ -180,3 +180,7 @@ jobs:
 
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
+
+      # Same suite as the Ubuntu job, so shared code that behaves differently on macOS fails here
+      - name: Tests
+        run: cargo test --lib --locked

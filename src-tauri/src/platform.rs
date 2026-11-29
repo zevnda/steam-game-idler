@@ -11,7 +11,9 @@ use crate::error::{AppError, AppResult};
 /// next to the executable (written by the NSIS installer, absent from the portable zip) - a
 /// Windows-only concept. Linux has no "extract and run anywhere" equivalent: an AppImage's
 /// squashfs mount is read-only at runtime, and deb/rpm install to `/usr/bin`, which a regular user
-/// can't write to either. Every Linux release build uses `app_data_dir()` instead.
+/// can't write to either. Every Linux release build uses `app_data_dir()` instead. macOS has no
+/// portable mode either: writing next to the executable would mean writing inside the `.app`
+/// bundle, which breaks its code signature, so it always uses `app_data_dir()` too.
 #[tauri::command]
 pub fn is_portable() -> bool {
     if cfg!(debug_assertions) {
@@ -49,9 +51,10 @@ pub fn is_dev() -> bool {
 /// Linux: every packaging format uses `app_data_dir()`, yet only an AppImage can self-update,
 /// since Tauri's Linux updater replaces the running AppImage file in place - not possible for a
 /// deb/rpm install, whose binary lives in `/usr/bin`, owned by the system package manager.
-/// Detected via the `APPIMAGE` env var, which every AppImage runtime sets unconditionally.
-/// Always `false` in debug builds first, same as `is_portable()` - a `pnpm tauri dev` session
-/// must never walk into `performUpdate`'s downloadAndInstall/relaunch over itself. Checked
+/// Detected via the `APPIMAGE` env var, which every AppImage runtime sets unconditionally. On
+/// macOS the `.app` self-updates unless it runs from somewhere its bundle can't be replaced (see
+/// `macos_bundle_location`). Always `false` in debug builds first, same as `is_portable()` - a
+/// `pnpm tauri dev` session must never walk into `performUpdate`'s downloadAndInstall/relaunch over itself. Checked
 /// explicitly rather than delegated to `!is_portable()`/an `APPIMAGE` check, since both of those
 /// resolve to values that would otherwise let a dev build through (`is_portable()` itself is
 /// `false` in debug builds, and `APPIMAGE` may happen to be set on a dev machine).
@@ -66,15 +69,9 @@ pub fn can_auto_update() -> bool {
         !is_portable()
     }
 
-    // A macOS `.app` bundle self-updates in place (Tauri swaps the whole bundle) - except when it
-    // runs from the mounted DMG or from Gatekeeper's read-only App Translocation copy (opened
-    // without first being moved out of Downloads), where the bundle can't be replaced.
     #[cfg(target_os = "macos")]
     {
-        tauri::utils::platform::current_exe().is_ok_and(|exe| {
-            let exe = exe.to_string_lossy();
-            !exe.starts_with("/Volumes/") && !exe.contains("/AppTranslocation/")
-        })
+        macos_bundle_location() == MacosBundleLocation::Writable
     }
 
     #[cfg(not(any(windows, target_os = "macos")))]
@@ -119,7 +116,7 @@ fn webkit_runtime_version() -> (u32, u32) {
 /// `.force-reduced-motion` (see globals.css). Keyed on the running WebKitGTK version rather than
 /// "is Linux", since the same Linux build is smooth on a current host WebKitGTK and laggy on an
 /// old one (a jammy-era distro, or an AppImage falling back to its bundled copy). Always `false`
-/// on Windows (WebView2).
+/// on Windows (WebView2) and macOS (WKWebView).
 #[tauri::command]
 pub fn needs_reduced_motion() -> bool {
     #[cfg(target_os = "linux")]
@@ -133,9 +130,52 @@ pub fn needs_reduced_motion() -> bool {
     }
 }
 
-/// Logs which WebKitGTK the app ended up on and why, once at startup - the first thing to check
-/// in a user's log for a Linux performance/rendering report. No-op on Windows.
+/// Where the running macOS `.app` lives, as far as self-updating is concerned.
+#[cfg(target_os = "macos")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MacosBundleLocation {
+    /// A normal install (e.g. `/Applications`) - Tauri's updater can swap the bundle in place.
+    Writable,
+    /// Run straight from the mounted DMG, which is read-only.
+    DiskImage,
+    /// Gatekeeper's App Translocation: an app opened without first being moved out of the folder
+    /// it was downloaded to runs from a randomized read-only copy, so the bundle can't be replaced.
+    Translocated,
+    /// The executable path couldn't be resolved at all.
+    Unknown,
+}
+
+#[cfg(target_os = "macos")]
+fn macos_bundle_location() -> MacosBundleLocation {
+    let Ok(exe) = tauri::utils::platform::current_exe() else {
+        return MacosBundleLocation::Unknown;
+    };
+    let exe = exe.to_string_lossy();
+    if exe.contains("/AppTranslocation/") {
+        MacosBundleLocation::Translocated
+    } else if exe.starts_with("/Volumes/") {
+        MacosBundleLocation::DiskImage
+    } else {
+        MacosBundleLocation::Writable
+    }
+}
+
+/// Logs the runtime details a platform-specific report needs, once at startup. Linux: which
+/// WebKitGTK the app ended up on and why (the first thing to check for a performance/rendering
+/// report). macOS: the OS version and where the bundle runs from, since a copy run from the DMG or
+/// a translocated copy silently never updates. No-op on Windows.
 pub fn log_runtime_environment() {
+    #[cfg(target_os = "macos")]
+    {
+        let location = macos_bundle_location();
+        tracing::info!(
+            os_version = %sysinfo::System::os_version().unwrap_or_else(|| "unknown".into()),
+            bundle_location = ?location,
+            can_auto_update = can_auto_update(),
+            "platform: macos runtime"
+        );
+    }
+
     #[cfg(target_os = "linux")]
     {
         let (major, minor) = webkit_runtime_version();
