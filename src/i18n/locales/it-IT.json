@@ -1054,16 +1054,13 @@
           "description": "Aggiorna periodicamente il tuo stato Steam così non risulti assente durante l'idle."
         },
         "runAtStartup": {
-          "label": "Esegui all'avvio",
-          "description": "Avvia automaticamente Steam Game Idler quando accedi a Windows."
+          "label": "Esegui all'avvio"
         },
         "startMinimized": {
-          "label": "Avvia ridotto a icona",
-          "description": "Avvia Steam Game Idler nascosto nella barra di sistema invece di mostrare la finestra."
+          "label": "Avvia ridotto a icona"
         },
         "closeToTray": {
-          "label": "Chiudi nella tray",
-          "description": "Mantieni Steam Game Idler in esecuzione nella barra di sistema quando chiudi la finestra."
+          "label": "Chiudi nella tray"
         },
         "autoUpdateGamesList": {
           "label": "Aggiornamento automatico lista giochi",
@@ -1327,7 +1324,6 @@
         "title": "Impossibile caricare le impostazioni",
         "ioFailed": "Impossibile leggere o scrivere il file impostazioni.",
         "apiKeyInvalid": "Steam ha rifiutato questa chiave API. Controllala e riprova.",
-        "credentialStoreFailed": "Impossibile accedere a Gestione credenziali di Windows per salvare la chiave API.",
         "generic": "Qualcosa è andato storto durante l'aggiornamento delle impostazioni. Riprova. ({{code}})"
       }
     }

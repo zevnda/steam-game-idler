@@ -967,16 +967,13 @@
           "description": "Okresowo odświeżaj swój status Steam, aby podczas nabijania czasu gry nie wyświetlał się jako „Z dala od komputera”."
         },
         "runAtStartup": {
-          "label": "Uruchamiaj przy starcie systemu",
-          "description": "Automatycznie uruchamiaj Steam Game Idler po zalogowaniu do systemu Windows."
+          "label": "Uruchamiaj przy starcie systemu"
         },
         "startMinimized": {
-          "label": "Uruchamiaj w zasobniku systemowym",
-          "description": "Uruchamiaj Steam Game Idler w zasobniku systemowym, bez wyświetlania okna."
+          "label": "Uruchamiaj w zasobniku systemowym"
         },
         "closeToTray": {
-          "label": "Zamykaj do zasobnika systemowego",
-          "description": "Po zamknięciu okna Steam Game Idler nadal będzie działać w zasobniku systemowym."
+          "label": "Zamykaj do zasobnika systemowego"
         },
         "autoUpdateGamesList": {
           "label": "Automatycznie aktualizuj listę gier",
@@ -1240,7 +1237,6 @@
         "title": "Nie udało się wczytać ustawień",
         "ioFailed": "Nie udało się odczytać ani zapisać pliku ustawień.",
         "apiKeyInvalid": "Steam odrzucił ten klucz API. Sprawdź go dokładnie i spróbuj ponownie.",
-        "credentialStoreFailed": "Nie udało się uzyskać dostępu do Menedżera poświadczeń systemu Windows, aby zapisać klucz API.",
         "generic": "Coś poszło nie tak podczas aktualizowania ustawień. Spróbuj ponownie. ({{code}})"
       }
     }

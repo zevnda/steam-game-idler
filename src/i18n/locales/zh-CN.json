@@ -31,6 +31,7 @@
       "cardFarmingBlacklist": "挂卡黑名单",
       "lists": "列表"
     },
+    "copyFailed": "无法复制到剪贴板",
     "minutes": "分钟",
     "zeroUnlimitedHint": "0 为 无限制",
     "errorBoundary": {
@@ -131,7 +132,9 @@
     "remindLater": "稍后提醒"
   },
   "update": {
-    "downloading": "正在下载更新……"
+    "downloading": "正在下载更新……",
+    "failed": "更新未能完成，请检查网络连接后重试",
+    "continueWithoutUpdating": "跳过更新并继续"
   },
   "legacyInstall": {
     "title": "删除旧用文件？",
@@ -1040,16 +1043,13 @@
           "description": "定期刷新您的 Steam 状态，使您在挂机时不会显示为离开"
         },
         "runAtStartup": {
-          "label": "开机自启动",
-          "description": "当您登录 Windows 时自动启动 Steam Game Idler"
+          "label": "开机自启动"
         },
         "startMinimized": {
-          "label": "启动时最小化",
-          "description": "启动时隐藏 Steam Game Idler 在系统托盘中，不显示窗口"
+          "label": "启动时最小化"
         },
         "closeToTray": {
-          "label": "关闭至托盘",
-          "description": "关闭窗口时将 Steam Game Idler 保持在系统托盘中运行"
+          "label": "关闭至托盘"
         },
         "autoUpdateGamesList": {
           "label": "自动更新游戏列表",
@@ -1313,7 +1313,6 @@
         "title": "无法加载设置",
         "ioFailed": "无法获取您的设置文件",
         "apiKeyInvalid": "Steam 拒绝了该 API 密钥，请仔细检查后重试",
-        "credentialStoreFailed": "无法访问 Windows 凭据管理器以存储您的 API 密钥",
         "generic": "更新设置时出错，请重试，（{{code}}）"
       }
     }
