@@ -93,16 +93,21 @@ export const AchievementUnlockerPage = () => {
   const dismissFinished = useAchievementUnlockerStore(state => state.dismissFinished)
   const searchQuery = useSearchStore(state => state.queries.achievementUnlocker ?? '')
   const setActiveTabSearchable = useSearchStore(state => state.setActiveTabSearchable)
-  const filteredGames = useMemo(() => searchGames(games, searchQuery), [games, searchQuery])
   // Persisted across navigation/reload/restart via `sortPreferencesStore` (localStorage) - see
   // GamesPage.tsx's identical wiring.
   const sortStyle = useSortPreferencesStore(state => state.achievementUnlocker)
   const setSortStyle = useSortPreferencesStore(state => state.setSortPreference)
   const { options: sortStyleOptions, effectiveStyle: effectiveSortStyle } =
     useOwnedGameSort(sortStyle)
-  const sortedFilteredGames = useMemo(
-    () => sortOwnedGames(filteredGames, effectiveSortStyle, i18n.language),
-    [filteredGames, effectiveSortStyle, i18n.language],
+  const sortedGames = useMemo(
+    () => sortOwnedGames(games, effectiveSortStyle, i18n.language),
+    [games, effectiveSortStyle, i18n.language],
+  )
+  // Searched after sorting, not before: `searchGames` puts the closest matches first and keeps
+  // this sort order within each group, which sorting the results afterwards would undo.
+  const filteredGames = useMemo(
+    () => searchGames(sortedGames, searchQuery),
+    [sortedGames, searchQuery],
   )
   const {
     state: runState,
@@ -123,8 +128,8 @@ export const AchievementUnlockerPage = () => {
   // has optimistic-update handling built in, so appending here reuses that instead of adding a new
   // bulk-add Tauri command.
   const addableGames = useMemo(
-    () => sortedFilteredGames.filter(game => !queuedAppIds.has(game.appId)),
-    [sortedFilteredGames, queuedAppIds],
+    () => filteredGames.filter(game => !queuedAppIds.has(game.appId)),
+    [filteredGames, queuedAppIds],
   )
   const handleAddAllToQueue = () => {
     if (addableGames.length === 0) return
@@ -359,7 +364,7 @@ export const AchievementUnlockerPage = () => {
                   </EmptyState>
                 ) : (
                   <AchievementUnlockerBrowseGrid
-                    games={sortedFilteredGames}
+                    games={filteredGames}
                     pendingAppIds={pendingAppIds}
                     queuedAppIds={queuedAppIds}
                     onToggle={game => toggleQueued(game.appId, game.name ?? String(game.appId))}

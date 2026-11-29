@@ -196,7 +196,7 @@ export const AchievementsView = ({
                 className={cn(
                   'cursor-pointer rounded-full px-3 py-1 text-sm duration-150',
                   statusFilter === filter.id
-                    ? 'bg-(--segment) font-semibold text-foreground'
+                    ? 'bg-segment font-semibold text-foreground'
                     : 'text-muted hover:text-foreground',
                 )}
                 type='button'

@@ -68,16 +68,21 @@ export const AutoIdlePage = () => {
   const [isManualAddOpen, setIsManualAddOpen] = useState(false)
   const searchQuery = useSearchStore(state => state.queries.autoIdle ?? '')
   const setActiveTabSearchable = useSearchStore(state => state.setActiveTabSearchable)
-  const filteredGames = useMemo(() => searchGames(games, searchQuery), [games, searchQuery])
   // Persisted across navigation/reload/restart via `sortPreferencesStore` (localStorage) - see
   // GamesPage.tsx's identical wiring.
   const sortStyle = useSortPreferencesStore(state => state.autoIdle)
   const setSortStyle = useSortPreferencesStore(state => state.setSortPreference)
   const { options: sortStyleOptions, effectiveStyle: effectiveSortStyle } =
     useOwnedGameSort(sortStyle)
-  const sortedFilteredGames = useMemo(
-    () => sortOwnedGames(filteredGames, effectiveSortStyle, i18n.language),
-    [filteredGames, effectiveSortStyle, i18n.language],
+  const sortedGames = useMemo(
+    () => sortOwnedGames(games, effectiveSortStyle, i18n.language),
+    [games, effectiveSortStyle, i18n.language],
+  )
+  // Searched after sorting, not before: `searchGames` puts the closest matches first and keeps
+  // this sort order within each group, which sorting the results afterwards would undo.
+  const filteredGames = useMemo(
+    () => searchGames(sortedGames, searchQuery),
+    [sortedGames, searchQuery],
   )
 
   const queuedAppIds = useMemo(() => new Set(queue.map(g => g.appId)), [queue])
@@ -218,7 +223,7 @@ export const AutoIdlePage = () => {
               </EmptyState>
             ) : (
               <AutoIdleBrowseGrid
-                games={sortedFilteredGames}
+                games={filteredGames}
                 pendingAppIds={pendingAppIds}
                 queuedAppIds={queuedAppIds}
                 onToggle={game => toggleQueued(game.appId, game.name ?? String(game.appId))}

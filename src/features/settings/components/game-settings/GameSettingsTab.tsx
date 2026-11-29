@@ -10,6 +10,7 @@ import { Alert, Button, InputGroup, Skeleton, toast, ToggleButton, Typography } 
 import { useGamesList } from '@/features/games-list/hooks/useGamesList'
 import { InputField } from '@/shared/components/InputField'
 import { SettingsRow } from '@/shared/components/SettingsRow'
+import { searchGames } from '@/shared/search/fuzzySearch'
 
 // The Game Settings tab - a cross-cutting screen over idling/achievement-unlocker's own auto-stop
 // caps, plus `max_playtime`'s own cross-feature cap (see `useGameSettings.ts`'s doc comment). Card
@@ -60,17 +61,16 @@ export const GameSettingsTab = () => {
     }
   }, [showOnlyCustomized, customizedAppIds])
 
+  // Sorted by name first, then searched, so the closest matches lead and stay alphabetical within
+  // each group (see `searchGames`).
   const filteredGames = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase()
-    let matching = term
-      ? games.filter(game => (game.name ?? '').toLowerCase().includes(term))
+    const visible = showOnlyCustomized
+      ? games.filter(game => customizedAppIds.has(game.appId))
       : games
-    if (showOnlyCustomized) {
-      matching = matching.filter(game => customizedAppIds.has(game.appId))
-    }
-    return [...matching].sort((a, b) =>
+    const sorted = [...visible].sort((a, b) =>
       (a.name ?? String(a.appId)).localeCompare(b.name ?? String(b.appId)),
     )
+    return searchGames(sorted, searchTerm)
   }, [games, searchTerm, showOnlyCustomized, customizedAppIds])
 
   const reportFailure = () => {
