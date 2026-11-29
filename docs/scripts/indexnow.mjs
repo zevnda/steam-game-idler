@@ -66,7 +66,10 @@ async function urlsForFile(status, file, base, head) {
 
   // Changelog entries all render on /changelog (the per-version pages are the desktop app's
   // embedded view, not something to promote in search).
-  if (/^docs\/changelogs\/[^/]+\.mdx$/.test(file)) return ['/changelog']
+  // An entry merged ahead of its release stays hidden until then, and the release's latest.json
+  // bump is what actually publishes it - so that bump pings /changelog too. (Pinging for a
+  // still-hidden entry is harmless: /changelog is just unchanged when it's recrawled.)
+  if (/^docs\/changelogs\/[^/]+\.mdx$/.test(file) || file === 'latest.json') return ['/changelog']
 
   // Other marketing pages: a file inside a static route's folder maps to that route, e.g.
   // pro/_components/data.ts -> /pro. Route groups like (home) vanish from the URL; anything under
