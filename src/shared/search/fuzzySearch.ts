@@ -1,3 +1,4 @@
+import { rankedSearch } from './rankedSearch'
 import Fuse from 'fuse.js'
 
 // Structural, not `OwnedGame` specifically - favorites/achievement-unlocker queue entries
@@ -10,32 +11,9 @@ interface Searchable {
   name?: string | null
 }
 
-// One shared config for every game-shaped search target (games list, favorites/achievement-
-// unlocker queues) - matches on the display name and the AppID (as a string, so a partial/exact
-// numeric query still ranks via the same relevance scoring instead of needing a separate
-// exact-match code path). `ignoreLocation` means a match counts regardless of where in the string
-// it falls (a mid-title word, not just a prefix); `threshold` is tuned loose enough to tolerate a
-// typo or two but not so loose that unrelated titles surface - Fuse's own scoring already ranks
-// exact/prefix matches above looser fuzzy ones, so this rewrite doesn't need separate "exact vs
-// fuzzy" tiers of logic the way a plain substring check would.
-function buildIndex<T extends Searchable>(games: T[]) {
-  return new Fuse(games, {
-    keys: [
-      { name: 'name', weight: 0.7 },
-      { name: 'appIdStr', weight: 0.3 },
-    ],
-    getFn: (game, path) => {
-      const key = Array.isArray(path) ? path[0] : path
-      if (key === 'appIdStr') return String(game.appId)
-      return game.name ?? ''
-    },
-    threshold: 0.35,
-    ignoreLocation: true,
-  })
-}
-
-// Help's FAQ search. Fuse rather than a plain substring check for the same reason as the games
-// search: a typo or a differently worded phrase still finds the answer. Stricter than the games search because answers are long, and
+// Help's FAQ search. Plain Fuse rather than `rankedSearch`: the targets are sentences, not titles,
+// so a typo or a differently worded phrase should still find the answer, and there's no single
+// "exact title" a user is trying to land on. Strict threshold because answers are long, and
 // `ignoreLocation` gives a loose pattern a lot of text to match something unrelated in. A match in
 // the question counts for more than one in the answer.
 export function searchFaq<T extends { question: string; answer: string }>(
@@ -55,10 +33,14 @@ export function searchFaq<T extends { question: string; answer: string }>(
     .map(result => result.item)
 }
 
+// Every game-shaped search (games list, favorites/achievement-unlocker/auto-idle/card-farming
+// browse tabs, the search modal's live results). Matches the display name, or the AppID for an
+// all-digits query. Returns best matches first, keeping the input order within each tier - so
+// pages sort with their sort option first and search the sorted list, not the other way round
+// (see `rankedSearch`).
 export function searchGames<T extends Searchable>(games: T[], query: string) {
-  const trimmed = query.trim()
-  if (!trimmed) return games
-  return buildIndex(games)
-    .search(trimmed)
-    .map(result => result.item)
+  return rankedSearch(games, query, {
+    fields: game => [game.name],
+    numericId: game => game.appId,
+  })
 }

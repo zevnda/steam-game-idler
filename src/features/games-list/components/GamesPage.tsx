@@ -60,7 +60,6 @@ export const GamesPage = () => {
   // build `set_idle_games`' name lookup, not just what's currently visible) - only what's rendered
   // in `GamesList` is filtered.
   const searchQuery = useSearchStore(state => state.queries.games ?? '')
-  const filteredGames = useMemo(() => searchGames(games, searchQuery), [games, searchQuery])
   // Defaults to highest-playtime-first (matches `main`'s own default) - persisted across
   // navigation/reload/restart via `sortPreferencesStore` (localStorage), hydrated once by
   // `useSortPreferencesSync` in DashboardShell.
@@ -68,9 +67,15 @@ export const GamesPage = () => {
   const setSortStyle = useSortPreferencesStore(state => state.setSortPreference)
   const { options: sortStyleOptions, effectiveStyle: effectiveSortStyle } =
     useOwnedGameSort(sortStyle)
-  const sortedFilteredGames = useMemo(
-    () => sortOwnedGames(filteredGames, effectiveSortStyle, i18n.language),
-    [filteredGames, effectiveSortStyle, i18n.language],
+  const sortedGames = useMemo(
+    () => sortOwnedGames(games, effectiveSortStyle, i18n.language),
+    [games, effectiveSortStyle, i18n.language],
+  )
+  // Searched after sorting, not before: `searchGames` puts the closest matches first and keeps
+  // this sort order within each group, which sorting the results afterwards would undo.
+  const filteredGames = useMemo(
+    () => searchGames(sortedGames, searchQuery),
+    [sortedGames, searchQuery],
   )
 
   // A manual refresh replaces the whole page with the skeleton again (real, visible feedback that
@@ -233,7 +238,7 @@ export const GamesPage = () => {
           // height to fill.
           <div className='flex-1 overflow-hidden'>
             <GamesList
-              games={sortedFilteredGames}
+              games={filteredGames}
               idlePendingAppIds={idlePendingAppIds}
               idleStartTimes={idleStartTimes}
               idlingAppIds={idlingAppIds}

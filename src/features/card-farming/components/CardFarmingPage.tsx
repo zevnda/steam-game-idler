@@ -146,17 +146,18 @@ export const CardFarmingPage = () => {
   // AchievementUnlockerPage's browse-tab-only wiring.
   const searchQuery = useSearchStore(state => state.queries.cardFarming ?? '')
   const setActiveTabSearchable = useSearchStore(state => state.setActiveTabSearchable)
-  const filteredBrowseGames = useMemo(
-    () => searchGames(browseGames, searchQuery),
-    [browseGames, searchQuery],
-  )
   // Persisted across navigation/reload/restart via `sortPreferencesStore` (localStorage) - see
   // GamesPage.tsx's identical wiring.
   const sortStyle = useSortPreferencesStore(state => state.cardFarming)
   const setSortStyle = useSortPreferencesStore(state => state.setSortPreference)
   const sortedBrowseGames = useMemo(
-    () => sortGamesWithDrops(filteredBrowseGames, sortStyle),
-    [filteredBrowseGames, sortStyle],
+    () => sortGamesWithDrops(browseGames, sortStyle),
+    [browseGames, sortStyle],
+  )
+  // Searched after sorting - see GamesPage.tsx's `filteredGames`.
+  const filteredBrowseGames = useMemo(
+    () => searchGames(sortedBrowseGames, searchQuery),
+    [sortedBrowseGames, searchQuery],
   )
   const whitelistedAppIds = useMemo(() => new Set(whitelist.map(game => game.appId)), [whitelist])
   const dropsByAppId = useMemo(
@@ -451,7 +452,7 @@ export const CardFarmingPage = () => {
                   </EmptyState>
                 ) : (
                   <CardFarmingBrowseGrid
-                    games={sortedBrowseGames}
+                    games={filteredBrowseGames}
                     pendingAppIds={pendingAppIds}
                     pendingBlacklistAppIds={pendingBlacklistAppIds}
                     whitelistedAppIds={whitelistedAppIds}
