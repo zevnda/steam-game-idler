@@ -1,7 +1,6 @@
 import { compareReleases, stripHeadingIds } from '../releases'
-import { PathUtils } from 'fumadocs-core/source'
 import { SITE_URL } from '@/lib/blog'
-import { changelog } from '@/lib/source'
+import { getChangelogVersion, getReleasedChangelogPages } from '@/lib/changelog'
 
 // Built once into the static export as `out/changelog/rss.xml`. A static segment, so it wins over
 // the (embed) group's `/changelog/[slug]` for this one path.
@@ -59,11 +58,10 @@ function toHtml(markdown: string) {
  * in-app view.
  */
 export async function GET() {
-  const pages = changelog
-    .getPages()
+  const pages = getReleasedChangelogPages()
     .map(page => ({
       page,
-      version: PathUtils.basename(page.path, PathUtils.extname(page.path)),
+      version: getChangelogVersion(page),
       date: new Date(page.data.date),
     }))
     .sort(compareReleases)

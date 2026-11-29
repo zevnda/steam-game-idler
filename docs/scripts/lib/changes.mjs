@@ -49,9 +49,22 @@ export async function isPublicAt(ref, file) {
   return fields !== null && fields.draft !== 'true'
 }
 
-/** `[{ status, file }]` for every file under `docs/` that changed between the two refs. */
+/**
+ * `[{ status, file }]` for every file under `docs/` that changed between the two refs, plus the
+ * repo root's `latest.json`: a release bumping it publishes that version's changelog entry
+ * (lib/changelog.ts), and vercel.json's `ignoreCommand` rebuilds the site for it.
+ */
 export async function changedFiles(base, head) {
-  const diff = await git('diff', '--name-status', '--no-renames', base, head, '--', '.')
+  const diff = await git(
+    'diff',
+    '--name-status',
+    '--no-renames',
+    base,
+    head,
+    '--',
+    '.',
+    '../latest.json',
+  )
   return diff
     .split('\n')
     .filter(Boolean)

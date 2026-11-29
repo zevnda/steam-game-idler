@@ -2,11 +2,10 @@ import { FiRss } from 'react-icons/fi'
 import ChangelogClient from './client'
 import { compareReleases, stripHeadingIds } from './releases'
 import { tagClass } from './tags'
-import { PathUtils } from 'fumadocs-core/source'
 import Link from 'next/link'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
 import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
-import { changelog } from '@/lib/source'
+import { getChangelogVersion, getReleasedChangelogPages } from '@/lib/changelog'
 import { getMDXComponents } from '@/mdx-components'
 
 interface BlogData {
@@ -44,15 +43,11 @@ export const metadata = {
   },
 }
 
-function getName(path: string) {
-  return PathUtils.basename(path, PathUtils.extname(path))
-}
-
 export default async function Page() {
   const entries = await Promise.all(
-    changelog.getPages().map(async post => {
+    getReleasedChangelogPages().map(async post => {
       const data = post.data as BlogData
-      const version = getName(post.path)
+      const version = getChangelogVersion(post)
       const { body: Mdx } = await post.data.load()
       const markdown = stripHeadingIds(await post.data.getText('processed'))
       return {
@@ -104,7 +99,7 @@ export default async function Page() {
               node: (
                 <article
                   id={entry.version}
-                  className='changelog-entry grid md:grid-cols-[var(--cl-meta)_minmax(0,1fr)] md:gap-x-[var(--cl-gap)]'
+                  className='changelog-entry grid md:grid-cols-[var(--cl-meta)_minmax(0,1fr)] md:gap-x-(--cl-gap)'
                 >
                   {/* sits on the timeline rail, level with the version title */}
                   <span className='changelog-entry__node' aria-hidden='true' />
