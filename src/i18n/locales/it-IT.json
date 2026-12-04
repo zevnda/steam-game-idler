@@ -31,6 +31,7 @@
       "cardFarmingBlacklist": "Esclusi da Raccolta carte",
       "lists": "Liste"
     },
+    "copyFailed": "Impossibile copiare negli appunti",
     "minutes": "minuti",
     "zeroUnlimitedHint": "0 = illimitato",
     "errorBoundary": {
@@ -131,7 +132,9 @@
     "remindLater": "Ricordamelo più tardi"
   },
   "update": {
-    "downloading": "Download dell'aggiornamento..."
+    "downloading": "Download dell'aggiornamento...",
+    "failed": "Impossibile completare l'aggiornamento. Controlla la connessione a internet e riprova.",
+    "continueWithoutUpdating": "Continua senza aggiornare"
   },
   "legacyInstall": {
     "title": "Rimuovere i vecchi file?",
@@ -1054,13 +1057,16 @@
           "description": "Aggiorna periodicamente il tuo stato Steam così non risulti assente durante l'idle."
         },
         "runAtStartup": {
-          "label": "Esegui all'avvio"
+          "label": "Esegui all'avvio",
+          "description": "Avvia automaticamente Steam Game Idler quando accedi al computer."
         },
         "startMinimized": {
-          "label": "Avvia ridotto a icona"
+          "label": "Avvia ridotto a icona",
+          "description": "Avvia Steam Game Idler in background senza aprire la finestra."
         },
         "closeToTray": {
-          "label": "Chiudi nella tray"
+          "label": "Chiudi nella tray",
+          "description": "Mantiene Steam Game Idler in esecuzione in background quando chiudi la finestra."
         },
         "autoUpdateGamesList": {
           "label": "Aggiornamento automatico lista giochi",
@@ -1324,6 +1330,7 @@
         "title": "Impossibile caricare le impostazioni",
         "ioFailed": "Impossibile leggere o scrivere il file impostazioni.",
         "apiKeyInvalid": "Steam ha rifiutato questa chiave API. Controllala e riprova.",
+        "credentialStoreFailed": "Impossibile accedere all'archivio sicuro delle credenziali del sistema per salvare la tua chiave API.",
         "generic": "Qualcosa è andato storto durante l'aggiornamento delle impostazioni. Riprova. ({{code}})"
       }
     }
