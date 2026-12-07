@@ -278,6 +278,7 @@
         "name": "Gamer",
         "freeGames": "自动领取免费游戏",
         "sellDupes": "列出重复库存物品",
+        "craftAll": "一键合成全部徽章",
         "importTimings": "导入成就解锁时间",
         "multipleUnlockerGames": "同时解锁 32 款游戏",
         "multiAccount": "10 个并行账号"
@@ -1022,7 +1023,44 @@
         "itemNotFound": "在缓存的库存中找不到该物品",
         "listingsFetchFailed": "无法读取您的活跃市场挂牌",
         "settingsIoFailed": "无法获取您的库存设置",
-        "generic": "更新您的库存时出错，请重试，（{{code}}）"
+        "generic": "更新您的库存时出错，请重试，（{{code}}）",
+        "scanFailed": "无法读取你的 Steam 徽章信息，请稍后再试"
+      },
+      "tabs": {
+        "items": "物品",
+        "badges": "徽章"
+      },
+      "badges": {
+        "craftAll": "全部合成",
+        "craft": "合成",
+        "levelsToCraft": "可合成等级",
+        "levelChange": "等级 {{from}} → {{to}} · +{{xp}} 经验",
+        "someFailed": "部分徽章无法校验，刷新后重试",
+        "progress": {
+          "scanning": "正在校验您的徽章……",
+          "crafting": "正在合成徽章……",
+          "count": "{{done}} / {{total}}"
+        },
+        "empty": {
+          "title": "暂无可合成的徽章",
+          "description": "当您集齐某款游戏的一整套集换式卡牌后，其徽章便会在此处显示，可供合成"
+        },
+        "confirm": {
+          "title": "合成 {{name}} 徽章？",
+          "warning": "合成将消耗这些卡牌，且无法撤销"
+        },
+        "toasts": {
+          "crafted_other": "已合成 {{count}} 枚徽章（+{{xp}} 经验）"
+        },
+        "results": {
+          "nothingToCraft": "卡牌套装已不完整",
+          "rateLimited": "Steam 正在限制请求，请稍后再试",
+          "cancelled": "已在合成前停止",
+          "failed": "Steam 未接受此次合成",
+          "title_other": "{{count}} 枚徽章未能合成"
+        },
+        "readyLevels_other": "{{count}} 级徽章可合成 · +{{xp}} 经验",
+        "total_other": "{{count}} 枚徽章 · +{{xp}} 经验"
       }
     },
     "settings": {
