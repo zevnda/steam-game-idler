@@ -1,11 +1,11 @@
 {
-  "id": "sgi-macos-launch-2026-11",
+  "id": "sgi-christmas-2026",
   "variant": "promo",
-  "title": "Steam Game Idler Is Now on macOS!",
-  "message": "SGI now runs on Apple Silicon Macs (M1 or newer) with macOS 12 or later. Farm trading cards, boost playtime and unlock achievements right from your Mac.",
-  "ctaLabel": "Download for macOS",
-  "ctaUrl": "https://steamgameidler.com/download",
-  "asset": "macos.webp",
+  "title": "Happy Holidays from Steam Game Idler!",
+  "message": "To say thanks for a great year, we're giving away 6 months of SGI Pro! Hop into our Discord to enter the giveaway, and stick around for future giveaways.",
+  "ctaLabel": "Join the Discord",
+  "ctaUrl": "https://discord.gg/5kY2ZbVnZ8",
+  "asset": "christmas.webp",
   "dismissal": "permanent",
   "enabled": true
 }
