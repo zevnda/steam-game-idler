@@ -62,7 +62,7 @@
     "react-i18next": "^17.1.13",
     "react-icons": "^5.7.0",
     "react-window": "^2.3.4",
-    "zustand": "^5.0.16"
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
