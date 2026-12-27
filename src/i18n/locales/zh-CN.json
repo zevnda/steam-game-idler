@@ -86,6 +86,8 @@
     "menu": "菜单",
     "needHelp": "需要帮助？",
     "learnMore": "了解更多",
+    "showMore": "展开",
+    "showLess": "收起",
     "status": {
       "saved": "已保存",
       "cleared": "已清除",
@@ -287,12 +289,14 @@
       "cancelAnytime": "随时取消",
       "casual": {
         "name": "Casual",
+        "tagline": "让 SGI 成为您的专属工具",
         "discordRole": "Discord PRO 身份",
         "multiAccount": "3 个并行账号",
         "multipleUnlockerGames": "同时解锁 3 款游戏"
       },
       "gamer": {
         "name": "Gamer",
+        "tagline": "SGI 为您效劳",
         "freeGames": "自动领取免费游戏",
         "sellDupes": "列出重复库存物品",
         "craftAll": "一键合成全部徽章",
@@ -1059,7 +1063,7 @@
         "listingsFetchFailed": "无法读取您的活跃市场挂牌",
         "settingsIoFailed": "无法获取您的库存设置",
         "generic": "更新您的库存时出错，请重试，（{{code}}）",
-        "scanFailed": "无法读取你的 Steam 徽章信息，请稍后再试"
+        "scanFailed": "无法读取您的 Steam 徽章信息，请稍后再试"
       },
       "tabs": {
         "items": "物品",

@@ -29,7 +29,9 @@
       "copyAppId": "Copia App ID",
       "appIdCopied": "App ID copiato",
       "cardFarmingBlacklist": "Esclusi da Raccolta carte",
-      "lists": "Liste"
+      "lists": "Liste",
+      "hide": "Nascondi gioco",
+      "unhide": "Mostra gioco"
     },
     "copyFailed": "Impossibile copiare negli appunti",
     "minutes": "minuti",
@@ -55,7 +57,8 @@
       "namePlaceholder": "es. K-On! The Movie",
       "appIdLabel": "App ID",
       "appIdPlaceholder": "es. 518440",
-      "duplicateError": "Questo App ID è già presente nella lista"
+      "duplicateError": "Questo App ID è già presente nella lista",
+      "hiddenError": "Questo gioco è nascosto. Per aggiungerlo, mostralo di nuovo dalla pagina Giochi."
     },
     "search": {
       "placeholder": "Cerca",
@@ -83,6 +86,8 @@
     "menu": "Menu",
     "needHelp": "Serve aiuto?",
     "learnMore": "Scopri di più",
+    "showMore": "Mostra altro",
+    "showLess": "Mostra meno",
     "status": {
       "saved": "Salvato",
       "cleared": "Cancellato",
@@ -203,6 +208,7 @@
       "startingAt": "A partire da ${{price}}/mese · Annulla quando vuoi"
     },
     "section": {
+      "features": "Funzionalità",
       "chooseTier": "Scegli il tuo piano",
       "comparePlans": "Confronta piani",
       "faq": "FAQ"
@@ -217,17 +223,20 @@
         "description": "Personalizza SGI con temi colore esclusivi e temi animati originali."
       },
       "customBackground": {
-        "title": "Immagine di sfondo personalizzata"
+        "title": "Immagine di sfondo personalizzata",
+        "description": "Usa una tua immagine come sfondo dell'app."
       },
       "customFont": {
-        "title": "Font personalizzati"
+        "title": "Font personalizzati",
+        "description": "Scegli tra una selezione di font per l'app."
       },
       "liveSupport": {
         "title": "Supporto live in tempo reale",
         "description": "Salta la coda: chatta direttamente con lo sviluppatore tramite il servizio assistenza nell'app e ricevi supporto in tempo reale."
       },
       "credentials": {
-        "title": "Recupero automatico delle credenziali di Steam"
+        "title": "Recupero automatico delle credenziali di Steam",
+        "description": "Recupera le tue credenziali di Steam senza alcun inserimento manuale."
       },
       "multiAccount": {
         "title": "Supporto multi-account",
@@ -255,6 +264,18 @@
       },
       "customPresence": {
         "title": "Stato Steam personalizzato"
+      },
+      "discordRole": {
+        "description": "Distinguiti nella community con un ruolo Discord esclusivo."
+      },
+      "autoIdleRotation": {
+        "description": "Gestisci una coda di Idle automatico che supera il limite di 32 giochi di Steam."
+      },
+      "craftAll": {
+        "description": "Crea in un colpo solo tutte le medaglie di cui possiedi il set di carte completo."
+      },
+      "importTimings": {
+        "description": "Copia l'ordine e le tempistiche di sblocco da qualsiasi profilo Steam pubblico."
       }
     },
     "tier": {
@@ -268,18 +289,21 @@
       "cancelAnytime": "Annulla quando vuoi",
       "casual": {
         "name": "Casual",
+        "tagline": "Personalizza SGI a modo tuo",
         "discordRole": "Ruolo PRO su Discord",
         "multiAccount": "3 account contemporanei",
         "multipleUnlockerGames": "Sblocca 3 giochi contemporaneamente"
       },
       "gamer": {
         "name": "Gamer",
+        "tagline": "SGI fa il lavoro per te",
         "freeGames": "Riscatto automatico dei giochi gratuiti",
         "sellDupes": "Vendi oggetti duplicati dell'inventario",
         "craftAll": "Crea tutte le medaglie in un colpo solo",
         "importTimings": "Importa tempistiche di sblocco obiettivi",
         "multipleUnlockerGames": "Sblocca 32 giochi contemporaneamente",
-        "multiAccount": "10 account contemporanei"
+        "multiAccount": "10 account contemporanei",
+        "autoIdleRotation": "Rotazione dei giochi in Idle automatico"
       }
     },
     "faq": {
@@ -452,6 +476,13 @@
       "empty": {
         "title": "Nessun gioco trovato",
         "description": "Questo account non possiede ancora nessun gioco."
+      },
+      "hidden": {
+        "title": "Giochi nascosti",
+        "unhideAll": "Mostra tutti",
+        "allHidden": "Tutti i giochi di questo account sono nascosti.",
+        "toastTitle": "{{name}} è ora nascosto",
+        "undo": "Annulla"
       },
       "errors": {
         "title": "Impossibile caricare i giochi",
@@ -915,7 +946,19 @@
       "errors": {
         "title": "Impossibile aggiornare Idle automatico",
         "cacheIoFailed": "Impossibile leggere o scrivere la coda di Idle automatico.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento di Idle automatico. Riprova. ({{code}})"
+        "generic": "Qualcosa è andato storto durante l'aggiornamento di Idle automatico. Riprova. ({{code}})",
+        "settingsIoFailed": "Impossibile leggere o scrivere le impostazioni di Idle automatico."
+      },
+      "settings": {
+        "rotation": {
+          "title": "Rotazione giochi",
+          "description": "Se la coda contiene più di 32 giochi, li alterna con questa frequenza in modo che ognuno abbia il suo turno.",
+          "never": "Mai",
+          "minutes_one": "{{count}} minuto",
+          "minutes_other": "{{count}} minuti",
+          "hours_one": "{{count}} ora",
+          "hours_other": "{{count}} ore"
+        }
       }
     },
     "inventoryManager": {

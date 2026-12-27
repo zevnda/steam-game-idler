@@ -86,6 +86,8 @@
     "menu": "Меню",
     "needHelp": "Нужна помощь?",
     "learnMore": "Узнать больше",
+    "showMore": "Показать ещё",
+    "showLess": "Показать меньше",
     "status": {
       "saved": "Сохранено",
       "cleared": "Очищено",
@@ -287,12 +289,14 @@
       "cancelAnytime": "Отмена в любое время",
       "casual": {
         "name": "Любитель",
+        "tagline": "Сделайте SGI своим",
         "discordRole": "Роль PRO в Discord",
         "multiAccount": "3 одновременных аккаунта",
         "multipleUnlockerGames": "Разблокируйте 3 игры сразу"
       },
       "gamer": {
         "name": "Геймер",
+        "tagline": "SGI сделает всю работу за вас",
         "freeGames": "Автополучение бесплатных игр",
         "sellDupes": "Выставление дубликатов из инвентаря",
         "craftAll": "Создать все значки сразу",
