@@ -3,7 +3,7 @@
 //! `libs/SteamUtility/Daemon/DaemonHost.cs`).
 
 pub mod commands;
-mod ipc;
+pub(crate) mod ipc;
 mod manager;
 pub mod ownership_settings;
 mod playing;

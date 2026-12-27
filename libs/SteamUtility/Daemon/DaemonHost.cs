@@ -33,6 +33,7 @@ namespace SteamUtility.Daemon
         private OwnershipManager _ownershipManager = null!;
         private FreeLicenseManager _freeLicenseManager = null!;
         private AchievementProgressManager _achievementProgressManager = null!;
+        private SteamMessageBridge _messageBridge = null!;
 
         // `appIds` is everything the host asked to idle; `familyLockedAppIds` the subset Steam
         // Families is holding back because someone else in the family is playing it (see
@@ -62,6 +63,8 @@ namespace SteamUtility.Daemon
             _ownershipManager = new OwnershipManager();
             _freeLicenseManager = new FreeLicenseManager();
             _achievementProgressManager = new AchievementProgressManager();
+            _messageBridge = new SteamMessageBridge(_bot);
+            _bot.Client.AddHandler(_messageBridge);
 
             _bot.LogOnStatusChanged += result =>
             {
@@ -364,6 +367,58 @@ namespace SteamUtility.Daemon
                         break;
                     }
 
+                    // The four commands below give the host all of Steam rather than one feature of
+                    // it - see SteamMessageBridge.
+                    case "steam_send":
+                    {
+                        var reply = await _messageBridge.SendAsync(
+                            request.MsgType ?? 0,
+                            request.IsProto ?? true,
+                            DecodePayload(request.PayloadB64),
+                            request.AwaitReply ?? true,
+                            request.TimeoutMs
+                        );
+                        IpcServer.SendResponse(request.Id, true, reply);
+                        break;
+                    }
+
+                    case "steam_call":
+                    {
+                        var reply = await _messageBridge.CallServiceAsync(
+                            request.Method ?? "",
+                            DecodePayload(request.PayloadB64),
+                            request.AwaitReply ?? true,
+                            request.TimeoutMs,
+                            request.AllowSteamGuard ?? false
+                        );
+                        IpcServer.SendResponse(request.Id, true, reply);
+                        break;
+                    }
+
+                    case "steam_gc_send":
+                    {
+                        var reply = await _messageBridge.SendGcAsync(
+                            request.AppId ?? 0,
+                            request.MsgType ?? 0,
+                            request.IsProto ?? true,
+                            DecodePayload(request.PayloadB64),
+                            request.AwaitReply ?? true,
+                            request.TimeoutMs
+                        );
+                        IpcServer.SendResponse(request.Id, true, reply);
+                        break;
+                    }
+
+                    case "steam_subscribe":
+                        _messageBridge.Subscribe(
+                            request.AllMessages ?? false,
+                            request.MsgTypes ?? new List<uint>(),
+                            request.Methods ?? new List<string>(),
+                            request.AppIds ?? new List<uint>()
+                        );
+                        IpcServer.SendResponse(request.Id, true);
+                        break;
+
                     default:
                         IpcServer.SendResponse(
                             request.Id,
@@ -377,6 +432,18 @@ namespace SteamUtility.Daemon
             {
                 var (code, _) = ExceptionMapper.Map(ex, "Daemon");
                 IpcServer.SendResponse(request.Id, false, error: code);
+            }
+        }
+
+        private static byte[] DecodePayload(string? payloadB64)
+        {
+            try
+            {
+                return Convert.FromBase64String(payloadB64 ?? "");
+            }
+            catch (FormatException)
+            {
+                throw new InvalidPayloadException();
             }
         }
 

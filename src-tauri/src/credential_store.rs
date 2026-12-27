@@ -126,6 +126,30 @@ pub fn delete_steam_community_cookies(steam_id: &str) -> AppResult<()> {
     .map_err(|e| store_error("delete_steam_community_cookies", e))
 }
 
+/// Secrets plugins ask to have kept, apart from every credential of the app's own. `key` already
+/// includes the plugin and account it belongs to - see `plugins::api`.
+const PLUGIN_SERVICE_NAME: &str = "com.zevnda.steam-game-idler.plugins";
+
+pub fn save_plugin_secret(key: &str, value: &str) -> AppResult<()> {
+    with_entry(PLUGIN_SERVICE_NAME, key, |entry| entry.set_password(value))
+        .map_err(|e| store_error("save_plugin_secret", e))
+}
+
+pub fn load_plugin_secret(key: &str) -> AppResult<Option<String>> {
+    with_entry(PLUGIN_SERVICE_NAME, key, |entry| {
+        missing_as_none(entry.get_password())
+    })
+    .map_err(|e| store_error("load_plugin_secret", e))
+}
+
+pub fn delete_plugin_secret(key: &str) -> AppResult<()> {
+    with_entry(PLUGIN_SERVICE_NAME, key, |entry| {
+        missing_as_none(entry.delete_credential())
+    })
+    .map(|_| ())
+    .map_err(|e| store_error("delete_plugin_secret", e))
+}
+
 /// Namespaces the user-supplied Steam Web API key override - unrelated to the two credential
 /// kinds above, but stored the same OS-keyring way rather than in `settings.json`. The key is a
 /// bearer credential for the account's own Steam Web API rate limit (same reasoning as the

@@ -1,0 +1,59 @@
+---
+title: Community Link Filter
+description: "Steam's list of blocked links."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Community Link Filter
+
+Steam's list of blocked links.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:CommunityLinkFilter` | 🟠 Risky | [CommunityLinkFilter](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_linkfilter.steamclient.proto) |
+
+## GetLinkFilterHashPrefixes
+
+```ts
+const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterHashPrefixes#1', {
+  hit_type: number,
+  count: number,
+  start: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  hash_prefixes: number[],
+}
+```
+
+## GetLinkFilterHashes
+
+```ts
+const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterHashes#1', {
+  hit_type: number,
+  count: number,
+  start: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  hashes: string[], // base64
+}
+```
+
+## GetLinkFilterListVersion
+
+```ts
+const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterListVersion#1', {
+  hit_type: number,
+})
+
+// reply.message
+{
+  version: string,
+  count: string, // 64-bit number, as text
+}
+```

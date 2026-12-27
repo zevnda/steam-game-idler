@@ -15,6 +15,7 @@
     "pub:docs": "pnpm --filter steam-game-idler-docs pub",
     "build": "next build",
     "build:docs": "pnpm --filter steam-game-idler-docs build",
+    "docs:plugins": "node docs/scripts/plugin-reference.mjs",
     "build:all": "pnpm build && pnpm build:docs",
     "build:libs": "node scripts/build-libs.mjs",
     "start": "next start",

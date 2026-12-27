@@ -1,0 +1,262 @@
+---
+title: Friend Messages
+description: "Chat messages between friends."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Friend Messages
+
+Chat messages between friends.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:FriendMessages` | 🟠 Risky | [FriendMessages](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_friendmessages.steamclient.proto) |
+
+```js
+await sgi.steam.call('FriendMessages.SendMessage#1', {
+  steamid: '76561197960287930',
+  message: 'Hello!',
+  chat_entry_type: 1,
+})
+```
+
+## AckMessage
+
+Marks a chat as read.
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('FriendMessages.AckMessage#1', {
+  steamid_partner: string, // 64-bit number, as text
+  timestamp: number,
+}, { awaitReply: false })
+```
+
+## GetActiveMessageSessions
+
+Which chats have messages, and how many are unread.
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.GetActiveMessageSessions#1', {
+  lastmessage_since: number,
+  only_sessions_with_messages: boolean,
+})
+
+// reply.message
+{
+  message_sessions: [{
+    accountid_friend: number,
+    last_message: number,
+    last_view: number,
+    unread_message_count: number,
+    notices: number[],
+  }],
+  timestamp: number,
+}
+```
+
+## GetRecentMessages
+
+The latest messages with one friend.
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.GetRecentMessages#1', {
+  steamid1: string, // 64-bit number, as text
+  steamid2: string, // 64-bit number, as text
+  count: number,
+  most_recent_conversation: boolean,
+  rtime32_start_time: number,
+  bbcode_format: boolean,
+  start_ordinal: number,
+  time_last: number,
+  ordinal_last: number,
+})
+
+// reply.message
+{
+  messages: [{
+    accountid: number,
+    timestamp: number,
+    message: string,
+    ordinal: number,
+    reactions: [{
+      reaction_type: number,
+      reaction: string,
+      reactors: number[],
+    }],
+  }],
+  more_available: boolean,
+}
+```
+
+## SendMessage
+
+Sends a message to a friend. `chat_entry_type` 1 is text, and 2 shows "is typing".
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.SendMessage#1', {
+  steamid: string, // 64-bit number, as text
+  chat_entry_type: number,
+  message: string,
+  contains_bbcode: boolean,
+  echo_to_sender: boolean,
+  low_priority: boolean,
+  client_message_id: string,
+})
+
+// reply.message
+{
+  modified_message: string,
+  server_timestamp: number,
+  ordinal: number,
+  message_without_bb_code: string,
+}
+```
+
+## UpdateMessageReaction
+
+Adds or removes a reaction.
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.UpdateMessageReaction#1', {
+  steamid: string, // 64-bit number, as text
+  server_timestamp: number,
+  ordinal: number,
+  reaction_type: number,
+  reaction: string,
+  is_add: boolean,
+})
+
+// reply.message
+{
+  reactors: number[],
+}
+```
+
+## DismissSessionNotice
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('FriendMessages.DismissSessionNotice#1', {
+  steamid_friend: string, // 64-bit number, as text
+  notice_type: number,
+}, { awaitReply: false })
+```
+
+## IsInFriendsUIBeta
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.IsInFriendsUIBeta#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  online_in_friendsui: boolean,
+  has_used_friendsui: boolean,
+}
+```
+
+## ReportMessage
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.ReportMessage#1', {
+  steamid_from: string, // 64-bit number, as text
+  steamid_to: string, // 64-bit number, as text
+  timestamp: number,
+  ordinal: number,
+  report_reason: number,
+  report_text: string,
+  language: string,
+})
+
+// reply.message
+{}
+```
+
+## ResolveReport
+
+```ts
+const reply = await sgi.steam.call('FriendMessages.ResolveReport#1', {
+  steamid_from: string, // 64-bit number, as text
+  steamid_to: string, // 64-bit number, as text
+  subject_group_id: string, // 64-bit number, as text
+  subject_id: string, // 64-bit number, as text
+  resolution: number,
+  reason: number,
+  skip_lock: boolean,
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['FriendMessagesClient.IncomingMessage#1'] })
+```
+
+### IncomingMessage
+
+A friend sent a message, or the user sent one from somewhere else.
+
+```ts
+// 'FriendMessagesClient.IncomingMessage#1'
+{
+  steamid_friend: string, // 64-bit number, as text
+  chat_entry_type: number,
+  from_limited_account: boolean,
+  message: string,
+  rtime32_server_timestamp: number,
+  ordinal: number,
+  local_echo: boolean,
+  message_no_bbcode: string,
+  low_priority: boolean,
+}
+```
+
+### MessageReaction
+
+Someone reacted to a message.
+
+```ts
+// 'FriendMessagesClient.MessageReaction#1'
+{
+  steamid_friend: string, // 64-bit number, as text
+  server_timestamp: number,
+  ordinal: number,
+  reactor: string, // 64-bit number, as text
+  reaction_type: number,
+  reaction: string,
+  is_add: boolean,
+}
+```
+
+### NotifyAckMessageEcho
+
+The user read a chat somewhere else.
+
+```ts
+// 'FriendMessagesClient.NotifyAckMessageEcho#1'
+{
+  steamid_partner: string, // 64-bit number, as text
+  timestamp: number,
+}
+```
+
+### SessionNotice
+
+```ts
+// 'FriendMessagesClient.SessionNotice#1'
+{
+  steamid_friend: string, // 64-bit number, as text
+  notice_type: number,
+  active: boolean,
+}
+```

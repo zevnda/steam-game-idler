@@ -1,0 +1,208 @@
+---
+title: Account Hardware
+description: "Controllers and Steam Deck parts registered to the account."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Account Hardware
+
+Controllers and Steam Deck parts registered to the account.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:AccountHardware` | 🟠 Risky | [AccountHardware](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_accounthardware.steamclient.proto) |
+
+## CompleteSteamControllerRegistration
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.CompleteSteamControllerRegistration#1', {
+  serial_number: string,
+  controller_code: string,
+})
+
+// reply.message
+{}
+```
+
+## DeRegisterSteamController
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.DeRegisterSteamController#1', {
+  serial_number: string,
+  controller_code: string,
+  accountid: number,
+})
+
+// reply.message
+{}
+```
+
+## GetControllerPersonalizationFile
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.GetControllerPersonalizationFile#1', {
+  serial_number: string,
+  accountid: number,
+})
+
+// reply.message
+{
+  publishedfileid: string, // 64-bit number, as text
+}
+```
+
+## GetDesiredControllerConfigForApp
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.GetDesiredControllerConfigForApp#1', {
+  serial_number: string,
+  controller_code: string,
+  accountid: number,
+  appidorname: string,
+  controller_type: number,
+  only_for_this_serial: boolean,
+})
+
+// reply.message
+{
+  configurations: [{
+    appidorname: string,
+    publishedfileid: string, // 64-bit number, as text
+    templatename: string,
+    serial_number: string,
+    autosave: boolean,
+  }],
+}
+```
+
+## GetSteamDeckComponents
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.GetSteamDeckComponents#1', {
+  serial_number: string,
+  controller_code: string,
+})
+
+// reply.message
+{
+  json_components: string,
+}
+```
+
+## QueryAccountsRegisteredToController
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.QueryAccountsRegisteredToController#1', {
+  serial_number: string,
+  controller_code: string,
+})
+
+// reply.message
+{
+  accounts: [{
+    accountid: number,
+    registration_complete: boolean,
+  }],
+}
+```
+
+## RegisterSteamController
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.RegisterSteamController#1', {
+  serial_number: string,
+  controller_code: string,
+})
+
+// reply.message
+{}
+```
+
+## RegisterValveIndexComponent
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.RegisterValveIndexComponent#1', {
+  serial_number: string,
+  manufacturer_serial_number: string,
+  component_code: string,
+  component_type: number,
+  estimated_time_registered: number,
+})
+
+// reply.message
+{}
+```
+
+## SetControllerPersonalizationFile
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.SetControllerPersonalizationFile#1', {
+  serial_number: string,
+  publishedfileid: string, // 64-bit number, as text
+  accountid: number,
+})
+
+// reply.message
+{}
+```
+
+## SetDesiredControllerConfigForApp
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.SetDesiredControllerConfigForApp#1', {
+  serial_number: string,
+  controller_code: string,
+  accountid: number,
+  configurations: [{
+    appidorname: string,
+    publishedfileid: string, // 64-bit number, as text
+    templatename: string,
+  }],
+  controller_type: number,
+  only_for_this_serial: boolean,
+})
+
+// reply.message
+{}
+```
+
+## UpdateControllerUsageReport
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.UpdateControllerUsageReport#1', {
+  controllers: [{
+    serial_number: string,
+    controller_code: string,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## VRCompatibilityCheck
+
+```ts
+const reply = await sgi.steam.call('AccountHardware.VRCompatibilityCheck#1', {
+  product_name: string,
+  values: [{
+    key: string,
+    value: string,
+  }],
+})
+
+// reply.message
+{
+  values: [{
+    key: string,
+    value: string,
+  }],
+  components: [{
+    name: string,
+    image: string,
+    value: string,
+  }],
+}
+```

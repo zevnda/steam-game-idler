@@ -1,0 +1,31 @@
+{
+  "title": "Build Plugins",
+  "description": "Make your own features",
+  "icon": "TbPuzzle",
+  "root": true,
+  "pages": [
+    "---Get Started---",
+    "index",
+    "quick-start",
+    "examples",
+    "ai-agents",
+    "---Building---",
+    "manifest",
+    "permissions",
+    "background-scripts",
+    "pages",
+    "ui",
+    "frameworks",
+    "settings-and-storage",
+    "translations",
+    "---What Plugins Can Do---",
+    "steam",
+    "steam-api",
+    "idling",
+    "sgi-features",
+    "web-requests",
+    "files-and-notifications",
+    "---Publishing---",
+    "submitting"
+  ]
+}

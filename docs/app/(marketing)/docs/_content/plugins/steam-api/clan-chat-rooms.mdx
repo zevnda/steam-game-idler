@@ -1,0 +1,93 @@
+---
+title: Clan Chat Rooms
+description: "Steam groups' chat rooms."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Clan Chat Rooms
+
+Steam groups' chat rooms.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:ClanChatRooms` | 🟠 Risky | [ClanChatRooms](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_chat.steamclient.proto) |
+
+## GetClanChatRoomInfo
+
+```ts
+const reply = await sgi.steam.call('ClanChatRooms.GetClanChatRoomInfo#1', {
+  steamid: string, // 64-bit number, as text
+  autocreate: boolean,
+})
+
+// reply.message
+{
+  chat_group_summary: {
+    chat_group_id: string, // 64-bit number, as text
+    chat_group_name: string,
+    active_member_count: number,
+    active_voice_member_count: number,
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    clanid: number,
+    chat_group_tagline: string,
+    accountid_owner: number,
+    top_members: number[],
+    chat_group_avatar_sha: string, // base64
+    rank: number,
+    default_role_id: string, // 64-bit number, as text
+    role_ids: string[], // 64-bit number, as text
+    role_actions: [{
+      role_id: string, // 64-bit number, as text
+      can_create_rename_delete_channel: boolean,
+      can_kick: boolean,
+      can_ban: boolean,
+      can_invite: boolean,
+      can_change_tagline_avatar_name: boolean,
+      can_chat: boolean,
+      can_view_history: boolean,
+      can_change_group_roles: boolean,
+      can_change_user_roles: boolean,
+      can_mention_all: boolean,
+      can_set_watching_broadcast: boolean,
+    }],
+    watching_broadcast_accountid: number,
+    appid: number,
+    party_beacons: [{
+      app_id: number,
+      steamid_owner: string, // 64-bit number, as text
+      beacon_id: string, // 64-bit number, as text
+      game_metadata: string,
+    }],
+    watching_broadcast_channel_id: string, // 64-bit number, as text
+    active_minigame_id: string, // 64-bit number, as text
+    avatar_ugc_url: string,
+    disabled: boolean,
+  },
+}
+```
+
+## SetClanChatRoomPrivate
+
+```ts
+const reply = await sgi.steam.call('ClanChatRooms.SetClanChatRoomPrivate#1', {
+  steamid: string, // 64-bit number, as text
+  chat_room_private: boolean,
+})
+
+// reply.message
+{
+  chat_room_private: boolean,
+}
+```

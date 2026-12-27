@@ -17,6 +17,7 @@ export const AchievementUnlockerBrowseGrid = ({
 }: AchievementUnlockerBrowseGridProps) => {
   return (
     <VirtualizedGameGrid
+      hasAd
       games={games}
       renderCard={game => (
         <AchievementUnlockerGameCard

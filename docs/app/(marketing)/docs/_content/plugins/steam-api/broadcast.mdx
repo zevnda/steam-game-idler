@@ -1,0 +1,763 @@
+---
+title: Broadcast
+description: "Watching and managing Steam broadcasts."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Broadcast
+
+Watching and managing Steam broadcasts.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Broadcast` | 🟠 Risky | [Broadcast](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_broadcast.steamclient.proto) |
+
+## BeginBroadcastSession
+
+```ts
+const reply = await sgi.steam.call('Broadcast.BeginBroadcastSession#1', {
+  permission: number,
+  gameid: string, // 64-bit number, as text
+  client_instance_id: string, // 64-bit number, as text
+  title: string,
+  cellid: number,
+  rtmp_token: string, // 64-bit number, as text
+  thumbnail_upload: boolean,
+  sysid: number,
+  allow_webrtc: boolean,
+})
+
+// reply.message
+{
+  broadcast_id: string, // 64-bit number, as text
+  thumbnail_upload_address: string,
+  thumbnail_upload_token: string,
+  thumbnail_interval_seconds: number,
+  heartbeat_interval_seconds: number,
+}
+```
+
+## EndBroadcastSession
+
+```ts
+const reply = await sgi.steam.call('Broadcast.EndBroadcastSession#1', {
+  broadcast_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## GetBroadcastChatInfo
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBroadcastChatInfo#1', {
+  steamid: string, // 64-bit number, as text
+  broadcast_id: string, // 64-bit number, as text
+  client_ip: number,
+  client_cell: number,
+})
+
+// reply.message
+{
+  chat_id: string, // 64-bit number, as text
+  view_url_template: string,
+  flair_group_ids: number[],
+}
+```
+
+## GetBroadcastChatUserNames
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBroadcastChatUserNames#1', {
+  chat_id: string, // 64-bit number, as text
+  user_steamid: string[], // 64-bit number, as text
+})
+
+// reply.message
+{
+  persona_names: [{
+    steam_id: string, // 64-bit number, as text
+    persona: string,
+  }],
+}
+```
+
+## GetBroadcastStatus
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBroadcastStatus#1', {
+  steamid: string, // 64-bit number, as text
+  broadcast_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  gameid: string, // 64-bit number, as text
+  title: string,
+  num_viewers: number,
+  permission: number,
+  is_rtmp: boolean,
+  seconds_delay: number,
+  is_publisher: boolean,
+  thumbnail_url: string,
+  update_interval: number,
+  is_uploading: boolean,
+  duration: number,
+  is_replay: boolean,
+  is_capturing_vod: boolean,
+  is_store_whitelisted: boolean,
+}
+```
+
+## GetBroadcastThumbnail
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBroadcastThumbnail#1', {
+  steamid: string, // 64-bit number, as text
+  broadcast_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  thumbnail_url: string,
+  update_interval: number,
+  num_viewers: number,
+  duration: number,
+}
+```
+
+## GetBroadcastUploadStats
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBroadcastUploadStats#1', {
+  row_limit: number,
+  start_time: number,
+  upload_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  session_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  upload_stats: [{
+    upload_result: number,
+    time_stopped: number,
+    seconds_uploaded: number,
+    max_viewers: number,
+    resolution_x: number,
+    resolution_y: number,
+    avg_bandwidth: number,
+    total_bytes: string, // 64-bit number, as text
+    app_id: number,
+    total_unique_viewers: number,
+    total_seconds_watched: string, // 64-bit number, as text
+    time_started: number,
+    upload_id: string, // 64-bit number, as text
+    local_address: string,
+    remote_address: string,
+    frames_per_second: number,
+    num_representations: number,
+    app_name: string,
+    is_replay: boolean,
+    session_id: string, // 64-bit number, as text
+  }],
+}
+```
+
+## GetBroadcastViewerStats
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBroadcastViewerStats#1', {
+  upload_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  viewer_stats: [{
+    time: number,
+    num_viewers: number,
+  }],
+  country_stats: [{
+    country_code: string,
+    num_viewers: number,
+  }],
+}
+```
+
+## GetBuildClipStatus
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetBuildClipStatus#1', {
+  broadcast_clip_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## GetClipDetails
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetClipDetails#1', {
+  broadcast_clip_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  broadcast_clip_id: string, // 64-bit number, as text
+  video_id: string, // 64-bit number, as text
+  channel_id: string, // 64-bit number, as text
+  app_id: number,
+  accountid_broadcaster: number,
+  accountid_clipmaker: number,
+  video_description: string,
+  start_time: number,
+  length_milliseconds: number,
+  thumbnail_path: string,
+}
+```
+
+## GetRTMPInfo
+
+```ts
+const reply = await sgi.steam.call('Broadcast.GetRTMPInfo#1', {
+  ip: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  broadcast_permission: number,
+  rtmp_host: string,
+  rtmp_token: string,
+  broadcast_delay: number,
+  app_id: number,
+  required_app_id: number,
+  broadcast_chat_permission: number,
+  broadcast_buffer: number,
+  steamid: string, // 64-bit number, as text
+  chat_rate_limit: number,
+  enable_replay: boolean,
+  is_partner_chat_only: boolean,
+  wordban_list: string,
+}
+```
+
+## HeartbeatBroadcast
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Broadcast.HeartbeatBroadcast#1', {
+  steamid: string, // 64-bit number, as text
+  broadcast_id: string, // 64-bit number, as text
+  viewer_token: string, // 64-bit number, as text
+  representation: number,
+}, { awaitReply: false })
+```
+
+## InviteToBroadcast
+
+```ts
+const reply = await sgi.steam.call('Broadcast.InviteToBroadcast#1', {
+  steamid: string, // 64-bit number, as text
+  approval_response: boolean,
+})
+
+// reply.message
+{
+  success: boolean,
+}
+```
+
+## MuteBroadcastChatUser
+
+```ts
+const reply = await sgi.steam.call('Broadcast.MuteBroadcastChatUser#1', {
+  chat_id: string, // 64-bit number, as text
+  user_steamid: string, // 64-bit number, as text
+  muted: boolean,
+})
+
+// reply.message
+{}
+```
+
+## NotifyBroadcastSessionHeartbeat
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Broadcast.NotifyBroadcastSessionHeartbeat#1', {
+  broadcast_id: string, // 64-bit number, as text
+}, { awaitReply: false })
+```
+
+## NotifyBroadcastUploadStop
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Broadcast.NotifyBroadcastUploadStop#1', {
+  broadcast_upload_id: string, // 64-bit number, as text
+  upload_result: number,
+}, { awaitReply: false })
+```
+
+## NotifyWebRTCHaveTURNServer
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Broadcast.NotifyWebRTCHaveTURNServer#1', {
+  broadcast_session_id: string, // 64-bit number, as text
+  turn_server: string,
+}, { awaitReply: false })
+```
+
+## PostChatMessage
+
+```ts
+const reply = await sgi.steam.call('Broadcast.PostChatMessage#1', {
+  chat_id: string, // 64-bit number, as text
+  message: string,
+  instance_id: number,
+  language: number,
+  country_code: string,
+})
+
+// reply.message
+{
+  persona_name: string,
+  in_game: boolean,
+  result: number,
+  cooldown_time_seconds: number,
+}
+```
+
+## RemoveUserChatText
+
+```ts
+const reply = await sgi.steam.call('Broadcast.RemoveUserChatText#1', {
+  chat_id: string, // 64-bit number, as text
+  user_steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SendBroadcastStateToServer
+
+```ts
+const reply = await sgi.steam.call('Broadcast.SendBroadcastStateToServer#1', {
+  permission: number,
+  gameid: string, // 64-bit number, as text
+  title: string,
+  game_data_config: string,
+})
+
+// reply.message
+{}
+```
+
+## SetClipDetails
+
+```ts
+const reply = await sgi.steam.call('Broadcast.SetClipDetails#1', {
+  broadcast_clip_id: string, // 64-bit number, as text
+  start_time: number,
+  end_time: number,
+  video_description: string,
+})
+
+// reply.message
+{}
+```
+
+## SetRTMPInfo
+
+```ts
+const reply = await sgi.steam.call('Broadcast.SetRTMPInfo#1', {
+  broadcast_permission: number,
+  update_token: boolean,
+  broadcast_delay: number,
+  app_id: number,
+  required_app_id: number,
+  broadcast_chat_permission: number,
+  broadcast_buffer: number,
+  steamid: string, // 64-bit number, as text
+  chat_rate_limit: number,
+  enable_replay: boolean,
+  is_partner_chat_only: boolean,
+  wordban_list: string,
+})
+
+// reply.message
+{}
+```
+
+## StartBroadcastUpload
+
+```ts
+const reply = await sgi.steam.call('Broadcast.StartBroadcastUpload#1', {
+  broadcast_id: string, // 64-bit number, as text
+  cellid: number,
+  as_rtmp: boolean,
+  delay_seconds: number,
+  rtmp_token: string, // 64-bit number, as text
+  upload_ip_address: number,
+  is_replay: boolean,
+  sysid: number,
+})
+
+// reply.message
+{
+  upload_token: string,
+  upload_address: string,
+  broadcast_upload_id: string, // 64-bit number, as text
+  enable_replay: boolean,
+  http_address: string,
+}
+```
+
+## StartBuildClip
+
+```ts
+const reply = await sgi.steam.call('Broadcast.StartBuildClip#1', {
+  steamid: string, // 64-bit number, as text
+  broadcast_session_id: string, // 64-bit number, as text
+  first_segment: number,
+  num_segments: number,
+  clip_description: string,
+})
+
+// reply.message
+{
+  broadcast_clip_id: string, // 64-bit number, as text
+}
+```
+
+## StopWatchingBroadcast
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Broadcast.StopWatchingBroadcast#1', {
+  steamid: string, // 64-bit number, as text
+  broadcast_id: string, // 64-bit number, as text
+  viewer_token: string, // 64-bit number, as text
+}, { awaitReply: false })
+```
+
+## UpdateChatMessageFlair
+
+```ts
+const reply = await sgi.steam.call('Broadcast.UpdateChatMessageFlair#1', {
+  chat_id: string, // 64-bit number, as text
+  flair: string,
+})
+
+// reply.message
+{
+  result: number,
+  chat_id: string, // 64-bit number, as text
+  flair: string,
+}
+```
+
+## WatchBroadcast
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WatchBroadcast#1', {
+  steamid: string, // 64-bit number, as text
+  existing_broadcast_id: string, // 64-bit number, as text
+  viewer_token: string, // 64-bit number, as text
+  client_cell: number,
+  watch_location: number,
+  is_webrtc: boolean,
+})
+
+// reply.message
+{
+  response: number,
+  mpd_url: string,
+  broadcast_id: string, // 64-bit number, as text
+  gameid: string, // 64-bit number, as text
+  title: string,
+  num_viewers: number,
+  permission: number,
+  is_rtmp: boolean,
+  seconds_delay: number,
+  viewer_token: string, // 64-bit number, as text
+  hls_m3u8_master_url: string,
+  heartbeat_interval: number,
+  thumbnail_url: string,
+  is_webrtc: boolean,
+  webrtc_session_id: string, // 64-bit number, as text
+  webrtc_offer_sdp: string,
+  webrtc_turn_server: string,
+  is_replay: boolean,
+  duration: number,
+  cdn_auth_url_parameters: string,
+}
+```
+
+## WebRTCAddHostCandidate
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCAddHostCandidate#1', {
+  webrtc_session_id: string, // 64-bit number, as text
+  candidate: {
+    sdp_mid: string,
+    sdp_mline_index: number,
+    candidate: string,
+  },
+})
+
+// reply.message
+{}
+```
+
+## WebRTCAddViewerCandidate
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCAddViewerCandidate#1', {
+  broadcaster_steamid: string, // 64-bit number, as text
+  webrtc_session_id: string, // 64-bit number, as text
+  candidate: {
+    sdp_mid: string,
+    sdp_mline_index: number,
+    candidate: string,
+  },
+})
+
+// reply.message
+{}
+```
+
+## WebRTCGetHostCandidates
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCGetHostCandidates#1', {
+  broadcaster_steamid: string, // 64-bit number, as text
+  webrtc_session_id: string, // 64-bit number, as text
+  candidate_generation: number,
+})
+
+// reply.message
+{
+  candidate_generation: number,
+  candidates: [{
+    sdp_mid: string,
+    sdp_mline_index: number,
+    candidate: string,
+  }],
+}
+```
+
+## WebRTCLookupTURNServer
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCLookupTURNServer#1', {
+  cellid: number,
+})
+
+// reply.message
+{
+  turn_server: string,
+}
+```
+
+## WebRTCSetAnswer
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCSetAnswer#1', {
+  broadcaster_steamid: string, // 64-bit number, as text
+  webrtc_session_id: string, // 64-bit number, as text
+  answer: string,
+})
+
+// reply.message
+{}
+```
+
+## WebRTCStartResult
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCStartResult#1', {
+  webrtc_session_id: string, // 64-bit number, as text
+  started: boolean,
+  offer: string,
+  resolution_x: number,
+  resolution_y: number,
+  fps: number,
+})
+
+// reply.message
+{}
+```
+
+## WebRTCStopped
+
+```ts
+const reply = await sgi.steam.call('Broadcast.WebRTCStopped#1', {
+  webrtc_session_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannelLive#1'] })
+```
+
+### NotifyBroadcastChannelLive
+
+```ts
+// 'BroadcastClient.NotifyBroadcastChannelLive#1'
+{
+  broadcast_channel_id: string, // 64-bit number, as text
+  broadcast_channel_name: string,
+  broadcast_channel_avatar: string,
+}
+```
+
+### NotifyBroadcastStatus
+
+```ts
+// 'BroadcastClient.NotifyBroadcastStatus#1'
+{
+  broadcast_id: string, // 64-bit number, as text
+  num_viewers: number,
+}
+```
+
+### NotifyBroadcastUploadStarted
+
+```ts
+// 'BroadcastClient.NotifyBroadcastUploadStarted#1'
+{
+  broadcast_id: string, // 64-bit number, as text
+  upload_token: string,
+  upload_address: string,
+  http_address: string,
+  broadcast_upload_id: string, // 64-bit number, as text
+  heartbeat_interval_seconds: number,
+  is_rtmp: boolean,
+}
+```
+
+### NotifyBroadcastViewerState
+
+```ts
+// 'BroadcastClient.NotifyBroadcastViewerState#1'
+{
+  steamid: string, // 64-bit number, as text
+  state: number,
+}
+```
+
+### NotifySessionClosed
+
+```ts
+// 'BroadcastClient.NotifySessionClosed#1'
+{
+  broadcast_id: string, // 64-bit number, as text
+}
+```
+
+### NotifyStopBroadcastUpload
+
+```ts
+// 'BroadcastClient.NotifyStopBroadcastUpload#1'
+{
+  broadcast_id: string, // 64-bit number, as text
+  broadcast_relay_id: string, // 64-bit number, as text
+  upload_result: number,
+  too_many_poor_uploads: boolean,
+}
+```
+
+### NotifyViewerBroadcastInvite
+
+```ts
+// 'BroadcastClient.NotifyViewerBroadcastInvite#1'
+{
+  broadcaster_steamid: string, // 64-bit number, as text
+}
+```
+
+### NotifyWaitingBroadcastViewer
+
+```ts
+// 'BroadcastClient.NotifyWaitingBroadcastViewer#1'
+{
+  broadcast_id: string, // 64-bit number, as text
+}
+```
+
+### NotifyWebRTCAddViewerCandidate
+
+```ts
+// 'BroadcastClient.NotifyWebRTCAddViewerCandidate#1'
+{
+  broadcast_session_id: string, // 64-bit number, as text
+  webrtc_session_id: string, // 64-bit number, as text
+  candidate: {
+    sdp_mid: string,
+    sdp_mline_index: number,
+    candidate: string,
+  },
+}
+```
+
+### NotifyWebRTCNeedTURNServer
+
+```ts
+// 'BroadcastClient.NotifyWebRTCNeedTURNServer#1'
+{
+  broadcast_session_id: string, // 64-bit number, as text
+}
+```
+
+### NotifyWebRTCSetAnswer
+
+```ts
+// 'BroadcastClient.NotifyWebRTCSetAnswer#1'
+{
+  broadcast_session_id: string, // 64-bit number, as text
+  webrtc_session_id: string, // 64-bit number, as text
+  answer: string,
+}
+```
+
+### NotifyWebRTCStart
+
+```ts
+// 'BroadcastClient.NotifyWebRTCStart#1'
+{
+  broadcast_session_id: string, // 64-bit number, as text
+  webrtc_session_id: string, // 64-bit number, as text
+  viewer_steamid: string, // 64-bit number, as text
+  viewer_token: string, // 64-bit number, as text
+}
+```
+
+### SendThumbnailToRelay
+
+```ts
+// 'BroadcastClient.SendThumbnailToRelay#1'
+{
+  thumbnail_upload_token: string,
+  thumbnail_broadcast_session_id: string, // 64-bit number, as text
+  thumbnail_data: string, // base64
+  thumbnail_width: number,
+  thumbnail_height: number,
+}
+```

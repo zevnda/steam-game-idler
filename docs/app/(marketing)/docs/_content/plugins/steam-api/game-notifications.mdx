@@ -1,0 +1,236 @@
+---
+title: Game Notifications
+description: "Turn notifications from games that take turns, like chess."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Game Notifications
+
+Turn notifications from games that take turns, like chess.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:GameNotifications` | ⚪ Normal | [GameNotifications](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_gamenotifications.steamclient.proto) |
+| `steam:GameNotifications:write`, to change things | 🟠 Risky | |
+
+## EnumerateSessions
+
+```ts
+const reply = await sgi.steam.call('GameNotifications.EnumerateSessions#1', {
+  appid: number,
+  include_all_user_messages: boolean,
+  include_auth_user_message: boolean,
+  language: string,
+})
+
+// reply.message
+{
+  sessions: [{
+    sessionid: string, // 64-bit number, as text
+    appid: string, // 64-bit number, as text
+    context: string, // 64-bit number, as text
+    title: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+    time_created: number,
+    time_updated: number,
+    user_status: [{
+      steamid: string, // 64-bit number, as text
+      state: string,
+      title: { /* ... */ },
+      message: { /* ... */ },
+    }],
+  }],
+}
+```
+
+## GetSessionDetails
+
+```ts
+const reply = await sgi.steam.call('GameNotifications.GetSessionDetails#1', {
+  sessions: [{
+    sessionid: string, // 64-bit number, as text
+    include_auth_user_message: boolean,
+  }],
+  appid: number,
+  language: string,
+})
+
+// reply.message
+{
+  sessions: [{
+    sessionid: string, // 64-bit number, as text
+    appid: string, // 64-bit number, as text
+    context: string, // 64-bit number, as text
+    title: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+    time_created: number,
+    time_updated: number,
+    user_status: [{
+      steamid: string, // 64-bit number, as text
+      state: string,
+      title: { /* ... */ },
+      message: { /* ... */ },
+    }],
+  }],
+}
+```
+
+## UpdateNotificationSettings
+
+Needs `steam:GameNotifications:write`.
+
+```ts
+const reply = await sgi.steam.call('GameNotifications.UpdateNotificationSettings#1', {
+  game_notification_settings: [{
+    appid: number,
+    allow_notifications: boolean,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## UserCreateSession
+
+Needs `steam:GameNotifications:write`.
+
+```ts
+const reply = await sgi.steam.call('GameNotifications.UserCreateSession#1', {
+  appid: number,
+  context: string, // 64-bit number, as text
+  title: {
+    token: string,
+    variables: [{
+      key: string,
+      value: string,
+    }],
+    rendered_text: string,
+  },
+  users: [{
+    steamid: string, // 64-bit number, as text
+    state: string,
+    title: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+    message: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+  }],
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  sessionid: string, // 64-bit number, as text
+}
+```
+
+## UserDeleteSession
+
+Needs `steam:GameNotifications:write`.
+
+```ts
+const reply = await sgi.steam.call('GameNotifications.UserDeleteSession#1', {
+  sessionid: string, // 64-bit number, as text
+  appid: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## UserUpdateSession
+
+Needs `steam:GameNotifications:write`.
+
+```ts
+const reply = await sgi.steam.call('GameNotifications.UserUpdateSession#1', {
+  sessionid: string, // 64-bit number, as text
+  appid: number,
+  title: {
+    token: string,
+    variables: [{
+      key: string,
+      value: string,
+    }],
+    rendered_text: string,
+  },
+  users: [{
+    steamid: string, // 64-bit number, as text
+    state: string,
+    title: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+    message: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+  }],
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['GameNotificationsClient.OnNotificationsRequested#1'] })
+```
+
+### OnNotificationsRequested
+
+```ts
+// 'GameNotificationsClient.OnNotificationsRequested#1'
+{
+  steamid: string, // 64-bit number, as text
+  appid: number,
+}
+```
+
+### OnUserStatusChanged
+
+```ts
+// 'GameNotificationsClient.OnUserStatusChanged#1'
+{
+  steamid: string, // 64-bit number, as text
+  sessionid: string, // 64-bit number, as text
+  appid: number,
+  status: {
+    steamid: string, // 64-bit number, as text
+    state: string,
+    title: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+    message: {
+      token: string,
+      variables: [{ /* ... */ }],
+      rendered_text: string,
+    },
+  },
+  removed: boolean,
+}
+```

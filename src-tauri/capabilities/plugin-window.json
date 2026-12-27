@@ -1,0 +1,17 @@
+{
+  "identifier": "plugin-window-capability",
+  "description": "A plugin's own small window (src/plugins/windows.rs)",
+  "platforms": ["windows", "linux", "macOS"],
+  "windows": ["plugin-*"],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
+    "core:window:allow-set-always-on-top",
+    "clipboard-manager:allow-read-text",
+    "clipboard-manager:allow-write-text"
+  ]
+}

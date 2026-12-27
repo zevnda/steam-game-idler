@@ -36,6 +36,14 @@ export const faqData = [
       '> SGI streamlines this by integrating all of these features into a single free and comprehensive app with an easy-to-use interface.',
   },
   {
+    question: 'Are plugins safe?',
+    markdown:
+      '**Are plugins safe?**\n' +
+      "> Every version of every plugin in the Browse tab is reviewed before it's published. Plugins never see your Steam password or sign-in details, and can only do what you allowed when installing them.\n" +
+      '>\n' +
+      '> A review can still miss something, so you install them at your own risk. [Learn more about plugins](/docs/features/plugins).',
+  },
+  {
     question: 'Do I need an internet connection to use SGI?',
     markdown:
       '**Do I need an internet connection to use SGI?**\n' +

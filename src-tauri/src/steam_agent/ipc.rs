@@ -56,9 +56,60 @@ pub struct IpcRequest {
     /// `get_owned_apps` only - see `SteamUtility.Daemon.Ipc.IpcRequest.GamesOnly`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub games_only: Option<bool>,
+    /// The raw Steam commands' own fields - see [`RawSteamRequest`].
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    pub raw: Option<RawSteamRequest>,
+}
+
+/// Fields of the commands that hand plugins Steam itself rather than one feature of it: `steam_call`,
+/// `steam_send`, `steam_gc_send` and `steam_subscribe`. See `Daemon/Bot/SteamMessageBridge.cs`.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RawSteamRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub msg_type: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub method: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payload_b64: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_proto: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub await_reply: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timeout_ms: Option<u32>,
+    /// Set from the plugin's granted permissions, never from anything it sent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allow_steam_guard: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub all_messages: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub msg_types: Option<Vec<u32>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub methods: Option<Vec<String>>,
 }
 
 impl IpcRequest {
+    /// `app_id` is `steam_gc_send`'s game, `app_ids` the games `steam_subscribe` listens to.
+    pub fn raw_steam(
+        id: String,
+        cmd: &'static str,
+        app_id: Option<u32>,
+        app_ids: Option<Vec<u32>>,
+        raw: RawSteamRequest,
+    ) -> Self {
+        Self {
+            app_id,
+            app_ids,
+            raw: Some(raw),
+            ..Self::logout(id).with_cmd(cmd)
+        }
+    }
+
+    fn with_cmd(self, cmd: &'static str) -> Self {
+        Self { cmd, ..self }
+    }
+
     /// `persona_state`, when the caller already has one cached (see
     /// `AgentManager::cached_persona_state`), pre-seeds the daemon's `PresenceManager` before it
     /// ever logs on - see `Daemon/Bot/PresenceManager.cs`'s doc comment. `None` preserves the
@@ -86,6 +137,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -110,6 +162,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -139,6 +192,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -160,6 +214,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -181,6 +236,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -205,6 +261,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -230,6 +287,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: Some(language.to_string()),
             games_only: Some(games_only),
+            raw: None,
         }
     }
 
@@ -259,6 +317,7 @@ impl IpcRequest {
             game_extra_info,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -283,6 +342,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -311,6 +371,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: Some(language.to_string()),
             games_only: None,
+            raw: None,
         }
     }
 
@@ -334,6 +395,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -358,6 +420,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -383,6 +446,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -405,6 +469,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 
@@ -428,6 +493,7 @@ impl IpcRequest {
             game_extra_info: None,
             language: None,
             games_only: None,
+            raw: None,
         }
     }
 }
@@ -537,6 +603,30 @@ mod tests {
         assert_eq!(
             payload.get("result").and_then(|v| v.as_str()),
             Some("Reconnecting")
+        );
+    }
+
+    #[test]
+    fn raw_steam_fields_sit_beside_the_others() {
+        let request = IpcRequest::raw_steam(
+            "7".into(),
+            "steam_call",
+            None,
+            None,
+            RawSteamRequest {
+                method: Some("Player.GetBadges#1".into()),
+                payload_b64: Some(String::new()),
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            serde_json::to_value(request).unwrap(),
+            serde_json::json!({
+                "id": "7",
+                "cmd": "steam_call",
+                "method": "Player.GetBadges#1",
+                "payloadB64": "",
+            })
         );
     }
 

@@ -38,14 +38,14 @@ async function readDevPolicy() {
   }
 }
 
-function parseVersion(version: string) {
+export function parseVersion(version: string) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version.trim())
   return match ? match.slice(1, 4).map(Number) : null
 }
 
 // Negative when `a` is older than `b`. Plain `major.minor.patch` only - this project doesn't ship
 // pre-release versions; anything unparseable is rejected earlier by `parsePolicy`.
-function compareVersions(a: number[], b: number[]) {
+export function compareVersions(a: number[], b: number[]) {
   for (let i = 0; i < 3; i++) {
     if (a[i] !== b[i]) return a[i] - b[i]
   }

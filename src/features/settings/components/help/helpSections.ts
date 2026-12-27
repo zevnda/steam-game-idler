@@ -70,6 +70,13 @@ export const HELP_SECTIONS: HelpSection[] = [
           "With Steam Sign-in, Steam ends the app's session for that account. Everything running on it stops and the app asks you to sign in again. Restart what was running once you're back.",
       },
       {
+        id: 'plugins',
+        question: 'Are plugins safe?',
+        answer:
+          "Every version of every plugin in the Browse tab is reviewed before it's published. Plugins never see your Steam password or sign-in details, and can only do what you allowed when installing them. A review can still miss something, so you install them at your own risk.",
+        href: `${DOCS_URL}/features/plugins`,
+      },
+      {
         id: 'platforms',
         question: 'Which operating systems are supported?',
         answer:

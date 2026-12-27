@@ -91,6 +91,7 @@ namespace SteamUtility.Daemon.Bot
                         Username = pollResult.AccountName,
                         AccessToken = pollResult.RefreshToken,
                         ShouldRememberPassword = true,
+                        ChatMode = SteamUser.ChatMode.NewSteamChat,
                     }
                 );
 
@@ -169,6 +170,7 @@ namespace SteamUtility.Daemon.Bot
                         Username = approval.account_name,
                         AccessToken = approval.refresh_token,
                         ShouldRememberPassword = true,
+                        ChatMode = SteamUser.ChatMode.NewSteamChat,
                     }
                 );
 
@@ -286,6 +288,9 @@ namespace SteamUtility.Daemon.Bot
                     Username = username,
                     AccessToken = refreshToken,
                     ShouldRememberPassword = true,
+                    // Without this Steam sends chat messages in its old format only, which plugins
+                    // listening for FriendMessagesClient notifications never see.
+                    ChatMode = SteamUser.ChatMode.NewSteamChat,
                 }
             );
 

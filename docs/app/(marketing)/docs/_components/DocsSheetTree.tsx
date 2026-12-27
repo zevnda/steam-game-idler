@@ -1,8 +1,8 @@
 'use client'
 
-import type { SheetGroup } from './sheetTree'
+import type { SheetGroup, SheetSection } from './sheetTree'
 import { useState } from 'react'
-import { FiChevronRight, FiMinus, FiPlus } from 'react-icons/fi'
+import { FiCheck, FiChevronRight, FiMinus, FiPlus } from 'react-icons/fi'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -13,13 +13,41 @@ import { usePathname } from 'next/navigation'
  * `.sheet-link` rows - so it reads as more of the same menu. Folders expand in place; the one
  * holding the current page starts open. LandingNav closes the sheet on any link click inside it.
  */
-export default function DocsSheetTree({ groups }: { groups: SheetGroup[] }) {
+interface DocsSheetTreeProps {
+  groups: SheetGroup[]
+  sections: SheetSection[]
+}
+
+export default function DocsSheetTree({ groups, sections }: DocsSheetTreeProps) {
   const pathname = usePathname()
   // only folders the reader has toggled; the rest follow "open if it holds the current page"
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const current = (url?: string) => (url && pathname === url ? 'page' : undefined)
 
-  return groups.map(group => (
+  // the desktop sidebar's section switcher, as rows
+  const switcher = (
+    <ul className='sheet-group mb-5'>
+      {sections.map(section => (
+        <li key={section.url}>
+          <Link
+            prefetch={false}
+            href={section.url}
+            aria-current={section.active ? 'true' : undefined}
+            className='sheet-link'
+          >
+            {section.name}
+            {section.active ? (
+              <FiCheck className='sheet-link__chevron' aria-hidden='true' />
+            ) : (
+              <FiChevronRight className='sheet-link__chevron' aria-hidden='true' />
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const tree = groups.map(group => (
     <div key={group.label ?? 'top'} className='mb-5'>
       {group.label && (
         <p className='px-2 mb-2 font-mono text-[11px] uppercase tracking-[0.24em] text-text-muted'>
@@ -113,4 +141,11 @@ export default function DocsSheetTree({ groups }: { groups: SheetGroup[] }) {
       </ul>
     </div>
   ))
+
+  return (
+    <>
+      {switcher}
+      {tree}
+    </>
+  )
 }

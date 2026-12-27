@@ -1,0 +1,61 @@
+---
+title: SGI's Own Features
+description: See, stop and start Steam Game Idler's card farming, achievement unlocker and automatic idler from a plugin.
+icon: TbAdjustments
+---
+
+# SGI's Own Features
+
+Your plugin can see what SGI's automation is doing, and stop or start it. That's useful for controlling SGI from somewhere else, such as a Discord bot.
+
+| Feature | Name |
+|---|---|
+| [Card Farming](/docs/features/card-farming) | `cardFarming` |
+| [Achievement Unlocker](/docs/features/achievement-unlocker) | `achievementUnlocker` |
+| [Automatic Idler](/docs/features/auto-idle) | `autoIdle` |
+
+## Seeing What's Running
+
+```js
+const { cardFarming, achievementUnlocker, autoIdle } = await sgi.features.get()
+
+if (cardFarming.running) {
+  console.log(`${cardFarming.cardsDropped} cards so far`)
+}
+```
+
+This needs the `features` permission. You get:
+
+* **`cardFarming`:** `running`, `startedAt`, `cardsDropped`, `games` (each with `appId`, `name` and `dropsLeft`) and `waiting`
+* **`achievementUnlocker`:** `running`, `startedAt`, `unlocked`, `games` (each with `appId`, `name` and `achievementsLeft`) and `waiting`
+* **`autoIdle`:** `running` and `games`, a list of app ids
+
+`games` is what it's working on now, and `waiting` is how many more are in line. `startedAt` is in milliseconds, like `Date.now()`. The numbers start again each time the feature does.
+
+There's no event when something changes, so check again every so often. Once every 30 seconds is plenty.
+
+## Stopping
+
+```js
+await sgi.features.stop('cardFarming')
+```
+
+This also needs `features`. Nothing happens if it isn't running.
+
+## Starting
+
+```js
+try {
+  await sgi.features.start('cardFarming')
+} catch (error) {
+  if (error.code === 'needs_cookies') console.log('Connect card farming in SGI first')
+}
+```
+
+This needs `features-start`, and does the same as the user pressing **Start**. It uses their own settings and lists, and has the same limits as their plan.
+
+<Callout type='warn'>
+  Only start something because the user just asked for it. Starting features on a schedule, or when something changes, is part of [SGI Pro](/pro), so plugins that do it aren't approved. Explain in your pull request why your plugin needs `features-start`.
+</Callout>
+
+To idle games yourself, use [`sgi.idle`](/docs/plugins/idling) instead.

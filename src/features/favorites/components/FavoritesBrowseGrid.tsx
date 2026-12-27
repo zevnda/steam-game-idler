@@ -17,6 +17,7 @@ export const FavoritesBrowseGrid = ({
 }: FavoritesBrowseGridProps) => {
   return (
     <VirtualizedGameGrid
+      hasAd
       games={games}
       renderCard={game => (
         <FavoriteGameCard

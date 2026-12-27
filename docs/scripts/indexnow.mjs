@@ -60,6 +60,8 @@ async function urlsForFile(status, file, base, head) {
 
   // Docs pages: _content/features/card-farming/index.mdx -> /docs/features/card-farming
   if (file.startsWith(DOCS_CONTENT) && file.endsWith('.mdx')) {
+    // The generated Steam API pages are noindex, all but their index.
+    if (/plugins\/steam-api\/(?!index\.mdx)/.test(file)) return []
     const slug = file.slice(DOCS_CONTENT.length, -'.mdx'.length).replace(/(^|\/)index$/, '')
     return [slug ? `/docs/${slug}` : '/docs']
   }

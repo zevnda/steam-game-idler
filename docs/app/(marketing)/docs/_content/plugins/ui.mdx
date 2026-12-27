@@ -1,0 +1,127 @@
+---
+title: UI & Theming
+description: Every ready-made component and theme color for Steam Game Idler plugins, with live previews and code to copy.
+icon: TbBrush
+---
+
+import KitPreview from '@/app/(marketing)/docs/_components/KitPreview';
+
+# UI & Theming
+
+SGI has its own set of components for plugins. You don't need to use them, but they allow you to build pages that look like the rest of the app and use the theme and font set by the user, without writing your own styles.
+
+Add this to your page:
+
+```html
+<link rel="stylesheet" href="/sgi.css" />
+```
+
+Then use the classes below. It's only CSS, so it works with any [framework](/docs/plugins/frameworks), and next to your own styles.
+
+## Page
+
+Put everything on your page inside an `sgi-page`. It sets the width, spacing and font. The other examples leave it out to keep them short.
+
+<KitPreview example='page' />
+
+## Rows
+
+A label on the left and its control on the right, like SGI's own settings.
+
+<KitPreview example='rows' />
+
+## Buttons
+
+<KitPreview isCentered example='buttons' />
+
+## Text Fields
+
+<KitPreview example='textFields' />
+
+## Choices
+
+<KitPreview example='choices' />
+
+## Tabs
+
+SGI already shows your plugin's [pages](/docs/plugins/manifest#pages) as tabs. Use these for switching views inside one. Put `aria-selected="true"` on the open one.
+
+<KitPreview isCentered example='tabs' />
+
+## Lists
+
+Rows that can be clicked. Put `aria-selected="true"` on the open one.
+
+<KitPreview example='lists' />
+
+## Tables
+
+<KitPreview example='tables' />
+
+## Badges and Avatars
+
+<KitPreview isCentered example='badgesAndAvatars' />
+
+An avatar can also be a picture: `<img class="sgi-avatar" src="..." alt="" />`.
+
+## Notices
+
+<KitPreview example='notices' />
+
+## Loading
+
+<KitPreview example='loading' />
+
+## Empty Pages
+
+<KitPreview example='emptyPages' />
+
+## Dialogs
+
+Use this in place of `alert()` and `confirm()`, which don't work in plugins.
+
+<KitPreview minHeight={300} isCentered example='dialogs' />
+
+## Tooltips
+
+<KitPreview minHeight={140} isCentered example='tooltips' />
+
+Works on buttons and links. Leave room above it, because it can't go outside your page.
+
+## Theme Colors
+
+Users can choose from many themes. Their colors are always available as CSS variables, with or without `sgi.css`:
+
+```css
+.message {
+  background: var(--surface);
+  color: var(--foreground);
+}
+```
+
+| Variable | Use it for |
+|---|---|
+| `--foreground`, `--muted` | Text, and less important text |
+| `--background` | Behind everything |
+| `--surface`, `--surface-hover` | Cards, and hovering over one |
+| `--surface-secondary`, `--surface-tertiary` | Things on top of a card |
+| `--overlay` | Dialogs and menus |
+| `--default`, `--default-hover` | Buttons |
+| `--field-background` | Text fields |
+| `--border`, `--separator` | Lines |
+| `--accent`, `--accent-foreground` | The user's accent color, and text on top of it |
+| `--success`, `--warning`, `--danger` | Green, orange and red |
+| `--font-sans` | The user's font |
+
+They change by themselves when the user picks another theme. Try your plugin in a dark and a light one. **Sugar Cloud** is light.
+
+If you draw something without CSS, such as a chart on a canvas, listen for the change:
+
+```js
+await sgi.ready
+draw(sgi.theme.variables['--accent'])
+
+sgi.on('theme-changed', theme => draw(theme.variables['--accent']))
+```
+
+`sgi.theme.scheme` is `light` or `dark`.

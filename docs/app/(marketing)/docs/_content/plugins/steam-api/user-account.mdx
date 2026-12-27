@@ -1,0 +1,207 @@
+---
+title: User Account
+description: "The Steam Wallet, country and friend invite links."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# User Account
+
+The Steam Wallet, country and friend invite links.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:UserAccount` | 🟠 Risky | [UserAccount](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_useraccount.steamclient.proto) |
+
+## CancelLicenseForApp
+
+Permanently removes a free game from the account.
+
+```ts
+const reply = await sgi.steam.call('UserAccount.CancelLicenseForApp#1', {
+  appid: number,
+})
+
+// reply.message
+{}
+```
+
+## CreateFriendInviteToken
+
+Makes a quick friend invite link.
+
+```ts
+const reply = await sgi.steam.call('UserAccount.CreateFriendInviteToken#1', {
+  invite_limit: number,
+  invite_duration: number,
+  invite_note: string,
+})
+
+// reply.message
+{
+  invite_token: string,
+  invite_limit: string, // 64-bit number, as text
+  invite_duration: string, // 64-bit number, as text
+  time_created: number,
+  valid: boolean,
+}
+```
+
+## GetClientWalletDetails
+
+The user's wallet balance and currency.
+
+```ts
+const reply = await sgi.steam.call('UserAccount.GetClientWalletDetails#1', {
+  include_balance_in_usd: boolean,
+  wallet_region: number,
+  include_formatted_balance: boolean,
+})
+
+// reply.message
+{
+  has_wallet: boolean,
+  user_country_code: string,
+  wallet_country_code: string,
+  wallet_state: string,
+  balance: string, // 64-bit number, as text
+  delayed_balance: string, // 64-bit number, as text
+  currency_code: number,
+  time_most_recent_txn: number,
+  most_recent_txnid: string, // 64-bit number, as text
+  balance_in_usd: string, // 64-bit number, as text
+  delayed_balance_in_usd: string, // 64-bit number, as text
+  has_wallet_in_other_regions: boolean,
+  other_regions: number[],
+  formatted_balance: string,
+  formatted_delayed_balance: string,
+  delayed_balance_available_min_time: number,
+  delayed_balance_available_max_time: number,
+  delayed_balance_newest_source: number,
+}
+```
+
+## GetFriendInviteTokens
+
+The user's friend invite links.
+
+```ts
+const reply = await sgi.steam.call('UserAccount.GetFriendInviteTokens#1')
+
+// reply.message
+{
+  tokens: [{
+    invite_token: string,
+    invite_limit: string, // 64-bit number, as text
+    invite_duration: string, // 64-bit number, as text
+    time_created: number,
+    valid: boolean,
+  }],
+}
+```
+
+## GetUserCountry
+
+The account's country.
+
+```ts
+const reply = await sgi.steam.call('UserAccount.GetUserCountry#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  country: string,
+}
+```
+
+## RevokeFriendInviteToken
+
+Cancels a friend invite link.
+
+```ts
+const reply = await sgi.steam.call('UserAccount.RevokeFriendInviteToken#1', {
+  invite_token: string,
+})
+
+// reply.message
+{}
+```
+
+## GetAccountLinkStatus
+
+```ts
+const reply = await sgi.steam.call('UserAccount.GetAccountLinkStatus#1')
+
+// reply.message
+{
+  pwid: number,
+  identity_verification: number,
+  performed_age_verification: boolean,
+}
+```
+
+## GetAvailableValveDiscountPromotions
+
+```ts
+const reply = await sgi.steam.call('UserAccount.GetAvailableValveDiscountPromotions#1', {
+  country_code: string,
+})
+
+// reply.message
+{
+  promotions: [{
+    promotionid: number,
+    promotion_description: string,
+    minimum_cart_amount: string, // 64-bit number, as text
+    minimum_cart_amount_for_display: string, // 64-bit number, as text
+    discount_amount: string, // 64-bit number, as text
+    currency_code: number,
+    available_use_count: number,
+    promotional_discount_type: number,
+    loyalty_reward_id: number,
+    localized_name_token: string,
+    max_use_count: number,
+  }],
+}
+```
+
+## RedeemFriendInviteToken
+
+```ts
+const reply = await sgi.steam.call('UserAccount.RedeemFriendInviteToken#1', {
+  steamid: string, // 64-bit number, as text
+  invite_token: string,
+})
+
+// reply.message
+{}
+```
+
+## RegisterCompatTool
+
+```ts
+const reply = await sgi.steam.call('UserAccount.RegisterCompatTool#1', {
+  compat_tool: number,
+})
+
+// reply.message
+{}
+```
+
+## ViewFriendInviteToken
+
+```ts
+const reply = await sgi.steam.call('UserAccount.ViewFriendInviteToken#1', {
+  steamid: string, // 64-bit number, as text
+  invite_token: string,
+})
+
+// reply.message
+{
+  valid: boolean,
+  steamid: string, // 64-bit number, as text
+  invite_duration: string, // 64-bit number, as text
+}
+```

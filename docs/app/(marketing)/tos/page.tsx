@@ -19,7 +19,8 @@ export default function TermsOfService() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> June 21, 2026
+              <span className='text-text-primary font-semibold'>Last Updated:</span> December 27,
+              2026
             </p>
             <p className='text-text-muted leading-relaxed'>
               These Terms of Service (&quot;Terms&quot;) govern your use of Steam Game Idler
@@ -168,6 +169,35 @@ export default function TermsOfService() {
               </a>
               .
             </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>5.3 Plugins</h3>
+            <p className='text-text-muted leading-relaxed mb-4'>
+              SGI lets you install optional plugins. Most are made by independent developers, not by
+              us. By installing a plugin, you understand that:
+            </p>
+            <ul className='list-disc pl-6 space-y-2 text-text-muted'>
+              <li>
+                You install and use plugins at your own risk. We review plugins before publishing
+                them, but a review is not a guarantee that a plugin is safe, works correctly or
+                follows Steam&apos;s terms
+              </li>
+              <li>
+                You are responsible for the permissions you give a plugin and for what it does with
+                your Steam account
+              </li>
+              <li>
+                To the extent the law allows, we are not responsible for any loss caused by a plugin
+                made by someone else, including lost items, money, data or account access
+              </li>
+              <li>
+                A plugin&apos;s developer is responsible for supporting it, and may have terms and a
+                privacy policy of their own
+              </li>
+              <li>
+                We may refuse, remove or turn off any plugin at any time, including one you have
+                already installed
+              </li>
+            </ul>
           </section>
 
           <section>

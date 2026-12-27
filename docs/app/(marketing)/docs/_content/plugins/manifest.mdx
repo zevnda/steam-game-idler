@@ -1,0 +1,100 @@
+---
+title: Manifest
+description: Every field in a Steam Game Idler plugin's manifest.json, with its limits and an example.
+icon: TbFileDescription
+---
+
+# Manifest
+
+`manifest.json` describes your plugin. It goes at the top of your plugin's folder.
+
+```json title="manifest.json"
+{
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "author": "Your name",
+  "description": "Shows the games you've played the most.",
+  "icon": { "image": "icon.png" },
+  "background": "background.js",
+  "pages": [{ "id": "games", "title": "Games", "file": "ui/index.html" }],
+  "settings": [],
+  "permissions": ["steam:Player"]
+}
+```
+
+## Fields
+
+| Field | Required | Description |
+|---|---|---|
+| `id` | Yes | 3 to 40 characters of a-z, 0-9 and single dashes. Never change it after publishing |
+| `name` | Yes | Up to 40 characters |
+| `version` | Yes | Three numbers, like `1.2.0` |
+| `author` | Yes | Up to 60 characters |
+| `description` | Yes | What it does, up to 300 characters |
+| `icon` | Yes | See [Icon](#icon) |
+| `background` | If it has no pages | Your [background script](/docs/plugins/background-scripts) |
+| `pages` | If it has no background script | Up to 8 [pages](#pages) |
+| `permissions` | No | What it needs to be [allowed to do](/docs/plugins/permissions) |
+| `settings` | No | [Settings](/docs/plugins/settings-and-storage#settings) that SGI draws for you |
+| `settingsPage` | No | A settings page of your own, instead of `settings` |
+| `changes` | No | A short note on what's new, up to 1000 characters. For anything longer, use a [changelog](#changelog) |
+| `minAppVersion` | No | The oldest version of SGI it works on, like `6.7.0` |
+| `translations` | No | Your description, page titles and settings in [other languages](/docs/plugins/translations#what-sgi-shows) |
+| `scope` | No | `account` or `app`. See [Scope](#scope) |
+
+## Changelog
+
+Put a `CHANGELOG.md` at the top of your repository, with a heading for each version:
+
+```md title="CHANGELOG.md"
+## 1.2.0
+
+- **New:** choose which friends can use auto-reply
+- Fixed messages arriving twice
+
+## 1.1.0
+
+- Added emoticons
+```
+
+When you publish 1.2.0, SGI shows users the part under `1.2.0`, both on your plugin's details page and when they update. Headings, lists, **bold**, `code` and links all work. If your manifest has `changes`, that's used instead.
+
+## Icon
+
+We recommend using your own picture, so your plugin is easy to recognize. Make it square and at least 256x256. PNG, JPG, WebP and SVG all work, and SGI rounds the corners for you:
+
+```json
+"icon": { "image": "icon.png" }
+```
+
+Don't have one? Pick a [Tabler icon](https://tabler.io/icons) and a background color instead:
+
+```json
+"icon": { "tabler": "message-circle", "color": "#2f6fc4" }
+```
+
+You can also use your own one-color SVG on a colored tile, with `"symbol": "icon.svg"` in place of `tabler`.
+
+## Pages
+
+```json
+"pages": [
+  { "id": "offers", "title": "Offers", "file": "ui/offers.html" },
+  { "id": "history", "title": "History", "file": "ui/history.html" }
+]
+```
+
+Your plugin gets one item in SGI's sidebar, which opens its first page. If it has more than one page, or has settings, SGI shows them as tabs at the top. Titles can be up to 24 characters. The id `settings` is taken, because SGI adds that tab itself.
+
+## Scope
+
+* **`account`** (the default) runs one copy for each signed-in account. Each copy only sees its own account, data and settings
+* **`app`** runs one copy for everyone, even when nobody is signed in. It has no Steam account, so `sgi.account` is `null` and it can't use Steam or idle games
+
+Use `app` for something that has nothing to do with a Steam account, such as checking a website.
+
+## Files
+
+* Names can use a-z, A-Z, 0-9, dots, dashes and underscores, and can't start with a dot
+* The whole plugin can be up to 50 MB, or 100 MB unpacked, with up to 2,000 files. Most are far smaller: SGI's own are under 20 KB, and one built with React is usually under 1 MB

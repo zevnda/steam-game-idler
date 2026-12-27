@@ -1,0 +1,45 @@
+---
+title: Idling Games
+description: Idle Steam games from a Steam Game Idler plugin without stopping what the user is already idling.
+icon: TbPlayerPlay
+---
+
+# Idling Games
+
+Your plugin can idle games with the `idle` permission. They're added to whatever the user is already idling, and show up on SGI's Idling page under your plugin's name.
+
+```js
+await sgi.idle.add({ appId: 440, name: 'Team Fortress 2' })
+await sgi.idle.add({ appId: 570, name: 'Dota 2' })
+
+const { mine, idling } = await sgi.idle.remove(440)
+```
+
+| Call | What it does |
+|---|---|
+| `sgi.idle.add(games)` | Starts idling a game, or a list of them |
+| `sgi.idle.remove(appIds)` | Stops idling a game, or a list of them, by app id |
+| `sgi.idle.set(games)` | Replaces your plugin's whole list |
+| `sgi.idle.stop()` | Stops all of your plugin's games |
+| `sgi.idle.get()` | Reads what's idling. Needs no permission |
+
+All of them answer with:
+
+* **`mine`:** the app ids your plugin asked for
+* **`idling`:** the app ids that are really idling on this account, from anything in SGI
+
+## The 32 Game Limit
+
+Steam only allows 32 games at once, shared with everything else the user is running in SGI. If there's no room, a game is in `mine` but not in `idling`. Tell the user it's waiting, rather than that it failed.
+
+## When the User Stops It
+
+The user can stop your plugin's games from the Idling page. Listen for that, so you don't start them again:
+
+```js
+sgi.on('idle-stopped', () => {
+  // Update what your plugin shows and remembers
+})
+```
+
+Your games also stop when your plugin is turned off or removed, or the account signs out.

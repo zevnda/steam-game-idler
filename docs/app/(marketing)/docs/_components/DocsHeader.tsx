@@ -26,14 +26,20 @@ import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
  * page tree can't be imported here (`lib/source` is server-only).
  */
 export default function DocsHeader() {
-  const { full } = useTreeContext()
-  const { slots } = useSpaciousLayout()
-  const groups = useMemo(() => toSheetGroups(full), [full])
+  // the open section only, like the sidebar - the other one is a link at the top of the sheet
+  const { root } = useTreeContext()
+  const { slots, props } = useSpaciousLayout()
+  const groups = useMemo(() => toSheetGroups(root), [root])
+  const sections = props.tabs.map(tab => ({
+    name: String(tab.title),
+    url: tab.url,
+    active: tab.$folder?.$id === root.$id,
+  }))
   useHideNavOnScroll()
 
   return (
     <>
-      <LandingNav sheetLead={<DocsSheetTree groups={groups} />} />
+      <LandingNav sheetLead={<DocsSheetTree groups={groups} sections={sections} />} />
       <header
         id='nd-subnav'
         className='sticky top-(--fd-banner-height,0px) z-30 [grid-area:header] flex items-center h-(--fd-header-height) ps-4 pe-2.5 bg-fd-card md:hidden'

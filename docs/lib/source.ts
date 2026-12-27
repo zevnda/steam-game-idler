@@ -24,6 +24,9 @@ const docs = defineDocs({
       // lets a page target a search query ("Steam Achievement Unlocker...") without renaming its
       // nav entry. Keep it under 60 characters. See docs/[[...slug]]/page.tsx's generateMetadata.
       seoTitle: z.string().optional(),
+      // Kept out of search engines, the sitemap and llms-full.txt. For generated reference pages,
+      // which are lists of fields rather than something to land on.
+      noindex: z.boolean().default(false),
     }),
   },
   meta: {

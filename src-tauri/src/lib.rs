@@ -30,6 +30,7 @@ mod logging;
 mod macos_titlebar;
 mod max_playtime;
 mod platform;
+mod plugins;
 mod settings;
 mod steam_agent;
 mod steam_community;
@@ -81,6 +82,8 @@ pub fn run() {
         }))
         .plugin(
             tauri_plugin_window_state::Builder::new()
+                // A plugin's windows get a new name each time, so there's nothing to restore.
+                .with_filter(|label| label == "main")
                 .with_state_flags({
                     let flags = StateFlags::SIZE
                         | StateFlags::POSITION
@@ -117,6 +120,11 @@ pub fn run() {
         .manage(achievements::library_run::LibraryRunRegistry::new())
         .manage(local_steam::commands::SteamStatusMonitor::new())
         .manage(tray::TrayStrings::default())
+        .manage(plugins::host::PluginHost::default())
+        .manage(plugins::catalog::Catalog::default())
+        .manage(plugins::features::FeatureStarts::default())
+        .manage(plugins::windows::PluginWindows::default())
+        .register_uri_scheme_protocol(plugins::frame::SCHEME, plugins::frame::serve)
         .setup(|app| {
             let log_guard = logging::init(app.handle())?;
             app.manage(log_guard);
@@ -127,6 +135,8 @@ pub fn run() {
             let migrated = legacy_migration::run(app.handle());
             app.manage(legacy_migration::LegacyMigrationState(migrated));
             legacy_install::commands::on_startup(app.handle());
+            plugins::host::PluginHost::load(app.handle());
+            plugins::folder::watch(app.handle());
             setup_window(app.handle())?;
             if let Err(err) = tray::setup(app.handle()) {
                 // On Linux the tray needs a D-Bus session, which a minimal desktop may not have.
@@ -298,6 +308,19 @@ pub fn run() {
             legacy_install::commands::dismiss_legacy_install_prompt,
             logging::log_frontend_event,
             zoom::set_zoom,
+            plugins::commands::get_plugins,
+            plugins::commands::get_plugin_list,
+            plugins::commands::download_plugin,
+            plugins::commands::inspect_plugin,
+            plugins::commands::install_plugin,
+            plugins::commands::remove_plugin,
+            plugins::commands::set_plugin_enabled,
+            plugins::commands::set_plugin_language,
+            plugins::commands::plugin_call,
+            plugins::commands::plugin_ask,
+            plugins::commands::plugin_feature_answer,
+            plugins::windows::get_plugin_window,
+            plugins::windows::plugin_window_ready,
             tray::update_tray_menu,
         ])
         .build(context)
@@ -305,12 +328,14 @@ pub fn run() {
         .run(|app_handle, event| {
             // Clicking the Dock icon while the window is hidden (close-to-tray) brings it back.
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Reopen {
-                has_visible_windows: false,
-                ..
-            } = event
-            {
-                tray::show_main_window(app_handle);
+            if let tauri::RunEvent::Reopen { .. } = event {
+                // Not `has_visible_windows`: a plugin's window can be open while this one is hidden.
+                let is_visible = app_handle
+                    .get_webview_window("main")
+                    .is_some_and(|window| window.is_visible().unwrap_or(false));
+                if !is_visible {
+                    tray::show_main_window(app_handle);
+                }
                 return;
             }
 
@@ -338,6 +363,9 @@ pub fn run() {
             }
         });
 }
+
+/// Every window needs this, since any of them can show a page that isn't the app's own.
+pub(crate) const FRAME_GUARD: &str = include_str!("frame_guard.js");
 
 /// Builds the main window from `tauri.conf.json`'s single `app.windows[]` entry, which is marked
 /// `"create": false` so Tauri doesn't auto-create it before `setup()` runs. It's built here instead
@@ -384,6 +412,7 @@ fn build_main_window(app_handle: &tauri::AppHandle) -> tauri::Result<tauri::Webv
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true);
     builder
+        .initialization_script_for_all_frames(FRAME_GUARD)
         .initialization_script_for_all_frames(include_str!("iframe_link_bridge.js"))
         .on_new_window(move |url, _features| {
             if matches!(url.scheme(), "http" | "https") {

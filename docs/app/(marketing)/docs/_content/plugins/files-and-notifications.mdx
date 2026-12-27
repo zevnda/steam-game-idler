@@ -1,0 +1,72 @@
+---
+title: Files & Notifications
+description: Show notifications, work with files the user picks, and use the clipboard and links from a Steam Game Idler plugin.
+icon: TbBell
+---
+
+# Files & Notifications
+
+## Notifications
+
+```js
+await sgi.notify('UNBEATABLE is free', 'Claim it on the Epic Games Store')
+```
+
+Your plugin's name is always shown at the top. This needs the `notifications` permission. Add a setting to turn them off if your plugin could send a lot.
+
+## Files
+
+Your plugin can use any file or folder the user picks. There's no permission for this, because picking it is how they allow it.
+
+```js
+const [file] = await sgi.files.pick({ extensions: ['json'] })
+if (file) {
+  const data = JSON.parse(await sgi.files.readText(file))
+}
+```
+
+`pick` takes these options, all off by default:
+
+| Option | Description |
+|---|---|
+| `folder` | Pick a folder instead of a file |
+| `multiple` | Let the user pick more than one |
+| `write` | Ask to change it as well as read it |
+| `extensions` | Which kinds of file to show |
+
+A picked file or folder keeps working after a restart. Get them back with `sgi.files.picked()`, and let go of one with `sgi.files.forget(file)`.
+
+| Call | What it does |
+|---|---|
+| `sgi.files.readText(file)` | Reads a file as text |
+| `sgi.files.read(file)` | Reads a file as bytes |
+| `sgi.files.write(file, data)` | Replaces a file's contents with text or bytes |
+| `sgi.files.saveAs(name, data)` | Asks where to save a new file. `false` if the user cancelled |
+
+For a picked folder, add the path of something inside it:
+
+```js
+const [folder] = await sgi.files.pick({ folder: true, write: true })
+const entries = await sgi.files.list(folder) // [{ name, folder, size }]
+await sgi.files.write(folder, 'Hello', 'notes/today.txt')
+await sgi.files.remove(folder, 'notes/today.txt')
+```
+
+Files can be up to 50 MB. Your plugin never learns where they are on the user's computer.
+
+## Clipboard
+
+```js
+await sgi.clipboard.write('Copied!')
+const text = await sgi.clipboard.read()
+```
+
+This needs the `clipboard` permission. SGI's own right-click menu already lets users copy and paste in your pages without it.
+
+## Links
+
+```js
+await sgi.openLink('https://example.com')
+```
+
+Opens the link in the user's browser. Steam's pages and sites you have a `net:` permission for open straight away. For anything else, SGI shows the user the address and asks first. Only `https://` links work.

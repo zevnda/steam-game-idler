@@ -421,7 +421,8 @@
         "cardFarming": "Card Farming",
         "achievementUnlocker": "Achievement Unlocker",
         "autoIdle": "Automatic Idler",
-        "inventoryManager": "Inventory Manager"
+        "inventoryManager": "Inventory Manager",
+        "plugins": "Plugins"
       },
       "signOut": {
         "confirmTitle": "Sign out?",
@@ -1416,6 +1417,123 @@
         "credentialStoreFailed": "Couldn't access your system's secure credential storage to store your API key.",
         "generic": "Something went wrong updating settings. Please try again. ({{code}})"
       }
+    },
+    "plugins": {
+      "browse": "Browse",
+      "installed": "Installed",
+      "installFile": "Install from file",
+      "loadFolder": "Load from folder",
+      "fromFolder": "Loaded from folder",
+      "emptyTitle": "Add new features to SGI",
+      "emptyDescription": "Plugins are extra features, made by us and by other developers.",
+      "agentOnly": "Plugins only work with Steam Sign-in.",
+      "unsigned": "Unsigned",
+      "notRunning": "Starts when an account is signed in",
+      "stopped": "Stopped: {{reason}}",
+      "version": "Version {{version}} by {{author}}",
+      "failed": "Couldn't install the plugin. {{error}}",
+      "actionFailed": "Something went wrong with this plugin. {{error}}",
+      "install": {
+        "title": "Install {{name}}?",
+        "updateTitle": "Update {{name}}?",
+        "permissions": "It will be able to",
+        "newPermissions": "New permissions",
+        "noNew": "It doesn't need any new permissions.",
+        "none": "It doesn't need any permissions.",
+        "reviewed": "This release is reviewed and signed, but you still install it at your own risk.",
+        "disclaimer": "Plugins never see your password or sign-in.",
+        "unsignedWarning": "This plugin hasn't been reviewed. You install it at your own risk.",
+        "confirmDangerous": "I understand this plugin could cost me my Steam account",
+        "allow": "Allow and install",
+        "allowUpdate": "Allow and update"
+      },
+      "remove": {
+        "title": "Remove {{name}}?",
+        "description": "This also deletes its settings and saved data."
+      },
+      "permissions": {
+        "notifications": "Show notifications",
+        "clipboard": "Read and change your clipboard",
+        "idle": "Idle your games",
+        "features": "See and stop SGI's own features",
+        "featuresStart": "Start SGI's own features",
+        "secrets": "Save secrets in your system's secure credential storage",
+        "netAny": "Connect to any website",
+        "net": "Connect to {{host}}",
+        "steamAny": "Use every Steam service",
+        "steam": "Use Steam's {{service}} service",
+        "steamWrite": "Make changes with Steam's {{service}} service",
+        "steamMessages": "Send and receive any Steam message",
+        "steamGameServers": "Talk to your games' servers",
+        "steamWebRead": "Read Steam's website as you",
+        "steamWeb": "Do anything on Steam's website as you",
+        "steamWebHint": "This includes trading, selling and buying.",
+        "steamGuard": "Set up or remove Steam Guard",
+        "steamGuardHint": "This could lock you out of your account.",
+        "steamChat": "Read and send your Steam messages",
+        "steamFriends": "See your friends list",
+        "steamPlayer": "See your profile and games",
+        "steamEcon": "See and answer your trade offers",
+        "steamFriendsWrite": "Change your favorite friends",
+        "steamPlayerWrite": "Change your profile and friends",
+        "steamGroups": "Read, send and manage your Steam group chats",
+        "steamNotifications": "See your Steam notifications"
+      },
+      "openLink": {
+        "title": "{{name}} wants to open a link",
+        "open": "Open link"
+      },
+      "add": "Install",
+      "by": "by {{author}}",
+      "listFailed": "Couldn't load the plugins",
+      "updateTo": "Update to {{version}}",
+      "whatsNew": "What's new in {{version}}",
+      "viewSource": "View source",
+      "unavailable": "Unavailable",
+      "unavailableReason": "SGI turned this plugin off because of a problem with it.",
+      "harmful": {
+        "title": "{{name}} was harmful",
+        "description": "SGI turned it off, so it can't do anything more. While it was installed, it was able to",
+        "advice": "Check your Steam account for anything you didn't do, like trades, market listings or messages."
+      },
+      "view": "View",
+      "official": "Official",
+      "about": "About",
+      "reportProblem": "Report a problem",
+      "restart": "Restart",
+      "installs_one": "{{number}} install",
+      "installs_other": "{{number}} installs",
+      "rate": "Rate this plugin",
+      "yourRating": "Your rating",
+      "rated": "Thanks for your rating",
+      "rateFailed": "Couldn't save your rating. Please try again.",
+      "facts": {
+        "version": "Version",
+        "updated": "Updated",
+        "size": "Size",
+        "needs": "Needs"
+      },
+      "create": {
+        "title": "Make your own plugin",
+        "description": "Have an idea for a feature? Build it and share it."
+      },
+      "removeAll": {
+        "button": "Remove all",
+        "title": "Remove all plugins?",
+        "description": "This also deletes all of their settings and saved data."
+      },
+      "sort": {
+        "installs": "Most installs",
+        "rating": "Highest rated",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "updated": "Recently updated"
+      },
+      "needsVersion": "Needs SGI {{version}} or newer"
+    },
+    "ads": {
+      "label": "Ad",
+      "remove": "Remove ads"
     }
   }
 }

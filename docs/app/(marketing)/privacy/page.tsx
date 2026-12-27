@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> November 11,
+              <span className='text-text-primary font-semibold'>Last Updated:</span> December 27,
               2026
             </p>
             <p className='text-text-muted leading-relaxed'>
@@ -409,6 +409,40 @@ export default function PrivacyPolicy() {
               section 1.5). This service is operated separately from, and is not part of, our public
               desktop application or website codebase (see section 7).
             </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>4.6 Plugins</h3>
+            <p className='text-text-muted leading-relaxed mb-4'>
+              Plugins are optional features that you choose to install. Most are made by independent
+              developers, not by us. If you install one:
+            </p>
+            <ul className='list-disc pl-6 space-y-2 text-text-muted'>
+              <li>
+                It can only access what you allow when you install it, and never your Steam password
+                or sign-in details
+              </li>
+              <li>
+                It may send data to its developer or to other services. The permissions shown before
+                you install it list the websites it can connect to. How that data is used is up to
+                the plugin&apos;s developer, and isn&apos;t covered by this policy
+              </li>
+              <li>
+                Its settings and data are stored on your device, and deleted from it when you remove
+                the plugin
+              </li>
+              <li>
+                SGI downloads plugins from GitHub or Cloudflare, and regularly checks our service
+                for plugins that have been turned off. These requests don&apos;t include your Steam
+                account or which plugins you use, but downloading a plugin shows the host which one
+                you requested
+              </li>
+              <li>
+                When you install or rate a plugin, SGI sends our service the plugin&apos;s name,
+                your rating and your device identifier, to count each device once. We only store a
+                one-way hash made from the device and that plugin together, so we can&apos;t tell
+                which plugins a device has. To limit misuse, we also keep a one-way hash of your IP
+                address for up to two days
+              </li>
+            </ul>
           </section>
 
           <section>

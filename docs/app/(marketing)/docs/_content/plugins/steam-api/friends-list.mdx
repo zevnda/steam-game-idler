@@ -1,0 +1,94 @@
+---
+title: Friends List
+description: "The user's friends, friend requests and favorites."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Friends List
+
+The user's friends, friend requests and favorites.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:FriendsList` | ⚪ Normal | [FriendsList](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_friendslist.steamclient.proto) |
+| `steam:FriendsList:write`, to change things | 🟠 Risky | |
+
+## GetFavorites
+
+The friends and groups pinned to the top of Steam Chat.
+
+```ts
+const reply = await sgi.steam.call('FriendsList.GetFavorites#1')
+
+// reply.message
+{
+  favorites: [{
+    accountid: number,
+    clanid: number,
+    chat_group_id: string, // 64-bit number, as text
+  }],
+}
+```
+
+## GetFriendsList
+
+Everyone on the friends list. `efriendrelationship` is 3 for a friend, 2 for a request to answer and 4 for one the user sent.
+
+```ts
+const reply = await sgi.steam.call('FriendsList.GetFriendsList#1')
+
+// reply.message
+{
+  friendslist: {
+    bincremental: boolean,
+    friends: [{
+      ulfriendid: string, // 64-bit number, as text
+      efriendrelationship: number,
+    }],
+    max_friend_count: number,
+    active_friend_count: number,
+    friends_limit_hit: boolean,
+  },
+}
+```
+
+## SetFavorites
+
+Replaces that list. Needs `steam:FriendsList:write`.
+
+```ts
+const reply = await sgi.steam.call('FriendsList.SetFavorites#1', {
+  favorites: [{
+    accountid: number,
+    clanid: number,
+    chat_group_id: string, // 64-bit number, as text
+  }],
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['FriendsListClient.FavoritesChanged#1'] })
+```
+
+### FavoritesChanged
+
+```ts
+// 'FriendsListClient.FavoritesChanged#1'
+{
+  favorites: [{
+    accountid: number,
+    clanid: number,
+    chat_group_id: string, // 64-bit number, as text
+  }],
+}
+```

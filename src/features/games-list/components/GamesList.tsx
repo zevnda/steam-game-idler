@@ -9,9 +9,12 @@ import { GameCard } from './GameCard'
 import { RecommendedBanner } from './RecommendedBanner'
 import { cn, Skeleton } from '@heroui/react'
 import { BackToTopButton } from '@/shared/components/BackToTopButton'
+import { AdCard } from '@/shared/components/pro/AdCard'
 import { useBackToTop } from '@/shared/hooks/useBackToTop'
 import { GAME_GRID_GAP, useResponsiveColumnCount } from '@/shared/hooks/useGameGridColumns'
-import { useGameCardMetrics } from '@/shared/stores/gameCardStyleStore'
+import { useShowsAds } from '@/shared/hooks/useShowsAds'
+import { useGameCardMetrics, useGameCardStyleStore } from '@/shared/stores/gameCardStyleStore'
+import { AD_CARD_COUNT, gameIndexAt, isAdTall } from '@/shared/utils/gridAd'
 
 // Steam's `library_hero` art is 1920x620. The banner keeps that shape until the limits below, then
 // crops, so it never gets too short to fit its contents or tall enough to fill an ultrawide window.
@@ -28,7 +31,12 @@ const BANNER_TOP_GAP = 24
 // Must match `--page-toolbar-height` in globals.css.
 const TOOLBAR_HEIGHT = 68
 
-type ListRow = { type: 'recommended' } | { type: 'toolbar' } | { type: 'games'; games: OwnedGame[] }
+// What a row of games starts with instead of one: the ad, or the space its lower half needs.
+type RowStart = 'ad' | 'space'
+type ListRow =
+  | { type: 'recommended' }
+  | { type: 'toolbar' }
+  | { type: 'games'; games: OwnedGame[]; start?: RowStart }
 
 interface GamesListProps {
   games: OwnedGame[]
@@ -45,6 +53,7 @@ interface RowProps {
   cardWidth: number
   cardRowHeight: number
   bannerRowHeight: number
+  isAdTall: boolean
   recommendedSlides: RecommendedSlide[]
   idlingAppIds: number[]
   idlePendingAppIds: Set<number>
@@ -76,6 +85,7 @@ const GamesListRow = ({
   rows,
   cardWidth,
   cardRowHeight,
+  isAdTall,
   recommendedSlides,
   idlingAppIds,
   idlePendingAppIds,
@@ -125,6 +135,19 @@ const GamesListRow = ({
       className='flex px-6'
       style={{ ...style, gap: GAME_GRID_GAP, height: (style.height as number) - GAME_GRID_GAP }}
     >
+      {row.start === 'space' && <div className='shrink-0' style={{ width: cardWidth }} />}
+      {row.start === 'ad' && (
+        <div
+          className='shrink-0'
+          style={
+            isAdTall
+              ? { width: cardWidth, height: cardRowHeight * 2 - GAME_GRID_GAP }
+              : { width: cardWidth * 2 + GAME_GRID_GAP }
+          }
+        >
+          <AdCard />
+        </div>
+      )}
       {row.games.map(game => (
         <div className='shrink-0' key={game.appId} style={{ width: cardWidth }}>
           {renderGameCard(game)}
@@ -191,21 +214,39 @@ export const GamesList = ({
     return () => element.removeEventListener('scroll', update)
   }, [listApi, toolbarRowTop])
 
+  const showsAds = useShowsAds()
+  const hasTallAd = isAdTall(useGameCardStyleStore(state => state.style))
   const rows = useMemo<ListRow[]>(() => {
     const result: ListRow[] = []
     if (showBanner) result.push({ type: 'recommended' })
     result.push({ type: 'toolbar' })
-    for (let i = 0; i < games.length; i += columnCount) {
-      result.push({ type: 'games', games: games.slice(i, i + columnCount) })
+    if (!showsAds || games.length === 0) {
+      for (let i = 0; i < games.length; i += columnCount) {
+        result.push({ type: 'games', games: games.slice(i, i + columnCount) })
+      }
+      return result
+    }
+    const rowCount = Math.max(
+      Math.ceil((games.length + AD_CARD_COUNT) / columnCount),
+      hasTallAd ? 2 : 1,
+    )
+    for (let index = 0; index < rowCount; index++) {
+      const inRow = Array.from({ length: columnCount }, (_, column) => {
+        const game = gameIndexAt(index * columnCount + column, columnCount, hasTallAd)
+        return game === null ? undefined : games[game]
+      }).filter(game => game !== undefined)
+      const start = index === 0 ? 'ad' : index === 1 && hasTallAd ? 'space' : undefined
+      result.push({ type: 'games', games: inRow, start })
     }
     return result
-  }, [showBanner, games, columnCount])
+  }, [showBanner, games, columnCount, showsAds, hasTallAd])
 
   const rowProps: RowProps = {
     rows,
     cardWidth,
     cardRowHeight,
     bannerRowHeight,
+    isAdTall: hasTallAd,
     recommendedSlides,
     idlingAppIds,
     idlePendingAppIds,

@@ -1,0 +1,12 @@
+{
+  "id": "isolation-test",
+  "name": "Isolation test",
+  "version": "1.0.0",
+  "author": "Steam Game Idler",
+  "description": "Tries to get out of its page.",
+  "scope": "app",
+  "icon": { "symbol": "icon.svg", "color": "#aa2222" },
+  "background": "background.js",
+  "pages": [{ "id": "main", "title": "Main", "file": "ui/index.html" }],
+  "permissions": []
+}

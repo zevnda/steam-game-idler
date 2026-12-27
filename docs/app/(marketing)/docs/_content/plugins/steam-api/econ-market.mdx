@@ -1,0 +1,34 @@
+---
+title: Econ Market
+description: "Whether the account can use the Community Market."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Econ Market
+
+Whether the account can use the Community Market.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:EconMarket` | 🟠 Risky | [EconMarket](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_market.steamclient.proto) |
+
+## IsMarketplaceAllowed
+
+```ts
+const reply = await sgi.steam.call('EconMarket.IsMarketplaceAllowed#1', {
+  webcookie: string,
+})
+
+// reply.message
+{
+  allowed: boolean,
+  reason: number,
+  allowed_at_time: number,
+  steamguard_required_days: number,
+  forms_requested: boolean,
+  forms_require_verification: boolean,
+  new_device_cooldown_days: number,
+}
+```

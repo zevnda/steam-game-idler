@@ -1,0 +1,116 @@
+---
+title: Parties
+description: "Party beacons, for finding people to play with."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Parties
+
+Party beacons, for finding people to play with.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Parties` | ⚪ Normal | [Parties](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_parties.steamclient.proto) |
+| `steam:Parties:write`, to change things | 🟠 Risky | |
+
+## CancelReservation
+
+```ts
+const reply = await sgi.steam.call('Parties.CancelReservation#1', {
+  beacon_id: string, // 64-bit number, as text
+  user_steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  beacon_id: string, // 64-bit number, as text
+}
+```
+
+## ChangeNumOpenSlots
+
+Needs `steam:Parties:write`.
+
+```ts
+const reply = await sgi.steam.call('Parties.ChangeNumOpenSlots#1', {
+  beacon_id: string, // 64-bit number, as text
+  num_open_slots: number,
+})
+
+// reply.message
+{
+  beacon_id: string, // 64-bit number, as text
+}
+```
+
+## CreateBeacon
+
+Needs `steam:Parties:write`.
+
+```ts
+const reply = await sgi.steam.call('Parties.CreateBeacon#1', {
+  appid: number,
+  num_open_slots: number,
+  locations: [{
+    location_type: number,
+    location_id: string, // 64-bit number, as text
+  }],
+  connect_string: string,
+  metadata: string,
+})
+
+// reply.message
+{
+  beacon_id: string, // 64-bit number, as text
+}
+```
+
+## DestroyBeacon
+
+Needs `steam:Parties:write`.
+
+```ts
+const reply = await sgi.steam.call('Parties.DestroyBeacon#1', {
+  beacon_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  beacon_id: string, // 64-bit number, as text
+}
+```
+
+## JoinParty
+
+Needs `steam:Parties:write`.
+
+```ts
+const reply = await sgi.steam.call('Parties.JoinParty#1', {
+  steamid: string, // 64-bit number, as text
+  beacon_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  beacon_id: string, // 64-bit number, as text
+  connect_string: string,
+}
+```
+
+## OnReservationCompleted
+
+Needs `steam:Parties:write`.
+
+```ts
+const reply = await sgi.steam.call('Parties.OnReservationCompleted#1', {
+  beacon_id: string, // 64-bit number, as text
+  user_steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  beacon_id: string, // 64-bit number, as text
+}
+```

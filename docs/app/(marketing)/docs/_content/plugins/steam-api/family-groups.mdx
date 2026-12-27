@@ -1,0 +1,587 @@
+---
+title: Family Groups
+description: "The user's Steam Family: members, shared games, playtime and purchase requests."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Family Groups
+
+The user's Steam Family: members, shared games, playtime and purchase requests.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:FamilyGroups` | ⚪ Normal | [FamilyGroups](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_familygroups.steamclient.proto) |
+| `steam:FamilyGroups:write`, to change things | 🟠 Risky | |
+
+```js
+const { message } = await sgi.steam.call('FamilyGroups.GetFamilyGroupForUser#1', {
+  steamid: sgi.account.steamId,
+  include_family_group_response: true,
+})
+for (const member of message.family_group?.members ?? []) console.log(member.steamid)
+```
+
+## GetChangeLog
+
+What has changed in the family.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetChangeLog#1', {
+  family_groupid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  changes: [{
+    timestamp: string, // 64-bit number, as text
+    actor_steamid: string, // 64-bit number, as text
+    type: number,
+    body: string,
+    by_support: boolean,
+  }],
+}
+```
+
+## GetFamilyGroup
+
+A family's members and details.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  send_running_apps: boolean,
+})
+
+// reply.message
+{
+  name: string,
+  members: [{
+    steamid: string, // 64-bit number, as text
+    role: number,
+    time_joined: number,
+    cooldown_seconds_remaining: number,
+  }],
+  pending_invites: [{
+    steamid: string, // 64-bit number, as text
+    role: number,
+  }],
+  free_spots: number,
+  country: string,
+  slot_cooldown_remaining_seconds: number,
+  former_members: [{
+    steamid: string, // 64-bit number, as text
+  }],
+  slot_cooldown_overrides: number,
+}
+```
+
+## GetFamilyGroupForUser
+
+The user's family, or their invites to one.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetFamilyGroupForUser#1', {
+  steamid: string, // 64-bit number, as text
+  include_family_group_response: boolean,
+})
+
+// reply.message
+{
+  family_groupid: string, // 64-bit number, as text
+  is_not_member_of_any_group: boolean,
+  latest_time_joined: number,
+  latest_joined_family_groupid: string, // 64-bit number, as text
+  pending_group_invites: [{
+    family_groupid: string, // 64-bit number, as text
+    role: number,
+    inviter_steamid: string, // 64-bit number, as text
+    awaiting_2fa: boolean,
+    invite_id: string, // 64-bit number, as text
+  }],
+  role: number,
+  cooldown_seconds_remaining: number,
+  family_group: {
+    name: string,
+    members: [{
+      steamid: string, // 64-bit number, as text
+      role: number,
+      time_joined: number,
+      cooldown_seconds_remaining: number,
+    }],
+    pending_invites: [{
+      steamid: string, // 64-bit number, as text
+      role: number,
+    }],
+    free_spots: number,
+    country: string,
+    slot_cooldown_remaining_seconds: number,
+    former_members: [{
+      steamid: string, // 64-bit number, as text
+    }],
+    slot_cooldown_overrides: number,
+  },
+  can_undelete_last_joined_family: boolean,
+  membership_history: [{
+    family_groupid: string, // 64-bit number, as text
+    rtime_joined: number,
+    rtime_left: number,
+    role: number,
+    participated: boolean,
+  }],
+}
+```
+
+## GetPlaytimeSummary
+
+How much each member has played the shared games.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetPlaytimeSummary#1', {
+  family_groupid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  entries: [{
+    steamid: string, // 64-bit number, as text
+    appid: number,
+    first_played: number,
+    latest_played: number,
+    seconds_played: number,
+  }],
+  entries_by_owner: [{
+    steamid: string, // 64-bit number, as text
+    appid: number,
+    first_played: number,
+    latest_played: number,
+    seconds_played: number,
+  }],
+}
+```
+
+## GetPurchaseRequests
+
+Children's requests to buy something.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetPurchaseRequests#1', {
+  family_groupid: string, // 64-bit number, as text
+  request_ids: string[], // 64-bit number, as text
+  rt_include_completed_since: number,
+})
+
+// reply.message
+{
+  requests: [{
+    requester_steamid: string, // 64-bit number, as text
+    gidshoppingcart: string, // 64-bit number, as text
+    time_requested: number,
+    time_responded: number,
+    responder_steamid: string, // 64-bit number, as text
+    response_action: number,
+    is_completed: boolean,
+    request_id: string, // 64-bit number, as text
+    requested_packageids: number[],
+    purchased_packageids: number[],
+    requested_bundleids: number[],
+    purchased_bundleids: number[],
+  }],
+}
+```
+
+## GetSharedLibraryApps
+
+Every game the family shares, and who owns it.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetSharedLibraryApps#1', {
+  family_groupid: string, // 64-bit number, as text
+  include_own: boolean,
+  include_excluded: boolean,
+  language: string,
+  max_apps: number,
+  include_non_games: boolean,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  apps: [{
+    appid: number,
+    owner_steamids: string[], // 64-bit number, as text
+    name: string,
+    sort_as: string,
+    capsule_filename: string,
+    img_icon_hash: string,
+    exclude_reason: number,
+    rt_time_acquired: number,
+    rt_last_played: number,
+    rt_playtime: number,
+    app_type: number,
+    content_descriptors: number[],
+  }],
+  owner_steamid: string, // 64-bit number, as text
+}
+```
+
+## RespondToRequestedPurchase
+
+Approves or declines a purchase request. Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.RespondToRequestedPurchase#1', {
+  family_groupid: string, // 64-bit number, as text
+  action: number,
+  request_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetPreferredLender
+
+Chooses whose copy of a game is borrowed. Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.SetPreferredLender#1', {
+  family_groupid: string, // 64-bit number, as text
+  appid: number,
+  lender_steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## CancelFamilyGroupInvite
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.CancelFamilyGroupInvite#1', {
+  family_groupid: string, // 64-bit number, as text
+  steamid_to_cancel: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ClearCooldownSkip
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.ClearCooldownSkip#1', {
+  steamid: string, // 64-bit number, as text
+  invite_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ConfirmInviteToFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.ConfirmInviteToFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  invite_id: string, // 64-bit number, as text
+  nonce: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ConfirmJoinFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.ConfirmJoinFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  invite_id: string, // 64-bit number, as text
+  nonce: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## CreateFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.CreateFamilyGroup#1', {
+  name: string,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  family_groupid: string, // 64-bit number, as text
+  cooldown_skip_granted: boolean,
+}
+```
+
+## DeleteFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.DeleteFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ForceAcceptInvite
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.ForceAcceptInvite#1', {
+  family_groupid: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## GetInviteCheckResults
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetInviteCheckResults#1', {
+  family_groupid: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  wallet_country_matches: boolean,
+  ip_match: boolean,
+  join_restriction: number,
+}
+```
+
+## GetPreferredLenders
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetPreferredLenders#1', {
+  family_groupid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  members: [{
+    steamid: string, // 64-bit number, as text
+    preferred_appids: number[],
+  }],
+}
+```
+
+## GetUsersSharingDevice
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.GetUsersSharingDevice#1', {
+  family_groupid: string, // 64-bit number, as text
+  client_instance_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  users: string[], // 64-bit number, as text
+}
+```
+
+## InviteToFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.InviteToFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  receiver_steamid: string, // 64-bit number, as text
+  receiver_role: number,
+})
+
+// reply.message
+{
+  invite_id: string, // 64-bit number, as text
+  two_factor_method: number,
+}
+```
+
+## JoinFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.JoinFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  nonce: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  two_factor_method: number,
+  cooldown_skip_granted: boolean,
+  invite_already_accepted: boolean,
+  cooldown_seconds_remaining: number,
+}
+```
+
+## ModifyFamilyGroupDetails
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.ModifyFamilyGroupDetails#1', {
+  family_groupid: string, // 64-bit number, as text
+  name: string,
+})
+
+// reply.message
+{}
+```
+
+## RemoveFromFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.RemoveFromFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  steamid_to_remove: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## RequestPurchase
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.RequestPurchase#1', {
+  family_groupid: string, // 64-bit number, as text
+  gidshoppingcart: string, // 64-bit number, as text
+  store_country_code: string,
+  use_account_cart: boolean,
+})
+
+// reply.message
+{
+  gidshoppingcart: string, // 64-bit number, as text
+  request_id: string, // 64-bit number, as text
+}
+```
+
+## ResendInvitationToFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.ResendInvitationToFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## RollbackFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.RollbackFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+  rtime32_target: number,
+})
+
+// reply.message
+{}
+```
+
+## SetFamilyCooldownOverrides
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.SetFamilyCooldownOverrides#1', {
+  family_groupid: string, // 64-bit number, as text
+  cooldown_count: number,
+})
+
+// reply.message
+{}
+```
+
+## UndeleteFamilyGroup
+
+Needs `steam:FamilyGroups:write`.
+
+```ts
+const reply = await sgi.steam.call('FamilyGroups.UndeleteFamilyGroup#1', {
+  family_groupid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['FamilyGroupsClient.NotifyGroupChanged#1'] })
+```
+
+### NotifyGroupChanged
+
+Something about the family changed.
+
+```ts
+// 'FamilyGroupsClient.NotifyGroupChanged#1'
+{
+  family_groupid: string, // 64-bit number, as text
+}
+```
+
+### NotifyRunningApps
+
+What family members are playing now.
+
+```ts
+// 'FamilyGroupsClient.NotifyRunningApps#1'
+{
+  family_groupid: string, // 64-bit number, as text
+  running_apps: [{
+    appid: number,
+    playing_members: [{
+      member_steamid: string, // 64-bit number, as text
+      owner_steamid: string, // 64-bit number, as text
+    }],
+  }],
+}
+```
+
+### NotifyInviteStatus
+
+```ts
+// 'FamilyGroupsClient.NotifyInviteStatus#1'
+{}
+```

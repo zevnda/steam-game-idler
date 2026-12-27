@@ -22,7 +22,7 @@ use crate::max_playtime;
 use crate::steam_agent::AgentManager;
 
 use super::auto_stop::IdleAutoStopRegistry;
-use super::claims::{IdleClaimsRegistry, OWNER_AUTO_IDLE, OWNER_MANUAL};
+use super::claims::{IdleClaimsRegistry, OWNER_AUTO_IDLE, OWNER_MANUAL, PLUGIN_OWNER_PREFIX};
 use super::{cap_app_ids, settings, IdleSetResult, IdleTarget, IdlingManager};
 
 /// The actual per-backend announce, with no concept of "owner" - takes the literal full set to
@@ -326,6 +326,19 @@ pub async fn stop_owner_idling(
     if owner == OWNER_AUTO_IDLE {
         let steam_id = resolve_steam_id(&account, &agent_manager).await?;
         auto_idle_runtime.deactivate(&steam_id).await;
+    }
+    // A plugin decides for itself what stopping means for it, so it's told rather than stopped.
+    if let (Some(plugin_id), GamesAccount::Agent { username }) =
+        (owner.strip_prefix(PLUGIN_OWNER_PREFIX), &account)
+    {
+        app_handle
+            .state::<crate::plugins::host::PluginHost>()
+            .plugin_event(
+                plugin_id,
+                Some(username),
+                "idle-stopped",
+                serde_json::Value::Null,
+            );
     }
     claims
         .clear_owner(&app_handle, agent_manager, idling_manager, account, &owner)

@@ -1,0 +1,535 @@
+/* SGI's look for plugin pages. Optional: <link rel="stylesheet" href="/sgi.css">
+   Every colour comes from the user's theme and follows it as it changes. This is a public API, so add
+   classes freely but don't rename or remove any. */
+
+.sgi-page {
+  display: flex;
+  max-width: 896px;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  font:
+    14px/1.5 var(--font-sans),
+    system-ui,
+    sans-serif;
+}
+.sgi-page *,
+.sgi-page *::before {
+  box-sizing: border-box;
+}
+/* These keep their own width instead of filling the page. */
+.sgi-page > :is(.sgi-button, .sgi-tabs, .sgi-badge) {
+  align-self: flex-start;
+}
+.sgi-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sgi-muted {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.sgi-card {
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+/* A label on the left, its control on the right, like SGI's own settings. */
+.sgi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sgi-row + .sgi-row {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.sgi-button {
+  display: inline-flex;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  outline: none;
+  background: var(--default);
+  color: var(--foreground);
+  font:
+    500 14px var(--font-sans),
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.sgi-button:hover {
+  background: var(--default-hover);
+}
+.sgi-button.primary {
+  background: var(--foreground);
+  color: var(--background);
+}
+.sgi-button.primary:hover {
+  background: color-mix(in oklab, var(--foreground) 90%, var(--background));
+}
+.sgi-button.danger {
+  background: color-mix(in oklab, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.sgi-button.danger:hover {
+  background: color-mix(in oklab, var(--danger) 24%, transparent);
+}
+.sgi-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sgi-button.ghost {
+  background: none;
+}
+.sgi-button.ghost:hover {
+  background: var(--default);
+}
+.sgi-button.small {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+/* Only an icon inside. Give it an aria-label. */
+.sgi-button.icon {
+  width: 36px;
+  padding: 0;
+}
+.sgi-button.icon.small {
+  width: 30px;
+}
+.sgi-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sgi-input,
+.sgi-select {
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background-color: var(--field-background);
+  color: var(--foreground);
+  font:
+    14px var(--font-sans),
+    system-ui,
+    sans-serif;
+}
+textarea.sgi-input {
+  height: auto;
+  min-height: 80px;
+  padding: 9px 14px;
+  resize: vertical;
+}
+/* Moves the browser's own arrow in from the edge. */
+.sgi-select {
+  border-right: 12px solid transparent;
+}
+.sgi-input::placeholder {
+  color: var(--muted);
+}
+
+/* <input type="checkbox" class="sgi-switch"> */
+.sgi-switch {
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 2px;
+  border-radius: 99px;
+  appearance: none;
+  outline: none;
+  background: var(--surface-tertiary);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sgi-switch::before {
+  display: block;
+  width: 22px;
+  height: 18px;
+  border-radius: 99px;
+  background: #fff;
+  content: '';
+  transition: translate 0.15s;
+}
+.sgi-switch:checked {
+  background: var(--accent);
+}
+.sgi-switch:checked::before {
+  translate: 14px;
+}
+.sgi-switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* <input type="checkbox" class="sgi-checkbox"> and <input type="radio" class="sgi-radio"> */
+.sgi-checkbox,
+.sgi-radio {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-content: center;
+  margin: 0;
+  border-radius: 6px;
+  appearance: none;
+  outline: none;
+  background: var(--surface-tertiary);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sgi-radio {
+  border-radius: 50%;
+}
+.sgi-checkbox::before {
+  width: 12px;
+  height: 12px;
+  background: var(--accent-foreground);
+  clip-path: polygon(14% 47%, 4% 58%, 40% 90%, 97% 22%, 86% 12%, 39% 68%);
+  content: '';
+  scale: 0;
+  transition: scale 0.15s;
+}
+.sgi-radio::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-foreground);
+  content: '';
+  scale: 0;
+  transition: scale 0.15s;
+}
+.sgi-checkbox:checked,
+.sgi-radio:checked {
+  background: var(--accent);
+}
+.sgi-checkbox:checked::before,
+.sgi-radio:checked::before {
+  scale: 1;
+}
+.sgi-checkbox:disabled,
+.sgi-radio:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* <label class="sgi-choice"><input type="radio" class="sgi-radio"> Text</label> */
+.sgi-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* <input type="range" class="sgi-slider"> */
+.sgi-slider {
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  outline: none;
+  background: none;
+  cursor: pointer;
+}
+.sgi-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-tertiary);
+}
+.sgi-slider::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent);
+}
+/* The app never runs in Firefox, but the docs' previews of these can. */
+.sgi-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-tertiary);
+}
+.sgi-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sgi-slider:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sgi-badge {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: var(--surface-secondary);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sgi-badge.success {
+  background: color-mix(in oklab, var(--success) 16%, transparent);
+  color: var(--success);
+}
+.sgi-badge.warning {
+  background: color-mix(in oklab, var(--warning) 16%, transparent);
+  color: var(--warning);
+}
+.sgi-badge.danger {
+  background: color-mix(in oklab, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+/* Buttons inside, the chosen one with aria-selected="true". */
+.sgi-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--default);
+}
+.sgi-tabs > button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  outline: none;
+  background: none;
+  color: var(--muted);
+  font:
+    500 14px var(--font-sans),
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.sgi-tabs > button:hover {
+  color: var(--foreground);
+}
+.sgi-tabs > button[aria-selected='true'] {
+  background: color-mix(in oklab, var(--default) 88%, var(--foreground));
+  color: var(--foreground);
+}
+
+.sgi-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--surface-tertiary);
+}
+.sgi-progress > * {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.sgi-spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 2.5px solid var(--surface-tertiary);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: sgi-spin 0.8s linear infinite;
+}
+@keyframes sgi-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* A gray shape in place of something that's loading. Give it a width and height. */
+.sgi-skeleton {
+  border-radius: 12px;
+  background: var(--surface-secondary);
+  animation: sgi-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sgi-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* A picture, or a <span> with initials. */
+.sgi-avatar {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-tertiary);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+/* Something to read: add success, warning or danger. */
+.sgi-notice {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.sgi-notice.success {
+  background: color-mix(in oklab, var(--success) 12%, transparent);
+}
+.sgi-notice.warning {
+  background: color-mix(in oklab, var(--warning) 12%, transparent);
+}
+.sgi-notice.danger {
+  background: color-mix(in oklab, var(--danger) 12%, transparent);
+}
+
+/* In place of a list with nothing in it. */
+.sgi-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Rows that can be clicked, on <button> or <a>. aria-selected="true" marks the open one. */
+.sgi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sgi-list > * {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sgi-list > *:hover {
+  background: var(--surface-hover);
+}
+.sgi-list > *[aria-selected='true'] {
+  background: var(--default);
+}
+
+.sgi-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sgi-table :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+.sgi-table th {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sgi-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* <dialog class="sgi-dialog">, opened with showModal(). */
+.sgi-dialog {
+  width: min(480px, calc(100vw - 48px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  outline: none;
+  background: var(--overlay);
+  color: var(--foreground);
+  font:
+    14px/1.5 var(--font-sans),
+    system-ui,
+    sans-serif;
+}
+.sgi-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+/* Its buttons, at the bottom right. */
+.sgi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* <button data-tooltip="Refresh"> shows it on hover and keyboard focus. */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--overlay);
+  color: var(--foreground);
+  content: attr(data-tooltip);
+  font:
+    500 12.5px/1.4 var(--font-sans),
+    system-ui,
+    sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: opacity 0.12s;
+  white-space: nowrap;
+}
+[data-tooltip]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+:is(
+  .sgi-button,
+  .sgi-input,
+  .sgi-select,
+  .sgi-switch,
+  .sgi-checkbox,
+  .sgi-radio,
+  .sgi-slider,
+  .sgi-tabs > button,
+  .sgi-list > *
+):focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}

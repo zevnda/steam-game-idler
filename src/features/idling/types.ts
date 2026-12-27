@@ -18,4 +18,5 @@ export interface IdleSetResult {
 
 // Mirrors src-tauri/src/idling/claims.rs's OWNER_* constants exactly - the Idling page groups
 // currently-idling games into a section per owner (see groupIdlingGames.ts).
-export type IdleOwner = 'manual' | 'auto_idle' | 'achievement_unlocker' | 'card_farming'
+export type IdleOwner =
+  'manual' | 'auto_idle' | 'achievement_unlocker' | 'card_farming' | `plugin:${string}`

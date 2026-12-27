@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@heroui/react'
 import Link from 'next/link'
@@ -26,6 +26,12 @@ interface SidebarItemProps {
   // Driven by Sidebar.tsx's `goldWhenClaimable` (free games only) - just the icon goes gold, the
   // label/active-state styling is untouched, so this doesn't compete with `isActive`/`running`.
   iconHighlighted?: boolean
+  // Overrides the route check, for pages that share one route and differ by query (plugins).
+  active?: boolean
+  // Shown while expanded, indented under the item above it.
+  nested?: boolean
+  // At the row's end, in place of the running dot.
+  badge?: ReactNode
   // Runs when this page's link is clicked while already on it, for a page with a sub-view to leave.
   onReselect?: () => void
 }
@@ -62,11 +68,15 @@ export const SidebarItem = ({
   running = false,
   collapsed = false,
   iconHighlighted = false,
+  active,
+  nested = false,
+  badge,
   onReselect,
 }: SidebarItemProps) => {
   const { t } = useTranslation()
   const router = useRouter()
-  const isActive = useIsActiveRoute(href)
+  const isActiveRoute = useIsActiveRoute(href)
+  const isActive = active ?? isActiveRoute
   const runningLabel = t('common.status.running')
 
   const link = (
@@ -81,6 +91,7 @@ export const SidebarItem = ({
         'relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-semibold outline-none transition-colors',
         'focus-visible:ring-2 focus-visible:ring-focus',
         collapsed && 'justify-center px-0',
+        nested && !collapsed && 'pl-7.5',
         isActive
           ? 'bg-surface-secondary text-foreground'
           : 'text-muted hover:bg-surface-hover hover:text-foreground',
@@ -125,7 +136,8 @@ export const SidebarItem = ({
           <span className='truncate' onMouseEnter={revealTitleIfTruncated}>
             {label}
           </span>
-          {running && (
+          {badge}
+          {running && !badge && (
             <>
               <RunningDot className='ml-auto' />
               <span className='sr-only'>{runningLabel}</span>

@@ -1,0 +1,40 @@
+---
+title: Building with AI
+description: Use an AI agent like Claude Code, Codex or Cursor to build a Steam Game Idler plugin, with a prompt to copy.
+icon: TbRobot
+---
+
+# Building with AI
+
+If you use an AI coding agent, such as Claude Code, Codex, Cursor or Copilot, it can do most of this for you: set up a plugin, write it, and help you test and submit it.
+
+## The Prompt
+
+Copy this, and replace the last line with your idea:
+
+```text
+Help me build a plugin for Steam Game Idler.
+
+First read https://raw.githubusercontent.com/zevnda/steam-game-idler-plugins/main/AGENTS.md
+and follow it. Ask me about anything that isn't clear before you start.
+
+My plugin should: [describe what you want it to do]
+```
+
+The more you say about what it should do and look like, the better the result.
+
+## What It Can Read
+
+| File | What's in it |
+|---|---|
+| **[AGENTS.md](https://github.com/zevnda/steam-game-idler-plugins/blob/main/AGENTS.md)** | How to set up, build, test and submit a plugin, step by step |
+| **[llms-plugins.txt](https://steamgameidler.com/llms-plugins.txt)** | All of these docs in one text file |
+| **[llms-steam-api.txt](https://steamgameidler.com/llms-steam-api.txt)** | Every Steam method, with its fields |
+
+## Before You Submit
+
+* **Test it yourself.** An agent can't sign in to your Steam account or see your plugin in SGI, so only you can tell whether it works
+* **Read the code.** You're responsible for what your plugin does, however it was written
+* **Check its permissions.** Agents sometimes ask for more than they need
+
+Plugins written with AI are reviewed the same way as any other.

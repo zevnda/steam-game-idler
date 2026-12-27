@@ -24,8 +24,8 @@ function stopOwnerCommand(owner: IdleOwner, account: SignedInAccount) {
       return { command: 'stop_farming', params: { account } }
     case 'achievement_unlocker':
       return { command: 'stop_achievement_unlocker', params: { account } }
-    case 'manual':
-    case 'auto_idle':
+    // Also every plugin, which is told its games were stopped and decides what to do about it.
+    default:
       return { command: 'stop_owner_idling', params: { account, owner } }
   }
 }

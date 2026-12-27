@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { FaArrowDown } from 'react-icons/fa6'
 import { collapseCards } from './collapseCards'
 import { getFeatureCards, INITIAL_FEATURE_CARDS } from './data'
 import { FeatureCard } from './FeatureCard'
+import { preloadImages } from './preloadImages'
 import { cn } from '@heroui/react'
 
 // Its own component so the expanded state lives inside the modal's content, which unmounts on close,
@@ -16,6 +17,16 @@ export function FeatureGrid() {
   const gridRef = useRef<HTMLDivElement>(null)
   const cards = getFeatureCards(t)
   const visibleCards = phase === 'collapsed' ? cards.slice(0, INITIAL_FEATURE_CARDS) : cards
+
+  // The later cards' pictures, ready before "Show more" adds them. They come with the app, so there's
+  // nothing to wait for by the time it's pressed.
+  useEffect(() => {
+    void preloadImages(
+      getFeatureCards(t)
+        .slice(INITIAL_FEATURE_CARDS)
+        .map(card => card.imgBg),
+    )
+  }, [t])
 
   const handleToggle = async () => {
     if (phase === 'collapsing') return
@@ -44,6 +55,7 @@ export function FeatureGrid() {
             card={card}
             // The entrance delay restarts for the cards "Show more" adds
             index={i % INITIAL_FEATURE_CARDS}
+            isPreloaded={i >= INITIAL_FEATURE_CARDS}
             key={card.title}
             // An odd number of cards leaves one alone on the last row at 2-up, so it waits for
             // "Show more" there.

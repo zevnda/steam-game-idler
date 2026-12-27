@@ -63,6 +63,7 @@ export async function generateMetadata(props: PageProps) {
     title: seoTitle ? { absolute: seoTitle } : page.data.title,
     description: page.data.description,
     keywords: page.data.keywords,
+    robots: page.data.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       url: `https://steamgameidler.com${docsPath}`,
       title: shareTitle,

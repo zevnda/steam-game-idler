@@ -1,0 +1,63 @@
+---
+title: Web Requests
+description: Make web requests, open WebSockets and use raw network connections from a Steam Game Idler plugin.
+icon: TbWorld
+---
+
+# Web Requests
+
+You need a `net:` permission for each site you connect to:
+
+```json title="manifest.json"
+"permissions": ["net:api.example.com"]
+```
+
+Name the exact sites rather than using `net:*` if you can. Users see the list when they install your plugin. For Steam's own website, use [`sgi.steam.fetch`](/docs/plugins/steam#steams-website) instead.
+
+## Fetch
+
+```js
+const response = await sgi.fetch('https://api.example.com/items', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ name: 'Card' }),
+})
+if (!response.ok) throw new Error(`The site answered ${response.status}`)
+const data = await response.json()
+```
+
+It works like the browser's `fetch`, and the normal `fetch` does the same thing. A few differences:
+
+* Sites can't block it with CORS rules
+* `timeoutMs` sets how long to wait. 30 seconds by default, 2 minutes at most
+* A response can be up to 20 MB, and arrives all at once
+* If a site redirects to another one, you need permission for that one too
+
+## WebSockets
+
+In your background script, `WebSocket` works as it does in a browser:
+
+```js title="background.js"
+const socket = new WebSocket('wss://gateway.example.com')
+socket.onmessage = ({ data }) => console.log(data)
+socket.onclose = () => setTimeout(connect, 5000)
+```
+
+To send headers, pass them third: `new WebSocket(url, [], { headers: { authorization: token } })`. You can have 10 open at once.
+
+## Raw Connections
+
+For anything that isn't a website, such as a game server or a device on the user's network:
+
+```js title="background.js"
+const connection = await sgi.connect({ host: 'irc.example.com', port: 6697, type: 'tls' })
+connection.ondata = bytes => console.log(new TextDecoder().decode(bytes))
+connection.onclose = error => console.log('closed', error)
+await connection.write('NICK sgi\r\n')
+```
+
+`type` is `tcp`, `tls` or `udp`. Close it with `connection.close()`. You can have 10 open at once.
+
+## The User's Own Network
+
+`net:*` doesn't include the user's computer or home network. To reach something there, name it, such as `net:192.168.1.20` or `net:localhost`.

@@ -38,7 +38,7 @@ import '@/i18n'
 // resolves are the ones below that touch nothing beyond this window. `AppContent` (every other app
 // hook: session restore, sign-in, update checks, Steam connections, API calls) only mounts once
 // the build is confirmed usable, and unmounts again if a re-check later finds it unsupported.
-const App = (props: AppProps) => {
+const MainWindow = (props: AppProps) => {
   useAppReady()
   useGlobalErrorLogging()
   const versionStatus = useVersionPolicy()
@@ -227,5 +227,14 @@ const AppContent = ({ Component, pageProps, onBootstrapPhaseChange }: AppContent
     </>
   )
 }
+
+// A plugin's own small window (src-tauri/src/plugins/windows.rs) shows only its page. None of the app
+// may start in it: a second copy would sign in and run every automation twice.
+const App = (props: AppProps) =>
+  props.router.pathname === '/plugin-window' ? (
+    <props.Component {...props.pageProps} />
+  ) : (
+    <MainWindow {...props} />
+  )
 
 export default App

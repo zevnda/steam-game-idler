@@ -24,6 +24,36 @@ namespace SteamUtility.Core.Errors
             : base("not_logged_on") { }
     }
 
+    // A message SteamMessagePolicy holds back. The code says which rule applied, since two of them have
+    // a command of their own to use instead.
+    public sealed class SteamMessageNotAllowedException : SteamUtilityException
+    {
+        public SteamMessageNotAllowedException(string errorCode, string name)
+            : base(errorCode, $"{name} can't be sent directly ({errorCode})") { }
+    }
+
+    public sealed class InvalidSteamMethodException : SteamUtilityException
+    {
+        public InvalidSteamMethodException(string method)
+            : base(
+                "invalid_steam_method",
+                $"\"{method}\" isn't a Steam service method, expected \"Service.Method#1\""
+            ) { }
+    }
+
+    public sealed class InvalidPayloadException : SteamUtilityException
+    {
+        public InvalidPayloadException()
+            : base("invalid_payload", "The message body isn't valid base64") { }
+    }
+
+    // Steam answered, but only to say nothing handled the request.
+    public sealed class SteamRequestFailedException : SteamUtilityException
+    {
+        public SteamRequestFailedException()
+            : base("steam_request_failed", "Steam couldn't handle the request") { }
+    }
+
     public sealed class NoRefreshTokenException : SteamUtilityException
     {
         public NoRefreshTokenException()

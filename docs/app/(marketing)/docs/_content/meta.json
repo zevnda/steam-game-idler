@@ -17,6 +17,7 @@
     "./features/favorites",
     "./features/manual-add",
     "./features/hidden-games",
+    "./features/plugins",
     "---Settings---",
     "./settings/general",
     "./settings/subscription",
@@ -35,6 +36,7 @@
     "./pro",
     "---Help & Support---",
     "./troubleshooting",
-    "./faq"
+    "./faq",
+    "./plugins"
   ]
 }

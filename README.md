@@ -75,6 +75,7 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
   * **[Auto-redeem](https://steamgameidler.com/docs/features/free-games#automated-redemption)**: Automatically claim free games for any signed-in account
 * **[Favorites](https://steamgameidler.com/docs/features/favorites)**: Save your favorite games for quick access
 * **[Manually Add Games](https://steamgameidler.com/docs/features/manual-add)**: Add any games you own that have since been removed from the Steam store
+* **[Plugins](https://steamgameidler.com/docs/features/plugins)**: Add new features with plugins created by the community, or **[build your own](https://steamgameidler.com/docs/plugins)**
 * **[Customization](https://steamgameidler.com/docs/settings/customization)**: Customize the app with 25 built-in themes, 10+ unique fonts, and custom background images
 * **[Steam Status](https://steamgameidler.com/docs/settings/general#online-status-steam-sign-in-only)**: Control what your friends see while you're signed in with Steam Sign-in
   * **[Custom idling status](https://steamgameidler.com/docs/settings/general#custom-status-while-idling-steam-sign-in-only--pro-gamer-tier)**: Replace the default "Playing game" status with your own custom text while idling

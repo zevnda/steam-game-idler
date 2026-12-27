@@ -42,5 +42,29 @@ namespace SteamUtility.Daemon.Ipc
         // candidate list, so agent mode can match CLI mode's "games only" scope. See
         // OwnershipManager.GetOwnedGamesAsync.
         public bool? GamesOnly { get; set; }
+
+        // Everything below is for the raw Steam commands (steam_send, steam_call, steam_gc_send,
+        // steam_subscribe) - see SteamMessageBridge. `PayloadB64` is the message body on its own,
+        // without a header.
+        public uint? MsgType { get; set; }
+        public string? Method { get; set; }
+        public string? PayloadB64 { get; set; }
+
+        // Defaults to true: only a few old messages aren't protobuf.
+        public bool? IsProto { get; set; }
+
+        // Defaults to true. False for a message Steam never answers, which would otherwise only time
+        // out.
+        public bool? AwaitReply { get; set; }
+        public int? TimeoutMs { get; set; }
+
+        // `steam_call` only - lets this one call set up or remove the account's authenticator. The
+        // host sets it from the plugin's permissions, never from anything the plugin sent.
+        public bool? AllowSteamGuard { get; set; }
+
+        // `steam_subscribe` only - replaces the previous set.
+        public bool? AllMessages { get; set; }
+        public List<uint>? MsgTypes { get; set; }
+        public List<string>? Methods { get; set; }
     }
 }
