@@ -485,6 +485,10 @@ async fn handle_line(
                         Some(steam_id) => plugins.account_online(app_handle, &key, steam_id),
                         None => plugins.account_offline(&key),
                     }
+                } else {
+                    app_handle
+                        .state::<crate::plugins::host::PluginHost>()
+                        .account_dropped(&key);
                 }
             }
 
@@ -515,6 +519,7 @@ async fn handle_line(
                     };
                     *current
                 };
+                crate::plugins::activity::changed(app_handle, &key);
                 // Forwarded to the frontend with the Rust-stamped start time added - see
                 // `PlayingSession::since_ms`.
                 payload.insert("sinceMs".to_string(), serde_json::json!(session.since_ms));

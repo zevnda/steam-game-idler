@@ -114,6 +114,8 @@ export interface PluginStats {
 
 const ORDER_STORAGE_KEY = 'pluginOrder'
 const RATINGS_STORAGE_KEY = 'pluginRatings'
+const SEEN_STORAGE_KEY = 'pluginsSeen'
+const NEW_FOR_MS = 30 * 24 * 60 * 60 * 1000
 
 const readSaved = <T>(key: string, fallback: T) => {
   try {
@@ -145,6 +147,10 @@ interface PluginsStore {
   stats: Record<string, PluginStats>
   // The stars this user gave, by plugin id.
   ratings: Record<string, number>
+  // The ids of the approved plugins there have been when the Plugins page was opened, null before the
+  // first time.
+  seen: string[] | null
+  markSeen: () => void
   setPlugins: (plugins: Plugin[]) => void
   // Takes every plugin's id, in the order they should be in.
   reorder: (order: string[]) => void
@@ -170,6 +176,15 @@ export const usePluginsStore = create<PluginsStore>(set => ({
   listFailed: false,
   stats: {},
   ratings: {},
+  seen: null,
+  markSeen: () =>
+    set(({ list, seen }) => {
+      // One this version of SGI is too old for doesn't count, so it's new again after an update.
+      const supported = (list ?? []).filter(listed => listed.supported).map(({ id }) => id)
+      const all = [...new Set([...(seen ?? []), ...supported])]
+      localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(all))
+      return { seen: all }
+    }),
   setPlugins: plugins =>
     set({
       plugins: inOrder(plugins, readSaved<string[]>(ORDER_STORAGE_KEY, [])),
@@ -189,7 +204,8 @@ export const usePluginsStore = create<PluginsStore>(set => ({
     }),
   setLastPage: (pluginId, page) =>
     set(({ lastPages }) => ({ lastPages: { ...lastPages, [pluginId]: page } })),
-  setList: list => set({ list, listFailed: false }),
+  setList: list =>
+    set({ list, listFailed: false, seen: readSaved<string[] | null>(SEEN_STORAGE_KEY, null) }),
   setListFailed: () => set({ listFailed: true }),
   setInstance: (pluginId, account, state) =>
     set(({ plugins }) => ({
@@ -218,6 +234,18 @@ export const pluginUpdateFor = ({ manifest }: Plugin, list: ListedPlugin[] | nul
       compareVersions(listed, installed) > 0
     )
   })
+
+// Whether the user hasn't come across an approved plugin yet. Not for ever, so somebody who has been
+// away for months doesn't come back to a page full of new ones.
+export const isNewPlugin = (
+  { id, added, supported }: ListedPlugin,
+  installed: Plugin[],
+  seen: string[] | null,
+) =>
+  supported &&
+  !seen?.includes(id) &&
+  !installed.some(({ manifest }) => manifest.id === id) &&
+  (added === null || Date.now() - Date.parse(added) < NEW_FOR_MS)
 
 export const hasPluginSettings = ({ manifest }: Plugin) =>
   manifest.settings.length > 0 || manifest.settingsPage !== null

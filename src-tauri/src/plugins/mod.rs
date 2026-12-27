@@ -14,6 +14,7 @@
 //!
 //! **Agent mode only.** Plugins need the live Steam connection the local client doesn't give us.
 
+pub mod activity;
 pub mod api;
 pub mod catalog;
 pub mod commands;

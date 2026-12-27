@@ -5,6 +5,7 @@ import { loadPluginList } from '../utils/loadPluginList'
 import { sortPlugins } from '../utils/sortPlugins'
 import { sourceLinks } from '../utils/sourceLinks'
 import { CreatePluginCard } from './CreatePluginCard'
+import { NewBadge } from './NewBadge'
 import { OfficialBadge } from './OfficialBadge'
 import { PluginIcon } from './PluginIcon'
 import { PluginStatsLine } from './PluginStatsLine'
@@ -15,6 +16,7 @@ import { openExternalLink } from '@/shared/utils/links'
 
 interface BrowsePluginsProps {
   query: string
+  newIds: string[]
   onDetails: (pluginId: string) => void
 }
 
@@ -22,7 +24,7 @@ const matches = ({ name, author, description }: ListedPlugin, query: string) =>
   `${name} ${author} ${description}`.toLowerCase().includes(query.trim().toLowerCase())
 
 // The approved plugins. Each opens its details, which is where it's installed from.
-export const BrowsePlugins = ({ query, onDetails }: BrowsePluginsProps) => {
+export const BrowsePlugins = ({ query, newIds, onDetails }: BrowsePluginsProps) => {
   const { t, i18n } = useTranslation()
   const list = usePluginsStore(state => state.list)
   const stats = usePluginsStore(state => state.stats)
@@ -53,6 +55,9 @@ export const BrowsePlugins = ({ query, onDetails }: BrowsePluginsProps) => {
     stats,
     i18n.language,
   )
+  const isNew = ({ id }: ListedPlugin) => newIds.includes(id)
+  // New ones come first however the rest is sorted.
+  const ordered = [...shown.filter(isNew), ...shown.filter(listed => !isNew(listed))]
   return (
     <div className='page-content flex flex-1 flex-col gap-5 overflow-y-auto'>
       {shown.length === 0 && (
@@ -63,8 +68,12 @@ export const BrowsePlugins = ({ query, onDetails }: BrowsePluginsProps) => {
       {/* Every row is as tall as a card with everything on it, so the cards are always one size. */}
       <div className='grid auto-rows-[minmax(15.625rem,1fr)] grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4'>
         {!query.trim() && <CreatePluginCard />}
-        {shown.map(listed => (
-          <article key={listed.id} className='flex flex-col gap-3.5 rounded-2xl bg-surface p-4.5'>
+        {ordered.map(listed => (
+          <article
+            key={listed.id}
+            className='relative flex flex-col gap-3.5 rounded-2xl bg-surface p-4.5'
+          >
+            {isNew(listed) && <NewBadge className='absolute -top-2 right-4' />}
             <div className='flex items-center gap-3.5'>
               <PluginIcon icon={listed.icon} iconUrl={listed.iconUrl} size={44} />
               <div className='min-w-0'>

@@ -26,11 +26,24 @@ const { mine, idling } = await sgi.idle.remove(440)
 All of them answer with:
 
 * **`mine`:** the app ids your plugin asked for
-* **`idling`:** the app ids that are really idling on this account, from anything in SGI
+* **`idling`:** the app ids that are idling on this account, from anything in SGI
+* **`paused`:** `true` while the user is playing on another device. Steam doesn't count any idling until they stop, and then SGI carries on by itself
 
 ## The 32 Game Limit
 
 Steam only allows 32 games at once, shared with everything else the user is running in SGI. If there's no room, a game is in `mine` but not in `idling`. Tell the user it's waiting, rather than that it failed.
+
+## When Something Changes
+
+SGI tells your plugin when any of that changes, whoever changed it:
+
+```js
+sgi.on('idle-changed', ({ mine, idling, paused }) => {
+  console.log(paused ? 'Paused' : `${idling.length} games idling`)
+})
+```
+
+This can happen often, because card farming keeps stopping and starting games.
 
 ## When the User Stops It
 

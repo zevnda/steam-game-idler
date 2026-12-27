@@ -430,10 +430,10 @@ export default function PrivacyPolicy() {
                 the plugin
               </li>
               <li>
-                SGI downloads plugins from GitHub or Cloudflare, and regularly checks our service
-                for plugins that have been turned off. These requests don&apos;t include your Steam
-                account or which plugins you use, but downloading a plugin shows the host which one
-                you requested
+                SGI downloads plugins and the list of available ones from GitHub or Cloudflare, and
+                regularly checks our service for plugins that have been turned off. These requests
+                don&apos;t include your Steam account or which plugins you use, but downloading a
+                plugin shows the host which one you requested
               </li>
               <li>
                 When you install or rate a plugin, SGI sends our service the plugin&apos;s name,

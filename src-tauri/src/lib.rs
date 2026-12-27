@@ -121,6 +121,7 @@ pub fn run() {
         .manage(local_steam::commands::SteamStatusMonitor::new())
         .manage(tray::TrayStrings::default())
         .manage(plugins::host::PluginHost::default())
+        .manage(plugins::activity::Activity::default())
         .manage(plugins::catalog::Catalog::default())
         .manage(plugins::features::FeatureStarts::default())
         .manage(plugins::windows::PluginWindows::default())
@@ -137,6 +138,7 @@ pub fn run() {
             legacy_install::commands::on_startup(app.handle());
             plugins::host::PluginHost::load(app.handle());
             plugins::folder::watch(app.handle());
+            plugins::activity::watch(app.handle());
             setup_window(app.handle())?;
             if let Err(err) = tray::setup(app.handle()) {
                 // On Linux the tray needs a D-Bus session, which a minimal desktop may not have.

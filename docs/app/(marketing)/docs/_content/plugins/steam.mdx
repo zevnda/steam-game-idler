@@ -115,6 +115,16 @@ await sgi.steam.listen({
 
 Each `listen` call replaces the last one, so list everything in one call.
 
+### When the Connection Drops
+
+Steam sometimes drops the connection for a moment, and SGI gets it back by itself. You don't need to call `listen` again, but you won't hear about anything that happened in between. If that matters, check for it once Steam is back:
+
+```js title="background.js"
+sgi.on('steam-connected', checkForNewOffers)
+```
+
+There's also `steam-disconnected`. Until Steam is back, calls to it fail. Neither one arrives when your plugin starts, as it's already connected by then.
+
 ## Steam's Website
 
 `sgi.steam.fetch` works like `fetch`, but signed in as the user:

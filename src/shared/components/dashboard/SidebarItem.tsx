@@ -32,6 +32,9 @@ interface SidebarItemProps {
   nested?: boolean
   // At the row's end, in place of the running dot.
   badge?: ReactNode
+  // Collapsed there's no room for a badge, so this puts a dot on the icon. The text is what it says to
+  // a screen reader.
+  collapsedNote?: string
   // Runs when this page's link is clicked while already on it, for a page with a sub-view to leave.
   onReselect?: () => void
 }
@@ -71,6 +74,7 @@ export const SidebarItem = ({
   active,
   nested = false,
   badge,
+  collapsedNote,
   onReselect,
 }: SidebarItemProps) => {
   const { t } = useTranslation()
@@ -83,7 +87,11 @@ export const SidebarItem = ({
     <Link
       // Collapsed rows have no visible label, so the accessible name carries the running state
       // too; expanded rows get it from the `sr-only` span below instead.
-      aria-label={collapsed ? (running ? `${label}, ${runningLabel}` : label) : undefined}
+      aria-label={
+        collapsed
+          ? [label, running && runningLabel, collapsedNote].filter(Boolean).join(', ')
+          : undefined
+      }
       className={cn(
         // Fixed `h-9` rather than `py-2` - with padding alone the row's height came from its
         // content, so a collapsed (icon-only, 18px) row was 2px shorter than an expanded one (20px
@@ -131,6 +139,12 @@ export const SidebarItem = ({
         fontSize={18}
         strokeWidth={1.5}
       />
+      {collapsed && collapsedNote && (
+        <span
+          aria-hidden
+          className='absolute top-1.5 left-1/2 ml-1.5 size-2 rounded-full bg-accent'
+        />
+      )}
       {!collapsed && (
         <>
           <span className='truncate' onMouseEnter={revealTitleIfTruncated}>

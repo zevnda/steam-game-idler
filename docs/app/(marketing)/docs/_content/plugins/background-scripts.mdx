@@ -90,6 +90,9 @@ Nothing happens if no page is open, so save what matters. Only send plain data, 
 |---|---|
 | `settings-changed` | The user changed a [setting](/docs/plugins/settings-and-storage#settings). You get all of the settings |
 | `language-changed` | The user picked another language in SGI. You get the new one |
+| `idle-changed` | [What's idling](/docs/plugins/idling#when-something-changes) changed. You get the same as from `sgi.idle.get()` |
+| `features-changed` | [SGI's own features](/docs/plugins/sgi-features#when-something-changes) changed. You get the same as from `sgi.features.get()`. Needs the `features` permission |
+| `steam-disconnected`, `steam-connected` | [Steam's connection](/docs/plugins/steam#when-the-connection-drops) dropped or came back |
 | `idle-stopped` | The user stopped your plugin's games on the [Idling page](/docs/plugins/idling) |
 | `steam-notification`, `steam-message`, `steam-game-message` | [Steam sent something](/docs/plugins/steam#hearing-from-steam) you're listening for |
 

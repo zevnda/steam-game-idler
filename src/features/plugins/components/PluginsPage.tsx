@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { RiSearchLine } from 'react-icons/ri'
 import { TbFolderCode, TbPlus, TbRefresh, TbX } from 'react-icons/tb'
 import { useInstallPlugin } from '../hooks/useInstallPlugin'
+import { useNewPlugins } from '../hooks/useNewPlugins'
 import { loadPluginList } from '../utils/loadPluginList'
 import { loadPluginStats } from '../utils/pluginStats'
 import { PLUGIN_SORT_LABEL_KEYS, PLUGIN_SORT_STYLES } from '../utils/sortPlugins'
@@ -46,6 +47,7 @@ export const PluginsPage = () => {
   const list = usePluginsStore(state => state.list)
   const { inspection, downloading, installFile, installFolder, installListed, closeInspection } =
     useInstallPlugin()
+  const newIds = useNewPlugins()
   const sortStyle = useSortPreferencesStore(state => state.plugins)
   const setSortPreference = useSortPreferencesStore(state => state.setSortPreference)
   const [activeTab, setActiveTab] = useState<PluginsTab>('browse')
@@ -217,7 +219,7 @@ export const PluginsPage = () => {
             </PageToolbar>
             {agentOnlyNote}
             <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='browse'>
-              <BrowsePlugins query={query} onDetails={showDetails} />
+              <BrowsePlugins newIds={newIds} query={query} onDetails={showDetails} />
             </TabPanel>
             <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='installed'>
               {plugins.length > 0 ? (

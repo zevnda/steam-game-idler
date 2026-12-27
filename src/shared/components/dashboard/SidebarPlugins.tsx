@@ -5,8 +5,10 @@ import { TbChevronDown, TbPuzzle } from 'react-icons/tb'
 import { SidebarItem } from './SidebarItem'
 import { cn } from '@heroui/react'
 import { useRouter } from 'next/router'
+import { NewBadge } from '@/features/plugins/components/NewBadge'
 import { PluginSymbol } from '@/features/plugins/components/PluginIcon'
 import {
+  isNewPlugin,
   pluginHref,
   pluginInstanceFor,
   pluginUpdateFor,
@@ -71,6 +73,9 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
   const updates = usePluginsStore(
     state => state.plugins.filter(plugin => pluginUpdateFor(plugin, state.list)).length,
   )
+  const hasNew = usePluginsStore(
+    state => state.list?.some(listed => isNewPlugin(listed, state.plugins, state.seen)) ?? false,
+  )
   const nested = plugins.filter(
     plugin =>
       plugin.enabled && plugin.manifest.pages.length > 0 && pluginInstanceFor(plugin, username),
@@ -79,6 +84,8 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
   const instances = nested.map(plugin => pluginInstanceFor(plugin, username))
   const unseen = instances.reduce((total, instance) => total + (instance?.badge ?? 0), 0)
   const count = (isFolded && unseen) || updates
+  // Updates come first, as there's only room for one of them.
+  const showsNew = hasNew && count === 0 && account?.mode === 'agent'
   const hasArrow = nested.length > 0 && !collapsed
 
   return (
@@ -87,13 +94,14 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
         <SidebarItem
           active={isFolded && router.pathname === '/dashboard/plugin' ? true : undefined}
           badge={
-            count > 0 ? (
+            count > 0 || showsNew ? (
               <span className={cn('ml-auto flex', hasArrow && 'mr-6')}>
-                <SidebarCount count={count} />
+                {showsNew ? <NewBadge /> : <SidebarCount count={count} />}
               </span>
             ) : undefined
           }
           collapsed={collapsed}
+          collapsedNote={showsNew ? t('dashboard.plugins.new') : undefined}
           href='/dashboard/plugins'
           icon={TbPuzzle}
           label={t('dashboard.sidebar.nav.plugins')}

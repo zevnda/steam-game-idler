@@ -5,7 +5,7 @@
 //! changing these. `js/sdk.js` is the other half.
 
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -93,6 +93,8 @@ pub struct Instance {
     sockets: Sockets,
     connections: Connections,
     files: Files,
+    /// What it was last told by [`Self::tell_if_new`], by event.
+    told: Mutex<HashMap<&'static str, Value>>,
 }
 
 impl Instance {
@@ -125,6 +127,7 @@ impl Instance {
             sockets: Sockets::default(),
             connections: Connections::default(),
             files: Files::open(data_dir.join(format!("{owner}.files.json"))),
+            told: Mutex::default(),
         }
     }
 
@@ -697,10 +700,11 @@ impl Instance {
     }
 
     /// `mine` is what this plugin asked for, `idling` everything that's really idling. A game in
-    /// `mine` but not `idling` lost its place to Steam's limit of 32.
+    /// `mine` but not `idling` lost its place to Steam's limit of 32. While `paused`, the user is
+    /// playing on another device, and everything in `idling` carries on once they stop.
     ///
     /// Needs no permission: only starting and stopping games does.
-    async fn idle_get(&self) -> PluginResult<Value> {
+    pub async fn idle_get(&self) -> PluginResult<Value> {
         let account = self.games_account()?;
         let agents = self.app.state::<AgentManager>();
         let claims = self.app.state::<IdleClaimsRegistry>();
@@ -712,7 +716,9 @@ impl Instance {
             .iter()
             .map(|target| target.app_id)
             .collect();
-        Ok(json!({ "mine": mine, "idling": idling }))
+        let username = &self.account()?.username;
+        let paused = agents.playing_session(username).await.blocked;
+        Ok(json!({ "mine": mine, "idling": idling, "paused": paused }))
     }
 
     /// Every setting from the manifest: the saved value where it still fits, or else the default.
@@ -750,20 +756,33 @@ impl Instance {
             )));
         }
         lock(&self.settings).set(&key, value)?;
-        let settings = Value::Object(self.settings());
+        self.tell("settings-changed", Value::Object(self.settings()));
+        Ok(Value::Null)
+    }
+
+    /// Sends an event to the background script and to its open pages.
+    pub fn tell(&self, event: &str, data: Value) {
         self.app.state::<PluginHost>().plugin_event(
             self.id(),
             self.account
                 .as_ref()
                 .map(|account| account.username.as_str()),
-            "settings-changed",
-            settings.clone(),
+            event,
+            data.clone(),
         );
-        self.emit(
-            "message",
-            json!({ "event": "settings-changed", "data": settings }),
-        );
-        Ok(Value::Null)
+        self.emit("message", json!({ "event": event, "data": data }));
+    }
+
+    /// The same, unless it's exactly what the last one of these said.
+    pub fn tell_if_new(&self, event: &'static str, data: &Value) {
+        let last = lock(&self.told).insert(event, data.clone());
+        if last.as_ref() != Some(data) {
+            self.tell(event, data.clone());
+        }
+    }
+
+    pub fn sees_features(&self) -> bool {
+        self.grants.allows(&Permission::Features)
     }
 
     /// Keyed so no plugin, or account, can name another's.

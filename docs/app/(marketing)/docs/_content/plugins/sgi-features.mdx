@@ -32,7 +32,20 @@ This needs the `features` permission. You get:
 
 `games` is what it's working on now, and `waiting` is how many more are in line. `startedAt` is in milliseconds, like `Date.now()`. The numbers start again each time the feature does.
 
-There's no event when something changes, so check again every so often. Once every 30 seconds is plenty.
+### When Something Changes
+
+There's no need to keep checking. SGI tells your plugin whenever any of it changes, with the same thing `get` answers with:
+
+```js
+let farming = (await sgi.features.get()).cardFarming
+
+sgi.on('features-changed', ({ cardFarming }) => {
+  if (farming.running && !cardFarming.running) {
+    console.log(`Finished with ${farming.cardsDropped} cards`)
+  }
+  farming = cardFarming
+})
+```
 
 ## Stopping
 

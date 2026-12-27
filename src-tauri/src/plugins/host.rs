@@ -1,7 +1,7 @@
 //! Keeps track of the installed plugins, and runs them: once per signed-in account, or once for the
 //! app, as each one's manifest says.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -82,6 +82,8 @@ pub struct PluginHost {
     running: Mutex<HashMap<RunKey, Running>>,
     /// Signed-in accounts by key.
     accounts: Mutex<HashMap<String, Account>>,
+    /// The ones Steam dropped, until it's back.
+    dropped: Mutex<HashSet<String>>,
     revoked: Mutex<Vec<Revoked>>,
     /// The app's language, once known - see [`PluginHost::set_language`].
     language: Mutex<Option<String>>,
@@ -253,6 +255,7 @@ impl PluginHost {
             self.stop_where(|(_, running_for)| running_for.as_deref() == Some(username));
         }
         self.start_missing(app);
+        let was_dropped = lock(&self.dropped).remove(username);
 
         // SteamUtility starts out listening to nothing, and this may be a new process for an account
         // whose plugins were running all along.
@@ -261,10 +264,47 @@ impl PluginHost {
             if let Err(e) = Self::update_listening(&app, &username).await {
                 tracing::warn!(account = %username, error = %e, "plugins: failed to set what to hear from Steam");
             }
+            // Last, so nothing is missed between a plugin catching up and hearing from Steam again. It
+            // may have dropped once more by now.
+            let host = app.state::<PluginHost>();
+            if was_dropped && !lock(&host.dropped).contains(&username) {
+                for instance in host.instances_for(&username) {
+                    instance.tell("steam-connected", Value::Null);
+                }
+            }
         });
     }
 
+    /// Steam dropped the account's connection and SteamUtility is getting it back, which it can try
+    /// many times. Its plugins keep running.
+    pub fn account_dropped(&self, username: &str) {
+        if lock(&self.accounts).contains_key(username)
+            && lock(&self.dropped).insert(username.to_string())
+        {
+            for instance in self.instances_for(username) {
+                instance.tell("steam-disconnected", Value::Null);
+            }
+        }
+    }
+
+    /// The account's own plugins. App-wide ones aren't any account's.
+    pub fn instances_for(&self, username: &str) -> Vec<Arc<Instance>> {
+        lock(&self.running)
+            .iter()
+            .filter(|((_, account), _)| account.as_deref() == Some(username))
+            .map(|(_, running)| running.instance.clone())
+            .collect()
+    }
+
+    pub fn username_of(&self, steam_id: &str) -> Option<String> {
+        lock(&self.accounts)
+            .values()
+            .find(|account| account.steam_id == steam_id)
+            .map(|account| account.username.clone())
+    }
+
     pub fn account_offline(&self, username: &str) {
+        lock(&self.dropped).remove(username);
         lock(&self.accounts).remove(username);
         self.stop_where(|(_, account)| account.as_deref() == Some(username));
     }

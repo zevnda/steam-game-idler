@@ -1420,6 +1420,7 @@
     },
     "plugins": {
       "browse": "Browse",
+      "new": "New",
       "installed": "Installed",
       "installFile": "Install from file",
       "loadFolder": "Load from folder",
