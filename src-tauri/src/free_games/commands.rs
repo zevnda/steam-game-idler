@@ -47,7 +47,10 @@ pub async fn claim_free_game(
     // here covers both modes uniformly in one place, at the shared command surface.
     match &outcome {
         Ok(result) => {
-            tracing::info!(account = ?account_for_log, app_id, outcome = ?result, "free games: claim resolved")
+            tracing::info!(account = ?account_for_log, app_id, outcome = ?result, "free games: claim resolved");
+            if matches!(result, FreeGameClaimOutcome::Granted) {
+                super::record_claim(&app_handle, &account_for_log, app_id).await;
+            }
         }
         Err(e) => {
             // Both the short code (`e.code()`, what the frontend matches on for

@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::Duration;
 
@@ -99,6 +99,9 @@ pub struct AgentProcess {
     family_locked_app_ids: Arc<StdMutex<Vec<u32>>>,
     /// Last-reported playing-session state - see [`PlayingSession`].
     playing_session: Arc<StdMutex<PlayingSession>>,
+    /// Whether Steam has this account signed in right now. `steam_id` can't tell: it's kept while the
+    /// daemon reconnects.
+    is_online: Arc<AtomicBool>,
     /// Identifies this one spawned process. The account key alone can't: a retried sign-in
     /// (`AgentManager::respawn`) reuses the same key for a fresh process, so a late event from the
     /// old one would otherwise be indistinguishable from the new one's - see
@@ -145,6 +148,7 @@ impl AgentProcess {
         let family_locked_app_ids: Arc<StdMutex<Vec<u32>>> = Arc::new(StdMutex::new(Vec::new()));
         let playing_session: Arc<StdMutex<PlayingSession>> =
             Arc::new(StdMutex::new(PlayingSession::default()));
+        let is_online = Arc::new(AtomicBool::new(false));
         let instance = NEXT_INSTANCE.fetch_add(1, Ordering::Relaxed);
 
         spawn_stdout_reader(
@@ -157,6 +161,7 @@ impl AgentProcess {
                 idle_app_ids: idle_app_ids.clone(),
                 family_locked_app_ids: family_locked_app_ids.clone(),
                 playing_session: playing_session.clone(),
+                is_online: is_online.clone(),
                 instance,
             },
         );
@@ -175,6 +180,7 @@ impl AgentProcess {
             idle_app_ids,
             family_locked_app_ids,
             playing_session,
+            is_online,
             instance,
         })
     }
@@ -193,6 +199,19 @@ impl AgentProcess {
     /// The daemon's last-reported idling set - see the `idle_app_ids` field doc comment.
     pub fn idle_app_ids(&self) -> Vec<u32> {
         self.idle_app_ids.lock().unwrap().clone()
+    }
+
+    /// The games Steam is counting playtime for right now. `idle_app_ids` is what SGI asked for, which
+    /// the daemon holds on to while the connection is down, another session is playing, or someone in the
+    /// Steam family has the game.
+    pub fn running_app_ids(&self) -> Vec<u32> {
+        if !self.is_online.load(Ordering::Relaxed) || self.playing_session().blocked {
+            return Vec::new();
+        }
+        let family_locked = self.family_locked_app_ids();
+        let mut app_ids = self.idle_app_ids();
+        app_ids.retain(|app_id| !family_locked.contains(app_id));
+        app_ids
     }
 
     /// The idled games Steam Families is holding back - see the `family_locked_app_ids` field doc
@@ -288,6 +307,7 @@ struct ProcessState {
     idle_app_ids: Arc<StdMutex<Vec<u32>>>,
     family_locked_app_ids: Arc<StdMutex<Vec<u32>>>,
     playing_session: Arc<StdMutex<PlayingSession>>,
+    is_online: Arc<AtomicBool>,
     instance: u64,
 }
 
@@ -319,6 +339,7 @@ fn spawn_stdout_reader(
 
         let key = account_key.lock().unwrap().clone();
         tracing::info!(account = %key, "steam agent stdout closed, process has exited");
+        process_state.is_online.store(false, Ordering::Relaxed);
         let mut pending = pending.lock().unwrap();
         for (_, tx) in pending.drain() {
             let _ = tx.send(IpcResponse {
@@ -349,6 +370,7 @@ async fn handle_line(
         idle_app_ids,
         family_locked_app_ids,
         playing_session,
+        is_online,
         instance,
     } = process_state;
     let message: IpcMessage = match serde_json::from_str(line) {
@@ -478,6 +500,7 @@ async fn handle_line(
                     );
                 }
 
+                is_online.store(resolved.is_some(), Ordering::Relaxed);
                 if should_update_steam_id(resolved, reconnecting) {
                     *steam_id.lock().unwrap() = resolved.map(|s| s.to_string());
                     let plugins = app_handle.state::<crate::plugins::host::PluginHost>();

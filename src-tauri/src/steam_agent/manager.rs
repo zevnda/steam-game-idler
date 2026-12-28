@@ -701,6 +701,17 @@ impl AgentManager {
         Ok(self.existing(&key).await?.idle_app_ids())
     }
 
+    /// The games really running right now, for every signed-in account by SteamID64 - see
+    /// `AgentProcess::running_app_ids`.
+    pub async fn running_games(&self) -> Vec<(String, Vec<u32>)> {
+        self.sessions
+            .lock()
+            .await
+            .values()
+            .filter_map(|process| Some((process.steam_id()?, process.running_app_ids())))
+            .collect()
+    }
+
     /// The idled games Steam Families is holding back on this account because someone else in the
     /// family is playing them (see `AgentProcess::family_locked_app_ids`).
     pub async fn family_locked_games(&self, username: &str) -> AppResult<Vec<u32>> {

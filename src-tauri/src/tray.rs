@@ -327,6 +327,7 @@ async fn download_kill_and_install(
     let bytes = update.download(|_downloaded, _total| {}, || {}).await?;
 
     if let Err(err) = crate::updater::kill_all_steam_utility_processes(
+        app_handle.clone(),
         app_handle.state(),
         app_handle.state(),
         app_handle.state(),

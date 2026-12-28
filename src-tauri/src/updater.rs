@@ -8,7 +8,7 @@
 
 use std::ffi::OsStr;
 
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::idling::claims::IdleClaimsRegistry;
@@ -26,8 +26,12 @@ const PROCESS_NAME_PATTERN: &str = "SteamUtility";
 /// process), the process-name pass is a backstop catching anything neither tracks, and the
 /// claims-registry pass clears every owner's idle claim so a stale one can't get resurrected by a
 /// later `replace_owner_claim` call.
+///
+/// Also saves the history, since the app is about to close whenever this runs for an update, and the
+/// Windows installer ends it without the usual exit event.
 #[tauri::command]
 pub async fn kill_all_steam_utility_processes(
+    app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
     idling_manager: State<'_, IdlingManager>,
     claims: State<'_, IdleClaimsRegistry>,
@@ -38,6 +42,10 @@ pub async fn kill_all_steam_utility_processes(
     claims.clear().await;
     auto_idle_runtime.deactivate_all().await;
     let killed = kill_by_process_name().await;
+    let saved = tokio::task::spawn_blocking(move || crate::history::flush(&app_handle)).await;
+    if let Err(e) = saved {
+        tracing::warn!(error = %e, "updater: saving the history panicked");
+    }
     tracing::info!(killed, "updater: killed all SteamUtility processes");
     Ok(())
 }

@@ -27,6 +27,10 @@ pub mod settings;
 pub mod store_claim;
 
 use serde::{Deserialize, Serialize};
+use tauri::AppHandle;
+
+use crate::games::commands::GamesAccount;
+use crate::history::{self, Counts};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -50,6 +54,14 @@ pub enum FreeGameClaimOutcome {
     Granted,
     AlreadyOwned,
     Failed { reason: String },
+}
+
+async fn record_claim(app_handle: &AppHandle, account: &GamesAccount, app_id: u32) {
+    let counts = Counts {
+        free_games: 1,
+        ..Default::default()
+    };
+    history::record_for(app_handle, account, Some(app_id), counts).await;
 }
 
 /// Emitted when a claim's background tail recheck (see

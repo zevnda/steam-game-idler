@@ -231,6 +231,12 @@ pub fn plugins_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
     base_dir(app_handle).map(|dir| dir.join("plugins"))
 }
 
+/// What SGI did for each account (see `history`): `<exe_dir>/history` in portable mode,
+/// `<app_data_dir>/history` otherwise. Beside `cache_dir`, so clearing the cache doesn't lose it.
+pub fn history_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+    base_dir(app_handle).map(|dir| dir.join("history"))
+}
+
 /// The log directory: `<exe_dir>/logs` in portable mode, `<app_data_dir>/logs` otherwise -
 /// deliberately a sibling of `cache_dir`, not nested inside it, so cache clearing never races
 /// the logger's permanently-open file handle.

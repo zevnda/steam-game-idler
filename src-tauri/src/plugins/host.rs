@@ -261,6 +261,10 @@ impl PluginHost {
         self.start_missing(app);
     }
 
+    pub fn tier(&self) -> Option<ProTier> {
+        *lock(&self.tier)
+    }
+
     fn language(&self) -> String {
         lock(&self.language)
             .clone()

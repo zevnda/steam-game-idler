@@ -23,6 +23,7 @@ use crate::auto_idle;
 use crate::error::{AppError, AppResult};
 use crate::games::{self, commands::GamesAccount};
 use crate::hidden_games;
+use crate::history::{self, Counts};
 use crate::idling::{self, IdleTarget, IdlingManager};
 use crate::steam_agent::{self, AgentManager};
 use crate::steam_community::credentials;
@@ -411,6 +412,14 @@ fn select_phase(
     } else {
         None
     }
+}
+
+fn record_drops(app_handle: &AppHandle, steam_id: &str, app_id: u32, cards: u32) {
+    let counts = Counts {
+        cards: cards.into(),
+        ..Default::default()
+    };
+    history::record(app_handle, steam_id, Some(app_id), counts);
 }
 
 enum CycleOutcome {
@@ -908,11 +917,14 @@ async fn run_cycle(
         if !new_completed.is_empty() {
             // A targeted game that left the badge page dropped its last-known remaining cards -
             // the per-pass counting below never sees that final decrease (see `cards_dropped`).
-            let final_drops: u32 = new_completed
-                .iter()
-                .filter(|c| matches!(c.reason, CompletedFarmReason::DropsExhausted))
-                .filter_map(|c| progress.get(&c.app_id).map(|p| p.remaining))
-                .sum();
+            let mut final_drops = 0;
+            for completed in &new_completed {
+                let last_known = progress.get(&completed.app_id).map_or(0, |p| p.remaining);
+                if matches!(completed.reason, CompletedFarmReason::DropsExhausted) {
+                    final_drops += last_known;
+                    record_drops(&app_handle, &steam_id, completed.app_id, last_known);
+                }
+            }
             let mut s = state.lock().await;
             s.cards_dropped += final_drops;
             s.completed.extend(new_completed);
@@ -967,7 +979,9 @@ async fn run_cycle(
                     remaining = game.remaining,
                     "card farming: card dropped"
                 );
-                dropped_this_pass += entry.remaining - game.remaining;
+                let dropped = entry.remaining - game.remaining;
+                dropped_this_pass += dropped;
+                record_drops(&app_handle, &steam_id, game.app_id, dropped);
             }
             entry.remaining = game.remaining;
             entry.playtime_hours = game.playtime_hours;
