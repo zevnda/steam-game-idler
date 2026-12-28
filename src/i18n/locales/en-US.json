@@ -34,7 +34,6 @@
       "unhide": "Unhide Game"
     },
     "copyFailed": "Couldn't copy to clipboard",
-    "minutes": "minutes",
     "zeroUnlimitedHint": "0 = unlimited",
     "errorBoundary": {
       "title": "Something went wrong",
@@ -306,36 +305,6 @@
         "autoIdleRotation": "Rotate Automatic Idler Games"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "I purchased PRO but my subscription is not activated?",
-        "a": "After checking out, you will receive an email containing your license key. Open the app, go to Settings → Subscription, paste your license key into the input field, and click Activate. If you are still experiencing issues, contact us via the help desk at the top-right of the app or at contact@steamgameidler.com."
-      },
-      "transferDevice": {
-        "q": "How do I transfer my license key to a new device?",
-        "a": "Your license key is tied to one device at a time. To transfer it, open the app on your new device, go to Settings → Subscription, enter your license key, and click Activate. A prompt will ask you to confirm the transfer. Once confirmed, your new device is active and the previous device loses access on its next launch. If you reinstalled the app on the same machine, no transfer is needed — your device is recognised by its hardware ID."
-      },
-      "cancel": {
-        "q": "How do I cancel my subscription?",
-        "a": "Go to Settings → Subscription → Manage Subscription, and follow the cancellation prompts. After cancellation, you will retain access to PRO benefits until the end of your current billing period."
-      },
-      "switchTier": {
-        "q": "Can I switch between tiers?",
-        "a": "Yes. Cancel your current subscription then re-subscribe to your desired tier following the standard subscription process."
-      },
-      "invoices": {
-        "q": "Where can I find invoices and receipts?",
-        "a": "You'll receive an email receipt after subscribing. For full billing history, go to Settings → Subscription → Manage Subscription."
-      },
-      "refund": {
-        "q": "What is the refund policy?",
-        "a": "PRO subscriptions are treated as donations and are generally non-refundable. Refunds are considered on a case-by-case basis. Contact us via the help desk at the top-right of the app or at contact@steamgameidler.com."
-      },
-      "chargeback": {
-        "q": "What happens if I file a chargeback?",
-        "a": "Fraudulent chargebacks significantly impact this small independent project. Filing one without prior communication may result in your access to this app being permanently revoked. If there was a billing error, we are always happy to work with you to get it sorted as fast as possible, so please contact us via the help desk at the top-right of the app or at contact@steamgameidler.com."
-      }
-    },
     "modal": {
       "footer": "Prices displayed are in USD and exclude taxes and currency conversion fees which may apply depending on your location and payment method."
     },
@@ -358,8 +327,6 @@
       "usernamePlaceholder": "Enter your Steam username",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Enter your Steam password",
-      "usernameRequired": "Enter your Steam username.",
-      "passwordRequired": "Enter your Steam password.",
       "guardCode": {
         "deviceTitle": "Check your Steam Mobile app",
         "deviceDescription": "Enter the code from the Steam Mobile app.",
@@ -439,10 +406,9 @@
         "steamRequired": "Steam needs to be running to switch to this account",
         "addAccount": {
           "trigger": "Add another account",
-          "capReached_one": "The {{tier}} plan allows {{count}} account signed in with Steam at a time. Sign out of one to add another, or upgrade for more.",
-          "capReached_other": "The {{tier}} plan allows {{count}} accounts signed in with Steam at a time. Sign out of one to add another, or upgrade for more.",
           "capReachedMax": "You've reached the maximum number of accounts that can be signed in with Steam at the same time.",
-          "added": "Added {{name}}"
+          "added": "Added {{name}}",
+          "capReached": "You've reached the {{tier}} plan's limit of accounts signed in with Steam ({{limit}}). Sign out of one, or upgrade for more."
         },
         "reauth": {
           "badge": "Signed in elsewhere",
@@ -488,8 +454,7 @@
       "errors": {
         "title": "Couldn't load games",
         "webApiUnavailable": "Couldn't load playtime data from Steam right now.",
-        "cacheIoFailed": "Couldn't read or write the games cache.",
-        "generic": "Something went wrong loading your games. Please try again. ({{code}})"
+        "cacheIoFailed": "Couldn't read or write the games cache."
       },
       "privacyWarning": {
         "title": "Some game data may be missing",
@@ -500,8 +465,7 @@
     },
     "playingElsewhere": {
       "title": "Paused while you play",
-      "description": "This account is playing a game in another Steam session, so idling and automation are paused. Everything resumes automatically about a minute after that session stops playing.",
-      "descriptionWithGame": "This account is playing {{game}} in another Steam session, so idling and automation are paused. Everything resumes automatically about a minute after that session stops playing."
+      "description": "This account is playing a game in another Steam session, so idling and automation are paused. Everything resumes automatically about a minute after that session stops playing."
     },
     "idling": {
       "stopAll": "Stop all",
@@ -517,8 +481,7 @@
       },
       "errors": {
         "startFailed": "Couldn't start idling this game.",
-        "maxPlaytimeCapReached": "This game has already reached its max playtime cap.",
-        "generic": "Something went wrong updating idling. Please try again. ({{code}})"
+        "maxPlaytimeCapReached": "This game has already reached its max playtime cap."
       }
     },
     "favorites": {
@@ -532,8 +495,7 @@
       },
       "errors": {
         "title": "Couldn't update favorites",
-        "cacheIoFailed": "Couldn't read or write the favorites cache.",
-        "generic": "Something went wrong updating favorites. Please try again. ({{code}})"
+        "cacheIoFailed": "Couldn't read or write the favorites cache."
       }
     },
     "freeGames": {
@@ -553,8 +515,7 @@
         "scrapeFailed": "Couldn't check Steam for free games right now.",
         "storeLoginFailed": "Couldn't sign in to the Steam Store. Please try again.",
         "storeLogoutFailed": "Couldn't sign out of the Steam Store. Please try again.",
-        "claimFailed": "Couldn't claim this game. It may no longer be free, or you may already own it.",
-        "generic": "Something went wrong loading free games. Please try again. ({{code}})"
+        "claimFailed": "Couldn't claim this game. It may no longer be free, or you may already own it."
       },
       "notifications": {
         "title": "Free Games Available!",
@@ -592,8 +553,7 @@
       "incrementOnlyTooltip": "This statistic can only increase, never decrease.",
       "sets": {
         "baseGame": "Base game",
-        "dlc": "DLC",
-        "notOwned": "Not owned"
+        "dlc": "DLC"
       },
       "archived": {
         "badge": "Archived"
@@ -693,8 +653,7 @@
         "statNotFound": "That statistic couldn't be found.",
         "protected": "That value is set by the game server and can't be changed.",
         "unsupportedGameCoordinator": "This game isn't supported for achievements when signed in with Steam - use your local Steam client instead.",
-        "unsupportedGameCoordinatorLinux": "This game isn't supported for achievements when signed in with Steam.",
-        "generic": "Something went wrong loading achievements. Please try again. ({{code}})"
+        "unsupportedGameCoordinatorLinux": "This game isn't supported for achievements when signed in with Steam."
       }
     },
     "cardFarming": {
@@ -767,8 +726,7 @@
         "sessionFailed": "Couldn't sign in to Steam Community. Check your cookies and try again.",
         "sessionExpired": "Your Steam Community session has expired. Please reconnect to continue.",
         "scrapeFailed": "Couldn't check Steam for card drops right now.",
-        "familyViewRestricted": "Family View is enabled on your Steam account. Disable Family View and try again.",
-        "generic": "Something went wrong updating card farming. Please try again. ({{code}})"
+        "familyViewRestricted": "Family View is enabled on your Steam account. Disable Family View and try again."
       },
       "settings": {
         "hoursUntilFarmable": {
@@ -859,7 +817,6 @@
           "heading": "Wait before unlocking <name>{{name}}</name>",
           "randomPreset": "Random",
           "custom": "Custom",
-          "hours": "Hours",
           "hoursUnit": "h",
           "minutesUnit": "m"
         },
@@ -957,7 +914,6 @@
       "errors": {
         "title": "Couldn't update automatic idler",
         "cacheIoFailed": "Couldn't read or write the automatic idler queue.",
-        "generic": "Something went wrong updating automatic idler. Please try again. ({{code}})",
         "settingsIoFailed": "Couldn't read or write the automatic idler settings."
       },
       "settings": {
@@ -975,7 +931,6 @@
     "inventoryManager": {
       "fetchPrice": "Get market price",
       "fetchingPrice": "Fetching price…",
-      "priceLabel": "Item price",
       "unlockHint": "Click to unlock and list it",
       "badgeLevel": "Badge level {{level}}",
       "noBadge": "No badge crafted",
@@ -994,20 +949,20 @@
       "confirm": {
         "listSelected": {
           "title": "List {{count}} selected items?",
-          "description": "This will list every selected item at its entered price. Estimated time: {{time}}. Leave the app running until the process is complete."
+          "description": "Each item is listed at the price you entered."
         },
         "sellAll": {
           "title": "List all visible items?",
-          "description": "This will fetch a market price for and list up to {{count}} items currently shown, using your inventory settings' price preference and price limits. Estimated time: {{time}}. Leave the app running until the process is complete."
+          "description": "Lists up to {{count}} items using the price preference and limits in your settings."
         },
         "sellDupes": {
           "title": "List duplicate items?",
-          "description": "This will fetch a market price for and list up to {{count}} duplicate items (keeping one copy of each), using your inventory settings' price preference and price limits. Estimated time: {{time}}. Leave the app running until the process is complete."
+          "keepOne": "One copy of each item is kept."
         },
         "removeListings": {
-          "title": "Remove all active listings?",
-          "description": "This will cancel every active market listing for this account. Estimated time: {{time}}. Leave the app running until the process is complete."
-        }
+          "title": "Remove all active listings?"
+        },
+        "duration": "Estimated time: {{time}}. Leave the app running until it's done."
       },
       "filter": {
         "label": "Filter",
@@ -1089,7 +1044,6 @@
         "itemNotFound": "That item couldn't be found in your cached inventory.",
         "listingsFetchFailed": "Couldn't read your active market listings.",
         "settingsIoFailed": "Couldn't read or write your inventory settings.",
-        "generic": "Something went wrong updating your inventory. Please try again. ({{code}})",
         "scanFailed": "Couldn't check your badges on Steam. Try again in a moment."
       },
       "tabs": {
@@ -1280,8 +1234,7 @@
           "saved": "Font updated"
         },
         "errors": {
-          "backgroundInvalid": "That image couldn't be used - check the file type and size and try again.",
-          "generic": "Something went wrong updating customization settings. Please try again. ({{code}})"
+          "backgroundInvalid": "That image couldn't be used - check the file type and size and try again."
         }
       },
       "steamCredentials": {
@@ -1290,8 +1243,7 @@
         "agentModeNote": "Not needed. This account signs in via Steam and gets its Steam Community session automatically.",
         "automaticDescription": "Signs in to Steam Community automatically and saves the cookies here.",
         "errors": {
-          "storeIoFailed": "Couldn't read or write your saved Steam credentials.",
-          "generic": "Something went wrong updating your Steam credentials. Please try again. ({{code}})"
+          "storeIoFailed": "Couldn't read or write your saved Steam credentials."
         }
       },
       "freeGames": {
@@ -1308,8 +1260,7 @@
           "sessionCleared": "Signed out of the Steam Store"
         },
         "errors": {
-          "ioFailed": "Couldn't read or write this account's free-games settings.",
-          "generic": "Something went wrong updating your free-games settings. Please try again. ({{code}})"
+          "ioFailed": "Couldn't read or write this account's free-games settings."
         }
       },
       "gameSettings": {
@@ -1336,9 +1287,6 @@
         "maxAchievementUnlocks": {
           "label": "Max achievement unlocks",
           "description": "Stop the achievement unlocker on this game after unlocking this many achievements."
-        },
-        "errors": {
-          "generic": "Something went wrong updating your game settings. Please try again. ({{code}})"
         }
       },
       "keybinds": {
@@ -1395,9 +1343,7 @@
         "lockAllAchievements": {
           "button": "Lock all app achievements",
           "confirmTitle": "Lock every achievement in every app?",
-          "confirmDescription": "Locks every achievement in every app this account owns (games, mods, tools and more). This can take several minutes, or even hours for a large library, and can't be undone.",
-          "success": "Locked {{achievements}} achievements across {{games}} apps",
-          "partial": "Locked {{achievements}} achievements across {{games}} apps. {{failed}} apps couldn't be updated - check the log for details."
+          "success": "Locked {{achievements}} achievements across {{games}} apps"
         },
         "allAchievementsRun": {
           "running": "Working through your library. Keep the app open until this finishes.",
@@ -1406,15 +1352,15 @@
         "unlockAllAchievements": {
           "button": "Unlock all app achievements",
           "confirmTitle": "Unlock every achievement in every app?",
-          "confirmDescription": "Unlocks every achievement in every app this account owns (games, mods, tools and more). This can take several minutes, or even hours for a large library.",
-          "success": "Unlocked {{achievements}} achievements across {{games}} apps",
-          "partial": "Unlocked {{achievements}} achievements across {{games}} apps. {{failed}} apps couldn't be updated - check the log for details."
+          "success": "Unlocked {{achievements}} achievements across {{games}} apps"
         },
         "errors": {
           "logIoFailed": "Couldn't read or write the log file.",
           "achievementUnlockerRunning": "Stop the achievement unlocker first - it would undo or fight over the same achievements.",
           "libraryRunInProgress": "Every game's achievements are already being locked or unlocked. Wait for that to finish first."
-        }
+        },
+        "allAchievementsDescription": "This changes every app this account owns, including mods and tools. It can take minutes, or hours for a large library.",
+        "allAchievementsFailed": "{{failed}} apps couldn't be updated - check the log for details."
       },
       "footer": {
         "version": "Steam Game Idler v{{version}}",
@@ -1424,8 +1370,7 @@
         "title": "Couldn't load settings",
         "ioFailed": "Couldn't read or write your settings file.",
         "apiKeyInvalid": "Steam rejected that API key. Double-check it and try again.",
-        "credentialStoreFailed": "Couldn't access your system's secure credential storage to store your API key.",
-        "generic": "Something went wrong updating settings. Please try again. ({{code}})"
+        "credentialStoreFailed": "Couldn't access your system's secure credential storage to store your API key."
       }
     },
     "plugins": {

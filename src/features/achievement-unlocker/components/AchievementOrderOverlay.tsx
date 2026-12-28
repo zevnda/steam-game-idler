@@ -30,9 +30,7 @@ import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 // through unconditionally since it's a no-op for every other code.
 const loadErrorMessageKey = (code: string, currentOs: CurrentOs | null) => {
   const achievementsKey = achievementDataErrorMessageKey(code, currentOs)
-  return achievementsKey !== 'dashboard.achievements.errors.generic'
-    ? achievementsKey
-    : errorMessageKey(code)
+  return achievementsKey !== 'common.errors.generic' ? achievementsKey : errorMessageKey(code)
 }
 
 // One end of the footer's finish estimate - `children` is filled in by `<Trans>` from the

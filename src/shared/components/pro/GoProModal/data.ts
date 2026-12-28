@@ -3,14 +3,10 @@ import type { CardDef, ComparisonRowDef } from './types'
 import { FaDiscord } from 'react-icons/fa6'
 import {
   TbAd,
-  TbAlertTriangle,
-  TbArrowsExchange,
   TbAward,
-  TbCalendarX,
   TbCards,
   TbClock,
   TbCurrencyDollar,
-  TbDevices,
   TbGift,
   TbHammer,
   TbHeadset,
@@ -18,8 +14,6 @@ import {
   TbKey,
   TbPalette,
   TbPhoto,
-  TbReceipt,
-  TbReceiptRefund,
   TbRefresh,
   TbTypography,
   TbUserCircle,
@@ -234,20 +228,4 @@ export function getComparisonRows(t: TFunction) {
       tier: 'gamer',
     },
   ] satisfies ComparisonRowDef[]
-}
-
-export function getFaqItems(t: TFunction) {
-  return [
-    {
-      q: t('proMode.faq.subscriptionNotActivated.q'),
-      a: t('proMode.faq.subscriptionNotActivated.a'),
-      icon: TbKey,
-    },
-    { q: t('proMode.faq.transferDevice.q'), a: t('proMode.faq.transferDevice.a'), icon: TbDevices },
-    { q: t('proMode.faq.cancel.q'), a: t('proMode.faq.cancel.a'), icon: TbCalendarX },
-    { q: t('proMode.faq.switchTier.q'), a: t('proMode.faq.switchTier.a'), icon: TbArrowsExchange },
-    { q: t('proMode.faq.invoices.q'), a: t('proMode.faq.invoices.a'), icon: TbReceipt },
-    { q: t('proMode.faq.refund.q'), a: t('proMode.faq.refund.a'), icon: TbReceiptRefund },
-    { q: t('proMode.faq.chargeback.q'), a: t('proMode.faq.chargeback.a'), icon: TbAlertTriangle },
-  ]
 }

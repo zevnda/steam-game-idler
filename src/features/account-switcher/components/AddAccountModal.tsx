@@ -205,7 +205,7 @@ const AddAccountModalBody = ({ onClose }: AddAccountModalBodyProps) => {
     ? isGamerTier
       ? t('dashboard.sidebar.accountSwitcher.addAccount.capReachedMax')
       : t('dashboard.sidebar.accountSwitcher.addAccount.capReached', {
-          count: agentAccountLimit,
+          limit: agentAccountLimit,
           tier:
             subscriptionTier === 'casual'
               ? t('proMode.tier.casual.name')

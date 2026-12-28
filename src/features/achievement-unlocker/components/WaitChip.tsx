@@ -155,7 +155,7 @@ export const WaitChip = ({
               {t('dashboard.achievementUnlocker.order.wait.custom')}
             </Typography>
             <LiveNumberField
-              aria-label={t('dashboard.achievementUnlocker.order.wait.hours')}
+              aria-label='Hours'
               className='w-32'
               formatOptions={{ maximumFractionDigits: 0, useGrouping: false }}
               minValue={0}
@@ -173,7 +173,7 @@ export const WaitChip = ({
               {t('dashboard.achievementUnlocker.order.wait.hoursUnit')}
             </Typography>
             <LiveNumberField
-              aria-label={t('common.minutes')}
+              aria-label='Minutes'
               // Wider than hours - minutes takes decimals (0.5 = 30s, up to e.g. 59.99), and the
               // input only gets what's left between the two fixed-width stepper buttons.
               className='w-34'

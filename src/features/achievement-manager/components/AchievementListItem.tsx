@@ -185,7 +185,7 @@ export const AchievementListItem = ({
           </AppTooltip.Root>
         ) : isUnlockBlocked && isUnownedDlc ? (
           <span
-            aria-label={t('dashboard.achievements.sets.notOwned')}
+            aria-label='Not owned'
             className='flex size-8 items-center justify-center text-muted'
           >
             <TbShoppingCartX fontSize={16} />

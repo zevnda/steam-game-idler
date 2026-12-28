@@ -179,8 +179,8 @@ export const InventoryPageHeader = ({
                 </AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
-                {t('dashboard.inventoryManager.confirm.listSelected.description', {
-                  count: selectedCount,
+                {t('dashboard.inventoryManager.confirm.listSelected.description')}{' '}
+                {t('dashboard.inventoryManager.confirm.duration', {
                   time: formatDuration(selectedCount * sellDelaySeconds),
                 })}
               </AlertDialog.Body>
@@ -214,6 +214,8 @@ export const InventoryPageHeader = ({
               <AlertDialog.Body>
                 {t('dashboard.inventoryManager.confirm.sellAll.description', {
                   count: itemCount,
+                })}{' '}
+                {t('dashboard.inventoryManager.confirm.duration', {
                   time: formatDuration(itemCount * sellDelaySeconds),
                 })}
               </AlertDialog.Body>
@@ -248,8 +250,11 @@ export const InventoryPageHeader = ({
                 </AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
-                {t('dashboard.inventoryManager.confirm.sellDupes.description', {
+                {t('dashboard.inventoryManager.confirm.sellAll.description', {
                   count: dupesCount,
+                })}{' '}
+                {t('dashboard.inventoryManager.confirm.sellDupes.keepOne')}{' '}
+                {t('dashboard.inventoryManager.confirm.duration', {
                   time: formatDuration(dupesCount * sellDelaySeconds),
                 })}
               </AlertDialog.Body>
@@ -284,7 +289,7 @@ export const InventoryPageHeader = ({
                 </AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
-                {t('dashboard.inventoryManager.confirm.removeListings.description', {
+                {t('dashboard.inventoryManager.confirm.duration', {
                   time: formatDuration(itemCount * REMOVE_LISTING_DELAY_SECONDS),
                 })}
               </AlertDialog.Body>

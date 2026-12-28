@@ -21,7 +21,7 @@ import {
   TbUsers,
 } from 'react-icons/tb'
 import { ComparisonTable } from './ComparisonTable'
-import { getComparisonRows, getFaqItems } from './data'
+import { getComparisonRows } from './data'
 import { FeatureGrid } from './FeatureGrid'
 import { HeroGlow, Moon, NightSky, Planet } from './NightSky'
 import { PaymentMethods } from './PaymentMethods'
@@ -29,7 +29,6 @@ import { SectionHeading } from './SectionHeading'
 import { TierCard } from './TierCard'
 import { Modal } from '@heroui/react'
 import Image from 'next/image'
-import { FAQItem } from '@/shared/components/FAQItem'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
@@ -62,13 +61,11 @@ export const GoProModal = () => {
 
   const tierRef = useRef<HTMLDivElement>(null)
   const hasFetchedPriceData = useRef(false)
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
   const [priceData, setPriceData] = useState<PriceData>({
     tierOne: { url: '', price: '0' },
     tierTwo: { url: '', price: '0' },
   })
 
-  const faqItems = getFaqItems(t)
   const comparisonRows = getComparisonRows(t)
 
   // `main` fetches this unconditionally as soon as GoProModal mounts (i.e. at every app launch,
@@ -254,23 +251,6 @@ export const GoProModal = () => {
                     priceData={priceData}
                     rows={comparisonRows}
                   />
-                </div>
-
-                <div className='px-4 pb-8'>
-                  <SectionHeading label={t('proMode.section.faq')} />
-
-                  <div className='mx-auto w-full max-w-214 space-y-3'>
-                    {faqItems.map((item, i) => (
-                      <FAQItem
-                        a={item.a}
-                        icon={item.icon}
-                        isOpen={openFaqIndex === i}
-                        key={item.q}
-                        q={item.q}
-                        onToggle={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
-                      />
-                    ))}
-                  </div>
                 </div>
               </div>
             </Modal.Body>

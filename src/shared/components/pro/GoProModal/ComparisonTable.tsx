@@ -49,6 +49,17 @@ function TierBadge({ level, color }: { level: number; color: string }) {
   )
 }
 
+const WebsiteLink = ({ label, section }: { label: string; section: string }) => (
+  <button
+    className='flex cursor-pointer items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold text-white outline-none duration-150 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-focus'
+    type='button'
+    onClick={() => openExternalLink(`${PRO_DOCS_URL}#${section}`)}
+  >
+    {label}
+    <FaArrowRight className='h-3 w-3' />
+  </button>
+)
+
 // Same colours as the tier cards, so each column reads as that card's
 export function ComparisonTable({
   rows,
@@ -155,15 +166,13 @@ export function ComparisonTable({
         ))}
       </div>
 
-      <div className='mt-9 flex justify-center'>
-        <button
-          className='flex cursor-pointer items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold text-white outline-none duration-150 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-focus'
-          type='button'
-          onClick={() => openExternalLink(`${PRO_DOCS_URL}#feature-details`)}
-        >
-          {t('proMode.comparisonTable.learnMoreFeatures')}
-          <FaArrowRight className='h-3 w-3' />
-        </button>
+      {/* On the website because every word in the app also has to be translated */}
+      <div className='mt-9 flex flex-wrap justify-center gap-3'>
+        <WebsiteLink
+          label={t('proMode.comparisonTable.learnMoreFeatures')}
+          section='feature-details'
+        />
+        <WebsiteLink label={t('proMode.section.faq')} section='faq' />
       </div>
     </div>
   )

@@ -20,6 +20,6 @@ const KNOWN_ERROR_KEYS: Record<string, TranslationKey> = {
 // A separate typed constant, not an inline literal - an explicit return-type annotation on an
 // arrow function is banned project-wide (eslint's no-restricted-syntax), and without either one TS
 // widens a bare string-literal fallback to plain `string` here.
-const GENERIC_KEY: TranslationKey = 'dashboard.autoIdle.errors.generic'
+const GENERIC_KEY: TranslationKey = 'common.errors.generic'
 
 export const errorMessageKey = (code: string) => KNOWN_ERROR_KEYS[code] ?? GENERIC_KEY

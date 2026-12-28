@@ -27,17 +27,15 @@ const LEVEL_ICONS: Record<LogLevel, { Icon: IconType; className: string }> = {
 // dialog.
 const LIBRARY_RUN_KEYS: Record<
   LibraryRunDirection,
-  { button: TranslationKey; confirmTitle: TranslationKey; confirmDescription: TranslationKey }
+  { button: TranslationKey; confirmTitle: TranslationKey }
 > = {
   lock: {
     button: 'dashboard.settings.debug.lockAllAchievements.button',
     confirmTitle: 'dashboard.settings.debug.lockAllAchievements.confirmTitle',
-    confirmDescription: 'dashboard.settings.debug.lockAllAchievements.confirmDescription',
   },
   unlock: {
     button: 'dashboard.settings.debug.unlockAllAchievements.button',
     confirmTitle: 'dashboard.settings.debug.unlockAllAchievements.confirmTitle',
-    confirmDescription: 'dashboard.settings.debug.unlockAllAchievements.confirmDescription',
   },
 }
 
@@ -383,7 +381,7 @@ export const DebugSettingsTab = ({
                         </Typography>
                       </div>
                     ) : (
-                      t(LIBRARY_RUN_KEYS[libraryRunDialog].confirmDescription)
+                      t('dashboard.settings.debug.allAchievementsDescription')
                     )}
                   </AlertDialog.Body>
                   <AlertDialog.Footer>

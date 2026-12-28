@@ -39,14 +39,9 @@ const LOG_LINES_LIMIT = 500
 // Matches src-tauri/src/achievements/commands.rs's LIBRARY_RUN_PROGRESS_EVENT constant.
 const LIBRARY_RUN_PROGRESS_EVENT = 'library-achievement-run-progress'
 
-const LOCK_ALL_RESULT_KEYS: Record<'success' | 'partial', TranslationKey> = {
-  success: 'dashboard.settings.debug.lockAllAchievements.success',
-  partial: 'dashboard.settings.debug.lockAllAchievements.partial',
-}
-const UNLOCK_ALL_RESULT_KEYS: Record<'success' | 'partial', TranslationKey> = {
-  success: 'dashboard.settings.debug.unlockAllAchievements.success',
-  partial: 'dashboard.settings.debug.unlockAllAchievements.partial',
-}
+const LOCK_ALL_RESULT_KEY: TranslationKey = 'dashboard.settings.debug.lockAllAchievements.success'
+const UNLOCK_ALL_RESULT_KEY: TranslationKey =
+  'dashboard.settings.debug.unlockAllAchievements.success'
 const LOG_POLL_INTERVAL_MS = 1000
 
 // Session/identity-adjacent keys deliberately left out of an exported settings snapshot - mirrors
@@ -366,16 +361,17 @@ export function useDebugSettings({
           account,
           unlock,
         })
-        const values = {
+        const summary = t(unlock ? UNLOCK_ALL_RESULT_KEY : LOCK_ALL_RESULT_KEY, {
           achievements: result.achievementsChanged,
           games: result.gamesChanged,
-          failed: result.gamesFailed,
-        }
-        const keys = unlock ? UNLOCK_ALL_RESULT_KEYS : LOCK_ALL_RESULT_KEYS
+        })
         if (result.gamesFailed > 0) {
-          toast.warning(t(keys.partial, values))
+          const failed = t('dashboard.settings.debug.allAchievementsFailed', {
+            failed: result.gamesFailed,
+          })
+          toast.warning(`${summary}. ${failed}`)
         } else {
-          toast.success(t(keys.success, values))
+          toast.success(summary)
         }
       } catch (error) {
         console.error('Error in (setAllAchievements):', error)

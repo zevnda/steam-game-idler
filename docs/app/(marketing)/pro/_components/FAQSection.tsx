@@ -18,17 +18,17 @@ const faqItems = [
   {
     icon: TbKey,
     q: 'I purchased PRO but my subscription is not activated?',
-    a: 'After checking out, you will receive an email containing your license key. Open the app, go to Settings → Subscription, paste your license key into the input field, and click Activate. If you are still experiencing issues, contact us via the help desk at the top-right of the app or at contact@steamgameidler.com.',
+    a: "Paste the license key from your confirmation email into Settings → Subscription, then click Activate. If that doesn't work, contact us via the help desk or at contact@steamgameidler.com.",
   },
   {
     icon: TbDevices,
     q: 'How do I transfer my license key to a new device?',
-    a: 'Your license key is tied to one device at a time. To transfer it, open the app on your new device, go to Settings → Subscription, enter your license key, and click Activate. A prompt will ask you to confirm the transfer. Once confirmed, your new device is active and the previous device loses access on its next launch. If you reinstalled the app on the same machine, no transfer is needed — your device is recognized by its hardware ID.',
+    a: 'A key works on one device at a time. Activate it in Settings → Subscription on the new device and confirm the transfer. The old device loses access the next time it starts. Reinstalling on the same computer needs no transfer.',
   },
   {
     icon: TbCalendarX,
     q: 'How do I cancel my subscription?',
-    a: 'Go to Settings → Subscription → Manage Subscription, and follow the cancellation prompts. After cancellation, you will retain access to PRO benefits until the end of your current billing period.',
+    a: 'Go to Settings → Subscription → Manage Subscription. You keep PRO until the end of your current billing period.',
   },
   {
     icon: TbArrowsExchange,
@@ -43,12 +43,12 @@ const faqItems = [
   {
     icon: TbReceiptRefund,
     q: 'What is the refund policy?',
-    a: 'PRO subscriptions are treated as donations and are generally non-refundable. Refunds are considered on a case-by-case basis. Contact us via the help desk at the top-right of the app or at contact@steamgameidler.com.',
+    a: 'PRO subscriptions are treated as donations and are generally non-refundable. Refunds are considered case by case at contact@steamgameidler.com.',
   },
   {
     icon: TbAlertTriangle,
     q: 'What happens if I file a chargeback?',
-    a: 'Fraudulent chargebacks significantly impact this small independent project. Filing one without prior communication may result in your access to this app being permanently revoked. If there was a billing error, we are always happy to work with you to get it sorted as fast as possible, so please contact us via the help desk at the top-right of the app or at contact@steamgameidler.com.',
+    a: "If there's a billing error, contact us at contact@steamgameidler.com and we'll gladly fix it. Filing a chargeback without contacting us first may permanently revoke your access to this app.",
   },
 ]
 
@@ -56,7 +56,7 @@ export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
-    <section className='py-12 sm:py-16 relative'>
+    <section id='faq' className='py-12 sm:py-16 relative scroll-mt-20'>
       <div className='landing-container'>
         <div className='max-w-3xl mx-auto'>
           <SectionHeading label='FAQ' />

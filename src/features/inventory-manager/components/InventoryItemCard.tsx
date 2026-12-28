@@ -250,7 +250,7 @@ export const InventoryItemCard = ({
 
               <div className='flex items-center gap-1.5'>
                 <InputField
-                  ariaLabel={t('dashboard.inventoryManager.priceLabel')}
+                  ariaLabel='Item price'
                   className='min-w-0 flex-1'
                   commitOnChange
                   formatOptions={getCurrencyNumberFormatOptions(currency)}

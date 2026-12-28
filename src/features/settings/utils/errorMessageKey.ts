@@ -5,7 +5,7 @@ import { LOCAL_STEAM_ERROR_KEYS } from '@/shared/utils/localSteamErrorKeys'
 // covers the codes reachable from get_settings/set_steam_web_api_key. Typed as
 // `Record<string, TranslationKey>` (not `string`) so a typo'd/removed key here is a compile error -
 // see src/i18n/index.ts's `TranslationKey` doc comment for why this matters for a dynamically
-// computed key. Each `*_GENERIC_KEY` below is a separate typed constant, not an inline literal,
+// computed key. `GENERIC_KEY` below is a separate typed constant, not an inline literal,
 // because an explicit return-type annotation on an arrow function is banned project-wide (eslint's
 // no-restricted-syntax) - without either one, TS's return-type inference would widen a bare
 // string-literal fallback to plain `string`.
@@ -16,7 +16,7 @@ const KNOWN_ERROR_KEYS: Record<string, TranslationKey> = {
   steam_web_api_key_invalid: 'dashboard.settings.errors.apiKeyInvalid',
   agent_credential_store_error: 'dashboard.settings.errors.credentialStoreFailed',
 }
-const GENERIC_KEY: TranslationKey = 'dashboard.settings.errors.generic'
+const GENERIC_KEY: TranslationKey = 'common.errors.generic'
 
 export const errorMessageKey = (code: string) => KNOWN_ERROR_KEYS[code] ?? GENERIC_KEY
 
@@ -30,9 +30,8 @@ const DEBUG_ERROR_KEYS: Record<string, TranslationKey> = {
   library_achievement_run_in_progress: 'dashboard.settings.debug.errors.libraryRunInProgress',
   ...LOCAL_STEAM_ERROR_KEYS,
 }
-const DEBUG_GENERIC_KEY: TranslationKey = 'common.errors.generic'
 
-export const debugErrorMessageKey = (code: string) => DEBUG_ERROR_KEYS[code] ?? DEBUG_GENERIC_KEY
+export const debugErrorMessageKey = (code: string) => DEBUG_ERROR_KEYS[code] ?? GENERIC_KEY
 
 // Covers the codes reachable from the Steam Credentials tab's own commands (get/set/
 // clear_steam_credentials, validate_and_save_steam_credentials, acquire_and_save_steam_credentials)
@@ -50,11 +49,9 @@ const STEAM_CREDENTIALS_ERROR_KEYS: Record<string, TranslationKey> = {
   // `session::ensure_not_family_view_blocked`), same copy the two features' own panels show.
   family_view_restricted: 'dashboard.cardFarming.errors.familyViewRestricted',
 }
-const STEAM_CREDENTIALS_GENERIC_KEY: TranslationKey =
-  'dashboard.settings.steamCredentials.errors.generic'
 
 export const steamCredentialsErrorMessageKey = (code: string) =>
-  STEAM_CREDENTIALS_ERROR_KEYS[code] ?? STEAM_CREDENTIALS_GENERIC_KEY
+  STEAM_CREDENTIALS_ERROR_KEYS[code] ?? GENERIC_KEY
 
 // Covers the codes reachable from the Game Settings tab's own commands (idling_settings_io_failed,
 // card_farming_settings_io_failed, achievement_unlocker_settings_io_failed) - kept separate for the
@@ -62,10 +59,9 @@ export const steamCredentialsErrorMessageKey = (code: string) =>
 // message than the generic one; listed as no-op entries anyway so a future more-specific message is
 // a one-line change, not a new map to introduce.
 const GAME_SETTINGS_ERROR_KEYS: Record<string, TranslationKey> = {}
-const GAME_SETTINGS_GENERIC_KEY: TranslationKey = 'dashboard.settings.gameSettings.errors.generic'
 
 export const gameSettingsErrorMessageKey = (code: string) =>
-  GAME_SETTINGS_ERROR_KEYS[code] ?? GAME_SETTINGS_GENERIC_KEY
+  GAME_SETTINGS_ERROR_KEYS[code] ?? GENERIC_KEY
 
 // Covers the codes reachable from the Free Games tab's own commands (get/set_free_games_settings,
 // ensure/clear_free_games_store_session) - kept separate for the same reason as the other per-tab
@@ -75,10 +71,8 @@ const FREE_GAMES_ERROR_KEYS: Record<string, TranslationKey> = {
   store_login_failed: 'dashboard.freeGames.errors.storeLoginFailed',
   store_logout_failed: 'dashboard.freeGames.errors.storeLogoutFailed',
 }
-const FREE_GAMES_GENERIC_KEY: TranslationKey = 'dashboard.settings.freeGames.errors.generic'
 
-export const freeGamesErrorMessageKey = (code: string) =>
-  FREE_GAMES_ERROR_KEYS[code] ?? FREE_GAMES_GENERIC_KEY
+export const freeGamesErrorMessageKey = (code: string) => FREE_GAMES_ERROR_KEYS[code] ?? GENERIC_KEY
 
 // Covers the codes reachable from the Customization tab's own commands (set_theme,
 // set_disable_tooltips, set_show_*_carousel, set/clear_custom_background) - kept separate for the
@@ -90,7 +84,6 @@ const CUSTOMIZATION_ERROR_KEYS: Record<string, TranslationKey> = {
   custom_background_io_failed: 'dashboard.settings.errors.ioFailed',
   settings_io_failed: 'dashboard.settings.errors.ioFailed',
 }
-const CUSTOMIZATION_GENERIC_KEY: TranslationKey = 'dashboard.settings.customization.errors.generic'
 
 export const customizationErrorMessageKey = (code: string) =>
-  CUSTOMIZATION_ERROR_KEYS[code] ?? CUSTOMIZATION_GENERIC_KEY
+  CUSTOMIZATION_ERROR_KEYS[code] ?? GENERIC_KEY
