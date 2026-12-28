@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use chrono::NaiveDate;
 use serde::{de::DeserializeOwned, Serialize};
 
-use super::{Counts, Day, Pending};
+use super::{achievements, Counts, Day, Pending};
 use crate::fs_utils::atomic_write_json;
 
 pub(super) const TOTALS_FILE: &str = "totals.json";
@@ -65,11 +65,17 @@ pub(super) fn add(dir: &Path, pending: Pending) -> Pending {
         }
     }
 
+    if !pending.runs.is_empty()
+        && !achievements::add(dir, &pending.runs, chrono::Utc::now().timestamp_millis())
+    {
+        unwritten.runs = pending.runs;
+    }
+
     unwritten
 }
 
 /// Whether it worked.
-fn update<T: Default + Serialize + DeserializeOwned>(
+pub(super) fn update<T: Default + Serialize + DeserializeOwned>(
     path: &Path,
     change: impl FnOnce(&mut T),
 ) -> bool {
@@ -88,7 +94,7 @@ fn update<T: Default + Serialize + DeserializeOwned>(
 
 /// A file that can't be understood is moved aside and started again. One that can't be opened is an
 /// error instead, because it's probably fine and starting again would wipe it.
-fn read<T: Default + DeserializeOwned>(path: &Path) -> io::Result<T> {
+pub(super) fn read<T: Default + DeserializeOwned>(path: &Path) -> io::Result<T> {
     let json = match fs::read(path) {
         Ok(json) => json,
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(T::default()),
@@ -138,6 +144,7 @@ pub(super) mod tests {
         Pending {
             months: BTreeMap::from([(date[..7].to_string(), counts)]),
             days: BTreeMap::from([(date.parse().unwrap(), day)]),
+            runs: Vec::new(),
         }
     }
 

@@ -7,6 +7,8 @@
 //!   written for anyone else, so there's nothing to find in the files. A plan that ends keeps the detail
 //!   it already has.
 //!
+//! It also remembers which achievements SGI changed, so that can be undone: see [`achievements`].
+//!
 //! The files are kept in `platform::history_dir`, beside the cache folder rather than in it, so clearing
 //! the app's data doesn't take a year of history with it. Nothing here leaves the device.
 //!
@@ -14,6 +16,7 @@
 //! SteamUtility is shut down for an update, and when the app closes. A write that fails keeps its counts
 //! for the next one, so a locked or full disk only delays them.
 
+mod achievements;
 mod store;
 
 use std::collections::{BTreeMap, HashMap};
@@ -25,6 +28,7 @@ use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
+use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
 use crate::idling::claims::IdleClaimsRegistry;
 use crate::idling::IdlingManager;
@@ -32,6 +36,8 @@ use crate::platform;
 use crate::plugins::host::PluginHost;
 use crate::plugins::manifest::ProTier;
 use crate::steam_agent::AgentManager;
+
+pub use achievements::{Origin, Run};
 
 /// How often the running games are looked at. Each look credits the time since the last one to every game
 /// running right now, so a game started or stopped in between is rounded, which evens out.
@@ -113,6 +119,7 @@ struct Pending {
     /// Keyed `2026-12`.
     months: BTreeMap<String, Counts>,
     days: BTreeMap<NaiveDate, Day>,
+    runs: Vec<Run>,
 }
 
 impl Pending {
@@ -123,10 +130,11 @@ impl Pending {
         for (date, day) in other.days {
             self.days.entry(date).or_default().add(&day);
         }
+        self.runs.extend(other.runs);
     }
 
     fn is_empty(&self) -> bool {
-        self.months.is_empty() && self.days.is_empty()
+        self.months.is_empty() && self.days.is_empty() && self.runs.is_empty()
     }
 }
 
@@ -212,6 +220,64 @@ pub async fn record_for(
             tracing::warn!(?app_id, ?counts, error = %e, "history: couldn't tell whose this is, not counted")
         }
     }
+}
+
+/// Remembers achievements SGI has just changed, and counts them if they were unlocked.
+pub async fn record_achievements(
+    app: &AppHandle,
+    account: &GamesAccount,
+    app_id: u32,
+    origin: Origin,
+    unlocked: bool,
+    achievement_ids: Vec<String>,
+) {
+    if achievement_ids.is_empty() {
+        return;
+    }
+    let steam_id = match resolve_steam_id(account, &app.state::<AgentManager>()).await {
+        Ok(steam_id) => steam_id,
+        Err(e) => {
+            tracing::warn!(app_id, error = %e, "history: couldn't tell whose achievements these are, not saved");
+            return;
+        }
+    };
+    if unlocked {
+        let counts = Counts {
+            achievements: achievement_ids.len() as u64,
+            ..Default::default()
+        };
+        record(app, &steam_id, Some(app_id), counts);
+    }
+    let now_ms = chrono::Utc::now().timestamp_millis();
+    let run = Run::new(origin, app_id, unlocked, achievement_ids, now_ms);
+    lock(&app.state::<History>().pending)
+        .entry(steam_id)
+        .or_default()
+        .runs
+        .push(run);
+}
+
+/// The account's achievement changes, newest first. Blocks on the disk.
+pub fn achievement_runs(app: &AppHandle, steam_id: &str) -> AppResult<Vec<Run>> {
+    flush(app);
+    let history = app.state::<History>();
+    let _flushing = lock(&history.flushing);
+    achievements::list(&platform::history_dir(app)?.join(steam_id))
+        .map_err(|e| AppError::HistoryIo(e.to_string()))
+}
+
+/// Blocks on the disk.
+pub fn mark_undone(
+    app: &AppHandle,
+    steam_id: &str,
+    run_id: &str,
+    achievement_ids: &[String],
+) -> AppResult<()> {
+    let history = app.state::<History>();
+    let _flushing = lock(&history.flushing);
+    let dir = platform::history_dir(app)?.join(steam_id);
+    achievements::mark_undone(&dir, run_id, achievement_ids);
+    Ok(())
 }
 
 /// Adds everything counted so far to the files. Blocks on the disk.

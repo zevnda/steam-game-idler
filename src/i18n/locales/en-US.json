@@ -631,6 +631,16 @@
         "saveChanges": "Save changes",
         "resetAll": "Reset all"
       },
+      "history": {
+        "title": "Achievement history",
+        "empty": "Nothing to undo yet",
+        "emptyDescription": "Achievements unlocked or locked with SGI on this device stay here for 90 days.",
+        "undoAll": "Undo all",
+        "undone": "Undone",
+        "confirmTitle": "Undo all of these changes?",
+        "confirmLock": "This will lock these achievements again.",
+        "confirmUnlock": "This will unlock these achievements again with today's date. Statistics that were reset won't come back."
+      },
       "confirmUnlockAll": {
         "title": "Unlock all achievements?",
         "description": "This will unlock every achievement for this game that isn't already unlocked or protected."

@@ -16,6 +16,7 @@ import {
   TbGift,
   TbHammer,
   TbHeart,
+  TbHistory,
   TbHourglassLow,
   TbLock,
   TbLockOpen,
@@ -37,6 +38,7 @@ type ButtonType =
   | 'unlock'
   | 'lock'
   | 'unlock-all'
+  | 'achievement-history'
   | 'lock-all'
   | 'all-games'
   | 'card-farming'
@@ -143,6 +145,12 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbLockOpen fontSize={16} className='inline' /> Unlock All
+      </span>
+    )
+  } else if (type === 'achievement-history') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted w-6 h-6 rounded-full shadow-sm select-none'>
+        <TbHistory fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'all-games') {

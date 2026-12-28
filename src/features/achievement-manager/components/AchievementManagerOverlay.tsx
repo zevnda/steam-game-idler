@@ -15,6 +15,7 @@ import { AchievementsViewSkeleton, StatisticsViewSkeleton } from './AchievementM
 import { AchievementsView } from './AchievementsView'
 import { StatisticsView } from './StatisticsView'
 import { Alert, AlertDialog, Button, Modal } from '@heroui/react'
+import { AchievementHistoryModal } from '@/features/achievement-history/components/AchievementHistoryModal'
 import { ErrorDocsLink } from '@/shared/components/ErrorDocsLink'
 import { useAchievementManagerStore } from '@/shared/stores/achievementManagerStore'
 import { usePlatformStore } from '@/shared/stores/platformStore'
@@ -36,6 +37,7 @@ export const AchievementManagerOverlay = () => {
   const close = useAchievementManagerStore(state => state.close)
   const currentOs = usePlatformStore(state => state.currentOs)
   const [view, setView] = useState<AchievementManagerView>(ALL_ACHIEVEMENTS)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [confirmBulk, setConfirmBulk] = useState<'unlock' | 'lock' | null>(null)
   const {
     data,
@@ -113,6 +115,7 @@ export const AchievementManagerOverlay = () => {
                 unlockedCount={derived?.unlockedCount ?? 0}
                 view={view}
                 onClose={() => handleOpenChange(false)}
+                onOpenHistory={() => setIsHistoryOpen(true)}
                 onLockAll={() => setConfirmBulk('lock')}
                 onRefresh={refresh}
                 onUnlockAll={() => setConfirmBulk('unlock')}
@@ -178,6 +181,13 @@ export const AchievementManagerOverlay = () => {
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>
+
+      <AchievementHistoryModal
+        appId={openGame?.appId}
+        isOpen={isHistoryOpen}
+        onOpenChange={setIsHistoryOpen}
+        onUndone={refresh}
+      />
 
       <AlertDialog
         isOpen={confirmBulk !== null}

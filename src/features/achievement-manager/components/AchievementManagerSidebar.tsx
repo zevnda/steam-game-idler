@@ -7,6 +7,7 @@ import { SiSteam, SiSteamdb } from 'react-icons/si'
 import {
   TbArchive,
   TbChartBar,
+  TbHistory,
   TbLock,
   TbLockOpen,
   TbRefresh,
@@ -35,6 +36,7 @@ interface AchievementManagerSidebarProps {
   isMutating: boolean
   isRefreshing: boolean
   onRefresh: () => void
+  onOpenHistory: () => void
   onViewChange: (view: AchievementManagerView) => void
   onUnlockAll: () => void
   onLockAll: () => void
@@ -133,6 +135,7 @@ export const AchievementManagerSidebar = ({
   isMutating,
   isRefreshing,
   onRefresh,
+  onOpenHistory,
   onViewChange,
   onUnlockAll,
   onLockAll,
@@ -171,6 +174,20 @@ export const AchievementManagerSidebar = ({
             </Button>
           </AppTooltip.Trigger>
           <AppTooltip.Content>{t('common.actions.refresh')}</AppTooltip.Content>
+        </AppTooltip.Root>
+        <AppTooltip.Root>
+          <AppTooltip.Trigger>
+            <Button
+              isIconOnly
+              aria-label={t('dashboard.achievements.history.title')}
+              size='sm'
+              variant='ghost'
+              onPress={onOpenHistory}
+            >
+              <TbHistory fontSize={15} />
+            </Button>
+          </AppTooltip.Trigger>
+          <AppTooltip.Content>{t('dashboard.achievements.history.title')}</AppTooltip.Content>
         </AppTooltip.Root>
         <AppTooltip.Root>
           <AppTooltip.Trigger>

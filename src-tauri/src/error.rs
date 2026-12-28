@@ -237,6 +237,10 @@ pub enum AppError {
     #[error("failed to clear the cache directory: {0}")]
     CacheClearIo(String),
 
+    /// An account's saved history couldn't be read (see `history`).
+    #[error("history io error: {0}")]
+    HistoryIo(String),
+
     #[error("failed to read/write saved Steam Community credentials: {0}")]
     SteamCredentialsStoreIo(String),
 
@@ -337,6 +341,7 @@ impl AppError {
             AppError::MaxPlaytimeCapReached => "max_playtime_cap_reached".to_string(),
             AppError::LogIo(_) => "log_io_failed".to_string(),
             AppError::CacheClearIo(_) => "cache_clear_failed".to_string(),
+            AppError::HistoryIo(_) => "history_failed".to_string(),
             AppError::SteamCredentialsStoreIo(_) => "steam_credentials_store_io_failed".to_string(),
             AppError::ZoomFactorFailed(_) => "zoom_factor_failed".to_string(),
             AppError::CustomBackgroundInvalid(_) => "custom_background_invalid".to_string(),

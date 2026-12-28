@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RiSearchLine } from 'react-icons/ri'
-import { TbPlayerPlayFilled, TbPlayerStopFilled, TbPlus, TbSettings } from 'react-icons/tb'
+import {
+  TbHistory,
+  TbPlayerPlayFilled,
+  TbPlayerStopFilled,
+  TbPlus,
+  TbSettings,
+} from 'react-icons/tb'
 import { useAchievementUnlockerQueue } from '../hooks/useAchievementUnlockerQueue'
 import { useAchievementUnlockerRun } from '../hooks/useAchievementUnlockerRun'
 import { errorMessageKey as achievementUnlockerErrorMessageKey } from '../utils/errorMessageKey'
@@ -29,6 +35,7 @@ import {
   Typography,
 } from '@heroui/react'
 import { useRouter } from 'next/router'
+import { AchievementHistoryModal } from '@/features/achievement-history/components/AchievementHistoryModal'
 import { NoGamesBanner } from '@/features/games-list/components/NoGamesBanner'
 import { useGamesList } from '@/features/games-list/hooks/useGamesList'
 import { errorMessageKey as gamesErrorMessageKey } from '@/features/games-list/utils/errorMessageKey'
@@ -84,6 +91,7 @@ export const AchievementUnlockerPage = () => {
   const [activeTab, setActiveTab] = useState<AchievementUnlockerTab>('browse')
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
   const [confirmAddAllOpen, setConfirmAddAllOpen] = useState(false)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [isManualAddOpen, setIsManualAddOpen] = useState(false)
   // Lives in `achievementUnlockerStore` (account-keyed, survives this page unmounting) rather than
   // local state - see that store's `dismissedFinished` doc comment for why: a page remount must not
@@ -191,6 +199,14 @@ export const AchievementUnlockerPage = () => {
         onPress={() => setIsManualAddOpen(true)}
       >
         <TbPlus fontSize={18} />
+      </Button>
+      <Button
+        isIconOnly
+        aria-label={t('dashboard.achievements.history.title')}
+        variant='secondary'
+        onPress={() => setIsHistoryOpen(true)}
+      >
+        <TbHistory fontSize={18} />
       </Button>
       <Button
         isIconOnly
@@ -471,6 +487,8 @@ export const AchievementUnlockerPage = () => {
             </AlertDialog.Container>
           </AlertDialog.Backdrop>
         </AlertDialog>
+
+        <AchievementHistoryModal isOpen={isHistoryOpen} onOpenChange={setIsHistoryOpen} />
 
         <ManualAddGameModal
           existingAppIds={queue.map(game => game.appId)}
