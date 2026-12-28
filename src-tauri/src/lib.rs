@@ -249,6 +249,8 @@ pub fn run() {
             achievements::commands::set_all_owned_games_achievements,
             achievements::commands::update_stats,
             achievements::commands::reset_all_stats,
+            achievements::commands::get_achievement_history,
+            achievements::commands::undo_achievement_changes,
             subscription::get_device_fingerprint,
             subscription::quit_app,
             card_farming::commands::get_games_with_drops,

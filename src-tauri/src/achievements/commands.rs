@@ -1,12 +1,13 @@
 use futures::stream::{self, StreamExt};
 use serde::Serialize;
+use tauri::async_runtime::spawn_blocking;
 use tauri::{AppHandle, Emitter, State};
 
 use crate::achievement_unlocker::AchievementUnlockerManager;
 use crate::error::{AppError, AppResult};
 use crate::games::achievement_progress;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
-use crate::history::{self, Counts};
+use crate::history::{self, Origin};
 use crate::local_steam;
 use crate::local_steam::commands::require_steam_running;
 use crate::steam_agent::AgentManager;
@@ -122,9 +123,6 @@ async fn backfill_global_percentages(data: &mut AchievementData, app_id: u32) {
 /// Unlocks or locks a single achievement. No separate "toggle" command - the frontend already
 /// knows an achievement's current `achieved` state from `get_achievement_data`, so it passes the
 /// desired `unlock` flag directly (`!achieved` for a toggle-style click).
-///
-/// Also the achievement unlocker's per-achievement unlock path (`achievement_unlocker::manager`),
-/// so its games-list completion counts stay current through the refresh below too.
 #[tauri::command]
 pub async fn set_achievement(
     app_handle: AppHandle,
@@ -134,7 +132,30 @@ pub async fn set_achievement(
     achievement_id: String,
     unlock: bool,
 ) -> AppResult<()> {
-    let result = match &account {
+    change_achievement(
+        &app_handle,
+        &agent_manager,
+        &account,
+        app_id,
+        achievement_id,
+        unlock,
+        Origin::Manager,
+    )
+    .await
+}
+
+/// [`set_achievement`] for the achievement unlocker too, so that its unlocks are recorded and the games
+/// list's completion counts stay current for both.
+pub async fn change_achievement(
+    app_handle: &AppHandle,
+    agent_manager: &AgentManager,
+    account: &GamesAccount,
+    app_id: u32,
+    achievement_id: String,
+    unlock: bool,
+    origin: Origin,
+) -> AppResult<()> {
+    let result = match account {
         GamesAccount::Agent { username } => {
             agent_manager
                 .set_achievement(username, app_id, achievement_id.clone(), unlock)
@@ -153,10 +174,16 @@ pub async fn set_achievement(
                 unlock,
                 "achievement manager: set achievement"
             );
-            if unlock {
-                record_unlocks(&app_handle, &account, app_id, 1).await;
-            }
-            achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
+            history::record_achievements(
+                app_handle,
+                account,
+                app_id,
+                origin,
+                unlock,
+                vec![achievement_id],
+            )
+            .await;
+            achievement_progress::schedule_refresh(app_handle, account, [app_id]);
         }
         Err(e) => {
             tracing::warn!(app_id, achievement_id, unlock, error = %e, "achievement manager: set achievement failed")
@@ -181,11 +208,122 @@ pub async fn set_achievements(
     app_id: u32,
     changes: Vec<AchievementChangeInput>,
 ) -> AppResult<SetAchievementsResult> {
+    let result = apply_changes(
+        &app_handle,
+        &agent_manager,
+        &account,
+        app_id,
+        changes.clone(),
+    )
+    .await?;
+    for unlocked in [true, false] {
+        let changed = changes
+            .iter()
+            .filter(|c| c.unlock == unlocked && result.succeeded.contains(&c.id))
+            .map(|c| c.id.clone())
+            .collect();
+        record_manager_changes(&app_handle, &account, app_id, unlocked, changed).await;
+    }
+    Ok(result)
+}
+
+/// The account's achievement changes from the last 90 days, newest first, or only one game's.
+#[tauri::command]
+pub async fn get_achievement_history(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    app_id: Option<u32>,
+) -> AppResult<Vec<history::Run>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let mut runs = achievement_runs(&app_handle, steam_id).await?;
+    if let Some(app_id) = app_id {
+        runs.retain(|run| run.app_id == app_id);
+    }
+    Ok(runs)
+}
+
+async fn achievement_runs(
+    app_handle: &AppHandle,
+    steam_id: String,
+) -> AppResult<Vec<history::Run>> {
+    let app_handle = app_handle.clone();
+    spawn_blocking(move || history::achievement_runs(&app_handle, &steam_id))
+        .await
+        .map_err(|e| AppError::HistoryIo(e.to_string()))?
+}
+
+/// Puts achievements from one run back to how they were before it.
+#[tauri::command]
+pub async fn undo_achievement_changes(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    run_id: String,
+    achievement_ids: Vec<String>,
+) -> AppResult<SetAchievementsResult> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let runs = achievement_runs(&app_handle, steam_id.clone()).await?;
+    let Some(run) = runs.into_iter().find(|run| run.id == run_id) else {
+        tracing::warn!(
+            steam_id,
+            run_id,
+            "achievement history: nothing to undo, the run is gone"
+        );
+        return Ok(SetAchievementsResult {
+            succeeded: Vec::new(),
+            failed: achievement_ids,
+        });
+    };
+    let changes = run
+        .changes
+        .into_iter()
+        .filter(|change| !change.undone && achievement_ids.contains(&change.id))
+        .map(|change| AchievementChangeInput {
+            id: change.id,
+            unlock: !run.unlocked,
+        })
+        .collect();
+    let result = apply_changes(&app_handle, &agent_manager, &account, run.app_id, changes).await?;
+    tracing::info!(
+        steam_id,
+        app_id = run.app_id,
+        unlocked_by_run = run.unlocked,
+        undone = result.succeeded.len(),
+        failed = result.failed.len(),
+        "achievement history: undid changes"
+    );
+    let undone = result.succeeded.clone();
+    spawn_blocking(move || history::mark_undone(&app_handle, &steam_id, &run_id, &undone))
+        .await
+        .map_err(|e| AppError::HistoryIo(e.to_string()))??;
+    Ok(result)
+}
+
+async fn record_manager_changes(
+    app: &AppHandle,
+    account: &GamesAccount,
+    app_id: u32,
+    unlocked: bool,
+    achievement_ids: Vec<String>,
+) {
+    let origin = Origin::Manager;
+    history::record_achievements(app, account, app_id, origin, unlocked, achievement_ids).await;
+}
+
+/// [`set_achievements`] without recording it, which undoing uses as well.
+async fn apply_changes(
+    app_handle: &AppHandle,
+    agent_manager: &AgentManager,
+    account: &GamesAccount,
+    app_id: u32,
+    changes: Vec<AchievementChangeInput>,
+) -> AppResult<SetAchievementsResult> {
     if matches!(account, GamesAccount::Local { .. }) {
         require_steam_running()?;
     }
     let attempted = changes.len();
-    let batch = match &account {
+    let batch = match account {
         GamesAccount::Agent { username } => {
             agent_manager
                 .set_achievements(username, app_id, changes.clone())
@@ -214,7 +352,7 @@ pub async fn set_achievements(
             .collect();
         result.failed.clear();
         for change in retry {
-            let single = match &account {
+            let single = match account {
                 GamesAccount::Agent { username } => {
                     agent_manager
                         .set_achievement(username, app_id, change.id.clone(), change.unlock)
@@ -243,12 +381,7 @@ pub async fn set_achievements(
         "achievement manager: saved staged changes"
     );
     if !result.succeeded.is_empty() {
-        let unlocked = changes
-            .iter()
-            .filter(|c| c.unlock && result.succeeded.contains(&c.id))
-            .count();
-        record_unlocks(&app_handle, &account, app_id, unlocked).await;
-        achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
+        achievement_progress::schedule_refresh(app_handle, account, [app_id]);
     }
     Ok(result)
 }
@@ -265,7 +398,8 @@ pub async fn unlock_all_achievements(
     }
     let result = set_all(&agent_manager, &account, app_id, true).await;
     if let Ok(result) = &result {
-        record_unlocks(&app_handle, &account, app_id, result.succeeded.len()).await;
+        let changed = result.succeeded.clone();
+        record_manager_changes(&app_handle, &account, app_id, true, changed).await;
         achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
     }
     result
@@ -282,18 +416,12 @@ pub async fn lock_all_achievements(
         require_steam_running()?;
     }
     let result = lock_all_via_reset(&agent_manager, &account, app_id).await;
-    if result.is_ok() {
+    if let Ok(result) = &result {
+        let changed = result.succeeded.clone();
+        record_manager_changes(&app_handle, &account, app_id, false, changed).await;
         achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
     }
     result
-}
-
-async fn record_unlocks(app: &AppHandle, account: &GamesAccount, app_id: u32, unlocked: usize) {
-    let counts = Counts {
-        achievements: unlocked as u64,
-        ..Default::default()
-    };
-    history::record_for(app, account, Some(app_id), counts).await;
 }
 
 /// Shared body of `unlock_all_achievements`/`lock_all_achievements`/
@@ -336,6 +464,22 @@ async fn set_all(
     result
 }
 
+/// For when only the ids and flags matter, never the text, so the language is irrelevant.
+async fn fetch_achievements(
+    agent_manager: &AgentManager,
+    account: &GamesAccount,
+    app_id: u32,
+) -> AppResult<AchievementData> {
+    match account {
+        GamesAccount::Agent { username } => {
+            agent_manager
+                .achievements_get(username, app_id, "english")
+                .await
+        }
+        GamesAccount::Local { .. } => local_steam::achievements::get_achievement_data(app_id).await,
+    }
+}
+
 /// Every "lock all" (Achievement Manager's per-game one and the Debug tab's library run): a full
 /// stats reset (achievements included) instead of `set_all`'s per-achievement clear. An
 /// achievement backed by a progress stat (e.g. Scribble It!'s "Win N games") can't be cleared on
@@ -352,16 +496,7 @@ async fn lock_all_via_reset(
     account: &GamesAccount,
     app_id: u32,
 ) -> AppResult<BulkAchievementResult> {
-    // Only ids/achieved/protected flags matter, never display text - schema language irrelevant.
-    let data = match account {
-        GamesAccount::Agent { username } => {
-            agent_manager
-                .achievements_get(username, app_id, "english")
-                .await
-        }
-        GamesAccount::Local { .. } => local_steam::achievements::get_achievement_data(app_id).await,
-    };
-    let data = match data {
+    let data = match fetch_achievements(agent_manager, account, app_id).await {
         Ok(data) => data,
         Err(e) => {
             tracing::warn!(app_id, error = %e, "lock all: failed to fetch achievement data");
@@ -539,9 +674,8 @@ pub async fn set_all_owned_games_achievements(
     while let Some(outcome) = outcomes.next().await {
         match outcome {
             Some((app_id, Ok(r))) => {
-                if unlock {
-                    record_unlocks(&app_handle, account, app_id, r.succeeded.len()).await;
-                }
+                let changed = r.succeeded.clone();
+                record_manager_changes(&app_handle, account, app_id, unlock, changed).await;
                 summary.achievements_changed += r.succeeded.len();
                 if !r.succeeded.is_empty() {
                     summary.games_changed += 1;
@@ -623,6 +757,19 @@ pub async fn reset_all_stats(
     account: GamesAccount,
     app_id: u32,
 ) -> AppResult<()> {
+    // Only to remember what gets locked, so not being able to tell is no reason to stop.
+    let achievements = match fetch_achievements(&agent_manager, &account, app_id).await {
+        Ok(data) => data.achievements,
+        Err(e) => {
+            tracing::warn!(app_id, error = %e, "achievement manager: can't tell what a reset locks, it won't be in the history");
+            Vec::new()
+        }
+    };
+    let unlocked = achievements
+        .into_iter()
+        .filter(|a| a.achieved)
+        .map(|a| a.id)
+        .collect();
     let result = match &account {
         GamesAccount::Agent { username } => agent_manager.reset_all_stats(username, app_id).await,
         GamesAccount::Local { .. } => {
@@ -632,6 +779,7 @@ pub async fn reset_all_stats(
     };
     if result.is_ok() {
         tracing::info!(app_id, "achievement manager: stats reset");
+        record_manager_changes(&app_handle, &account, app_id, false, unlocked).await;
         achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
     }
     result

@@ -144,6 +144,10 @@ games, badges and market listings. A feature that does something worth counting 
 fits. Idle time is counted centrally from the games really running, so a feature that idles has nothing
 to add.
 
+It also keeps 90 days of achievement changes, which is what Achievement history undoes. Anything that
+unlocks or locks achievements has to go through `history::record_achievements`, the way
+`achievements::commands` does, or it can't be undone.
+
 The files stay on the device, in `platform::history_dir`, outside the cache folder so that clearing the
 cache keeps them.
 

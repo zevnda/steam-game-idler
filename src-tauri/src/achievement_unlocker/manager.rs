@@ -42,6 +42,7 @@ use crate::card_farming;
 use crate::error::AppResult;
 use crate::games::commands::GamesAccount;
 use crate::hidden_games;
+use crate::history::Origin;
 use crate::idling::{self, IdleTarget, IdlingManager};
 use crate::steam_agent::{self, AgentManager};
 use crate::steam_utility_exe;
@@ -1310,6 +1311,7 @@ async fn unlock_game(
             emit_state(app_handle, steam_id, state).await;
         }
 
+        let session = state.lock().await.started_at_ms;
         let mut succeeded = false;
         let mut temporary_failure = None;
         for attempt in 0..MAX_UNLOCK_ATTEMPTS {
@@ -1317,13 +1319,14 @@ async fn unlock_game(
                 break;
             }
             let agent_manager = app_handle.state::<AgentManager>();
-            match achievements::commands::set_achievement(
-                app_handle.clone(),
-                agent_manager,
-                account.clone(),
+            match achievements::commands::change_achievement(
+                app_handle,
+                &agent_manager,
+                account,
                 app_id,
                 achievement.id.clone(),
                 true,
+                Origin::Unlocker { session },
             )
             .await
             {
