@@ -23,3 +23,17 @@ Steam idles at most 32 games at a time, shared with everything else SGI is idlin
 
 With **Never** selected, or when every queued game fits at once, the same games stay idling until you stop them.
 
+## Least Played First
+Even out playtime across your queue *(Pro Gamer tier, needs Rotate Games)*
+
+Instead of going through the queue in order, every rotation picks the games with the fewest hours at that moment. Games with little playtime catch up first, and a game with far more hours than the rest waits until they do. Games with the same playtime go in queue order.
+
+SGI adds up the time it idles itself between rotations, so the choice is right even before your games list refreshes.
+
+## Pin Games
+Keep some games idling while the rest rotate *(Pro Gamer tier, needs Rotate Games)*
+
+Hover over a game in the Automatic Idler's <MockButton type='content' content='Queue' /> tab and click <MockButton type='pin' /> to pin it. Pinned games are in every batch, and the rest of the queue rotates through the slots that are left. If you pin more games than there are slots, the ones nearest the top of the queue go first, or the least played with [Least Played First](#least-played-first).
+
+A pin takes effect at the next rotation, or right away if you stop and start the Automatic Idler. A pinned game still stops at its [Max Playtime or Max Idle Time](/docs/settings/game-settings). The pin button only shows while Rotate Games is on.
+

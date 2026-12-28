@@ -20,7 +20,9 @@ const PADDING = 24
 interface AutoIdleListGridProps {
   games: AutoIdleEntry[]
   pendingAppIds: Set<number>
+  isRotating: boolean
   onToggleEnabled: (appId: number, enabled: boolean) => void
+  onTogglePinned: (appId: number, pinned: boolean) => void
   onRemove: (appId: number) => void
   onReorder: (newOrder: AutoIdleEntry[]) => void
 }
@@ -32,7 +34,9 @@ interface CellProps {
   cardHeight: number
   activeId: number | null
   pendingAppIds: Set<number>
+  isRotating: boolean
   onToggleEnabled: (appId: number, enabled: boolean) => void
+  onTogglePinned: (appId: number, pinned: boolean) => void
   onRemove: (appId: number) => void
 }
 
@@ -48,7 +52,9 @@ const Cell = ({
   cardHeight,
   activeId,
   pendingAppIds,
+  isRotating,
   onToggleEnabled,
+  onTogglePinned,
   onRemove,
 }: CellComponentProps<CellProps>) => {
   // Column 0 and the last column are PADDING-wide spacers, not real cards.
@@ -65,7 +71,9 @@ const Cell = ({
         isDragging={activeId === game.appId}
         isPending={pendingAppIds.has(game.appId)}
         onRemove={() => onRemove(game.appId)}
+        isRotating={isRotating}
         onToggleEnabled={() => onToggleEnabled(game.appId, !game.enabled)}
+        onTogglePinned={() => onTogglePinned(game.appId, !game.pinned)}
       />
     </div>
   )
@@ -77,7 +85,9 @@ const Cell = ({
 export const AutoIdleListGrid = ({
   games,
   pendingAppIds,
+  isRotating,
   onToggleEnabled,
+  onTogglePinned,
   onRemove,
   onReorder,
 }: AutoIdleListGridProps) => {
@@ -130,7 +140,9 @@ export const AutoIdleListGrid = ({
                   cardHeight,
                   activeId,
                   pendingAppIds,
+                  isRotating,
                   onToggleEnabled,
+                  onTogglePinned,
                   onRemove,
                 }}
                 className='page-toolbar-offset pb-6'
@@ -154,8 +166,10 @@ export const AutoIdleListGrid = ({
             <AutoIdleListCard
               game={activeItem}
               isPending={false}
+              isRotating={isRotating}
               onRemove={() => {}}
               onToggleEnabled={() => {}}
+              onTogglePinned={() => {}}
             />
           ) : null}
         </DragOverlay>

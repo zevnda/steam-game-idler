@@ -1,12 +1,16 @@
 import type { AutoIdleEntry } from '../types'
-import { TbX } from 'react-icons/tb'
+import { useTranslation } from 'react-i18next'
+import { TbPin, TbPinnedFilled, TbX } from 'react-icons/tb'
 import { Switch } from '@heroui/react'
+import { AppTooltip } from '@/shared/components/AppTooltip'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
 
 interface AutoIdleListCardProps {
   game: AutoIdleEntry
   isPending: boolean
+  isRotating: boolean
   onToggleEnabled: () => void
+  onTogglePinned: () => void
   onRemove: () => void
 }
 
@@ -18,9 +22,13 @@ interface AutoIdleListCardProps {
 export const AutoIdleListCard = ({
   game,
   isPending,
+  isRotating,
   onToggleEnabled,
+  onTogglePinned,
   onRemove,
 }: AutoIdleListCardProps) => {
+  const { t } = useTranslation()
+
   return (
     <GamePosterCard
       showStats
@@ -38,14 +46,30 @@ export const AutoIdleListCard = ({
               </Switch.Control>
             </Switch.Content>
           </Switch>
-          <GamePosterAction
-            aria-label={`Remove ${game.name}`}
-            className='ml-auto'
-            isPending={isPending}
-            onPress={onRemove}
-          >
-            <TbX fontSize={16} />
-          </GamePosterAction>
+          <div className='ml-auto flex gap-1.5'>
+            {isRotating && (
+              <AppTooltip.Root>
+                <AppTooltip.Trigger>
+                  <GamePosterAction
+                    aria-label={`${game.pinned ? 'Unpin' : 'Pin'} ${game.name}`}
+                    aria-pressed={game.pinned ?? false}
+                    isPending={isPending}
+                    onPress={onTogglePinned}
+                  >
+                    {game.pinned ? <TbPinnedFilled fontSize={16} /> : <TbPin fontSize={16} />}
+                  </GamePosterAction>
+                </AppTooltip.Trigger>
+                <AppTooltip.Content>{t('dashboard.autoIdle.neverRotateOut')}</AppTooltip.Content>
+              </AppTooltip.Root>
+            )}
+            <GamePosterAction
+              aria-label={`Remove ${game.name}`}
+              isPending={isPending}
+              onPress={onRemove}
+            >
+              <TbX fontSize={16} />
+            </GamePosterAction>
+          </div>
         </>
       }
       appId={game.appId}

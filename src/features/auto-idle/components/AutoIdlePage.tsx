@@ -57,6 +57,7 @@ export const AutoIdlePage = () => {
     errorCode: queueErrorCode,
     pendingAppIds,
     isRunning,
+    isRotating,
     isStarting,
     isStopping,
     addGame,
@@ -64,6 +65,7 @@ export const AutoIdlePage = () => {
     removeGame,
     reorder,
     setEnabled,
+    setPinned,
     toggleQueued,
     startNow,
     stop,
@@ -295,10 +297,12 @@ export const AutoIdlePage = () => {
             ) : (
               <AutoIdleListGrid
                 games={queue}
+                isRotating={isRotating}
                 pendingAppIds={pendingAppIds}
                 onRemove={removeGame}
                 onReorder={reorder}
                 onToggleEnabled={setEnabled}
+                onTogglePinned={setPinned}
               />
             )}
           </TabPanel>

@@ -33,4 +33,7 @@ pub struct AutoIdleEntry {
     pub app_id: u32,
     pub name: String,
     pub enabled: bool,
+    /// Always idles, while the rest of the queue rotates. Means nothing while rotation is off.
+    #[serde(default)]
+    pub pinned: bool,
 }

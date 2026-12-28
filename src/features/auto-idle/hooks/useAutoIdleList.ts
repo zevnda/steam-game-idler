@@ -1,5 +1,5 @@
 ﻿import type { IdleSetResult } from '@/features/idling/types'
-import type { AutoIdleEntry } from '../types'
+import type { AutoIdleEntry, AutoIdleSettings } from '../types'
 import { listen } from '@tauri-apps/api/event'
 import { useCallback, useEffect, useState } from 'react'
 import { readCachedList, useCachedListState } from '@/shared/hooks/useCachedListState'
@@ -31,6 +31,7 @@ export const useAutoIdleList = () => {
   const [pendingAppIds, setPendingAppIds] = useState<Set<number>>(new Set())
   const [isStarting, setIsStarting] = useState(false)
   const [isStopping, setIsStopping] = useState(false)
+  const [isRotating, setIsRotating] = useState(false)
   // Stored with its account so an account switch never shows the previous account's state
   const [runState, setRunState] = useState<{ key: string; isRunning: boolean } | null>(null)
   const accountKey = account ? getAccountKey(account) : null
@@ -190,6 +191,26 @@ export const useAutoIdleList = () => {
     [account, setGames],
   )
 
+  const setPinned = useCallback(
+    async (appId: number, pinned: boolean) => {
+      if (!account) return
+      setPendingAppIds(prev => new Set(prev).add(appId))
+      try {
+        setGames(await invoke<AutoIdleEntry[]>('set_auto_idle_pinned', { account, appId, pinned }))
+      } catch (error) {
+        console.error('Error in (set_auto_idle_pinned):', error)
+        setErrorCode(String(error))
+      } finally {
+        setPendingAppIds(prev => {
+          const next = new Set(prev)
+          next.delete(appId)
+          return next
+        })
+      }
+    },
+    [account, setGames],
+  )
+
   // Convenience wrapper for the "All Games" tab's single toggle button - add/remove queue
   // membership, mirroring useFavorites.ts's `toggleFavorite`. Newly-added games default to
   // `enabled: true`, matching `main`'s "newly added games are on by default" behavior.
@@ -232,6 +253,22 @@ export const useAutoIdleList = () => {
     refreshRunning()
   }, [refreshRunning, autoIdleClaim, isSettingsOpen])
 
+  // Pinning only means something while rotation is on, so the queue only offers it then
+  useEffect(() => {
+    if (!account || isSettingsOpen) return
+    let cancelled = false
+    invoke<AutoIdleSettings>('get_auto_idle_settings', { account })
+      .then(settings => {
+        if (!cancelled) setIsRotating(settings.rotationIntervalMinutes > 0)
+      })
+      .catch(error => {
+        console.error('Error in (get_auto_idle_settings):', error)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [account, isSettingsOpen])
+
   const startNow = useCallback(async () => {
     if (!account) return null
     setIsStarting(true)
@@ -271,6 +308,7 @@ export const useAutoIdleList = () => {
     errorCode,
     pendingAppIds,
     isRunning,
+    isRotating,
     isStarting,
     isStopping,
     addGame,
@@ -278,6 +316,7 @@ export const useAutoIdleList = () => {
     removeGame,
     reorder,
     setEnabled,
+    setPinned,
     toggleQueued,
     startNow,
     stop,

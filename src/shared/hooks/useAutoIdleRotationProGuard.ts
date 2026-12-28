@@ -9,7 +9,7 @@ import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 // rotation loop runs in Rust and reads `rotationIntervalMinutes` from the account's saved
 // settings on every pass, including runs started from a backend next-task chain with no frontend
 // round-trip. Blocking the control in AutoIdleSettingsTab isn't enough on its own - once a
-// downgrade is confirmed, the saved interval itself is reset to "never" for every signed-in
+// downgrade is confirmed, the saved settings themselves are reset (never rotating) for every signed-in
 // account, and the loop stops rotating at its next pass.
 // Naturally idempotent, so re-running on every dependency change is safe.
 export const useAutoIdleRotationProGuard = () => {
@@ -23,11 +23,11 @@ export const useAutoIdleRotationProGuard = () => {
     Object.values(accounts).forEach(async account => {
       try {
         const settings = await invoke<AutoIdleSettings>('get_auto_idle_settings', { account })
-        if (settings.rotationIntervalMinutes === 0) return
+        if (settings.rotationIntervalMinutes === 0 && !settings.leastPlayedFirst) return
 
         await invoke('set_auto_idle_settings', {
           account,
-          settings: { ...settings, rotationIntervalMinutes: 0 },
+          settings: { ...settings, rotationIntervalMinutes: 0, leastPlayedFirst: false },
         })
       } catch (error) {
         console.error('Error in (set_auto_idle_settings) for auto-idle rotation pro-guard:', error)

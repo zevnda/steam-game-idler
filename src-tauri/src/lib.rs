@@ -215,6 +215,7 @@ pub fn run() {
             auto_idle::commands::remove_from_auto_idle_list,
             auto_idle::commands::set_auto_idle_list_order,
             auto_idle::commands::set_auto_idle_enabled,
+            auto_idle::commands::set_auto_idle_pinned,
             auto_idle::commands::start_auto_idle_games,
             auto_idle::commands::add_many_to_auto_idle_list,
             auto_idle::commands::get_auto_idle_running,
