@@ -275,6 +275,9 @@
       },
       "importTimings": {
         "description": "Copy the unlock order and timings from any public Steam profile."
+      },
+      "perfectGames": {
+        "description": "Automatically unlock achievements that developers add to games you've finished."
       }
     },
     "tier": {
@@ -796,6 +799,14 @@
         },
         "nextTask": {
           "description": "Once the queue is empty, automatically start another automation."
+        },
+        "perfectGames": {
+          "title": "Perfect Game Keeper",
+          "description": "What to do when a game you've finished gets new achievements.",
+          "notify": "Just tell me",
+          "now": "Unlock right away",
+          "after": "Unlock after {{wait}}",
+          "notification": "This game has new achievements."
         }
       },
       "order": {

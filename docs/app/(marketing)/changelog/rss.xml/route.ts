@@ -1,4 +1,4 @@
-import { compareReleases, stripHeadingIds } from '../releases'
+import { compareReleases, toPlainNotes } from '../releases'
 import { SITE_URL } from '@/lib/blog'
 import { getChangelogVersion, getReleasedChangelogPages } from '@/lib/changelog'
 
@@ -70,7 +70,7 @@ export async function GET() {
   const items = await Promise.all(
     pages.map(async ({ page, version, date }) => {
       const url = `${SITE_URL}/changelog#${version}`
-      const notes = toHtml(stripHeadingIds(await page.data.getText('processed')))
+      const notes = toHtml(toPlainNotes(await page.data.getText('processed')))
       const categories = (page.data.tags ?? [])
         .map(tag => `      <category>${escapeXml(tag)}</category>`)
         .join('\n')

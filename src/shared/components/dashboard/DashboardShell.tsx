@@ -7,6 +7,7 @@ import { useAgentAccountCapEnforcement } from '@/features/account-switcher/hooks
 import { AchievementManagerOverlay } from '@/features/achievement-manager/components/AchievementManagerOverlay'
 import { AchievementOrderOverlay } from '@/features/achievement-unlocker/components/AchievementOrderOverlay'
 import { useAchievementUnlockerSync } from '@/features/achievement-unlocker/hooks/useAchievementUnlockerSync'
+import { usePerfectGamesWatcher } from '@/features/achievement-unlocker/hooks/usePerfectGamesWatcher'
 import { useAutoIdleStartup } from '@/features/auto-idle/hooks/useAutoIdleStartup'
 import { useAutoFarmCards } from '@/features/card-farming/hooks/useAutoFarmCards'
 import { useCardFarmingSync } from '@/features/card-farming/hooks/useCardFarmingSync'
@@ -35,6 +36,7 @@ import { useCheckSubscription } from '@/shared/hooks/useCheckSubscription'
 import { useDashboardShortcuts } from '@/shared/hooks/useDashboardShortcuts'
 import { useDisableTooltipsSync } from '@/shared/hooks/useDisableTooltipsSync'
 import { useGlobalSearchShortcut } from '@/shared/hooks/useGlobalSearchShortcut'
+import { usePerfectGamesProGuard } from '@/shared/hooks/usePerfectGamesProGuard'
 import { usePlayingSessionWatcher } from '@/shared/hooks/usePlayingSessionWatcher'
 import { usePresenceProGuard } from '@/shared/hooks/usePresenceProGuard'
 import { useSortPreferencesSync } from '@/shared/hooks/useSortPreferencesSync'
@@ -71,6 +73,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   usePlayingSessionWatcher()
   usePresenceProGuard()
   useAutoIdleRotationProGuard()
+  usePerfectGamesProGuard()
   useAchievementUnlockerConcurrencyGuard()
   useGlobalSearchShortcut()
   useDashboardShortcuts()
@@ -78,6 +81,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   useAntiAwayStatus()
   useAutoUpdateGamesListStatus()
   useFreeGamesWatcher()
+  usePerfectGamesWatcher()
   useFreeGameClaimCorrections()
   useDisableTooltipsSync()
   useSteamMonitor()

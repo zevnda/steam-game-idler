@@ -1,6 +1,6 @@
 import { FiRss } from 'react-icons/fi'
 import ChangelogClient from './client'
-import { compareReleases, stripHeadingIds } from './releases'
+import { compareReleases, toPlainNotes } from './releases'
 import { tagClass } from './tags'
 import Link from 'next/link'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
@@ -49,7 +49,7 @@ export default async function Page() {
       const data = post.data as BlogData
       const version = getChangelogVersion(post)
       const { body: Mdx } = await post.data.load()
-      const markdown = stripHeadingIds(await post.data.getText('processed'))
+      const markdown = toPlainNotes(await post.data.getText('processed'))
       return {
         version,
         date: new Date(data.date ?? version),

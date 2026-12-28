@@ -5,6 +5,7 @@ import { I18nProvider } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import { CASUAL_MAX_CONCURRENT_GAMES, MAX_CONCURRENT_GAMES } from '../types'
 import { errorMessageKey } from '../utils/errorMessageKey'
+import { PerfectGamesSetting } from './PerfectGamesSetting'
 import { Alert, Button, Separator, Skeleton, TimeField, toast, Typography } from '@heroui/react'
 import { InputField } from '@/shared/components/InputField'
 import { SettingsRow } from '@/shared/components/SettingsRow'
@@ -223,6 +224,12 @@ export const AchievementUnlockerSettingsTab = ({
           />
         </div>
       )}
+      <Separator className='border-t border-border my-2' />
+
+      <PerfectGamesSetting
+        value={draft.perfectGames}
+        onChange={perfectGames => commit({ ...draft, perfectGames })}
+      />
       <Separator className='border-t border-border my-2' />
 
       <SettingsRow

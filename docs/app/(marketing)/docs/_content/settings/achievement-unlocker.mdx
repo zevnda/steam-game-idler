@@ -47,6 +47,23 @@ When enabled, SGI will only unlock achievements while inside your scheduled time
 
 For example, setting a range of `9:00 AM` to `5:00 PM` means SGI will only unlock achievements during business hours and wait overnight without stopping. The times use the 12 or 24-hour clock of the language you've chosen in SGI, so in a 24-hour language that range is `09:00` to `17:00`.
 
+## Perfect Game Keeper
+Deal with new achievements in games you've already finished
+
+Updates and DLC keep adding achievements, so a game you had at 100% can drop below it. SGI watches for that and does what you pick:
+
+- **Never:** nothing.
+- **Just tell me:** you get a notification with the game's name.
+- **Unlock right away**, or **after 1 day, 3 days or 1 week** *(Pro Gamer tier)*: you get the notification, and SGI unlocks the new achievements once the wait is over. Waiting looks more natural than unlocking on the day of the update.
+
+SGI unlocks them at your normal [Unlock Interval](#unlock-interval) and only for that game. The rest of your queue doesn't start, unless the Achievement Unlocker is already running, in which case the game joins it. If you stop it or take the game out of the queue, SGI doesn't start it again.
+
+Games that lost their 100% are listed under the setting until they're finished again. Click the plus to add one to your queue yourself.
+
+<Callout type='info'>
+    SGI has to have seen the game at 100% first, so it can't spot games that dropped below it before you started using SGI. Achievements you can't unlock, such as those from DLC you don't own, are ignored. It checks when SGI starts and twice a day after that. With Local Sign-in this needs your own [Steam Web API key](/docs/settings/general#steam-web-api-key).
+</Callout>
+
 ## Start Another Task When Done
 Automatically start another feature once the Achievement Unlocker queue is empty
 

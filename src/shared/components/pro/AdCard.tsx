@@ -76,7 +76,7 @@ const ProAd = ({ card, onPress }: { card: CardDef; onPress: () => void }) => (
         fill
         alt=''
         // The double-width artwork has its subject at the right end.
-        className={cn('object-cover', card.colSpan === 2 ? 'object-right' : 'object-[50%_88%]')}
+        className='object-cover object-[100%_88%]'
         src={card.imgBg}
       />
     </span>

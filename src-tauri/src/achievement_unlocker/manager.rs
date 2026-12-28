@@ -139,7 +139,12 @@ struct UnlockerSession {
     idling_apps: Arc<Mutex<HashMap<u32, String>>>,
     excluded_app_ids: Arc<Mutex<HashSet<u32>>>,
     game_stops: Arc<GameStops>,
+    only: OnlyGames,
 }
+
+/// The only queued games a session may unlock, or `None` for the whole queue. Shared with the running
+/// loop, which reads it on every pass.
+type OnlyGames = Arc<Mutex<Option<HashSet<u32>>>>;
 
 /// One stop flag per game a worker currently holds, so a single game can be stopped without ending
 /// the session. [`unlock_game`] only watches its own game's flag, so stopping the whole session has
@@ -191,16 +196,35 @@ impl AchievementUnlockerManager {
     /// "a second call while one is already in flight just returns its current state" convention
     /// `card_farming::CardFarmingManager::start` already uses. Returns a default/not-running state
     /// (no task spawned) if the queue is currently empty.
+    ///
+    /// `only` starts a session for just that game, which ends without the "next task" the user picked
+    /// for when their queue is done. Asking for the whole queue while one of those is running makes it
+    /// carry on with the rest.
     pub async fn start(
         &self,
         app_handle: &AppHandle,
         steam_id: String,
         account: GamesAccount,
         max_concurrent_games: u32,
+        only: Option<u32>,
     ) -> AppResult<AchievementUnlockerState> {
+        let worker_count = max_concurrent_games.clamp(1, MAX_CONCURRENT_GAMES);
         {
             let sessions = self.sessions.lock().await;
             if let Some(session) = sessions.get(&steam_id) {
+                let mut limit = session.only.lock().await;
+                match (limit.as_mut(), only) {
+                    (Some(games), Some(app_id)) => {
+                        games.insert(app_id);
+                    }
+                    (Some(_), None) => {
+                        *limit = None;
+                        session
+                            .max_concurrent_games
+                            .store(worker_count, Ordering::SeqCst);
+                    }
+                    (None, _) => {}
+                }
                 return Ok(session.state.lock().await.clone());
             }
         }
@@ -210,11 +234,11 @@ impl AchievementUnlockerManager {
             return Ok(AchievementUnlockerState::default());
         }
 
-        let worker_count = max_concurrent_games.clamp(1, MAX_CONCURRENT_GAMES);
         tracing::info!(
             steam_id,
             queue_len = queue.len(),
             worker_count,
+            ?only,
             "achievement unlocker: session started"
         );
         let state = Arc::new(Mutex::new(AchievementUnlockerState {
@@ -227,6 +251,7 @@ impl AchievementUnlockerManager {
         let idling_apps: Arc<Mutex<HashMap<u32, String>>> = Arc::new(Mutex::new(HashMap::new()));
         let excluded_app_ids: Arc<Mutex<HashSet<u32>>> = Arc::new(Mutex::new(HashSet::new()));
         let game_stops = Arc::new(GameStops::default());
+        let only: OnlyGames = Arc::new(Mutex::new(only.map(|app_id| HashSet::from([app_id]))));
 
         let handle = tokio::spawn(run_loop(
             app_handle.clone(),
@@ -238,6 +263,7 @@ impl AchievementUnlockerManager {
             idling_apps.clone(),
             excluded_app_ids.clone(),
             game_stops.clone(),
+            only.clone(),
         ));
 
         let snapshot = state.lock().await.clone();
@@ -251,6 +277,7 @@ impl AchievementUnlockerManager {
                 idling_apps,
                 excluded_app_ids,
                 game_stops,
+                only,
             },
         );
         Ok(snapshot)
@@ -1669,6 +1696,7 @@ async fn run_loop(
     idling_apps: Arc<Mutex<HashMap<u32, String>>>,
     excluded_app_ids: Arc<Mutex<HashSet<u32>>>,
     game_stops: Arc<GameStops>,
+    only: OnlyGames,
 ) {
     let end_reason;
 
@@ -1687,7 +1715,7 @@ async fn run_loop(
             break;
         }
 
-        let backlog = match cache::read(&app_handle, &steam_id).await {
+        let mut backlog = match cache::read(&app_handle, &steam_id).await {
             Ok(b) => b,
             Err(e) => {
                 tracing::warn!(steam_id, error = %e.code(), "achievement unlocker: failed to read queue, ending session");
@@ -1695,6 +1723,9 @@ async fn run_loop(
                 break;
             }
         };
+        if let Some(games) = only.lock().await.as_ref() {
+            backlog.retain(|entry| games.contains(&entry.app_id));
+        }
         if backlog.is_empty() {
             end_reason = EndReason::QueueEmpty;
             break;
@@ -1794,7 +1825,7 @@ async fn run_loop(
     }
     emit_state(&app_handle, &steam_id, &state).await;
 
-    if matches!(end_reason, EndReason::QueueEmpty) {
+    if matches!(end_reason, EndReason::QueueEmpty) && only.lock().await.is_none() {
         maybe_start_next_task(&app_handle, &account, &steam_id).await;
     }
 

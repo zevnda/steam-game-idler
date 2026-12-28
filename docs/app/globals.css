@@ -3333,6 +3333,14 @@ html[data-scheme='light'] .changelog-tag--fixed {
   --tag: oklch(0.6 0.14 70);
 }
 
+html[data-scheme='light'] .tier-badge--casual {
+  color: #0369a1;
+}
+
+html[data-scheme='light'] .tier-badge--gamer {
+  color: #a21caf;
+}
+
 /* same scrollbar as the app's own scroll areas (src/styles/theme.css): an 8px thumb inset 3px from
    each edge by a transparent border */
 .changelog-embed__scroll::-webkit-scrollbar {

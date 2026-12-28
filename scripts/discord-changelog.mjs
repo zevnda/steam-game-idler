@@ -145,6 +145,7 @@ const ATTRIBUTE_PATTERN = /(\w+)=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)
 const ATTRIBUTES = String.raw`(?:\s+\w+=(?:"[^"]*"|'[^']*'|\{${'`'}[^${'`'}]*${'`'}\}|\{"[^"]*"\}|\{'[^']*'\}))*`
 const BLOCK_TAG_PATTERN = new RegExp(String.raw`^<([A-Z]\w*)(${ATTRIBUTES})\s*(/?)>$`)
 const MOCK_BUTTON_PATTERN = new RegExp(String.raw`<MockButton(${ATTRIBUTES})\s*/>`, 'g')
+const TIER_BADGE_PATTERN = new RegExp(String.raw`<TierBadge(${ATTRIBUTES})\s*/>`, 'g')
 const INLINE_CALLOUT_PATTERN = new RegExp(String.raw`<Callout(${ATTRIBUTES})\s*>(.*?)</Callout>`)
 const FENCE_PATTERN = /^(\s*)(`{3,}|~{3,})/
 
@@ -230,6 +231,10 @@ function mdxToMarkdown(lines) {
         MOCK_BUTTON_PATTERN,
         (_, attributeSource) => `\`${mockButtonLabel(parseAttributes(attributeSource))}\``,
       )
+      .replace(TIER_BADGE_PATTERN, (_, attributeSource) => {
+        const { tier = '' } = parseAttributes(attributeSource)
+        return `\`${tier.charAt(0).toUpperCase()}${tier.slice(1)}\``
+      })
       // Single-line callouts, e.g. <Callout type="info">Text</Callout>
       .replace(INLINE_CALLOUT_PATTERN, (_, attributeSource, text) => {
         return `> ${calloutIcon(parseAttributes(attributeSource).type)} ${text.trim()}`

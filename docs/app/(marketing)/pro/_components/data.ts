@@ -14,6 +14,7 @@ import {
   TbPalette,
   TbPhoto,
   TbRefresh,
+  TbTrophy,
   TbTypography,
   TbUserCircle,
   TbUsers,
@@ -57,9 +58,8 @@ export interface ComparisonRow {
 // How many feature cards show before "Show more"
 export const INITIAL_FEATURE_CARDS = 9
 
-// Most valuable to a customer first, in the same order as the app's GoProModal/data.ts
-// getFeatureCards. The last card is double width (see FeaturesSection), which fills the final row at
-// both 3 and 2 columns with 17 cards.
+// Most valuable to a customer first, in the same order as the app's GoProModal/data.ts. The 18 cards
+// fill the last row at both 3 and 2 columns; with one more or less, the last one has to be double width.
 export const allFeatures: Feature[] = [
   {
     icon: TbUsers,
@@ -153,6 +153,16 @@ export const allFeatures: Feature[] = [
     id: 'auto-idle-rotation',
   },
   {
+    icon: TbTrophy,
+    title: 'Perfect Game Keeper',
+    description: "Automatically unlock achievements that developers add to games you've finished.",
+    detail:
+      'Updates and DLC keep adding achievements to games you had at 100%. SGI spots when one of yours gains some and unlocks them for you, right away or after a day, three days or a week. Being told about it is free; having them unlocked is part of Gamer.',
+    tier: 'gamer',
+    imgBg: '/pro-modal/perfect-games.svg',
+    id: 'perfect-game-keeper',
+  },
+  {
     icon: TbClock,
     title: 'Import Achievement Unlock Timings',
     description:
@@ -185,17 +195,6 @@ export const allFeatures: Feature[] = [
     id: 'automatic-games-list-updates',
   },
   {
-    icon: TbHeadset,
-    title: 'Real-Time Live Support',
-    description:
-      'Skip the queue — chat directly with the developer via the in-app help desk and get support in real time.',
-    detail:
-      'Open the in-app help desk and talk to the developer directly — no ticket queues, no waiting days for an email reply. Get help in real time.',
-    tier: 'casual',
-    imgBg: '/pro-modal/live-support.svg',
-    id: 'real-time-live-support',
-  },
-  {
     icon: TbPalette,
     title: 'Exclusive Themes',
     description:
@@ -226,6 +225,17 @@ export const allFeatures: Feature[] = [
     tier: 'casual',
     imgBg: '/pro-modal/custom-fonts.svg',
     id: 'custom-fonts',
+  },
+  {
+    icon: TbHeadset,
+    title: 'Real-Time Live Support',
+    description:
+      'Skip the queue — chat directly with the developer via the in-app help desk and get support in real time.',
+    detail:
+      'Open the in-app help desk and talk to the developer directly — no ticket queues, no waiting days for an email reply. Get help in real time.',
+    tier: 'casual',
+    imgBg: '/pro-modal/live-support.svg',
+    id: 'real-time-live-support',
   },
   {
     icon: FaDiscord,
@@ -293,6 +303,7 @@ export const comparisonRows: ComparisonRow[] = [
   { label: 'Automatic Steam Credentials Retrieval', icon: TbKey, tier: 'gamer' },
   { label: 'Rotate Automatic Idler Games', icon: TbHourglassLow, tier: 'gamer' },
   { label: 'Import Achievement Unlock Timings', icon: TbClock, tier: 'gamer' },
+  { label: 'Perfect Game Keeper', icon: TbTrophy, tier: 'gamer' },
   { label: 'Craft All Badges At Once', icon: TbHammer, tier: 'gamer' },
   { label: 'Custom Steam Status', icon: TbUserCircle, tier: 'gamer' },
 ]
@@ -318,6 +329,7 @@ const FEATURE_DETAILS_ORDER = [
   'automatic-steam-credentials-retrieval',
   'auto-idle-rotation',
   'import-achievement-unlock-timings',
+  'perfect-game-keeper',
   'craft-all-badges',
   'custom-online-status',
 ]

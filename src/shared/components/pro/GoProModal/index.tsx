@@ -16,6 +16,7 @@ import {
   TbPalette,
   TbPhoto,
   TbRefresh,
+  TbTrophy,
   TbTypography,
   TbUserCircle,
   TbUsers,
@@ -228,6 +229,10 @@ export const GoProModal = () => {
                         { label: t('proMode.cards.credentials.title'), icon: TbKey },
                         { label: t('proMode.tier.gamer.autoIdleRotation'), icon: TbHourglassLow },
                         { label: t('proMode.tier.gamer.importTimings'), icon: TbClock },
+                        {
+                          label: t('dashboard.achievementUnlocker.settings.perfectGames.title'),
+                          icon: TbTrophy,
+                        },
                         { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer },
                         { label: t('proMode.cards.customPresence.title'), icon: TbUserCircle },
                       ]}

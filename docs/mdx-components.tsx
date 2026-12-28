@@ -1,6 +1,7 @@
 import type { MDXComponents } from 'mdx/types'
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom'
 import defaultMdxComponents from 'fumadocs-ui/mdx'
+import TierBadge from '@/app/(marketing)/_components/TierBadge'
 import { CredentialTab, CredentialTabs } from '@/app/(marketing)/docs/_components/CredentialTabs'
 import Only from '@/app/(marketing)/docs/_components/Only'
 import { OsTab, OsTabs } from '@/app/(marketing)/docs/_components/OsTabs'
@@ -19,6 +20,8 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     SignInTab,
     CredentialTabs,
     CredentialTab,
+    // PRO plan labels in changelog entries
+    TierBadge,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     img: props => <ImageZoom className='rounded-md' {...(props as any)} />,
     ...components,
