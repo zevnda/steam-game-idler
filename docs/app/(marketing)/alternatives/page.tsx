@@ -1,10 +1,10 @@
-import { FiArrowRight } from 'react-icons/fi'
 import Link from 'next/link'
 import Compare from '@/app/(marketing)/(home)/_components/landing/Compare'
 import FinalCta from '@/app/(marketing)/(home)/_components/landing/FinalCta'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
 import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
 import { StaggerGroup, StaggerItem } from '@/app/lib/animations'
+import { ArrowRightIcon } from '@/lib/icons'
 
 export const metadata = {
   title: { absolute: 'Steam Idler Alternatives - ASF, Idle Master & SAM Compared' },
@@ -103,7 +103,7 @@ export default function AlternativesPage() {
                     </p>
                     <span className='bento-try mt-7 self-start'>
                       See the comparison
-                      <FiArrowRight className='w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
+                      <ArrowRightIcon className='w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
                     </span>
                   </div>
                 </Link>

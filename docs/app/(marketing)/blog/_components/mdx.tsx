@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { FiZap } from 'react-icons/fi'
 import YouTube from './YouTube'
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom'
 import { Step, Steps } from 'fumadocs-ui/components/steps'
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs'
+import { BoltIcon } from '@/lib/icons'
 import { getMDXComponents } from '@/mdx-components'
 
 interface FigureProps {
@@ -57,7 +57,7 @@ function KeyTakeaways({
   return (
     <aside className='not-prose my-8 rounded-xl border border-accent/25 bg-accent/5 p-5 sm:p-6'>
       <p className='mb-3 flex items-center gap-2 text-base font-semibold text-accent'>
-        <FiZap className='h-4 w-4' aria-hidden='true' />
+        <BoltIcon className='h-4 w-4' aria-hidden='true' />
         {title}
       </p>
       <div className='blog-takeaways text-[0.95rem] leading-relaxed text-text-primary'>

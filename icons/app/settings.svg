@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <g class="spin">
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(0 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(45 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(90 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(135 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(180 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(225 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(270 12 12)"/>
+    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(315 12 12)"/>
+    <path d="M4.7 12a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" fill-rule="evenodd"/>
+  </g>
+</svg>

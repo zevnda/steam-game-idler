@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { TbChevronDown, TbChevronUp } from 'react-icons/tb'
 import { LiveNumberField } from './LiveNumberField'
 import { NumberField } from '@heroui/react'
+import { ChevronDownIcon, ChevronUpIcon } from '@/shared/icons'
 
 interface InputFieldProps {
   ariaLabel: string
@@ -100,10 +100,10 @@ export const InputField = ({
         <NumberField.Input className='flex-1' />
         <div className='flex h-full flex-col border-l border-field-placeholder/15'>
           <NumberField.IncrementButton className='flex h-1/2 w-6 items-center justify-center rounded-none border-0 pt-0.5 text-sm'>
-            <TbChevronUp aria-hidden fontSize={12} />
+            <ChevronUpIcon aria-hidden fontSize={12} />
           </NumberField.IncrementButton>
           <NumberField.DecrementButton className='flex h-1/2 w-6 items-center justify-center rounded-none border-0 pb-0.5 text-sm'>
-            <TbChevronDown aria-hidden fontSize={12} />
+            <ChevronDownIcon aria-hidden fontSize={12} />
           </NumberField.DecrementButton>
         </div>
       </NumberField.Group>

@@ -7,7 +7,6 @@ import type {
 } from '../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbCheck, TbClockHour4 } from 'react-icons/tb'
 import { List } from 'react-window'
 import { AchievementUnlockerCompletedRow } from './AchievementUnlockerCompletedRow'
 import { cn, ProgressBar } from '@heroui/react'
@@ -22,6 +21,7 @@ import {
   StatTiles,
 } from '@/shared/components/running/RunPanels'
 import { useNow } from '@/shared/hooks/useNow'
+import { CheckIcon, ClockIcon } from '@/shared/icons'
 import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { achievementIconUrl } from '@/shared/utils/achievementIconUrl'
@@ -163,7 +163,7 @@ const NextUnlock = ({ game, size }: { game: ActiveGameProgress; size: 'lg' | 'sm
   if (game.isWaitingForSchedule) {
     return (
       <div className='flex items-center gap-3 text-warning'>
-        <TbClockHour4 className='shrink-0' fontSize={size === 'lg' ? 28 : 20} />
+        <ClockIcon className='shrink-0' fontSize={size === 'lg' ? 28 : 20} />
         <span className='text-sm font-semibold'>
           {t('dashboard.achievementUnlocker.progress.waitingForSchedule')}
         </span>
@@ -572,7 +572,7 @@ const RecentRow = ({ item, gameName }: { item: RecentUnlock; gameName?: string }
         {clockTime(item.unlockedAtMs)}
       </span>
       <span className='flex w-20 shrink-0 justify-end text-success'>
-        <TbCheck fontSize={16} />
+        <CheckIcon fontSize={16} />
       </span>
     </div>
   )

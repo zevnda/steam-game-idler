@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rumble">
+  <path class="back" d="M10.3 2.7a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0ZM11.01 4.3h1.98a0.01 0.01 0 0 1 0.01 0.01v2.18a0.01 0.01 0 0 1 -0.01 0.01h-1.98a0.01 0.01 0 0 1 -0.01 -0.01v-2.18a0.01 0.01 0 0 1 0.01 -0.01Z" fill-rule="evenodd"/>
+  <path class="back" d="M2.4 11h0.3a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1 -1.5 1.5h-0.3a1.5 1.5 0 0 1 -1.5 -1.5v-2.5a1.5 1.5 0 0 1 1.5 -1.5Z" fill-rule="evenodd"/>
+  <path class="back" d="M21.3 11h0.3a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1 -1.5 1.5h-0.3a1.5 1.5 0 0 1 -1.5 -1.5v-2.5a1.5 1.5 0 0 1 1.5 -1.5Z" fill-rule="evenodd"/>
+  <mask id="cut">
+    <path d="M-4-4h32v32h-32Z" fill="#fff"/>
+    <g fill="#000" stroke="#000">
+      <path d="M7.1 12.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z" stroke-width="0"/>
+      <path d="M13.5 12.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z" stroke-width="0"/>
+      <path d="M9.5 17h5" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </mask>
+  <g mask="url(#cut)">
+    <path d="M9 6.5h6a4 4 0 0 1 4 4v6.5a4 4 0 0 1 -4 4h-6a4 4 0 0 1 -4 -4v-6.5a4 4 0 0 1 4 -4Z" fill-rule="evenodd"/>
+  </g>
+</svg>

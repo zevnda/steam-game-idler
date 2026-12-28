@@ -1,20 +1,8 @@
 import type { TranslationKey } from '@/i18n'
 import type { AppNotification } from '@/shared/hooks/useNotifications'
-import type { IconType } from 'react-icons'
+import type { AppIcon } from '@/shared/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbAlertTriangle,
-  TbBell,
-  TbBellOff,
-  TbChecks,
-  TbChevronDown,
-  TbExternalLink,
-  TbFlask,
-  TbGift,
-  TbPackage,
-  TbSpeakerphone,
-} from 'react-icons/tb'
 import {
   Badge,
   cn,
@@ -28,11 +16,23 @@ import {
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { CountChip } from '@/shared/components/dashboard/PageToolbar'
 import { timeAgo, useNotifications } from '@/shared/hooks/useNotifications'
+import {
+  BellIcon,
+  BellOffIcon,
+  ChecksIcon,
+  ChevronDownIcon,
+  ExternalIcon,
+  FlaskIcon,
+  FreeGamesIcon,
+  MegaphoneIcon,
+  UpdateIcon,
+  WarningIcon,
+} from '@/shared/icons'
 
 type NotificationsTab = 'unread' | 'read'
 
 interface NotificationTypeStyle {
-  icon: IconType
+  icon: AppIcon
   labelKey: TranslationKey
   className: string
 }
@@ -41,34 +41,34 @@ interface NotificationTypeStyle {
 // (an older feed entry, or a type added to the feed after this build shipped) gets FALLBACK_TYPE.
 const NOTIFICATION_TYPES: Record<string, NotificationTypeStyle> = {
   update: {
-    icon: TbPackage,
+    icon: UpdateIcon,
     labelKey: 'notifications.types.update',
     className: 'bg-accent/15 text-accent',
   },
   issue: {
-    icon: TbAlertTriangle,
+    icon: WarningIcon,
     labelKey: 'notifications.types.issue',
     className: 'bg-warning/15 text-warning',
   },
   giveaway: {
-    icon: TbGift,
+    icon: FreeGamesIcon,
     labelKey: 'notifications.types.giveaway',
     className: 'bg-pink-500/15 text-pink-400',
   },
   testing: {
-    icon: TbFlask,
+    icon: FlaskIcon,
     labelKey: 'notifications.types.testing',
     className: 'bg-violet-500/15 text-violet-400',
   },
   news: {
-    icon: TbSpeakerphone,
+    icon: MegaphoneIcon,
     labelKey: 'notifications.types.news',
     className: 'bg-success/15 text-success',
   },
 }
 
 const FALLBACK_TYPE: NotificationTypeStyle = {
-  icon: TbBell,
+  icon: BellIcon,
   labelKey: 'notifications.types.announcement',
   className: 'bg-default text-muted',
 }
@@ -133,7 +133,7 @@ export const Notifications = () => {
   const renderEmpty = (title: string, description?: string) => (
     <div className='flex flex-col items-center justify-center gap-3 px-6 py-12 text-center'>
       <span className='flex size-14 items-center justify-center rounded-full bg-default text-muted'>
-        <TbBellOff fontSize={26} />
+        <BellOffIcon fontSize={26} />
       </span>
       <span className='flex flex-col gap-1'>
         <span className='text-sm font-semibold text-foreground'>{title}</span>
@@ -151,7 +151,7 @@ export const Notifications = () => {
             className='flex h-14 w-12 items-center justify-center text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus'
           >
             <Badge.Anchor>
-              <TbBell fontSize={18} />
+              <BellIcon fontSize={18} />
               {unseen.length > 0 && (
                 <Badge color='danger' placement='top-right' size='sm'>
                   <Badge.Label>{unseen.length}</Badge.Label>
@@ -176,7 +176,7 @@ export const Notifications = () => {
                   type='button'
                   onClick={handleMarkAllSeen}
                 >
-                  <TbChecks fontSize={14} />
+                  <ChecksIcon fontSize={14} />
                   {t('notifications.markAllRead')}
                 </button>
               )}
@@ -264,7 +264,7 @@ export const Notifications = () => {
                             </span>
                           </span>
                           {unread && <span className='size-2 shrink-0 rounded-full bg-accent' />}
-                          <TbChevronDown
+                          <ChevronDownIcon
                             className={cn(
                               'shrink-0 text-muted transition-transform',
                               isExpanded && 'rotate-180',
@@ -299,7 +299,7 @@ export const Notifications = () => {
                                 onClick={() => openNotification(notification)}
                               >
                                 {t('notifications.open')}
-                                <TbExternalLink fontSize={13} />
+                                <ExternalIcon fontSize={13} />
                               </button>
                             </div>
                             <span className='h-0.5 shrink-0' />

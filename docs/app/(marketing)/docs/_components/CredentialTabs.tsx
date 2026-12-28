@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { DocTabItem } from './DocTabs'
-import { FaKeyboard, FaWandMagicSparkles } from 'react-icons/fa6'
 import { DocTab, DocTabs } from './DocTabs'
+import { KeyboardIcon, WandIcon } from '@/lib/icons'
 
 type CredentialMethod = 'automated' | 'manual'
 
@@ -10,8 +10,8 @@ const CREDENTIAL_GROUP = 'sgi-docs-credentials'
 // Manual first, the reverse of the app's own Settings → Steam Credentials tabs: it's the default
 // here and the method most readers use (see CredentialTabs).
 const CREDENTIAL_TABS: DocTabItem[] = [
-  { value: 'manual', label: 'Manual', icon: <FaKeyboard /> },
-  { value: 'automated', label: 'Automated (Gamer)', icon: <FaWandMagicSparkles /> },
+  { value: 'manual', label: 'Manual', icon: <KeyboardIcon /> },
+  { value: 'automated', label: 'Automated (Gamer)', icon: <WandIcon /> },
 ]
 
 interface CredentialTabsProps {

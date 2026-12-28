@@ -1,12 +1,12 @@
 import type { BadgeCraftRequest, BadgeKey, CraftableBadge } from '../../types'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbSparkles } from 'react-icons/tb'
 import { badgeKeyOf, XP_PER_BADGE_LEVEL } from '../../hooks/useBadgeCrafting'
 import { Button, Checkbox, cn, Modal } from '@heroui/react'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { InputField } from '@/shared/components/InputField'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { SparklesIcon } from '@/shared/icons'
 
 interface CraftAllModalProps {
   isOpen: boolean
@@ -125,7 +125,7 @@ export const CraftAllModal = ({
                           </span>
                           {badge.foil && (
                             <span className='inline-flex shrink-0 items-center gap-0.5 rounded-full bg-accent/15 px-1.5 py-px text-[11px] font-semibold text-accent'>
-                              <TbSparkles aria-hidden fontSize={11} />
+                              <SparklesIcon aria-hidden fontSize={11} />
                               {t('dashboard.inventoryManager.filter.foil')}
                             </span>
                           )}

@@ -1,4 +1,4 @@
-import { FaDiscord, FaGithub } from 'react-icons/fa6'
+import { DiscordIcon, GithubIcon } from '@/lib/icons'
 
 // `group` only matters to the mobile sheet, which lists the home page's sections and the site's
 // pages separately (and gives PRO its own card); the desktop pill shows them all in one row.
@@ -14,6 +14,6 @@ export const LINKS = [
 
 // Same destinations and icons as the footer's social links (LandingFooter.tsx)
 export const SOCIALS = [
-  { href: 'https://github.com/zevnda/steam-game-idler', label: 'GitHub', icon: FaGithub },
-  { href: 'https://discord.com/invite/5kY2ZbVnZ8', label: 'Discord', icon: FaDiscord },
+  { href: 'https://github.com/zevnda/steam-game-idler', label: 'GitHub', icon: GithubIcon },
+  { href: 'https://discord.com/invite/5kY2ZbVnZ8', label: 'Discord', icon: DiscordIcon },
 ]

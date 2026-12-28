@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbPuzzle } from 'react-icons/tb'
 import { PluginIcon } from './PluginIcon'
 import { Button } from '@heroui/react'
 import {
@@ -9,6 +8,7 @@ import {
   PageBannerPreview,
 } from '@/shared/components/dashboard/PageBanner'
 import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
+import { PluginsIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 
 const PREVIEW_COUNT = 3
@@ -50,7 +50,7 @@ export const PluginsEmptyBanner = ({ fileButtons, onBrowse }: PluginsEmptyBanner
         actions={
           <>
             <Button className='bg-white text-black hover:bg-white/85' onPress={onBrowse}>
-              <TbPuzzle fontSize={18} />
+              <PluginsIcon fontSize={18} />
               {t('dashboard.plugins.browse')}
             </Button>
             {fileButtons}

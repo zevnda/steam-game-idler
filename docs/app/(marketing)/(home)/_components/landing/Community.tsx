@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { FaPause, FaPlay, FaQuoteLeft } from 'react-icons/fa6'
 import SectionHeading from './SectionHeading'
 import { TESTIMONIALS } from './testimonials'
 import { useInView, useReducedMotion } from 'motion/react'
 import { FadeIn } from '@/app/lib/animations'
 import { useGlobalStore } from '@/app/lib/globalStore'
+import { PauseIcon, PlayIcon, QuoteIcon } from '@/lib/icons'
 
 /**
  * Counts up from zero the first time it scrolls into view. Under reduced motion it just shows
@@ -108,7 +108,7 @@ export default function Community() {
                 >
                   {col.map(t => (
                     <figure key={`${copy}-${t.username}`} className='quote'>
-                      <FaQuoteLeft className='w-4 h-4 text-white/15' aria-hidden='true' />
+                      <QuoteIcon className='w-4 h-4 text-white/15' aria-hidden='true' />
                       <blockquote className='mt-3 text-base text-text-primary/90 leading-relaxed'>
                         {t.content}
                       </blockquote>
@@ -131,7 +131,7 @@ export default function Community() {
         </FadeIn>
         <div className='mt-4 flex justify-end'>
           <button type='button' onClick={() => setPaused(p => !p)} className='quote-wall__pause'>
-            {paused ? <FaPlay aria-hidden='true' /> : <FaPause aria-hidden='true' />}
+            {paused ? <PlayIcon aria-hidden='true' /> : <PauseIcon aria-hidden='true' />}
             {paused ? 'Resume testimonials' : 'Pause testimonials'}
           </button>
         </div>

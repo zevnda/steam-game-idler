@@ -1,5 +1,5 @@
 import type { ComparisonRow } from '@/app/(marketing)/pro/_components/data'
-import { TbCheck } from 'react-icons/tb'
+import { CheckIcon } from '@/lib/icons'
 
 interface ComparisonTableProps {
   rows: ComparisonRow[]
@@ -34,7 +34,7 @@ function Value({
       aria-label='Included'
       className={`grid size-6.5 place-items-center rounded-full ${tickClass}`}
     >
-      <TbCheck aria-hidden size={15} strokeWidth={3.4} />
+      <CheckIcon aria-hidden fontSize={15} strokeWidth={3.4} />
     </span>
   )
 }

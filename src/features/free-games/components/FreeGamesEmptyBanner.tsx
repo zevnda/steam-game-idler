@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { TbRefresh, TbSettings } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBanner, PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterCard } from '@/shared/components/GamePosterCard'
+import { RefreshIcon, SettingsIcon } from '@/shared/icons'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
@@ -63,11 +63,11 @@ export const FreeGamesEmptyBanner = ({ isRefreshing, onRefresh }: FreeGamesEmpty
             isPending={isRefreshing}
             onPress={onRefresh}
           >
-            <TbRefresh fontSize={18} />
+            <RefreshIcon fontSize={18} />
             {t('common.actions.refresh')}
           </Button>
           <Button variant='secondary' onPress={() => openSettings('freeGames')}>
-            <TbSettings fontSize={18} />
+            <SettingsIcon fontSize={18} />
             {t('common.actions.settings')}
           </Button>
         </>

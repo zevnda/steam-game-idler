@@ -1,4 +1,4 @@
-// Path data for the desktop app's own react-icons (Tabler) icons, extracted so the 3D mock can draw
+// Path data for the desktop app's previous icons (Tabler), extracted so the 3D mock can draw
 // them with Path2D on a canvas. To add one, copy the `d` attribute(s) of its Tabler SVG.
 
 export interface IconData {

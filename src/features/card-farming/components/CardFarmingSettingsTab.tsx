@@ -1,7 +1,6 @@
 import type { CardFarmingSettings } from '../types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbExternalLink } from 'react-icons/tb'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import { Alert, Button, Modal, Separator, Skeleton, toast } from '@heroui/react'
 import { InputField } from '@/shared/components/InputField'
@@ -9,6 +8,7 @@ import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
 import { SettingsRow } from '@/shared/components/SettingsRow'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
+import { ExternalIcon } from '@/shared/icons'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -147,7 +147,7 @@ export const CardFarmingSettingsTab = ({
               onClick={() => openExternalLink(CARD_DROP_TIMES_DOCS_URL)}
             >
               {t('common.learnMore')}
-              <TbExternalLink fontSize={12} />
+              <ExternalIcon fontSize={12} />
             </button>
           </>
         }

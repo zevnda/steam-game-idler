@@ -1,7 +1,7 @@
 import type { CompletedUnlockReason } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbCheck, TbInfoCircle } from 'react-icons/tb'
 import { Typography } from '@heroui/react'
+import { CheckIcon, InfoIcon } from '@/shared/icons'
 
 interface AchievementUnlockerCompletedRowProps {
   name: string
@@ -60,9 +60,9 @@ export const AchievementUnlockerCompletedRow = ({
       </div>
       <div className='flex shrink-0 items-center gap-1'>
         {reason === 'finished' ? (
-          <TbCheck className='text-success' fontSize={16} />
+          <CheckIcon className='text-success' fontSize={16} />
         ) : (
-          <TbInfoCircle className='text-muted' fontSize={16} />
+          <InfoIcon className='text-muted' fontSize={16} />
         )}
         <Typography color='muted' type='body-xs'>
           {label}

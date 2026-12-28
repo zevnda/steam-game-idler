@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { TbClock, TbDice5 } from 'react-icons/tb'
 import { formatWait } from '../utils/orderTimeline'
 import { cn, NumberField, Popover, Typography } from '@heroui/react'
 import { LiveNumberField } from '@/shared/components/LiveNumberField'
+import { ClockIcon, DiceIcon } from '@/shared/icons'
 
 // Preset waits offered in the popover, in minutes.
 const PRESET_MINUTES = [5, 15, 30, 60, 120]
@@ -103,9 +103,9 @@ export const WaitChip = ({
         )}
       >
         {isUnset && kind === 'next' ? (
-          <TbDice5 className='shrink-0' fontSize={13} />
+          <DiceIcon className='shrink-0' fontSize={13} />
         ) : (
-          <TbClock className='shrink-0' fontSize={13} />
+          <ClockIcon className='shrink-0' fontSize={13} />
         )}
         <span className='truncate'>{label}</span>
       </Popover.Trigger>

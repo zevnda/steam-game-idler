@@ -1,10 +1,10 @@
 import type { Feature } from '@/app/(marketing)/pro/_components/data'
-import { FaArrowRight } from 'react-icons/fa6'
 import Link from 'next/link'
 import { featureDetails } from '@/app/(marketing)/pro/_components/data'
 import SectionHeading from '@/app/(marketing)/pro/_components/SectionHeading'
 import { TIER_STYLES } from '@/app/(marketing)/pro/_components/TierCard'
 import { StaggerGroup, StaggerItem } from '@/app/lib/animations'
+import { ArrowRightIcon } from '@/lib/icons'
 
 const tierGroups = [
   { tier: 'casual' as const, name: 'Casual', summary: 'Included with both tiers.' },
@@ -50,7 +50,7 @@ function FeatureDetail({ feature: f }: { feature: Feature }) {
           aria-hidden
           className='feature-detail__icon grid size-9 shrink-0 place-items-center rounded-[11px] bg-white/13 text-white'
         >
-          <f.icon size={20} />
+          <f.icon fontSize={20} />
         </span>
         <h4 className='text-[16.5px] font-bold leading-snug text-white'>{f.title}</h4>
       </div>
@@ -67,7 +67,7 @@ function FeatureDetail({ feature: f }: { feature: Feature }) {
             className='mt-2.5 inline-flex items-center gap-1.5 text-sm font-bold text-white duration-150 hover:gap-2'
           >
             {f.cta.label}
-            <FaArrowRight className='h-3 w-3' />
+            <ArrowRightIcon className='h-3 w-3' />
           </Link>
         )}
       </div>

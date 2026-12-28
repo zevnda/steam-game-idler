@@ -1,6 +1,6 @@
 {
   "title": "Steam API",
-  "icon": "TbApi",
+  "icon": "Connect",
   "pages": [
     "account-hardware",
     "broadcast",

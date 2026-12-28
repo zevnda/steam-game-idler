@@ -1,9 +1,9 @@
 'use client'
 
 import { useRef } from 'react'
-import { MdOutlineContentCopy } from 'react-icons/md'
 import { faqData } from './faqData'
 import { Accordion } from 'fumadocs-ui/components/accordion'
+import { CopyIcon } from '@/lib/icons'
 
 interface Props {
   id: string
@@ -64,7 +64,7 @@ export default function CopyableFAQ({ id, question, children, value }: Props) {
               handleCopy()
             }}
           >
-            <MdOutlineContentCopy />
+            <CopyIcon />
           </div>
         </>
       }

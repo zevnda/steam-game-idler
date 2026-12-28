@@ -2,15 +2,13 @@
 title: Documentation
 seoTitle: 'Steam Game Idler Docs - Guides for Every Feature'
 description: Guides for every Steam Game Idler feature. Install and sign in, then farm trading cards, unlock achievements, boost playtime and claim free Steam games.
-icon: TbBook
+icon: Book
 ---
 
 import Cards from '@/app/(marketing)/docs/_components/Cards';
 import CardLink from '@/app/(marketing)/docs/_components/CardLink';
 
-import { FaSteam, FaAward, FaTools, FaSignInAlt, FaQuoteRight, FaQuestion } from 'react-icons/fa';
-import { GrInstallOption } from 'react-icons/gr';
-import { TbCardsFilled, TbGift, TbBuildingStore, TbHourglassLow, TbUsers, TbHeart, TbPlayerPlay, TbPuzzle } from 'react-icons/tb';
+import { AchievementUnlockerIcon, AutoIdleIcon, CardFarmingIcon, DownloadIcon, FavoritesIcon, FreeGamesIcon, HelpIcon, IdlingIcon, InventoryIcon, PluginsIcon, QuoteIcon, SignInIcon, SteamIcon, TrophyIcon, UsersIcon, WrenchIcon } from '@/lib/icons';
 
 # Steam Game Idler Documentation
 
@@ -19,31 +17,31 @@ Guides for every Steam Game Idler feature, from installing and signing in to far
 ### Get Started
 
 <Cards>
-  <CardLink icon={GrInstallOption} title='Install' href='/docs/get-started/install' />
-  <CardLink icon={FaSignInAlt} title='Sign In' href='/docs/get-started/how-to-sign-in' />
-  <CardLink icon={TbUsers} title='Multi-Account' href='/docs/get-started/multi-account' />
-  <CardLink icon={FaTools} title='Build It Yourself' href='/docs/get-started/build-it-yourself' />
+  <CardLink icon={DownloadIcon} title='Install' href='/docs/get-started/install' />
+  <CardLink icon={SignInIcon} title='Sign In' href='/docs/get-started/how-to-sign-in' />
+  <CardLink icon={UsersIcon} title='Multi-Account' href='/docs/get-started/multi-account' />
+  <CardLink icon={WrenchIcon} title='Build It Yourself' href='/docs/get-started/build-it-yourself' />
 </Cards>
 
 ### Guides
 
 <Cards>
-  <CardLink icon={TbCardsFilled} title='Card Farming' href='/docs/features/card-farming' />
-  <CardLink icon={FaAward} title='Achievement Unlocker' href='/docs/features/achievement-unlocker' />
-  <CardLink icon={FaAward} title='Achievement Manager' href='/docs/features/achievement-manager' />
-  <CardLink icon={TbBuildingStore} title='Inventory Manager' href='/docs/features/inventory-manager' />
-  <CardLink icon={TbPlayerPlay} title='Playtime Booster' href='/docs/features/playtime-booster' />
-  <CardLink icon={TbHourglassLow} title='Auto-Idle' href='/docs/features/auto-idle' />
-  <CardLink icon={TbHeart} title='Favorites' href='/docs/features/favorites' />
-  <CardLink icon={TbGift} title='Free Games' href='/docs/features/free-games' />
-  <CardLink icon={TbPuzzle} title='Plugins' href='/docs/features/plugins' />
+  <CardLink icon={CardFarmingIcon} title='Card Farming' href='/docs/features/card-farming' />
+  <CardLink icon={AchievementUnlockerIcon} title='Achievement Unlocker' href='/docs/features/achievement-unlocker' />
+  <CardLink icon={TrophyIcon} title='Achievement Manager' href='/docs/features/achievement-manager' />
+  <CardLink icon={InventoryIcon} title='Inventory Manager' href='/docs/features/inventory-manager' />
+  <CardLink icon={IdlingIcon} title='Playtime Booster' href='/docs/features/playtime-booster' />
+  <CardLink icon={AutoIdleIcon} title='Auto-Idle' href='/docs/features/auto-idle' />
+  <CardLink icon={FavoritesIcon} title='Favorites' href='/docs/features/favorites' />
+  <CardLink icon={FreeGamesIcon} title='Free Games' href='/docs/features/free-games' />
+  <CardLink icon={PluginsIcon} title='Plugins' href='/docs/features/plugins' />
 </Cards>
 
 ### Miscellaneous
 
 <Cards>
-  <CardLink icon={FaSteam} title='Steam Credentials' href='/docs/steam-credentials' />
-  <CardLink icon={TbPuzzle} title='Build a Plugin' href='/docs/plugins' />
-  <CardLink icon={FaQuestion} title='FAQs' href='/docs/faq' />
-  <CardLink icon={FaQuoteRight} title='Troubleshooting' href='/docs/troubleshooting' />
+  <CardLink icon={SteamIcon} title='Steam Credentials' href='/docs/steam-credentials' />
+  <CardLink icon={PluginsIcon} title='Build a Plugin' href='/docs/plugins' />
+  <CardLink icon={HelpIcon} title='FAQs' href='/docs/faq' />
+  <CardLink icon={QuoteIcon} title='Troubleshooting' href='/docs/troubleshooting' />
 </Cards>

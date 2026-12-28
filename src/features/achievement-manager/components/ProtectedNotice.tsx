@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { TbBan } from 'react-icons/tb'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import { BanIcon } from '@/shared/icons'
 
 // Compact replacement for the full-width warning Alert that used to sit under the overlay's header
 // whenever a game had any protected achievement or statistic - permanently eating vertical space on
@@ -14,7 +14,7 @@ export const ProtectedNotice = () => {
     <AppTooltip.Root>
       <AppTooltip.Trigger>
         <span className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-warning'>
-          <TbBan fontSize={13} />
+          <BanIcon fontSize={13} />
           {t('dashboard.achievements.protectedAlert.title')}
         </span>
       </AppTooltip.Trigger>

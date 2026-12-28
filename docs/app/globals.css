@@ -3,6 +3,7 @@
 @import 'fumadocs-ui/css/generated/spacious.css';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
+@import './icons.css';
 
 /* ─── Registered custom properties ─────────────────────────── */
 @property --angle {
@@ -3465,6 +3466,12 @@ button[aria-label='Copy Link'] {
 #nd-sidebar {
   background: transparent;
   border-color: transparent;
+}
+
+/* Firefox takes an icon moving on hover for the list shifting, and "corrects" the scroll position until it's back at the
+   top. This is the element that scrolls. */
+#nd-sidebar .base-ui-disable-scrollbar {
+  overflow-anchor: none;
 }
 
 /* items read as the nav bar's links: rounded, muted, white on a faint fill when current */

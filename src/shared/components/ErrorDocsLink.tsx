@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { TbExternalLink } from 'react-icons/tb'
+import { ExternalIcon } from '@/shared/icons'
 import { errorDocsHref } from '@/shared/utils/errorDocsHref'
 import { openExternalLink } from '@/shared/utils/links'
 
@@ -18,7 +18,7 @@ export const ErrorDocsLink = ({ code }: { code: string }) => {
       onClick={() => openExternalLink(href)}
     >
       {t('common.learnMore')}
-      <TbExternalLink fontSize={12} />
+      <ExternalIcon fontSize={12} />
     </button>
   )
 }

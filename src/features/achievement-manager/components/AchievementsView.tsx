@@ -1,8 +1,6 @@
 import type { AchievementDto } from '../types'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbChecks, TbX } from 'react-icons/tb'
 import { isUnlockBlocked } from '../utils/groupAchievements'
 import { searchByName } from '../utils/searchByName'
 import {
@@ -17,6 +15,7 @@ import { FloatingActionBar } from './FloatingActionBar'
 import { ProtectedNotice } from './ProtectedNotice'
 import { AlertDialog, Button, cn, EmptyState, InputGroup, Typography } from '@heroui/react'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
+import { ChecksIcon, SearchIcon, XIcon } from '@/shared/icons'
 import { useSortPreferencesStore } from '@/shared/stores/sortPreferencesStore'
 
 type StatusFilter = 'all' | 'locked' | 'unlocked'
@@ -167,7 +166,7 @@ export const AchievementsView = ({
         <div className='flex flex-wrap items-center gap-3'>
           <InputGroup className='min-w-48 flex-1 rounded-full'>
             <InputGroup.Prefix>
-              <RiSearchLine className='text-muted' fontSize={16} />
+              <SearchIcon className='text-muted' fontSize={16} />
             </InputGroup.Prefix>
             <InputGroup.Input
               placeholder={t('common.search.placeholder')}
@@ -181,7 +180,7 @@ export const AchievementsView = ({
                   type='button'
                   onClick={() => setQuery('')}
                 >
-                  <TbX fontSize={16} />
+                  <XIcon fontSize={16} />
                 </button>
               </InputGroup.Suffix>
             )}
@@ -231,7 +230,7 @@ export const AchievementsView = ({
           </EmptyState>
         ) : visibleAchievements.length === 0 ? (
           <EmptyState className='flex h-full flex-col items-center justify-center gap-2 p-8 text-center'>
-            <RiSearchLine fontSize={32} />
+            <SearchIcon fontSize={32} />
             <Typography type='h3'>{t('dashboard.achievements.searchNoResults.title')}</Typography>
             <Typography color='muted' type='body-sm'>
               {t('dashboard.achievements.searchNoResults.description')}
@@ -254,7 +253,7 @@ export const AchievementsView = ({
 
       {selectedIds.size > 0 && (
         <FloatingActionBar
-          icon={<TbChecks fontSize={17} />}
+          icon={<ChecksIcon fontSize={17} />}
           label={t('dashboard.achievements.pendingChanges', { count: selectedIds.size })}
         >
           <Button

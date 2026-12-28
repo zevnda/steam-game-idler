@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbCheck, TbCopy, TbDownload } from 'react-icons/tb'
 import { Button, toast } from '@heroui/react'
+import { CheckIcon, CopyIcon, DownloadIcon } from '@/shared/icons'
 import { invoke } from '@/shared/utils/invoke'
 
 const toPng = async (canvas: HTMLCanvasElement) => {
@@ -56,11 +56,11 @@ export const RecapButtons = ({ name, getPicture, isDisabled }: RecapButtonsProps
   return (
     <>
       <Button isDisabled={isDisabled} variant='secondary' onPress={copy}>
-        {isCopied ? <TbCheck fontSize={18} /> : <TbCopy fontSize={18} />}
+        {isCopied ? <CheckIcon fontSize={18} /> : <CopyIcon fontSize={18} />}
         {t('common.actions.copy')}
       </Button>
       <Button isDisabled={isDisabled} isPending={isSaving} onPress={save}>
-        <TbDownload fontSize={18} />
+        <DownloadIcon fontSize={18} />
         {t('common.actions.save')}
       </Button>
     </>

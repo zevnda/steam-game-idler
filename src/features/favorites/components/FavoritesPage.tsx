@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbPlus } from 'react-icons/tb'
 import { useFavorites } from '../hooks/useFavorites'
 import { errorMessageKey as favoritesErrorMessageKey } from '../utils/errorMessageKey'
 import { FavoritesBrowseGrid } from './FavoritesBrowseGrid'
@@ -33,6 +31,7 @@ import { GameListTabPanel } from '@/shared/components/GameListTabPanel'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
 import { ManualAddGameModal } from '@/shared/components/ManualAddGameModal'
 import { useOwnedGameSort } from '@/shared/hooks/useOwnedGameSort'
+import { PlusIcon, SearchIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 import { useSearchStore } from '@/shared/stores/searchStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
@@ -117,7 +116,7 @@ export const FavoritesPage = () => {
       variant='secondary'
       onPress={() => setIsManualAddOpen(true)}
     >
-      <TbPlus fontSize={18} />
+      <PlusIcon fontSize={18} />
     </Button>
   )
 
@@ -211,7 +210,7 @@ export const FavoritesPage = () => {
               </PageBannerArea>
             ) : filteredGames.length === 0 ? (
               <EmptyState className='flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center'>
-                <RiSearchLine fontSize={40} />
+                <SearchIcon fontSize={40} />
                 <Typography type='h3'>{t('common.search.noResultsTitle')}</Typography>
                 <Typography color='muted' type='body-sm'>
                   {t('common.search.noResultsDescription')}

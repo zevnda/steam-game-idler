@@ -1,28 +1,6 @@
 import type { PriceData } from './types'
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { FaArrowDown, FaDiscord } from 'react-icons/fa6'
-import {
-  TbAd,
-  TbAward,
-  TbCards,
-  TbChartBar,
-  TbClock,
-  TbCurrencyDollar,
-  TbDiamond,
-  TbGift,
-  TbHammer,
-  TbHeadset,
-  TbHourglassLow,
-  TbKey,
-  TbPalette,
-  TbPhoto,
-  TbRefresh,
-  TbTrophy,
-  TbTypography,
-  TbUserCircle,
-  TbUsers,
-} from 'react-icons/tb'
 import { ComparisonTable } from './ComparisonTable'
 import { getComparisonRows } from './data'
 import { FeatureGrid } from './FeatureGrid'
@@ -33,6 +11,29 @@ import { TierCard } from './TierCard'
 import { Modal } from '@heroui/react'
 import Image from 'next/image'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import {
+  AchievementUnlockerIcon,
+  AdsIcon,
+  ArrowDownIcon,
+  AutoIdleIcon,
+  CardFarmingIcon,
+  ClockIcon,
+  CoinIcon,
+  DiscordIcon,
+  FontIcon,
+  FreeGamesIcon,
+  GemIcon,
+  HammerIcon,
+  ImageIcon,
+  KeyIcon,
+  PaletteIcon,
+  RefreshIcon,
+  StatisticsIcon,
+  SupportIcon,
+  TrophyIcon,
+  UserIcon,
+  UsersIcon,
+} from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -167,7 +168,7 @@ export const GoProModal = () => {
                       onClick={scrollToTiers}
                     >
                       {t('proMode.hero.viewTiers')}
-                      <FaArrowDown className='h-3 w-3' />
+                      <ArrowDownIcon className='h-3 w-3' />
                     </button>
 
                     <p
@@ -203,15 +204,18 @@ export const GoProModal = () => {
                       tier='casual'
                       url={priceData.tierOne.url}
                       features={[
-                        { label: t('proMode.tier.casual.multiAccount'), icon: TbUsers },
-                        { label: t('proMode.tier.casual.multipleUnlockerGames'), icon: TbAward },
-                        { label: t('proMode.cards.adFree.title'), icon: TbAd },
-                        { label: t('proMode.cards.gamesList.title'), icon: TbRefresh },
-                        { label: t('proMode.cards.liveSupport.title'), icon: TbHeadset },
-                        { label: t('proMode.cards.themes.title'), icon: TbPalette },
-                        { label: t('proMode.cards.customBackground.title'), icon: TbPhoto },
-                        { label: t('proMode.cards.customFont.title'), icon: TbTypography },
-                        { label: t('proMode.tier.casual.discordRole'), icon: FaDiscord },
+                        { label: t('proMode.tier.casual.multiAccount'), icon: UsersIcon },
+                        {
+                          label: t('proMode.tier.casual.multipleUnlockerGames'),
+                          icon: AchievementUnlockerIcon,
+                        },
+                        { label: t('proMode.cards.adFree.title'), icon: AdsIcon },
+                        { label: t('proMode.cards.gamesList.title'), icon: RefreshIcon },
+                        { label: t('proMode.cards.liveSupport.title'), icon: SupportIcon },
+                        { label: t('proMode.cards.themes.title'), icon: PaletteIcon },
+                        { label: t('proMode.cards.customBackground.title'), icon: ImageIcon },
+                        { label: t('proMode.cards.customFont.title'), icon: FontIcon },
+                        { label: t('proMode.tier.casual.discordRole'), icon: DiscordIcon },
                       ]}
                     />
                     <TierCard
@@ -223,25 +227,28 @@ export const GoProModal = () => {
                       tier='gamer'
                       url={priceData.tierTwo.url}
                       features={[
-                        { label: t('proMode.tier.gamer.multiAccount'), icon: TbUsers },
-                        { label: t('proMode.tier.gamer.multipleUnlockerGames'), icon: TbAward },
-                        { label: t('proMode.tier.gamer.freeGames'), icon: TbGift },
-                        { label: t('proMode.cards.autoFarmCards.title'), icon: TbCards },
-                        { label: t('proMode.tier.gamer.sellDupes'), icon: TbCurrencyDollar },
-                        { label: t('proMode.cards.credentials.title'), icon: TbKey },
-                        { label: t('proMode.tier.gamer.autoIdleRotation'), icon: TbHourglassLow },
-                        { label: t('proMode.tier.gamer.importTimings'), icon: TbClock },
+                        { label: t('proMode.tier.gamer.multiAccount'), icon: UsersIcon },
+                        {
+                          label: t('proMode.tier.gamer.multipleUnlockerGames'),
+                          icon: AchievementUnlockerIcon,
+                        },
+                        { label: t('proMode.tier.gamer.freeGames'), icon: FreeGamesIcon },
+                        { label: t('proMode.cards.autoFarmCards.title'), icon: CardFarmingIcon },
+                        { label: t('proMode.tier.gamer.sellDupes'), icon: CoinIcon },
+                        { label: t('proMode.cards.credentials.title'), icon: KeyIcon },
+                        { label: t('proMode.tier.gamer.autoIdleRotation'), icon: AutoIdleIcon },
+                        { label: t('proMode.tier.gamer.importTimings'), icon: ClockIcon },
                         {
                           label: t('dashboard.achievementUnlocker.settings.perfectGames.title'),
-                          icon: TbTrophy,
+                          icon: TrophyIcon,
                         },
-                        { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer },
-                        { label: t('proMode.tier.gamer.gems'), icon: TbDiamond },
+                        { label: t('proMode.tier.gamer.craftAll'), icon: HammerIcon },
+                        { label: t('proMode.tier.gamer.gems'), icon: GemIcon },
                         {
                           label: t('proMode.tier.gamer.stats'),
-                          icon: TbChartBar,
+                          icon: StatisticsIcon,
                         },
-                        { label: t('proMode.cards.customPresence.title'), icon: TbUserCircle },
+                        { label: t('proMode.cards.customPresence.title'), icon: UserIcon },
                       ]}
                     />
                   </div>

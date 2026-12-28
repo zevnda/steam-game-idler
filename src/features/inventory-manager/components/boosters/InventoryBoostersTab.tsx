@@ -3,8 +3,6 @@ import type { useBoosters } from '../../hooks/useBoosters'
 import type { BoosterGame, MakePackResult } from '../../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbBox, TbCalendarRepeat, TbDiamond } from 'react-icons/tb'
 import { GemReviewModal } from '../gems/GemReviewModal'
 import { BOOSTER_FILTERS, InventoryFilterPanel } from '../InventoryFilterPanel'
 import { InventorySkeleton } from '../InventorySkeleton'
@@ -16,6 +14,7 @@ import { DailyPacksModal } from './DailyPacksModal'
 import { Alert, Button, CloseButton, EmptyState, Spinner, Typography } from '@heroui/react'
 import { CountChip } from '@/shared/components/dashboard/PageToolbar'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { DailyIcon, GemIcon, PackIcon, SearchIcon } from '@/shared/icons'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
@@ -158,7 +157,7 @@ export const InventoryBoostersTab = ({
           )}
           <div className='flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-border bg-surface px-5 py-4'>
             <span className='flex items-center gap-3'>
-              <TbDiamond aria-hidden className='text-accent' fontSize={26} />
+              <GemIcon aria-hidden className='text-accent' fontSize={26} />
               <span className='flex flex-col'>
                 <span className='text-xs text-muted'>
                   {t('dashboard.inventoryManager.tabs.gems')}
@@ -169,7 +168,7 @@ export const InventoryBoostersTab = ({
               </span>
             </span>
             <span className='flex items-center gap-3'>
-              <TbBox aria-hidden className='text-accent' fontSize={26} />
+              <PackIcon aria-hidden className='text-accent' fontSize={26} />
               <span className='flex flex-col'>
                 <span className='text-xs text-muted'>
                   {t('dashboard.inventoryManager.filter.boosters')}
@@ -189,7 +188,7 @@ export const InventoryBoostersTab = ({
                 variant='secondary'
                 onPress={() => setOpenModal('packs')}
               >
-                <TbBox fontSize={18} />
+                <PackIcon fontSize={18} />
                 {t('notifications.open')}
               </Button>
               <Button
@@ -197,7 +196,7 @@ export const InventoryBoostersTab = ({
                 variant='secondary'
                 onPress={gamerOnly(() => setOpenModal('daily'))}
               >
-                <TbCalendarRepeat fontSize={18} />
+                <DailyIcon fontSize={18} />
                 {t('dashboard.inventoryManager.boosters.daily')}
                 {boosters.list.games.length > 0 && <CountChip count={boosters.list.games.length} />}
                 {!isGamer && <TierBadge tier='gamer' />}
@@ -210,7 +209,7 @@ export const InventoryBoostersTab = ({
             className='pt-1 pb-6'
             emptyState={
               <EmptyState className='flex h-full flex-col items-center justify-center gap-2 p-8 text-center'>
-                {boosters.isFiltered ? <RiSearchLine fontSize={40} /> : <TbBox fontSize={40} />}
+                {boosters.isFiltered ? <SearchIcon fontSize={40} /> : <PackIcon fontSize={40} />}
                 <Typography type='h3'>
                   {t(
                     boosters.isFiltered

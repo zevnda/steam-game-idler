@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import {
-  TbHistory,
-  TbPlayerPlayFilled,
-  TbPlayerStopFilled,
-  TbPlus,
-  TbSettings,
-} from 'react-icons/tb'
 import { useAchievementUnlockerQueue } from '../hooks/useAchievementUnlockerQueue'
 import { useAchievementUnlockerRun } from '../hooks/useAchievementUnlockerRun'
 import { errorMessageKey as achievementUnlockerErrorMessageKey } from '../utils/errorMessageKey'
@@ -48,6 +40,7 @@ import { GameSortSelect } from '@/shared/components/GameSortSelect'
 import { ManualAddGameModal } from '@/shared/components/ManualAddGameModal'
 import { RunScreen } from '@/shared/components/running/RunScreen'
 import { useOwnedGameSort } from '@/shared/hooks/useOwnedGameSort'
+import { HistoryIcon, PlayIcon, PlusIcon, SearchIcon, SettingsIcon, StopIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 import { useAchievementOrderStore } from '@/shared/stores/achievementOrderStore'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
@@ -198,7 +191,7 @@ export const AchievementUnlockerPage = () => {
         variant='secondary'
         onPress={() => setIsManualAddOpen(true)}
       >
-        <TbPlus fontSize={18} />
+        <PlusIcon fontSize={18} />
       </Button>
       <Button
         isIconOnly
@@ -206,7 +199,7 @@ export const AchievementUnlockerPage = () => {
         variant='secondary'
         onPress={() => setIsHistoryOpen(true)}
       >
-        <TbHistory fontSize={18} />
+        <HistoryIcon fontSize={18} />
       </Button>
       <Button
         isIconOnly
@@ -214,11 +207,11 @@ export const AchievementUnlockerPage = () => {
         variant='secondary'
         onPress={() => openSettings('achievementUnlocker')}
       >
-        <TbSettings fontSize={18} />
+        <SettingsIcon fontSize={18} />
       </Button>
       {runState.isRunning ? (
         <Button isPending={isStopping} variant='danger-soft' onPress={handleStop}>
-          <TbPlayerStopFilled fontSize={16} />
+          <StopIcon fontSize={16} />
           {t('common.actions.stop')}
         </Button>
       ) : (
@@ -228,7 +221,7 @@ export const AchievementUnlockerPage = () => {
           variant='primary'
           onPress={start}
         >
-          <TbPlayerPlayFilled fontSize={16} />
+          <PlayIcon fontSize={16} />
           {t('common.actions.start')}
         </Button>
       )}
@@ -372,7 +365,7 @@ export const AchievementUnlockerPage = () => {
                   </PageBannerArea>
                 ) : filteredGames.length === 0 ? (
                   <EmptyState className='flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center'>
-                    <RiSearchLine fontSize={40} />
+                    <SearchIcon fontSize={40} />
                     <Typography type='h3'>{t('common.search.noResultsTitle')}</Typography>
                     <Typography color='muted' type='body-sm'>
                       {t('common.search.noResultsDescription')}

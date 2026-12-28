@@ -2,7 +2,6 @@ import type { SteamCookiesLike } from '@/shared/stores/steamCookiesStore'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbExternalLink, TbSettings } from 'react-icons/tb'
 import { EMPTY_MANUAL_COOKIES_FORM_VALUE, ManualCookiesForm } from './ManualCookiesForm'
 import {
   Button,
@@ -18,6 +17,7 @@ import {
 import { PageBanner, PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { useSavedSteamCookies } from '@/shared/hooks/useSavedSteamCookies'
+import { ExternalIcon, SettingsIcon } from '@/shared/icons'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -263,7 +263,7 @@ export function SteamCookiesConnectPanel<T extends SteamCookiesLike>({
           onClick={() => openExternalLink(STEAM_COMMUNITY_URL)}
         >
           {STEAM_COMMUNITY_LABEL}
-          <TbExternalLink fontSize={12} />
+          <ExternalIcon fontSize={12} />
         </button>
       </>
     ) : null
@@ -273,7 +273,7 @@ export function SteamCookiesConnectPanel<T extends SteamCookiesLike>({
   const primaryButtonClassName = isStandalone ? 'bg-white text-black hover:bg-white/85' : undefined
   const settingsButton = isStandalone && onOpenSettings && (
     <Button variant='secondary' onPress={onOpenSettings}>
-      <TbSettings fontSize={18} />
+      <SettingsIcon fontSize={18} />
       {t('common.actions.settings')}
     </Button>
   )
@@ -385,7 +385,7 @@ export function SteamCookiesConnectPanel<T extends SteamCookiesLike>({
             onPress={() => openExternalLink(STEAM_CREDENTIALS_DOCS_URL)}
           >
             {t('common.learnMore')}
-            <TbExternalLink fontSize={16} />
+            <ExternalIcon fontSize={16} />
           </Button>
         )}
       </div>

@@ -2,18 +2,18 @@
 
 import type { ReactNode } from 'react'
 import type { DocTabItem } from './DocTabs'
-import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import { DocTab, DocTabs } from './DocTabs'
 import { detectOS } from '@/app/lib/detectOS'
+import { AppleIcon, LinuxIcon, WindowsIcon } from '@/lib/icons'
 
 type Os = 'windows' | 'linux' | 'macos'
 
 const OS_GROUP = 'sgi-docs-os'
 
 const OS_TABS: DocTabItem[] = [
-  { value: 'windows', label: 'Windows', icon: <FaWindows /> },
-  { value: 'linux', label: 'Linux', icon: <FaLinux /> },
-  { value: 'macos', label: 'macOS', icon: <FaApple /> },
+  { value: 'windows', label: 'Windows', icon: <WindowsIcon /> },
+  { value: 'linux', label: 'Linux', icon: <LinuxIcon /> },
+  { value: 'macos', label: 'macOS', icon: <AppleIcon /> },
 ]
 
 // A first-time reader gets their own OS's tab instead of Windows. This has to run before the

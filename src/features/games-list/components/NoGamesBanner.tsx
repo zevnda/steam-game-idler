@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { TbPlayerPlayFilled, TbRefresh, TbTrophyFilled } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBanner, PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { PlayIcon, RefreshIcon, TrophyIcon } from '@/shared/icons'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
@@ -22,10 +22,10 @@ const NoGamesPreview = () => {
           actions={
             <>
               <GamePosterAction aria-label={t('common.gameCardMenu.startIdling')}>
-                <TbPlayerPlayFilled fontSize={16} />
+                <PlayIcon fontSize={16} />
               </GamePosterAction>
               <GamePosterAction aria-label={t('common.gameCardMenu.manageAchievements')}>
-                <TbTrophyFilled fontSize={16} />
+                <TrophyIcon fontSize={16} />
               </GamePosterAction>
             </>
           }
@@ -57,7 +57,7 @@ export const NoGamesBanner = ({ isRefreshing, onRefresh }: NoGamesBannerProps) =
           isPending={isRefreshing}
           onPress={onRefresh}
         >
-          <TbRefresh fontSize={18} />
+          <RefreshIcon fontSize={18} />
           {t('common.actions.refresh')}
         </Button>
       }

@@ -1,9 +1,9 @@
 import type { CheckoutProvider } from '@/app/lib/analytics'
-import { FaArrowRight } from 'react-icons/fa6'
 import Link from 'next/link'
 import CheckoutCompleteTracker from '@/app/(marketing)/_components/CheckoutCompleteTracker'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
 import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
+import { ArrowRightIcon } from '@/lib/icons'
 
 const CONTACT_EMAIL = 'contact@steamgameidler.com'
 
@@ -109,7 +109,7 @@ export function CheckoutSuccess({ provider }: { provider: CheckoutProvider }) {
         {/* /pro's "Every Feature, Explained" - what they've just unlocked */}
         <Link prefetch={false} href='/pro#feature-details' className='btn-download px-6 py-3'>
           See what you&apos;ve unlocked
-          <FaArrowRight className='w-3.5 h-3.5' aria-hidden='true' />
+          <ArrowRightIcon className='w-3.5 h-3.5' aria-hidden='true' />
         </Link>
         <Link prefetch={false} href='/' className='btn-ghost rounded-full px-6 py-3'>
           Back to homepage

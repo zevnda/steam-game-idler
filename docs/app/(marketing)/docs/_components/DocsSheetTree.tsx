@@ -2,9 +2,9 @@
 
 import type { SheetGroup, SheetSection } from './sheetTree'
 import { useState } from 'react'
-import { FiCheck, FiChevronRight, FiMinus, FiPlus } from 'react-icons/fi'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { CheckIcon, ChevronRightIcon, MinusIcon, PlusIcon } from '@/lib/icons'
 
 /**
  * The docs' sections inside LandingNav's phone menu sheet (passed as its `sheetLead`), so docs
@@ -37,9 +37,9 @@ export default function DocsSheetTree({ groups, sections }: DocsSheetTreeProps) 
           >
             {section.name}
             {section.active ? (
-              <FiCheck className='sheet-link__chevron' aria-hidden='true' />
+              <CheckIcon className='sheet-link__chevron' aria-hidden='true' />
             ) : (
-              <FiChevronRight className='sheet-link__chevron' aria-hidden='true' />
+              <ChevronRightIcon className='sheet-link__chevron' aria-hidden='true' />
             )}
           </Link>
         </li>
@@ -67,7 +67,7 @@ export default function DocsSheetTree({ groups, sections }: DocsSheetTreeProps) 
                   className='sheet-link'
                 >
                   {row.name}
-                  <FiChevronRight className='sheet-link__chevron' aria-hidden='true' />
+                  <ChevronRightIcon className='sheet-link__chevron' aria-hidden='true' />
                 </Link>
               </li>
             )
@@ -79,9 +79,9 @@ export default function DocsSheetTree({ groups, sections }: DocsSheetTreeProps) 
           const toggle = () => setToggled(t => ({ ...t, [key]: !open }))
           // + / − like the desktop sidebar's folders
           const toggleIcon = open ? (
-            <FiMinus className='sheet-link__chevron' aria-hidden='true' />
+            <MinusIcon className='sheet-link__chevron' aria-hidden='true' />
           ) : (
-            <FiPlus className='sheet-link__chevron' aria-hidden='true' />
+            <PlusIcon className='sheet-link__chevron' aria-hidden='true' />
           )
 
           return (

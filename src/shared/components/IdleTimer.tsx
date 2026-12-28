@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TbPlayerPauseFilled, TbPlayerPlayFilled } from 'react-icons/tb'
+import { PauseIcon, PlayIcon } from '@/shared/icons'
 import { useIdlingStore } from '@/shared/stores/idlingStore'
 import { pausedOverlapMs, usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
@@ -62,11 +62,7 @@ export const IdleTimer = ({ startTime, appId }: IdleTimerProps) => {
 
   return (
     <div className='absolute top-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 py-px pr-2 pl-1 text-xs text-white'>
-      {isPaused || isFamilyLocked ? (
-        <TbPlayerPauseFilled size={14} />
-      ) : (
-        <TbPlayerPlayFilled size={14} />
-      )}
+      {isPaused || isFamilyLocked ? <PauseIcon fontSize={14} /> : <PlayIcon fontSize={14} />}
       {formatElapsed(elapsedMs)}
     </div>
   )

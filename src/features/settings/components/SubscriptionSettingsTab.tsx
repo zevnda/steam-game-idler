@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { TbCopy, TbExternalLink } from 'react-icons/tb'
 import { useSubscriptionSettings } from '../hooks/useSubscriptionSettings'
 import { AlertDialog, Button, Input, TextField, Typography } from '@heroui/react'
 import { SettingsRow } from '@/shared/components/SettingsRow'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { PAYPAL_BILLING_URL, STRIPE_BILLING_URL } from '@/shared/constants'
+import { CopyIcon, ExternalIcon } from '@/shared/icons'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { openExternalLink } from '@/shared/utils/links'
@@ -105,7 +105,7 @@ export const SubscriptionSettingsTab = () => {
                   }
                 >
                   {t('dashboard.settings.subscription.status.manage')}
-                  <TbExternalLink fontSize={14} />
+                  <ExternalIcon fontSize={14} />
                 </Button>
               </div>
             )}
@@ -130,7 +130,7 @@ export const SubscriptionSettingsTab = () => {
             </TextField>
             <div className='flex items-center gap-2'>
               <Button size='sm' variant='secondary' onPress={copyLicenseKey}>
-                <TbCopy fontSize={16} />
+                <CopyIcon fontSize={16} />
                 {t('common.actions.copy')}
               </Button>
               <Button size='sm' variant='secondary' onPress={clear}>

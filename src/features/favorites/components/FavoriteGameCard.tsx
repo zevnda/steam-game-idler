@@ -1,7 +1,7 @@
 import type { OwnedGame } from '@/features/games-list/types'
 import { useTranslation } from 'react-i18next'
-import { TbCheck, TbPlus } from 'react-icons/tb'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { CheckIcon, PlusIcon } from '@/shared/icons'
 
 interface FavoriteGameCardProps {
   game: OwnedGame
@@ -32,7 +32,7 @@ export const FavoriteGameCard = ({
           isPending={isPending}
           onPress={onToggle}
         >
-          {isFavorited ? <TbCheck fontSize={16} /> : <TbPlus fontSize={16} />}
+          {isFavorited ? <CheckIcon fontSize={16} /> : <PlusIcon fontSize={16} />}
         </GamePosterAction>
       }
       appId={game.appId}

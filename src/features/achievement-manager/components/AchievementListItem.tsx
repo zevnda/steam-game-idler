@@ -1,6 +1,5 @@
 import type { AchievementDto } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbArchive, TbBan, TbCheck, TbLock, TbLockOpen, TbShoppingCartX } from 'react-icons/tb'
 import {
   getAchievementRarityTier,
   RARITY_TIER_CLASSES,
@@ -11,6 +10,7 @@ import { DlcBadge } from './DlcBadge'
 import { Button, cn, Typography } from '@heroui/react'
 import Image from 'next/image'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import { ArchiveIcon, BanIcon, CartXIcon, CheckIcon, LockIcon, LockOpenIcon } from '@/shared/icons'
 import { achievementIconUrl } from '@/shared/utils/achievementIconUrl'
 
 interface AchievementListItemProps {
@@ -101,7 +101,7 @@ export const AchievementListItem = ({
             : 'border-surface-tertiary group-hover:border-muted',
         )}
       >
-        {isSelected && <TbCheck fontSize={12} />}
+        {isSelected && <CheckIcon fontSize={12} />}
       </span>
 
       <div className='relative shrink-0'>
@@ -118,7 +118,7 @@ export const AchievementListItem = ({
         />
         {achievement.achieved && (
           <span className='absolute -right-1.5 -bottom-1.5 flex size-4.5 items-center justify-center rounded-full bg-success text-white ring-2 ring-surface'>
-            <TbCheck fontSize={11} />
+            <CheckIcon fontSize={11} />
           </span>
         )}
       </div>
@@ -178,7 +178,7 @@ export const AchievementListItem = ({
                 aria-label={t('dashboard.achievements.protectedTooltip')}
                 className='flex size-8 items-center justify-center text-warning'
               >
-                <TbBan fontSize={16} />
+                <BanIcon fontSize={16} />
               </span>
             </AppTooltip.Trigger>
             <AppTooltip.Content>{t('dashboard.achievements.protectedTooltip')}</AppTooltip.Content>
@@ -188,7 +188,7 @@ export const AchievementListItem = ({
             aria-label='Not owned'
             className='flex size-8 items-center justify-center text-muted'
           >
-            <TbShoppingCartX fontSize={16} />
+            <CartXIcon fontSize={16} />
           </span>
         ) : isUnlockBlocked ? (
           // No tooltip, like the unowned-DLC marker - the Archived badge beside it says why.
@@ -196,7 +196,7 @@ export const AchievementListItem = ({
             aria-label={t('dashboard.achievements.archived.badge')}
             className='flex size-8 items-center justify-center text-muted'
           >
-            <TbArchive fontSize={16} />
+            <ArchiveIcon fontSize={16} />
           </span>
         ) : (
           <AppTooltip.Root>
@@ -209,7 +209,7 @@ export const AchievementListItem = ({
                 variant={achievement.achieved ? 'danger-soft' : 'primary'}
                 onPress={onQuickToggle}
               >
-                {achievement.achieved ? <TbLock fontSize={15} /> : <TbLockOpen fontSize={15} />}
+                {achievement.achieved ? <LockIcon fontSize={15} /> : <LockOpenIcon fontSize={15} />}
               </Button>
             </AppTooltip.Trigger>
             <AppTooltip.Content>{quickActionLabel}</AppTooltip.Content>

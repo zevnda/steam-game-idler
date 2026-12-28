@@ -1,9 +1,9 @@
+import type { AppIcon } from '@/shared/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BsStripe } from 'react-icons/bs'
-import { FaPaypal } from 'react-icons/fa6'
 import { Button, toast } from '@heroui/react'
 import Image from 'next/image'
+import { PaypalIcon, StripeIcon } from '@/shared/icons'
 import { openExternalLink } from '@/shared/utils/links'
 
 // Each card is its artwork's colour, with a pale tint of it on the name plate
@@ -35,7 +35,7 @@ interface TierCardProps {
   price: string
   url: string
   tier: 'casual' | 'gamer'
-  features: { label: string; icon: React.ElementType }[]
+  features: { label: string; icon: AppIcon }[]
   isOwned?: boolean
   isMostPopular?: boolean
   // Set when a gated feature's upsell opened the modal requiring exactly this tier - outlines the
@@ -143,7 +143,7 @@ export function TierCard({
           {features.map(f => (
             <li key={f.label} className='flex items-center gap-3 py-1.25'>
               <span className='grid size-7 shrink-0 place-items-center rounded-[9px] bg-white/13'>
-                <f.icon aria-hidden size={17} />
+                <f.icon aria-hidden fontSize={17} />
               </span>
               <span className='text-[15px] font-semibold leading-snug'>{f.label}</span>
             </li>
@@ -162,7 +162,7 @@ export function TierCard({
               onPress={() => url && openExternalLink(url)}
             >
               <span className='flex items-center gap-2'>
-                <BsStripe className='h-3.5 w-3.5' />
+                <StripeIcon className='h-3.5 w-3.5' />
                 {t('proMode.tier.continueWithStripe')}
               </span>
             </Button>
@@ -173,7 +173,7 @@ export function TierCard({
               onPress={handlePaypalSelect}
             >
               <span className='flex items-center gap-2'>
-                <FaPaypal className='h-3.5 w-3.5' />
+                <PaypalIcon className='h-3.5 w-3.5' />
                 {t(isPaypalLoading ? 'proMode.tier.processing' : 'proMode.tier.continueWithPaypal')}
               </span>
             </Button>

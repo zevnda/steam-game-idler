@@ -1,8 +1,8 @@
 'use client'
 
 import type { ProTier } from '@/app/lib/analytics'
-import { BsStripe } from 'react-icons/bs'
 import { rememberCheckout, trackEvent } from '@/app/lib/analytics'
+import { StripeIcon } from '@/lib/icons'
 
 interface StripeButtonProps {
   tier: ProTier
@@ -22,7 +22,7 @@ export default function StripeButton({ tier, url, className }: StripeButtonProps
 
   return (
     <a href={url} onClick={handleClick} className={className}>
-      <BsStripe className='w-4 h-4' />
+      <StripeIcon className='w-4 h-4' />
       Stripe
     </a>
   )

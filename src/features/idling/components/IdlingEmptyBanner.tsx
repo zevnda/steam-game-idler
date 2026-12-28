@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbDeviceGamepad2, TbPlayerStopFilled, TbTrophyFilled } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { PageBanner, PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
 import { IdleTimer } from '@/shared/components/IdleTimer'
+import { GamesIcon, StopIcon, TrophyIcon } from '@/shared/icons'
 import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
@@ -29,7 +29,7 @@ const IdlingPreview = () => {
     <PageBannerPreview
       action={
         <Button size='sm' variant='danger-soft'>
-          <TbPlayerStopFilled fontSize={14} />
+          <StopIcon fontSize={14} />
           {t('common.actions.stop')}
         </Button>
       }
@@ -43,10 +43,10 @@ const IdlingPreview = () => {
           actions={
             <>
               <GamePosterAction aria-label={t('common.actions.stop')}>
-                <TbPlayerStopFilled fontSize={16} />
+                <StopIcon fontSize={16} />
               </GamePosterAction>
               <GamePosterAction aria-label={t('common.gameCardMenu.manageAchievements')}>
-                <TbTrophyFilled fontSize={16} />
+                <TrophyIcon fontSize={16} />
               </GamePosterAction>
             </>
           }
@@ -74,7 +74,7 @@ export const IdlingEmptyBanner = () => {
             className='bg-white text-black hover:bg-white/85'
             onPress={() => navigateWithPageTransition(router, '/dashboard')}
           >
-            <TbDeviceGamepad2 fontSize={18} />
+            <GamesIcon fontSize={18} />
             {t('dashboard.idling.empty.browseGames')}
           </Button>
           <Button

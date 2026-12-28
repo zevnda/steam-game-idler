@@ -2,8 +2,8 @@
 import { getVersion } from '@tauri-apps/api/app'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiCustomerService2Line } from 'react-icons/ri'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import { SupportIcon } from '@/shared/icons'
 import { useAccountSummaryStore } from '@/shared/stores/accountSummaryStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -167,7 +167,7 @@ export const HelpDesk = () => {
             className='relative flex h-14 w-12 items-center justify-center text-foreground cursor-pointer outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus'
             onClick={handleToggle}
           >
-            <RiCustomerService2Line fontSize={18} />
+            <SupportIcon fontSize={18} />
             {hasUnread && (
               <span className='absolute right-3 top-4 h-2 w-2 rounded-full bg-danger' />
             )}

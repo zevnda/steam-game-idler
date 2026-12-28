@@ -1,42 +1,43 @@
-import { BsStripe } from 'react-icons/bs'
-import { FaCheck } from 'react-icons/fa'
-import { FaPaypal, FaSteam } from 'react-icons/fa6'
-import { GoGrabber } from 'react-icons/go'
 import {
-  TbArrowsSort,
-  TbAward,
-  TbBan,
-  TbBox,
-  TbBuildingStore,
-  TbCalendarRepeat,
-  TbCards,
-  TbCopy,
-  TbDeviceGamepad2,
-  TbDiamond,
-  TbExternalLink,
-  TbEye,
-  TbEyeOff,
-  TbGift,
-  TbHammer,
-  TbHeart,
-  TbHistory,
-  TbHourglassLow,
-  TbLayoutGrid,
-  TbLock,
-  TbLockOpen,
-  TbLogout2,
-  TbPin,
-  TbPlayerPlay,
-  TbPlayerPlayFilled,
-  TbPlayerStopFilled,
-  TbPlus,
-  TbRefresh,
-  TbSettings,
-  TbTrophyFilled,
-  TbUpload,
-  TbUserCircle,
-  TbUsers,
-} from 'react-icons/tb'
+  AchievementUnlockerIcon,
+  AutoIdleIcon,
+  BanIcon,
+  CardFarmingIcon,
+  CheckIcon,
+  CopyIcon,
+  DailyIcon,
+  ExternalIcon,
+  EyeIcon,
+  EyeOffIcon,
+  FavoritesIcon,
+  FreeGamesIcon,
+  GamesIcon,
+  GemIcon,
+  GridIcon,
+  GripIcon,
+  HammerIcon,
+  HistoryIcon,
+  IdlingIcon,
+  InventoryIcon,
+  LockIcon,
+  LockOpenIcon,
+  PackIcon,
+  PaypalIcon,
+  PinIcon,
+  PlayIcon,
+  PlusIcon,
+  RefreshIcon,
+  SettingsIcon,
+  SignOutIcon,
+  SortIcon,
+  SteamIcon,
+  StopIcon,
+  StripeIcon,
+  TrophyIcon,
+  UploadIcon,
+  UserIcon,
+  UsersIcon,
+} from '@/lib/icons'
 
 type ButtonType =
   | 'content'
@@ -133,13 +134,13 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       // Icon-only, matching the per-achievement quick action in the app's Achievement Manager.
       <span className='inline-flex align-middle items-center justify-center text-icon-dark bg-red-500 w-6 h-6 rounded-full shadow-sm select-none'>
-        <TbLock fontSize={14} className='inline' />
+        <LockIcon fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'lock-all') {
     return (
       <span className='inline-flex align-middle items-center justify-center text-icon-dark bg-red-500 text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbLock fontSize={16} className='inline' /> Lock All
+        <LockIcon fontSize={16} className='inline' /> Lock All
       </span>
     )
   } else if (type === 'remove-all') {
@@ -152,19 +153,19 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       // Icon-only, matching the per-achievement quick action in the app's Achievement Manager.
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted w-6 h-6 rounded-full shadow-sm select-none'>
-        <TbLockOpen fontSize={14} className='inline' />
+        <LockOpenIcon fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'unlock-all') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbLockOpen fontSize={16} className='inline' /> Unlock All
+        <LockOpenIcon fontSize={16} className='inline' /> Unlock All
       </span>
     )
   } else if (type === 'achievement-history') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted w-6 h-6 rounded-full shadow-sm select-none'>
-        <TbHistory fontSize={14} className='inline' />
+        <HistoryIcon fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'all-games') {
@@ -176,31 +177,31 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'card-farming') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbCards fontSize={16} className='inline' /> Card Farming
+        <CardFarmingIcon fontSize={16} className='inline' /> Card Farming
       </span>
     )
   } else if (type === 'card-farming-action') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerPlayFilled fontSize={16} className='inline' /> Start
+        <PlayIcon fontSize={16} className='inline' /> Start
       </span>
     )
   } else if (type === 'achievement-unlocker') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbAward fontSize={16} className='inline' /> Achievement Unlocker
+        <AchievementUnlockerIcon fontSize={16} className='inline' /> Achievement Unlocker
       </span>
     )
   } else if (type === 'achievement-unlocker-action') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerPlayFilled fontSize={16} className='inline' /> Start
+        <PlayIcon fontSize={16} className='inline' /> Start
       </span>
     )
   } else if (type === 'achievement-manager') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbTrophyFilled fontSize={16} className='inline' />
+        <TrophyIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'list-card') {
@@ -224,7 +225,7 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'save') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbUpload fontSize={16} className='inline' /> Save
+        <UploadIcon fontSize={16} className='inline' /> Save
       </span>
     )
   } else if (type === 'save-alt') {
@@ -236,13 +237,13 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'save-changes') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbUpload fontSize={16} className='inline' /> Save Changes
+        <UploadIcon fontSize={16} className='inline' /> Save Changes
       </span>
     )
   } else if (type === 'pin') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted w-6 h-6 rounded-full shadow-sm select-none'>
-        <TbPin fontSize={14} className='inline' />
+        <PinIcon fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'context-add') {
@@ -250,7 +251,7 @@ export default function MockButton({ type, content }: MockButtonProps) {
       <span
         className={`inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 ${content === undefined && 'h-8'}`}
       >
-        <TbPlus fontSize={16} className='inline' /> {content}
+        <PlusIcon fontSize={16} className='inline' /> {content}
       </span>
     )
   } else if (type === 'context-cog') {
@@ -258,79 +259,79 @@ export default function MockButton({ type, content }: MockButtonProps) {
       <span
         className={`inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 ${content === undefined && 'h-8'}`}
       >
-        <TbSettings fontSize={16} className='inline' /> {content}
+        <SettingsIcon fontSize={16} className='inline' /> {content}
       </span>
     )
   } else if (type === 'refresh') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbRefresh fontSize={16} className='inline' />
+        <RefreshIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'your-games') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbDeviceGamepad2 fontSize={16} className='inline' /> Games
+        <GamesIcon fontSize={16} className='inline' /> Games
       </span>
     )
   } else if (type === 'inventory-manager') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbBuildingStore fontSize={16} className='inline' /> Inventory Manager
+        <InventoryIcon fontSize={16} className='inline' /> Inventory Manager
       </span>
     )
   } else if (type === 'idling-games') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerPlay fontSize={16} className='inline' /> Idling
+        <IdlingIcon fontSize={16} className='inline' /> Idling
       </span>
     )
   } else if (type === 'auto-idle') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbHourglassLow fontSize={16} className='inline' /> Automatic Idler
+        <AutoIdleIcon fontSize={16} className='inline' /> Automatic Idler
       </span>
     )
   } else if (type === 'free-games') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbGift fontSize={16} className='inline' /> Free Games
+        <FreeGamesIcon fontSize={16} className='inline' /> Free Games
       </span>
     )
   } else if (type === 'unlock-order') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbArrowsSort fontSize={16} className='inline' />
+        <SortIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'grabber') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-1 rounded-full shadow-sm select-none gap-1 h-8'>
-        <GoGrabber fontSize={24} className='inline' />
+        <GripIcon fontSize={24} className='inline' />
       </span>
     )
   } else if (type === 'favorites') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbHeart fontSize={16} className='inline' /> Favorites
+        <FavoritesIcon fontSize={16} className='inline' /> Favorites
       </span>
     )
   } else if (type === 'start-idle') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbPlayerPlayFilled fontSize={16} className='inline' />
+        <PlayIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'steam') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <FaSteam fontSize={16} className='inline' />
+        <SteamIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'start-manually') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerPlayFilled fontSize={16} className='inline' /> Start
+        <PlayIcon fontSize={16} className='inline' /> Start
       </span>
     )
   } else if (type === 'copy-another-player') {
@@ -338,21 +339,21 @@ export default function MockButton({ type, content }: MockButtonProps) {
     // opens Import Timings, so the mock is just its icon + title.
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbUsers fontSize={14} className='inline' /> Copy another player
+        <UsersIcon fontSize={14} className='inline' /> Copy another player
       </span>
     )
   } else if (type === 'checkbox') {
     return (
       <span className='inline-flex align-middle items-center justify-center w-5 h-5 rounded-md text-white bg-blue-500 border border-border'>
         <span className='w-3 h-3 block'>
-          <FaCheck fontSize={12} />
+          <CheckIcon fontSize={12} />
         </span>
       </span>
     )
   } else if (type === 'sell-dupes') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbCopy fontSize={16} className='inline' /> List Dupes
+        <CopyIcon fontSize={16} className='inline' /> List Dupes
       </span>
     )
   } else if (type === 'badges-tab') {
@@ -364,13 +365,13 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'craft-badge') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-white text-black w-7 h-7 rounded-lg shadow-sm select-none'>
-        <TbHammer fontSize={16} className='inline' />
+        <HammerIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'craft-all') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbHammer fontSize={16} className='inline' /> Craft all
+        <HammerIcon fontSize={16} className='inline' /> Craft all
       </span>
     )
   } else if (type === 'gems-tab') {
@@ -382,7 +383,7 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'turn-into-gems') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-white text-black text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbDiamond fontSize={16} className='inline' /> Turn into gems
+        <GemIcon fontSize={16} className='inline' /> Turn into gems
       </span>
     )
   } else if (type === 'boosters-tab') {
@@ -394,13 +395,13 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'make-pack') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-white text-black text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbBox fontSize={16} className='inline' /> Make pack
+        <PackIcon fontSize={16} className='inline' /> Make pack
       </span>
     )
   } else if (type === 'daily-packs') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbCalendarRepeat fontSize={16} className='inline' /> Daily packs
+        <DailyIcon fontSize={16} className='inline' /> Daily packs
       </span>
     )
   } else if (type === 'steam-sign-in') {
@@ -430,31 +431,31 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'account-switcher') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbUserCircle fontSize={16} className='inline' />
+        <UserIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'add-account') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlus fontSize={16} className='inline' /> Add another account
+        <PlusIcon fontSize={16} className='inline' /> Add another account
       </span>
     )
   } else if (type === 'accounts-overview') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbLayoutGrid fontSize={16} className='inline' /> Overview
+        <GridIcon fontSize={16} className='inline' /> Overview
       </span>
     )
   } else if (type === 'recap-view') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerPlayFilled fontSize={16} className='inline' /> View
+        <PlayIcon fontSize={16} className='inline' /> View
       </span>
     )
   } else if (type === 'start-all') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerPlayFilled fontSize={16} className='inline' /> Start all
+        <PlayIcon fontSize={16} className='inline' /> Start all
       </span>
     )
   } else if (type === 'blacklist') {
@@ -462,19 +463,19 @@ export default function MockButton({ type, content }: MockButtonProps) {
       <span
         className={`inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 ${content === undefined && 'h-8'}`}
       >
-        <TbBan fontSize={16} className='inline' /> {content}
+        <BanIcon fontSize={16} className='inline' /> {content}
       </span>
     )
   } else if (type === 'sign-out') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbLogout2 fontSize={16} className='inline' /> Sign out
+        <SignOutIcon fontSize={16} className='inline' /> Sign out
       </span>
     )
   } else if (type === 'manage-subscription') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        Manage subscription <TbExternalLink fontSize={14} className='inline' />
+        Manage subscription <ExternalIcon fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'upgrade') {
@@ -492,7 +493,7 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'copy') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbCopy fontSize={16} className='inline' /> Copy
+        <CopyIcon fontSize={16} className='inline' /> Copy
       </span>
     )
   } else if (type === 'clear') {
@@ -540,13 +541,13 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'stop') {
     return (
       <span className='inline-flex align-middle items-center justify-center text-icon-dark bg-red-500 text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerStopFilled fontSize={16} className='inline' /> Stop
+        <StopIcon fontSize={16} className='inline' /> Stop
       </span>
     )
   } else if (type === 'stop-all') {
     return (
       <span className='inline-flex align-middle items-center justify-center text-icon-dark bg-red-500 text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbPlayerStopFilled fontSize={16} className='inline' /> Stop all
+        <StopIcon fontSize={16} className='inline' /> Stop all
       </span>
     )
   } else if (type === 'go-pro') {
@@ -561,44 +562,44 @@ export default function MockButton({ type, content }: MockButtonProps) {
   } else if (type === 'pay-stripe') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-white text-[#1b1330] text-[12px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm select-none gap-1.5'>
-        <BsStripe fontSize={11} className='inline' /> Stripe
+        <StripeIcon fontSize={11} className='inline' /> Stripe
       </span>
     )
   } else if (type === 'manual-add') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbPlus fontSize={16} className='inline' />
+        <PlusIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'hide-game') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbEyeOff fontSize={16} className='inline' /> Hide Game
+        <EyeOffIcon fontSize={16} className='inline' /> Hide Game
       </span>
     )
   } else if (type === 'hidden-games') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1 h-8'>
-        <TbEyeOff fontSize={16} className='inline' /> 3
+        <EyeOffIcon fontSize={16} className='inline' /> 3
       </span>
     )
   } else if (type === 'unhide') {
     return (
       // White like the app's buttons on top of game art
       <span className='inline-flex align-middle items-center justify-center bg-white text-black w-7 h-7 rounded-lg shadow-sm select-none'>
-        <TbEye fontSize={16} className='inline' />
+        <EyeIcon fontSize={16} className='inline' />
       </span>
     )
   } else if (type === 'unhide-all') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
-        <TbEye fontSize={16} className='inline' /> Unhide all
+        <EyeIcon fontSize={16} className='inline' /> Unhide all
       </span>
     )
   } else if (type === 'pay-paypal') {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-[#4a2f68] text-white text-[12px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm select-none gap-1.5'>
-        <FaPaypal fontSize={11} className='inline' /> PayPal
+        <PaypalIcon fontSize={11} className='inline' /> PayPal
       </span>
     )
   }

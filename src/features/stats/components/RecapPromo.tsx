@@ -1,8 +1,8 @@
 import type { HistoryCounts } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbPlayerPlayFilled } from 'react-icons/tb'
 import { RecapFan } from './RecapFan'
 import { Button } from '@heroui/react'
+import { PlayIcon } from '@/shared/icons'
 import { useRecapStore } from '@/shared/stores/recapStore'
 
 interface RecapPromoProps {
@@ -24,7 +24,7 @@ export const RecapPromo = ({ year, total }: RecapPromoProps) => {
         {t('dashboard.stats.recap.ready', { year })}
       </h3>
       <Button className='bg-white text-black hover:bg-white/85' onPress={openRecap}>
-        <TbPlayerPlayFilled fontSize={16} />
+        <PlayIcon fontSize={16} />
         {t('dashboard.plugins.view')}
       </Button>
     </section>

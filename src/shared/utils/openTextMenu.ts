@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager'
-import { TbClipboard, TbCopy } from 'react-icons/tb'
+import { CopyIcon, PasteIcon } from '@/shared/icons'
 import { useContextMenuStore } from '@/shared/stores/contextMenuStore'
 
 interface TextMenu {
@@ -19,7 +19,7 @@ export function openTextMenu(t: TFunction, { x, y, selectedText, onPaste }: Text
       kind: 'item',
       id: 'copy',
       label: t('common.actions.copy'),
-      icon: TbCopy,
+      icon: CopyIcon,
       isDisabled: !selectedText,
       onAction: () =>
         writeText(selectedText).catch(error => console.error('Error in (writeText):', error)),
@@ -28,7 +28,7 @@ export function openTextMenu(t: TFunction, { x, y, selectedText, onPaste }: Text
       kind: 'item',
       id: 'paste',
       label: t('common.actions.paste'),
-      icon: TbClipboard,
+      icon: PasteIcon,
       isDisabled: !onPaste,
       onAction: async () => {
         try {

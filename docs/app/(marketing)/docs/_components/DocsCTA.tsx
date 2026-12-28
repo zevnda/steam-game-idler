@@ -1,7 +1,7 @@
-import { FiGithub } from 'react-icons/fi'
 import Link from 'next/link'
 import { Logo } from '@/app/(marketing)/_components/Logo'
 import DownloadButton from '@/app/(marketing)/(home)/_components/DownloadButton'
+import { GithubIcon } from '@/lib/icons'
 
 /**
  * The closing call to action on a docs page - a small version of the marketing pages' FinalCta
@@ -41,7 +41,7 @@ export default function DocsCTA() {
                 rel='noopener noreferrer'
                 className='btn-ghost px-6 py-3 rounded-full'
               >
-                <FiGithub className='w-4 h-4' />
+                <GithubIcon className='w-4 h-4' />
                 View on GitHub
               </Link>
             </div>

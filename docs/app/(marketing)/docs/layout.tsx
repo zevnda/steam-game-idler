@@ -1,7 +1,7 @@
 import type * as PageTree from 'fumadocs-core/page-tree'
-import { TbDeviceGamepad2 } from 'react-icons/tb'
 import DocsHeader from './_components/DocsHeader'
 import { DocsLayout } from 'fumadocs-ui/layouts/spacious'
+import { GamesIcon } from '@/lib/icons'
 import { baseOptions } from '@/lib/layout.shared'
 import { source } from '@/lib/source'
 
@@ -20,7 +20,7 @@ function withSections(tree: PageTree.Root) {
     root: true,
     name: 'Steam Game Idler',
     description: 'Using the app',
-    icon: <TbDeviceGamepad2 />,
+    icon: <GamesIcon />,
     children: tree.children.filter(node => !isPlugins(node)),
   }
   return { ...tree, children: [app, ...tree.children.filter(isPlugins)] }

@@ -1,7 +1,6 @@
 import type { DragEndEvent } from '@dnd-kit/core'
 import type { BoosterList } from '../../types'
 import { useTranslation } from 'react-i18next'
-import { TbCalendarRepeat, TbDiamond, TbGripVertical, TbX } from 'react-icons/tb'
 import { closestCenter, DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import {
   arrayMove,
@@ -14,6 +13,7 @@ import { Button, Modal } from '@heroui/react'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { InputField } from '@/shared/components/InputField'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { DailyIcon, GemIcon, GripIcon, XIcon } from '@/shared/icons'
 
 interface DailyGameRowProps {
   game: BoosterList['games'][number]
@@ -42,7 +42,7 @@ const DailyGameRow = ({ game, price, onRemove }: DailyGameRowProps) => {
         aria-label={`Move ${game.name}`}
         className='shrink-0 cursor-grab touch-none text-muted active:cursor-grabbing'
       >
-        <TbGripVertical fontSize={18} />
+        <GripIcon fontSize={18} />
       </span>
       <div className='w-24 shrink-0'>
         <GameThumbnail appId={game.appId} name={game.name} />
@@ -52,7 +52,7 @@ const DailyGameRow = ({ game, price, onRemove }: DailyGameRowProps) => {
       </span>
       {price !== undefined && (
         <span className='flex items-center gap-1 text-sm font-semibold tabular-nums'>
-          <TbDiamond aria-hidden className='text-accent' fontSize={14} />
+          <GemIcon aria-hidden className='text-accent' fontSize={14} />
           {price.toLocaleString()}
         </span>
       )}
@@ -63,7 +63,7 @@ const DailyGameRow = ({ game, price, onRemove }: DailyGameRowProps) => {
         variant='tertiary'
         onPress={onRemove}
       >
-        <TbX fontSize={16} />
+        <XIcon fontSize={16} />
       </Button>
     </li>
   )
@@ -113,7 +113,7 @@ export const DailyPacksModal = ({
             <Modal.Body>
               {ids.length === 0 ? (
                 <div className='flex flex-col items-center gap-2 py-10 text-muted'>
-                  <TbCalendarRepeat fontSize={40} />
+                  <DailyIcon fontSize={40} />
                   <span className='text-sm font-semibold'>{t('common.noGamesQueued')}</span>
                 </div>
               ) : (

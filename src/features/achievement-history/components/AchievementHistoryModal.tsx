@@ -1,12 +1,12 @@
 import type { AchievementRun } from '../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbHistory } from 'react-icons/tb'
 import { useAchievementHistory } from '../hooks/useAchievementHistory'
 import { AchievementRunRow } from './AchievementRunRow'
 import { Alert, AlertDialog, Button, EmptyState, Modal, Skeleton, Typography } from '@heroui/react'
 import { errorMessageKey } from '@/features/achievement-manager/utils/errorMessageKey'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { HistoryIcon } from '@/shared/icons'
 
 // Unlocking a whole library makes a run for every game.
 const RUNS_PER_PAGE = 50
@@ -101,7 +101,7 @@ const AchievementHistoryBody = ({
   if (runs.length === 0) {
     return (
       <EmptyState className='flex flex-col items-center gap-2 py-12 text-center'>
-        <TbHistory fontSize={40} />
+        <HistoryIcon fontSize={40} />
         <Typography type='h4'>{t('dashboard.achievements.history.empty')}</Typography>
         <Typography color='muted' type='body-sm'>
           {t('dashboard.achievements.history.emptyDescription')}

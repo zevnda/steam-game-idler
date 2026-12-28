@@ -1,12 +1,12 @@
 import type { TranslationKey } from '@/i18n'
-import type { IconType } from 'react-icons'
+import type { AppIcon } from '@/shared/icons'
 import type { LogLevel } from '../utils/parseLogLine'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbAlertTriangle, TbBug, TbCircleX, TbInfoCircle } from 'react-icons/tb'
 import { useDebugSettings } from '../hooks/useDebugSettings'
 import { parseLogLine } from '../utils/parseLogLine'
 import { AlertDialog, Button, cn, ProgressBar, Typography } from '@heroui/react'
+import { BugIcon, ErrorIcon, InfoIcon, WarningIcon } from '@/shared/icons'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 
 type LibraryRunDirection = 'lock' | 'unlock'
@@ -15,12 +15,12 @@ type LibraryRunDirection = 'lock' | 'unlock'
 // Decorative only (`aria-hidden`, no label or tooltip) - a deliberate trade-off for a compact
 // developer-facing log view. DEBUG/TRACE share one icon: they're filtered out at the default
 // `info` level and only appear with a custom `STEAM_GAME_IDLER_LOG` filter.
-const LEVEL_ICONS: Record<LogLevel, { Icon: IconType; className: string }> = {
-  ERROR: { Icon: TbCircleX, className: 'text-danger' },
-  WARN: { Icon: TbAlertTriangle, className: 'text-warning' },
-  INFO: { Icon: TbInfoCircle, className: 'text-accent' },
-  DEBUG: { Icon: TbBug, className: 'text-muted' },
-  TRACE: { Icon: TbBug, className: 'text-muted' },
+const LEVEL_ICONS: Record<LogLevel, { Icon: AppIcon; className: string }> = {
+  ERROR: { Icon: ErrorIcon, className: 'text-danger' },
+  WARN: { Icon: WarningIcon, className: 'text-warning' },
+  INFO: { Icon: InfoIcon, className: 'text-accent' },
+  DEBUG: { Icon: BugIcon, className: 'text-muted' },
+  TRACE: { Icon: BugIcon, className: 'text-muted' },
 }
 
 // Per-direction copy for the library-wide lock/unlock buttons and their one shared confirmation

@@ -1,7 +1,7 @@
 import type { OwnedGame } from '@/features/games-list/types'
 import { useTranslation } from 'react-i18next'
-import { TbCheck, TbPlus } from 'react-icons/tb'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { CheckIcon, PlusIcon } from '@/shared/icons'
 
 interface AchievementUnlockerGameCardProps {
   game: OwnedGame
@@ -30,7 +30,7 @@ export const AchievementUnlockerGameCard = ({
           isPending={isPending}
           onPress={onToggle}
         >
-          {isQueued ? <TbCheck fontSize={16} /> : <TbPlus fontSize={16} />}
+          {isQueued ? <CheckIcon fontSize={16} /> : <PlusIcon fontSize={16} />}
         </GamePosterAction>
       }
       appId={game.appId}

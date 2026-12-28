@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <g class="tilt">
+    <path class="back" d="M5.5 5.5h13v13h-13Z" fill-rule="evenodd"/>
+    <path d="M12 7.7L13.18 10.38L16.09 10.67L13.9 12.62L14.53 15.48L12 14L9.47 15.48L10.1 12.62L7.91 10.67L10.82 10.38Z" fill-rule="evenodd"/>
+    <path d="M5 1.8h14c.6 0 1 .4 1 1v2.4H4V2.8c0-.6.4-1 1-1ZM4 18.8h16v2.4c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1Z" fill-rule="evenodd"/>
+  </g>
+</svg>

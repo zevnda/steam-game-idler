@@ -1,9 +1,9 @@
 import type { BoosterGame } from '../../types'
 import { useTranslation } from 'react-i18next'
-import { TbCalendarRepeat, TbClock, TbDiamond } from 'react-icons/tb'
 import { Button, Checkbox, cn } from '@heroui/react'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
+import { ClockIcon, DailyIcon, GemIcon } from '@/shared/icons'
 
 interface BoosterGameCardProps {
   game: BoosterGame
@@ -74,7 +74,7 @@ export const BoosterGameCard = ({
               type='button'
               onClick={onToggleDaily}
             >
-              <TbCalendarRepeat fontSize={16} />
+              <DailyIcon fontSize={16} />
             </button>
           </AppTooltip.Trigger>
           <AppTooltip.Content>{dailyLabel}</AppTooltip.Content>
@@ -94,12 +94,12 @@ export const BoosterGameCard = ({
               !canAfford && 'text-muted',
             )}
           >
-            <TbDiamond aria-hidden className='shrink-0 text-accent' fontSize={17} />
+            <GemIcon aria-hidden className='shrink-0 text-accent' fontSize={17} />
             {game.price.toLocaleString()}
           </span>
         ) : (
           <span className='flex min-w-0 items-center gap-1.5 text-xs font-semibold text-muted'>
-            <TbClock aria-hidden className='shrink-0' fontSize={16} />
+            <ClockIcon aria-hidden className='shrink-0' fontSize={16} />
             {nextPack}
           </span>
         )}

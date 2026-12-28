@@ -1,8 +1,7 @@
 import type { ComparisonRowDef, PriceData } from './types'
 import { useTranslation } from 'react-i18next'
-import { FaArrowRight } from 'react-icons/fa6'
-import { TbCheck } from 'react-icons/tb'
 import { PRO_DOCS_URL } from './data'
+import { ArrowRightIcon, CheckIcon } from '@/shared/icons'
 import { openExternalLink } from '@/shared/utils/links'
 
 const HEADER_CLASS =
@@ -32,7 +31,7 @@ function Value({
       aria-label='Included'
       className={`grid size-6.5 place-items-center rounded-full ${tickClass}`}
     >
-      <TbCheck aria-hidden size={15} strokeWidth={3.4} />
+      <CheckIcon aria-hidden fontSize={15} strokeWidth={3.4} />
     </span>
   )
 }
@@ -56,7 +55,7 @@ const WebsiteLink = ({ label, section }: { label: string; section: string }) => 
     onClick={() => openExternalLink(`${PRO_DOCS_URL}#${section}`)}
   >
     {label}
-    <FaArrowRight className='h-3 w-3' />
+    <ArrowRightIcon className='h-3 w-3' />
   </button>
 )
 
@@ -141,7 +140,7 @@ export function ComparisonTable({
                 aria-hidden
                 className='grid size-7.5 rounded-[9px] shrink-0 place-items-center bg-white/13'
               >
-                <row.icon size={18} />
+                <row.icon fontSize={18} />
               </span>
               {row.label}
             </div>

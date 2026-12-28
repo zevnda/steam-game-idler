@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbDeviceGamepad2, TbPlus } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBanner } from '@/shared/components/dashboard/PageBanner'
+import { GamesIcon, PlusIcon } from '@/shared/icons'
 
 interface EmptyListBannerProps {
   title: string
@@ -29,11 +29,11 @@ export const EmptyListBanner = ({
       actions={
         <>
           <Button className='bg-white text-black hover:bg-white/85' onPress={onBrowseGames}>
-            <TbDeviceGamepad2 fontSize={18} />
+            <GamesIcon fontSize={18} />
             {t('common.tabs.allGames')}
           </Button>
           <Button variant='secondary' onPress={onManualAdd}>
-            <TbPlus fontSize={18} />
+            <PlusIcon fontSize={18} />
             {t('common.manualAdd.title')}
           </Button>
         </>

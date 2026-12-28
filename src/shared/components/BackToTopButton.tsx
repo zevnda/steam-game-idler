@@ -1,5 +1,5 @@
-import { TbArrowUp } from 'react-icons/tb'
 import { Button } from '@heroui/react'
+import { ArrowUpIcon } from '@/shared/icons'
 
 interface BackToTopButtonProps {
   visible: boolean
@@ -20,7 +20,7 @@ export const BackToTopButton = ({ visible, onPress }: BackToTopButtonProps) => {
       variant='secondary'
       onPress={onPress}
     >
-      <TbArrowUp fontSize={18} />
+      <ArrowUpIcon fontSize={18} />
     </Button>
   )
 }

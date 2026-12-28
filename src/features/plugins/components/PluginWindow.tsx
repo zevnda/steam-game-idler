@@ -1,8 +1,6 @@
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbPin, TbPinFilled } from 'react-icons/tb'
-import { VscChromeClose, VscChromeMinimize } from 'react-icons/vsc'
 import { usePluginsSync } from '../hooks/usePluginsSync'
 import { PluginFrame } from './PluginFrame'
 import { PluginIcon } from './PluginIcon'
@@ -13,6 +11,7 @@ import { LinuxResizeHandles } from '@/shared/components/LinuxResizeHandles'
 import { useContextMenu } from '@/shared/hooks/useContextMenu'
 import { usePlatform } from '@/shared/hooks/usePlatform'
 import { useZoomControls } from '@/shared/hooks/useZoomControls'
+import { PinIcon, PinnedIcon, WindowCloseIcon, WindowMinimizeIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { pluginInstanceFor, usePluginsStore } from '@/shared/stores/pluginsStore'
 import { applyThemePreset, THEME_STORAGE_KEY } from '@/shared/theme/applyTheme'
@@ -109,7 +108,7 @@ export const PluginWindow = () => {
             variant='ghost'
             onPress={togglePin}
           >
-            {isPinned ? <TbPinFilled size={17} /> : <TbPin size={17} />}
+            {isPinned ? <PinnedIcon fontSize={17} /> : <PinIcon fontSize={17} />}
           </Button>
           {!isMac && (
             <>
@@ -120,7 +119,7 @@ export const PluginWindow = () => {
                 variant='ghost'
                 onPress={() => getCurrentWindow().minimize()}
               >
-                <VscChromeMinimize size={16} />
+                <WindowMinimizeIcon fontSize={16} />
               </Button>
               <Button
                 isIconOnly
@@ -129,7 +128,7 @@ export const PluginWindow = () => {
                 variant='ghost'
                 onPress={() => getCurrentWindow().close()}
               >
-                <VscChromeClose size={16} />
+                <WindowCloseIcon fontSize={16} />
               </Button>
             </>
           )}

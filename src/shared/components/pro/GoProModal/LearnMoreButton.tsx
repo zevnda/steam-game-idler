@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { FaArrowRight } from 'react-icons/fa6'
+import { ArrowRightIcon } from '@/shared/icons'
 import { openExternalLink } from '@/shared/utils/links'
 
 // The "Learn more" badge on every feature card, opening that feature's entry on the website's Pro
@@ -14,7 +14,7 @@ export function LearnMoreButton({ url }: { url: string }) {
       onClick={() => openExternalLink(url)}
     >
       {t('common.learnMore')}
-      <FaArrowRight className='h-2.5 w-2.5' />
+      <ArrowRightIcon className='h-2.5 w-2.5' />
     </button>
   )
 }

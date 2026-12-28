@@ -10,7 +10,7 @@ import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
 
 interface SidebarItemProps {
   href: string
-  icon: ComponentType<{ fontSize?: number; className?: string; strokeWidth?: number }>
+  icon: ComponentType<{ fontSize?: number; className?: string }>
   label: string
   // Driven by whichever store the caller wires up (idling/card farming/achievement unlocker - see
   // Sidebar.tsx's `runningWhen*` flags). Expanded: a small live-status dot (`RunningDot`) at the
@@ -60,10 +60,9 @@ const RunningDot = ({ className }: { className?: string }) => (
 //
 // Visual hierarchy: inactive items are muted (icon + label) and only go full `text-foreground` on
 // hover or when active, so the active page reads at a glance instead of every row competing at full
-// brightness. The active row also gets an accent icon and a marker at the window edge. Icons render at a 1.5 stroke (Tabler's default is 2) so their line weight matches the
-// 14px label instead of reading bolder than the text beside it. Labels are `font-semibold` rather
-// than medium - in the muted inactive colour, medium starts to look washed out, while semibold
-// stays crisp.
+// brightness. The active row also gets the accent colour in its icon and a marker at the window edge.
+// Labels are `font-semibold` rather than medium - in the muted inactive colour, medium starts to look
+// washed out, while semibold stays crisp.
 export const SidebarItem = ({
   href,
   icon: Icon,
@@ -134,10 +133,9 @@ export const SidebarItem = ({
             ? 'text-accent motion-safe:animate-pulse'
             : iconHighlighted
               ? 'text-[#ffc700]'
-              : isActive && 'text-accent',
+              : isActive && 'text-accent sgi-icon--current',
         )}
-        fontSize={18}
-        strokeWidth={1.5}
+        fontSize={20}
       />
       {collapsed && collapsedNote && (
         <span

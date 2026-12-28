@@ -9,7 +9,7 @@ interface LogoProps {
 }
 
 // Plain inline SVG (no asset file, no next/image) so `fill-current` follows the current theme
-// color the same way every react-icons glyph elsewhere in this app already does. `className` is
+// color the same way every icon elsewhere in this app already does. `className` is
 // merged onto the default so other call sites can override color (e.g. a fixed `text-white`/
 // `text-black` on a light/dark-only surface) or size without needing a second component.
 // The website carries copies of this path (docs/app/(marketing)/_components/Logo.tsx and the

@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbRefresh, TbSettings } from 'react-icons/tb'
 import { useClaimFreeGame } from '../hooks/useClaimFreeGame'
 import { useFreeGames } from '../hooks/useFreeGames'
 import { errorMessageKey } from '../utils/errorMessageKey'
@@ -12,6 +11,7 @@ import { PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { GameGridSkeleton } from '@/shared/components/GameGridSkeleton'
+import { RefreshIcon, SettingsIcon } from '@/shared/icons'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
 
@@ -60,7 +60,7 @@ export const FreeGamesPage = () => {
               variant='secondary'
               onPress={refresh}
             >
-              <TbRefresh fontSize={18} />
+              <RefreshIcon fontSize={18} />
             </Button>
             <Button
               isIconOnly
@@ -68,7 +68,7 @@ export const FreeGamesPage = () => {
               variant='secondary'
               onPress={() => openSettings('freeGames')}
             >
-              <TbSettings fontSize={18} />
+              <SettingsIcon fontSize={18} />
             </Button>
           </PageToolbar>
         )}

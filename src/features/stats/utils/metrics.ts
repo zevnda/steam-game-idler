@@ -1,7 +1,14 @@
 import type { TranslationKey } from '@/i18n'
 import type { ComponentType, CSSProperties } from 'react'
 import type { HistoryCounts, Metric } from '../types'
-import { TbAward, TbBuildingStore, TbCards, TbClock, TbGift, TbHexagon } from 'react-icons/tb'
+import {
+  BadgeIcon,
+  CardFarmingIcon,
+  ClockIcon,
+  FreeGamesIcon,
+  MedalIcon,
+  TagIcon,
+} from '@/shared/icons'
 
 export const METRICS: {
   id: Metric
@@ -15,42 +22,42 @@ export const METRICS: {
   {
     id: 'idleSecs',
     labelKey: 'dashboard.stats.hoursIdled',
-    Icon: TbClock,
+    Icon: ClockIcon,
     color: '#3b8bea',
     colorTo: '#37d5f2',
   },
   {
     id: 'cards',
     labelKey: 'dashboard.inventoryManager.filter.cards',
-    Icon: TbCards,
+    Icon: CardFarmingIcon,
     color: '#d9622b',
     colorTo: '#ffb64d',
   },
   {
     id: 'achievements',
     labelKey: 'dashboard.achievements.tabs.achievements',
-    Icon: TbAward,
+    Icon: MedalIcon,
     color: '#9a63e8',
     colorTo: '#ef7be8',
   },
   {
     id: 'freeGames',
     labelKey: 'dashboard.sidebar.nav.freeGames',
-    Icon: TbGift,
+    Icon: FreeGamesIcon,
     color: '#12a594',
     colorTo: '#7be88f',
   },
   {
     id: 'badges',
     labelKey: 'dashboard.inventoryManager.tabs.badges',
-    Icon: TbHexagon,
+    Icon: BadgeIcon,
     color: '#c99200',
     colorTo: '#ffe066',
   },
   {
     id: 'itemsListed',
     labelKey: 'dashboard.stats.itemsListed',
-    Icon: TbBuildingStore,
+    Icon: TagIcon,
     color: '#e0488b',
     colorTo: '#ff9a76',
   },

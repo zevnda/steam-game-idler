@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { TbX } from 'react-icons/tb'
 import { PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { XIcon } from '@/shared/icons'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
 const CARDS = [PREVIEW_GAMES.schedule1, PREVIEW_GAMES.repo, PREVIEW_GAMES.expedition33]
@@ -20,7 +20,7 @@ export const FavoritesPreview = () => {
           {...game}
           actions={
             <GamePosterAction aria-label={t('common.actions.clear')}>
-              <TbX fontSize={16} />
+              <XIcon fontSize={16} />
             </GamePosterAction>
           }
           hasContextMenu={false}

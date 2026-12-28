@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbCircleArrowDown } from 'react-icons/tb'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import { UpdateIcon } from '@/shared/icons'
 import { logFrontendWarn } from '@/shared/utils/frontendLogging'
 import { checkForUpdate, fetchLatest, performUpdate } from '@/shared/utils/update'
 
@@ -53,7 +53,7 @@ export const UpdateButton = () => {
           disabled={isChecking}
           onClick={handleUpdate}
         >
-          <TbCircleArrowDown fontSize={18} />
+          <UpdateIcon fontSize={18} />
         </button>
       </AppTooltip.Trigger>
       <AppTooltip.Content placement='bottom'>{t('titlebar.updateReady')}</AppTooltip.Content>

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { TbCards, TbPackageExport } from 'react-icons/tb'
 import { Button, cn } from '@heroui/react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
 import { PageBanner, PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
+import { CardFarmingIcon, TagIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
 
@@ -72,7 +72,7 @@ const PreviewItem = ({ item }: { item: (typeof PREVIEW_ITEMS)[number] }) => {
             {item.price.toLocaleString(undefined, { style: 'currency', currency: 'USD' })}
           </span>
           <Button isIconOnly className='bg-white text-black' size='sm'>
-            <TbPackageExport fontSize={16} />
+            <TagIcon fontSize={16} />
           </Button>
         </div>
       </div>
@@ -109,7 +109,7 @@ export const InventoryEmptyBanner = () => {
           className='bg-white text-black hover:bg-white/85'
           onPress={() => navigateWithPageTransition(router, '/dashboard/card-farming')}
         >
-          <TbCards fontSize={18} />
+          <CardFarmingIcon fontSize={18} />
           {t('dashboard.sidebar.nav.cardFarming')}
         </Button>
       }

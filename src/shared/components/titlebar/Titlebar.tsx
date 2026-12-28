@@ -1,11 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { TbLayoutSidebar, TbLayoutSidebarFilled } from 'react-icons/tb'
-import {
-  VscChromeClose,
-  VscChromeMaximize,
-  VscChromeMinimize,
-  VscChromeRestore,
-} from 'react-icons/vsc'
 import { Button, cn, Separator } from '@heroui/react'
 import { Unbounded } from 'next/font/google'
 import { useRouter } from 'next/router'
@@ -16,6 +9,14 @@ import { Menu } from '@/shared/components/titlebar/Menu'
 import { Notifications } from '@/shared/components/titlebar/Notifications'
 import { UpdateButton } from '@/shared/components/UpdateButton'
 import { useTitlebar } from '@/shared/hooks/useTitlebar'
+import {
+  SidebarFullIcon,
+  SidebarIcon,
+  WindowCloseIcon,
+  WindowMaximizeIcon,
+  WindowMinimizeIcon,
+  WindowRestoreIcon,
+} from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { useSidebarStore } from '@/shared/stores/sidebarStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -160,11 +161,7 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
                   variant='ghost'
                   onPress={toggleSidebar}
                 >
-                  {collapsed ? (
-                    <TbLayoutSidebarFilled fontSize={18} />
-                  ) : (
-                    <TbLayoutSidebar fontSize={18} />
-                  )}
+                  {collapsed ? <SidebarFullIcon fontSize={18} /> : <SidebarIcon fontSize={18} />}
                 </Button>
               )}
             </div>
@@ -197,7 +194,7 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
                 variant='ghost'
                 onPress={minimize}
               >
-                <VscChromeMinimize fontSize={16} />
+                <WindowMinimizeIcon fontSize={16} />
               </Button>
               <Button
                 isIconOnly
@@ -207,9 +204,9 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
                 onPress={toggleMaximize}
               >
                 {isMaximized ? (
-                  <VscChromeRestore fontSize={16} />
+                  <WindowRestoreIcon fontSize={16} />
                 ) : (
-                  <VscChromeMaximize fontSize={16} />
+                  <WindowMaximizeIcon fontSize={16} />
                 )}
               </Button>
               <Button
@@ -221,7 +218,7 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
                 variant='ghost'
                 onPress={close}
               >
-                <VscChromeClose fontSize={16} />
+                <WindowCloseIcon fontSize={16} />
               </Button>
             </>
           )}

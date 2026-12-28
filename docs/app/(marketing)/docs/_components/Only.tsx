@@ -1,12 +1,11 @@
-import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
-import { TbDeviceDesktop } from 'react-icons/tb'
+import { AppleIcon, LinuxIcon, MonitorIcon, WindowsIcon } from '@/lib/icons'
 
 const LABELS = {
-  windows: { label: 'Windows only', icon: <FaWindows /> },
-  linux: { label: 'Linux only', icon: <FaLinux /> },
-  macos: { label: 'macOS only', icon: <FaApple /> },
+  windows: { label: 'Windows only', icon: <WindowsIcon /> },
+  linux: { label: 'Linux only', icon: <LinuxIcon /> },
+  macos: { label: 'macOS only', icon: <AppleIcon /> },
   // Local Sign-in only exists on Windows, so it implies Windows and needs no second tag.
-  local: { label: 'Local Sign-in only', icon: <TbDeviceDesktop /> },
+  local: { label: 'Local Sign-in only', icon: <MonitorIcon /> },
 } as const
 
 interface OnlyProps {

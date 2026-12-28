@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { createContext, useContext } from 'react'
-import { TbCheck } from 'react-icons/tb'
 import { Button, cn } from '@heroui/react'
 import { GamePosterArt } from '@/shared/components/GamePosterArt'
 import { GameStatChips } from '@/shared/components/GameStatChips'
+import { CheckIcon } from '@/shared/icons'
 import { useGameCardStyleStore } from '@/shared/stores/gameCardStyleStore'
 import { gameCardContextAttrs } from '@/shared/utils/gameCardContext'
 
@@ -115,7 +115,7 @@ export const GamePosterCard = ({
 
         {isSelected && (
           <div className='absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-md'>
-            <TbCheck fontSize={15} strokeWidth={3} />
+            <CheckIcon fontSize={15} strokeWidth={3} />
           </div>
         )}
 

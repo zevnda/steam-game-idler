@@ -2,25 +2,25 @@ import type { TranslationKey } from '@/i18n'
 import type { OwnedGameSortStyle } from '@/shared/utils/sortOwnedGames'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import {
-  TbAward,
-  TbBox,
-  TbCalendarRepeat,
-  TbCards,
-  TbCheck,
-  TbCopy,
-  TbLock,
-  TbMoodSmile,
-  TbPhoto,
-  TbSparkles,
-  TbSquareCheck,
-  TbTag,
-  TbTagOff,
-  TbX,
-} from 'react-icons/tb'
 import { cn, InputGroup, Typography } from '@heroui/react'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
+import {
+  BadgeIcon,
+  CardFarmingIcon,
+  CheckIcon,
+  CopyIcon,
+  DailyIcon,
+  EmojiIcon,
+  ImageIcon,
+  LockIcon,
+  PackIcon,
+  SearchIcon,
+  SelectedIcon,
+  SparklesIcon,
+  TagIcon,
+  TagOffIcon,
+  XIcon,
+} from '@/shared/icons'
 import { OWNED_GAME_SORT_LABEL_KEYS } from '@/shared/utils/sortOwnedGames'
 
 export type SortStyle = 'name-asc' | 'name-desc' | 'game-asc' | 'game-desc' | 'badge-desc'
@@ -94,34 +94,34 @@ interface FilterOption {
 
 // In the order they're listed
 const FILTER_OPTIONS: FilterOption[] = [
-  { key: 'cards', labelKey: 'dashboard.inventoryManager.filter.cards', icon: TbCards },
-  { key: 'foil', labelKey: 'dashboard.inventoryManager.filter.foil', icon: TbSparkles },
+  { key: 'cards', labelKey: 'dashboard.inventoryManager.filter.cards', icon: CardFarmingIcon },
+  { key: 'foil', labelKey: 'dashboard.inventoryManager.filter.foil', icon: SparklesIcon },
   {
     key: 'backgrounds',
     labelKey: 'dashboard.inventoryManager.filter.backgrounds',
-    icon: TbPhoto,
+    icon: ImageIcon,
   },
   {
     key: 'emoticons',
     labelKey: 'dashboard.inventoryManager.filter.emoticons',
-    icon: TbMoodSmile,
+    icon: EmojiIcon,
   },
-  { key: 'boosters', labelKey: 'dashboard.inventoryManager.filter.boosters', icon: TbBox },
-  { key: 'sale', labelKey: 'dashboard.inventoryManager.filter.sale', icon: TbTag },
-  { key: 'dupes', labelKey: 'dashboard.inventoryManager.filter.dupes', icon: TbCopy },
-  { key: 'badge', labelKey: 'dashboard.inventoryManager.filter.badge', icon: TbAward },
+  { key: 'boosters', labelKey: 'dashboard.inventoryManager.filter.boosters', icon: PackIcon },
+  { key: 'sale', labelKey: 'dashboard.inventoryManager.filter.sale', icon: TagIcon },
+  { key: 'dupes', labelKey: 'dashboard.inventoryManager.filter.dupes', icon: CopyIcon },
+  { key: 'badge', labelKey: 'dashboard.inventoryManager.filter.badge', icon: BadgeIcon },
   {
     key: 'unsellable',
     labelKey: 'dashboard.inventoryManager.gems.cantBeSold',
-    icon: TbTagOff,
+    icon: TagOffIcon,
   },
   {
     key: 'daily',
     labelKey: 'dashboard.inventoryManager.boosters.daily',
-    icon: TbCalendarRepeat,
+    icon: DailyIcon,
   },
-  { key: 'locked', labelKey: 'dashboard.inventoryManager.filter.locked', icon: TbLock },
-  { key: 'selected', labelKey: 'dashboard.inventoryManager.filter.selected', icon: TbSquareCheck },
+  { key: 'locked', labelKey: 'dashboard.inventoryManager.filter.locked', icon: LockIcon },
+  { key: 'selected', labelKey: 'dashboard.inventoryManager.filter.selected', icon: SelectedIcon },
 ]
 
 // Shared with InventorySkeleton, so the loading state's rail has the same width and spacing.
@@ -191,7 +191,7 @@ export const InventoryFilterPanel = <Style extends AnySortStyle>({
     <div className={FILTER_PANEL_CLASSNAME}>
       <InputGroup className='rounded-full' isDisabled={isDisabled}>
         <InputGroup.Prefix>
-          <RiSearchLine className='text-muted' fontSize={16} />
+          <SearchIcon className='text-muted' fontSize={16} />
         </InputGroup.Prefix>
         <InputGroup.Input
           placeholder={t('common.search.placeholder')}
@@ -201,7 +201,7 @@ export const InventoryFilterPanel = <Style extends AnySortStyle>({
         {searchQuery && (
           <InputGroup.Suffix>
             <button type='button' onClick={() => onSearchQueryChange('')}>
-              <TbX fontSize={16} />
+              <XIcon fontSize={16} />
             </button>
           </InputGroup.Suffix>
         )}
@@ -265,7 +265,7 @@ export const InventoryFilterPanel = <Style extends AnySortStyle>({
               <span className='min-w-0 grow wrap-break-word text-sm font-medium'>
                 {t(option.labelKey)}
               </span>
-              {isActive && <TbCheck className='shrink-0' fontSize={16} />}
+              {isActive && <CheckIcon className='shrink-0' fontSize={16} />}
             </button>
           )
         })}

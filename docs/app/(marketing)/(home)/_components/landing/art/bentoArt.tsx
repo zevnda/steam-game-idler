@@ -7,21 +7,23 @@
 //
 // Same honesty rules as the 3D demo: fictional games, the desktop app's real UI wording.
 import type { ThemeId } from '../showcase/engine/palette'
-import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
-import {
-  TbBell,
-  TbCheck,
-  TbGift,
-  TbLock,
-  TbLockOpen,
-  TbPlayerPlayFilled,
-  TbTag,
-  TbTrophy,
-} from 'react-icons/tb'
 import { game, GAMES } from '../showcase/engine/games'
 import { THEMES } from '../showcase/engine/palette'
 import { Burst, easeBack, easeInOut, easeOut, FakeCursor, prog } from './storyboard'
 import { Logo } from '@/app/(marketing)/_components/Logo'
+import {
+  AppleIcon,
+  BellIcon,
+  CheckIcon,
+  FreeGamesIcon,
+  LinuxIcon,
+  LockIcon,
+  LockOpenIcon,
+  PlayIcon,
+  TagIcon,
+  TrophyIcon,
+  WindowsIcon,
+} from '@/lib/icons'
 
 const grad = (name: string, deg = 150) => {
   const g = game(name)
@@ -177,13 +179,13 @@ export function UnlockerArt({ t }: { t: number }) {
                   transform: `scale(${pop})`,
                 }}
               >
-                {unlocked ? <TbTrophy /> : <TbLock className='text-white/40' />}
+                {unlocked ? <TrophyIcon /> : <LockIcon className='text-white/40' />}
               </span>
               <span className={`flex-1 truncate ${unlocked ? '' : 'text-text-muted'}`}>
                 {r.name}
               </span>
               <span className='text-text-muted tabular-nums'>{unlocked ? r.clock : '--:--'}</span>
-              <TbCheck
+              <CheckIcon
                 className={`transition-opacity duration-300 ${unlocked ? 'text-emerald-400 opacity-100' : 'opacity-0'}`}
               />
               {fresh && (
@@ -244,7 +246,7 @@ export function ManagerArt({ t }: { t: number }) {
           return (
             <div key={r.name} className={`art-feed ${selected[i] ? 'art-feed--sel' : ''}`}>
               <span className={`art-check ${selected[i] ? 'art-check--on' : ''}`}>
-                {selected[i] && <TbCheck />}
+                {selected[i] && <CheckIcon />}
               </span>
               <span
                 className='art-ach'
@@ -253,12 +255,12 @@ export function ManagerArt({ t }: { t: number }) {
                   transform: `scale(${pop})`,
                 }}
               >
-                <TbTrophy className={unlocked[i] ? '' : 'text-white/40'} />
+                <TrophyIcon className={unlocked[i] ? '' : 'text-white/40'} />
               </span>
               <span className='flex-1 truncate'>{r.name}</span>
               {/* AchievementRow.tsx: achieved -> red "Lock", not achieved -> white "Unlock" */}
               <span className={`art-pill ${unlocked[i] ? 'art-pill--lock' : ''}`}>
-                {unlocked[i] ? <TbLock /> : <TbLockOpen />}
+                {unlocked[i] ? <LockIcon /> : <LockOpenIcon />}
                 {unlocked[i] ? 'Lock' : 'Unlock'}
               </span>
             </div>
@@ -344,7 +346,7 @@ export function FreeArt({ t }: { t: number }) {
         className='free-toast'
         style={{ opacity: toast, transform: `translateY(${(1 - toast) * -14}px)` }}
       >
-        <TbBell className='text-[#ffc700] shrink-0' />
+        <BellIcon className='text-[#ffc700] shrink-0' />
         <div className='min-w-0'>
           <div className='font-semibold text-text-primary'>Free Games Available!</div>
           <div className='text-text-muted truncate'>Last Lantern is free on Steam right now.</div>
@@ -362,7 +364,7 @@ export function FreeArt({ t }: { t: number }) {
               transform: claimed ? `scale(${easeBack(prog(t, FREE_CLAIM, 0.35))})` : undefined,
             }}
           >
-            {claimed ? <TbCheck /> : <TbGift />}
+            {claimed ? <CheckIcon /> : <FreeGamesIcon />}
             {claimed ? 'Claimed' : 'Claim'}
           </span>
         </div>
@@ -453,13 +455,13 @@ export function InventoryArt({ t }: { t: number }) {
               <div className='inv3d__inner' style={{ transform: `rotateY(${flip}deg)` }}>
                 <div className={`art-item inv3d__face ${sel ? 'art-item--sel' : ''}`}>
                   <span className={`art-check absolute left-2 top-2 ${sel ? 'art-check--on' : ''}`}>
-                    {sel && <TbCheck />}
+                    {sel && <CheckIcon />}
                   </span>
                   <div className='art-item__card' style={{ background: grad(it.name) }} />
                   <span className='text-text-primary'>{it.price}</span>
                 </div>
                 <div className='art-item inv3d__face inv3d__face--back'>
-                  <TbTag className='text-emerald-400 text-xl' />
+                  <TagIcon className='text-emerald-400 text-xl' />
                   <span className='text-emerald-400'>Listed</span>
                   <span className='text-text-primary'>{it.price}</span>
                 </div>
@@ -555,7 +557,7 @@ export function AutoIdleArt({ t }: { t: number }) {
             style={{ opacity: 0.35 + p * 0.65, transform: `translateX(${(1 - p) * 10}px)` }}
           >
             <i style={{ background: grad(n) }} />
-            <TbPlayerPlayFilled className={p > 0.5 ? 'text-emerald-400' : 'text-text-muted'} />
+            <PlayIcon className={p > 0.5 ? 'text-emerald-400' : 'text-text-muted'} />
             <span className='tabular-nums'>00:00:{String(secs).padStart(2, '0')}</span>
           </span>
         )
@@ -612,9 +614,9 @@ export function PlatformsArt({ t }: { t: number }) {
       <div className='flex gap-2' style={{ perspective: 300 }}>
         {(
           [
-            ['win', FaWindows],
-            ['linux', FaLinux],
-            ['mac', FaApple],
+            ['win', WindowsIcon],
+            ['linux', LinuxIcon],
+            ['mac', AppleIcon],
           ] as const
         ).map(([key, Icon], i) => (
           <span

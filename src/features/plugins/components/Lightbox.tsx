@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { TbChevronLeft, TbChevronRight } from 'react-icons/tb'
 import { Button, Modal } from '@heroui/react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/shared/icons'
 
 interface LightboxProps {
   images: string[]
@@ -53,7 +53,7 @@ export const Lightbox = ({ images, index, onChange }: LightboxProps) => {
                   variant='secondary'
                   onPress={() => move(-1)}
                 >
-                  <TbChevronLeft fontSize={20} />
+                  <ChevronLeftIcon fontSize={20} />
                 </Button>
                 <Button
                   isIconOnly
@@ -62,7 +62,7 @@ export const Lightbox = ({ images, index, onChange }: LightboxProps) => {
                   variant='secondary'
                   onPress={() => move(1)}
                 >
-                  <TbChevronRight fontSize={20} />
+                  <ChevronRightIcon fontSize={20} />
                 </Button>
               </>
             )}

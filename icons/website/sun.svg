@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="tilt">
+  <path d="M6.7 12a5.3 5.3 0 1 0 10.6 0a5.3 5.3 0 1 0 -10.6 0Z" fill-rule="evenodd"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(0 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(45 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(90 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(135 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(180 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(225 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(270 12 12)"/>
+  <rect class="back" x="10.7" y=".800" width="2.6" height="4" rx="1.3" transform="rotate(315 12 12)"/>
+</svg>

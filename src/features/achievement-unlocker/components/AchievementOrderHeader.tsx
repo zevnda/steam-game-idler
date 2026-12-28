@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { TbUsers, TbX } from 'react-icons/tb'
 import { Alert, Button, cn, Typography } from '@heroui/react'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { UsersIcon, XIcon } from '@/shared/icons'
 
 interface AchievementOrderHeaderProps {
   name: string
@@ -44,7 +44,7 @@ export const AchievementOrderHeader = ({
       <div className='flex items-center justify-between gap-4' data-tauri-drag-region>
         <div className='flex min-w-0 items-center gap-2' data-tauri-drag-region>
           <Button isIconOnly variant='ghost' onPress={onClose}>
-            <TbX fontSize={18} />
+            <XIcon fontSize={18} />
           </Button>
           <div className='flex min-w-0 flex-col' data-tauri-drag-region>
             <Typography className='max-w-100 truncate' data-tauri-drag-region type='h3'>
@@ -82,7 +82,7 @@ export const AchievementOrderHeader = ({
               !canImportTimings && 'opacity-60',
             )}
           >
-            <TbUsers fontSize={18} />
+            <UsersIcon fontSize={18} />
           </span>
           <span className='flex min-w-0 flex-1 flex-col'>
             <span className='flex flex-wrap items-center gap-2'>

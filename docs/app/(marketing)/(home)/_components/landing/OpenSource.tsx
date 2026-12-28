@@ -1,25 +1,31 @@
 'use client'
 
-import { FaGithub, FaStar } from 'react-icons/fa6'
-import { FiArrowUpRight } from 'react-icons/fi'
-import { TbCloudOff, TbCode, TbKey, TbTag } from 'react-icons/tb'
 import SectionHeading from './SectionHeading'
 import { FadeIn } from '@/app/lib/animations'
 import { useGlobalStore } from '@/app/lib/globalStore'
+import {
+  ArrowUpRightIcon,
+  CloudOffIcon,
+  CodeIcon,
+  GithubIcon,
+  KeyIcon,
+  StarIcon,
+  TagIcon,
+} from '@/lib/icons'
 
 const POINTS = [
   {
-    icon: TbCode,
+    icon: CodeIcon,
     title: 'Every line is public',
     body: 'The whole app lives on GitHub. Read it, audit it, or build it yourself.',
   },
   {
-    icon: TbKey,
+    icon: KeyIcon,
     title: 'Secrets stay in your OS',
     body: 'Steam session cookies and credentials live in your operating system’s credential manager - never in plaintext, never in the cloud.',
   },
   {
-    icon: TbCloudOff,
+    icon: CloudOffIcon,
     title: 'Your data stays on your device',
     body: 'Your settings, caches and logs are stored locally on your machine. Nothing syncs to the cloud.',
   },
@@ -80,12 +86,12 @@ export default function OpenSource() {
             className='repo-card group'
           >
             <div className='flex items-center gap-3'>
-              <FaGithub className='w-7 h-7 text-text-primary' />
+              <GithubIcon className='w-7 h-7 text-text-primary' />
               <div className='text-lg'>
                 <span className='text-text-muted'>zevnda / </span>
                 <span className='font-semibold text-text-primary'>steam-game-idler</span>
               </div>
-              <FiArrowUpRight className='ml-auto w-5 h-5 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all' />
+              <ArrowUpRightIcon className='ml-auto w-5 h-5 text-text-muted group-hover:text-text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all' />
             </div>
             <p className='mt-5 text-base text-text-muted leading-relaxed'>
               Automate your Steam library: farm trading cards, manage achievements, boost playtime
@@ -102,14 +108,14 @@ export default function OpenSource() {
             <div className='mt-7 grid grid-cols-3 border-t border-white/8 pt-6'>
               <div>
                 <div className='flex items-center gap-1.5 text-xl font-semibold text-text-primary'>
-                  <FaStar className='w-4 h-4 text-amber-300' />
+                  <StarIcon className='w-4 h-4 text-amber-300' />
                   {repoStars.toLocaleString()}
                 </div>
                 <div className='text-xs text-text-muted mt-1'>Stars</div>
               </div>
               <div>
                 <div className='flex items-center gap-1.5 text-xl font-semibold text-text-primary'>
-                  <TbTag className='w-4 h-4 text-text-muted' />
+                  <TagIcon className='w-4 h-4 text-text-muted' />
                   {latestVersion}
                 </div>
                 <div className='text-xs text-text-muted mt-1'>Latest release</div>

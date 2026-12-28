@@ -1,13 +1,12 @@
 import type { StatDto } from '../types'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbPencil, TbRotateClockwise, TbX } from 'react-icons/tb'
 import { searchByName } from '../utils/searchByName'
 import { FloatingActionBar } from './FloatingActionBar'
 import { ProtectedNotice } from './ProtectedNotice'
 import { StatisticsList } from './StatisticsList'
 import { AlertDialog, Button, EmptyState, InputGroup, Typography } from '@heroui/react'
+import { PencilIcon, ResetIcon, SearchIcon, XIcon } from '@/shared/icons'
 import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
 
 interface StatisticsViewProps {
@@ -69,7 +68,7 @@ export const StatisticsView = ({ stats, isMutating, onSave, onResetAll }: Statis
         <div className='flex flex-wrap items-center gap-3'>
           <InputGroup className='min-w-48 flex-1 rounded-full'>
             <InputGroup.Prefix>
-              <RiSearchLine className='text-muted' fontSize={16} />
+              <SearchIcon className='text-muted' fontSize={16} />
             </InputGroup.Prefix>
             <InputGroup.Input
               placeholder={t('common.search.placeholder')}
@@ -83,7 +82,7 @@ export const StatisticsView = ({ stats, isMutating, onSave, onResetAll }: Statis
                   type='button'
                   onClick={() => setQuery('')}
                 >
-                  <TbX fontSize={16} />
+                  <XIcon fontSize={16} />
                 </button>
               </InputGroup.Suffix>
             )}
@@ -94,7 +93,7 @@ export const StatisticsView = ({ stats, isMutating, onSave, onResetAll }: Statis
             variant='danger-soft'
             onPress={() => setConfirmReset(true)}
           >
-            <TbRotateClockwise fontSize={16} />
+            <ResetIcon fontSize={16} />
             {t('dashboard.achievements.actions.resetAll')}
           </Button>
         </div>
@@ -110,7 +109,7 @@ export const StatisticsView = ({ stats, isMutating, onSave, onResetAll }: Statis
           </EmptyState>
         ) : filteredStats.length === 0 ? (
           <EmptyState className='flex h-full flex-col items-center justify-center gap-2 p-8 text-center'>
-            <RiSearchLine fontSize={32} />
+            <SearchIcon fontSize={32} />
             <Typography type='h3'>{t('dashboard.achievements.searchNoResults.title')}</Typography>
             <Typography color='muted' type='body-sm'>
               {t('dashboard.achievements.searchNoResults.description')}
@@ -128,7 +127,7 @@ export const StatisticsView = ({ stats, isMutating, onSave, onResetAll }: Statis
 
       {editedCount > 0 && (
         <FloatingActionBar
-          icon={<TbPencil fontSize={16} />}
+          icon={<PencilIcon fontSize={16} />}
           label={t('dashboard.achievements.pendingChanges', { count: editedCount })}
         >
           <Button isDisabled={isMutating} size='sm' variant='ghost' onPress={() => setEdits({})}>

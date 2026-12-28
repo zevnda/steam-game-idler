@@ -1,9 +1,9 @@
 'use client'
 
 import type { CSSProperties } from 'react'
-import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import Link from 'next/link'
 import { useGlobalStore } from '@/app/lib/globalStore'
+import { AppleIcon, LinuxIcon, WindowsIcon } from '@/lib/icons'
 
 interface DownloadButtonProps {
   label?: string
@@ -37,11 +37,11 @@ export default function DownloadButton({
       onClick={onClick}
     >
       {selectedOS === 'linux' ? (
-        <FaLinux className={iconClassName} />
+        <LinuxIcon className={iconClassName} />
       ) : selectedOS === 'macos' ? (
-        <FaApple className={iconClassName} />
+        <AppleIcon className={iconClassName} />
       ) : (
-        <FaWindows className={iconClassName} />
+        <WindowsIcon className={iconClassName} />
       )}
       {label}
     </Link>

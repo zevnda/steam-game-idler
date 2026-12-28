@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path class="back grow-1" d="M4.2 12.5h1.6a1.7 1.7 0 0 1 1.7 1.7v5.6a1.7 1.7 0 0 1 -1.7 1.7h-1.6a1.7 1.7 0 0 1 -1.7 -1.7v-5.6a1.7 1.7 0 0 1 1.7 -1.7Z" fill-rule="evenodd"/>
+  <path class="back grow-2" d="M11.2 8h1.6a1.7 1.7 0 0 1 1.7 1.7v10.1a1.7 1.7 0 0 1 -1.7 1.7h-1.6a1.7 1.7 0 0 1 -1.7 -1.7v-10.1a1.7 1.7 0 0 1 1.7 -1.7Z" fill-rule="evenodd"/>
+  <path class="grow-3" d="M18.2 3h1.6a1.7 1.7 0 0 1 1.7 1.7v15.1a1.7 1.7 0 0 1 -1.7 1.7h-1.6a1.7 1.7 0 0 1 -1.7 -1.7v-15.1a1.7 1.7 0 0 1 1.7 -1.7Z" fill-rule="evenodd"/>
+  <path class="twinkle" d="M5.6 2Q6.08 5.12 9.2 5.6Q6.08 6.08 5.6 9.2Q5.12 6.08 2 5.6Q5.12 5.12 5.6 2Z" fill-rule="evenodd"/>
+</svg>

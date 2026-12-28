@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { FaArrowRight } from 'react-icons/fa6'
 import Image from 'next/image'
+import { ArrowRightIcon } from '@/shared/icons'
 import { openExternalLink } from '@/shared/utils/links'
 
 const DOCS_URL = 'https://steamgameidler.com/docs/plugins'
@@ -29,7 +29,7 @@ export const CreatePluginCard = () => {
       </span>
       <span className='relative mt-3 flex items-center gap-1.5 self-start rounded-full bg-black/30 px-3 py-1.5 text-xs font-bold tracking-wide uppercase backdrop-blur-sm transition-colors group-hover:bg-black/50'>
         {t('common.learnMore')}
-        <FaArrowRight className='size-2.5' />
+        <ArrowRightIcon className='size-2.5' />
       </span>
     </button>
   )

@@ -1,12 +1,12 @@
 import type { useBoosters } from '../../hooks/useBoosters'
 import { useTranslation } from 'react-i18next'
-import { TbBox, TbSparkles } from 'react-icons/tb'
 import { RunProgressPanel } from '../RunProgressPanel'
 import { Button, cn, Modal } from '@heroui/react'
 import Image from 'next/image'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { PackIcon, SparklesIcon } from '@/shared/icons'
 
 interface BoosterPacksModalProps {
   boosters: ReturnType<typeof useBoosters>
@@ -104,7 +104,7 @@ export const BoosterPacksModal = ({
                             {card.name}
                           </span>
                           {card.foil && (
-                            <TbSparkles
+                            <SparklesIcon
                               aria-label={t('dashboard.inventoryManager.filter.foil')}
                               className='absolute top-1.5 right-1.5 text-accent'
                               fontSize={14}
@@ -159,7 +159,7 @@ export const BoosterPacksModal = ({
                   isDisabled={isBusy}
                   onPress={() => (canOpenAll ? boosters.open(all) : onUpgrade())}
                 >
-                  <TbBox fontSize={16} />
+                  <PackIcon fontSize={16} />
                   {t('dashboard.inventoryManager.boosters.openAll')}
                   {!canOpenAll && <TierBadge tier='gamer' />}
                 </Button>

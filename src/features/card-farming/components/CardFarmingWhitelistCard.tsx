@@ -1,7 +1,7 @@
 import type { CardFarmingWhitelistEntry, GameWithDrops } from '../types'
-import { TbX } from 'react-icons/tb'
 import { CardFarmingCardChips } from './CardFarmingCardChips'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { XIcon } from '@/shared/icons'
 
 interface CardFarmingWhitelistCardProps {
   game: CardFarmingWhitelistEntry
@@ -27,7 +27,7 @@ export const CardFarmingWhitelistCard = ({
           isPending={isPending}
           onPress={onRemove}
         >
-          <TbX fontSize={16} />
+          <XIcon fontSize={16} />
         </GamePosterAction>
       }
       appId={game.appId}

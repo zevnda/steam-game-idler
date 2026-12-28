@@ -2,7 +2,6 @@ import type { TranslationKey } from '@/i18n'
 import type { BadgeCraftResult, BadgeCraftSummary, CraftableBadge, RunProgress } from '../../types'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbCards } from 'react-icons/tb'
 import { badgeKeyOf } from '../../hooks/useBadgeCrafting'
 import { InventoryPreview } from '../InventoryEmptyBanner'
 import { RunProgressPanel } from '../RunProgressPanel'
@@ -11,6 +10,7 @@ import { Alert, Button, CloseButton } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { PageBanner, PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { GameGridSkeleton } from '@/shared/components/GameGridSkeleton'
+import { CardFarmingIcon } from '@/shared/icons'
 import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
 
 const SKIP_REASON_KEYS: Record<string, TranslationKey> = {
@@ -158,7 +158,7 @@ export const InventoryBadgesTab = ({
                 className='bg-white text-black hover:bg-white/85'
                 onPress={() => navigateWithPageTransition(router, '/dashboard/card-farming')}
               >
-                <TbCards fontSize={18} />
+                <CardFarmingIcon fontSize={18} />
                 {t('dashboard.sidebar.nav.cardFarming')}
               </Button>
             }

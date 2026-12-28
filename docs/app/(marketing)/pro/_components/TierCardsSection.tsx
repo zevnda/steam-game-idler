@@ -1,31 +1,31 @@
 import type { ProPriceData } from '@/app/(marketing)/pro/_components/data'
-import { FaDiscord } from 'react-icons/fa6'
-import {
-  TbAd,
-  TbAward,
-  TbCards,
-  TbChartBar,
-  TbClock,
-  TbCurrencyDollar,
-  TbDiamond,
-  TbGift,
-  TbHammer,
-  TbHeadset,
-  TbHourglassLow,
-  TbKey,
-  TbPalette,
-  TbPhoto,
-  TbRefresh,
-  TbTrophy,
-  TbTypography,
-  TbUserCircle,
-  TbUsers,
-} from 'react-icons/tb'
 import { Planet } from '@/app/(marketing)/pro/_components/NightSky'
 import PaymentMethods from '@/app/(marketing)/pro/_components/PaymentMethods'
 import SectionHeading from '@/app/(marketing)/pro/_components/SectionHeading'
 import TierCard from '@/app/(marketing)/pro/_components/TierCard'
 import { StaggerGroup, StaggerItem } from '@/app/lib/animations'
+import {
+  AchievementUnlockerIcon,
+  AdsIcon,
+  AutoIdleIcon,
+  CardFarmingIcon,
+  ClockIcon,
+  CoinIcon,
+  DiscordIcon,
+  FontIcon,
+  FreeGamesIcon,
+  GemIcon,
+  HammerIcon,
+  ImageIcon,
+  KeyIcon,
+  PaletteIcon,
+  RefreshIcon,
+  StatisticsIcon,
+  SupportIcon,
+  TrophyIcon,
+  UserIcon,
+  UsersIcon,
+} from '@/lib/icons'
 
 interface TierCardsSectionProps {
   priceData: ProPriceData
@@ -40,30 +40,30 @@ interface TierCardsSectionProps {
 // xxx')` call for the plain English string from src/i18n/locales/en-US.json.
 export default function TierCardsSection({ priceData }: TierCardsSectionProps) {
   const casualFeatures = [
-    { title: '3 Concurrent Accounts', icon: TbUsers },
-    { title: 'Unlock 3 Games At Once', icon: TbAward },
-    { title: 'Ad-Free Experience', icon: TbAd },
-    { title: 'Automatic Games List Updates', icon: TbRefresh },
-    { title: 'Real-Time Live Support', icon: TbHeadset },
-    { title: 'Exclusive Themes', icon: TbPalette },
-    { title: 'Custom Background Image', icon: TbPhoto },
-    { title: 'Custom Fonts', icon: TbTypography },
-    { title: 'Discord PRO Role', icon: FaDiscord },
+    { title: '3 Concurrent Accounts', icon: UsersIcon },
+    { title: 'Unlock 3 Games At Once', icon: AchievementUnlockerIcon },
+    { title: 'Ad-Free Experience', icon: AdsIcon },
+    { title: 'Automatic Games List Updates', icon: RefreshIcon },
+    { title: 'Real-Time Live Support', icon: SupportIcon },
+    { title: 'Exclusive Themes', icon: PaletteIcon },
+    { title: 'Custom Background Image', icon: ImageIcon },
+    { title: 'Custom Fonts', icon: FontIcon },
+    { title: 'Discord PRO Role', icon: DiscordIcon },
   ]
   const gamerFeatures = [
-    { title: '10 Concurrent Accounts', icon: TbUsers },
-    { title: 'Unlock 32 Games At Once', icon: TbAward },
-    { title: 'Automatic Free Game Redemption', icon: TbGift },
-    { title: 'Trading Card Monitor', icon: TbCards },
-    { title: 'List Duplicate Inventory Items', icon: TbCurrencyDollar },
-    { title: 'Automatic Steam Credentials Retrieval', icon: TbKey },
-    { title: 'Rotate Automatic Idler Games', icon: TbHourglassLow },
-    { title: 'Import Achievement Unlock Timings', icon: TbClock },
-    { title: 'Perfect Game Keeper', icon: TbTrophy },
-    { title: 'Craft All Badges At Once', icon: TbHammer },
-    { title: 'Bulk Gems & Daily Booster Packs', icon: TbDiamond },
-    { title: 'Detailed Statistics', icon: TbChartBar },
-    { title: 'Custom Steam Status', icon: TbUserCircle },
+    { title: '10 Concurrent Accounts', icon: UsersIcon },
+    { title: 'Unlock 32 Games At Once', icon: AchievementUnlockerIcon },
+    { title: 'Automatic Free Game Redemption', icon: FreeGamesIcon },
+    { title: 'Trading Card Monitor', icon: CardFarmingIcon },
+    { title: 'List Duplicate Inventory Items', icon: CoinIcon },
+    { title: 'Automatic Steam Credentials Retrieval', icon: KeyIcon },
+    { title: 'Rotate Automatic Idler Games', icon: AutoIdleIcon },
+    { title: 'Import Achievement Unlock Timings', icon: ClockIcon },
+    { title: 'Perfect Game Keeper', icon: TrophyIcon },
+    { title: 'Craft All Badges At Once', icon: HammerIcon },
+    { title: 'Bulk Gems & Daily Booster Packs', icon: GemIcon },
+    { title: 'Detailed Statistics', icon: StatisticsIcon },
+    { title: 'Custom Steam Status', icon: UserIcon },
   ]
 
   return (

@@ -93,7 +93,7 @@ export default function TierCard({
           {features.map(f => (
             <li key={f.title} className='flex items-center gap-3 py-1.25'>
               <span className='grid size-7 shrink-0 place-items-center rounded-[9px] bg-white/13'>
-                <f.icon aria-hidden size={17} />
+                <f.icon aria-hidden fontSize={17} />
               </span>
               <span className='text-[15px] font-semibold leading-snug'>{f.title}</span>
             </li>

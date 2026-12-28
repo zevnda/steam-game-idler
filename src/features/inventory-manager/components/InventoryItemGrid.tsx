@@ -1,9 +1,9 @@
 import type { InventoryItem } from '../types'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
 import { InventoryItemCard } from './InventoryItemCard'
 import { VirtualizedCardGrid } from './VirtualizedCardGrid'
 import { EmptyState, Typography } from '@heroui/react'
+import { SearchIcon } from '@/shared/icons'
 
 interface CardCallbacks {
   currency: string
@@ -48,7 +48,7 @@ export const InventoryItemGrid = ({ items, ...callbacks }: InventoryItemGridProp
     <VirtualizedCardGrid
       emptyState={
         <EmptyState className='flex h-full flex-col items-center justify-center gap-2 p-8 text-center'>
-          <RiSearchLine fontSize={40} />
+          <SearchIcon fontSize={40} />
           <Typography type='h3'>{t('dashboard.inventoryManager.empty.title')}</Typography>
           <Typography color='muted' type='body-sm'>
             {t('dashboard.inventoryManager.empty.description')}

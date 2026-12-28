@@ -1,10 +1,10 @@
-import { FiRss } from 'react-icons/fi'
 import PostCard from './_components/PostCard'
 import FinalCta from '@/app/(marketing)/(home)/_components/landing/FinalCta'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
 import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
 import JsonLd from '@/app/lib/JsonLd'
 import { absoluteUrl, getPublishedPosts, getReadingTime, SITE_URL } from '@/lib/blog'
+import { RssIcon } from '@/lib/icons'
 
 const TITLE = 'Steam Game Idler Blog - Steam News, Guides & Tips'
 const DESCRIPTION =
@@ -91,7 +91,7 @@ export default async function BlogIndexPage() {
             href='/blog/rss.xml'
             className='btn-ghost shrink-0 self-start rounded-full px-5 py-2.5 sm:self-auto'
           >
-            <FiRss className='h-4 w-4' aria-hidden='true' />
+            <RssIcon className='h-4 w-4' aria-hidden='true' />
             RSS feed
           </a>
         </header>

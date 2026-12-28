@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { FaArrowDown } from 'react-icons/fa6'
 import { collapseCards } from '@/app/(marketing)/pro/_components/collapseCards'
 import { allFeatures, INITIAL_FEATURE_CARDS } from '@/app/(marketing)/pro/_components/data'
 import FeatureCard from '@/app/(marketing)/pro/_components/FeatureCard'
 import { preloadImages } from '@/app/(marketing)/pro/_components/preloadImages'
 import SectionHeading from '@/app/(marketing)/pro/_components/SectionHeading'
 import { StaggerGroup, StaggerItem } from '@/app/lib/animations'
+import { ArrowDownIcon } from '@/lib/icons'
 
 const initialFeatures = allFeatures.slice(0, INITIAL_FEATURE_CARDS)
 const laterImages = allFeatures.slice(INITIAL_FEATURE_CARDS).map(f => f.imgBg)
@@ -93,7 +93,7 @@ export default function FeaturesSection() {
             onClick={handleToggle}
           >
             {isExpanded ? 'Show less' : 'Show more'}
-            <FaArrowDown className={`h-3 w-3 duration-150 ${isExpanded ? 'rotate-180' : ''}`} />
+            <ArrowDownIcon className={`h-3 w-3 duration-150 ${isExpanded ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>

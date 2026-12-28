@@ -1,7 +1,7 @@
 import type { GameWithDrops } from '../types'
-import { TbBan, TbCheck, TbPlus } from 'react-icons/tb'
 import { CardFarmingCardChips } from './CardFarmingCardChips'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { BanIcon, CheckIcon, PlusIcon } from '@/shared/icons'
 
 interface CardFarmingBrowseCardProps {
   game: GameWithDrops
@@ -37,14 +37,14 @@ export const CardFarmingBrowseCard = ({
             isPending={isPending}
             onPress={onToggleWhitelist}
           >
-            {isWhitelisted ? <TbCheck fontSize={16} /> : <TbPlus fontSize={16} />}
+            {isWhitelisted ? <CheckIcon fontSize={16} /> : <PlusIcon fontSize={16} />}
           </GamePosterAction>
           <GamePosterAction
             aria-label={`Blacklist ${game.name}`}
             isPending={isBlacklistPending}
             onPress={onBlacklist}
           >
-            <TbBan fontSize={16} />
+            <BanIcon fontSize={16} />
           </GamePosterAction>
         </>
       }

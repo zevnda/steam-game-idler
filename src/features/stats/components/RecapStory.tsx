@@ -1,13 +1,6 @@
 import type { RecapData } from '../recap/recapData'
 import type { HistoryDetail, HistoryTotals } from '../types'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  TbChevronLeft,
-  TbChevronRight,
-  TbPlayerPauseFilled,
-  TbPlayerPlayFilled,
-  TbX,
-} from 'react-icons/tb'
 import { CARD_HEIGHT, CARD_WIDTH } from '../recap/canvas'
 import { CARD_SECONDS, cardsFor, drawCard, SETTLED_TIME } from '../recap/cards'
 import { drawSummary } from '../recap/drawSummary'
@@ -16,6 +9,7 @@ import { summaryContent } from '../recap/summaryContent'
 import { RecapButtons } from './RecapButtons'
 import { UpgradeButton } from './UpgradeButton'
 import { cn, Spinner } from '@heroui/react'
+import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, XIcon } from '@/shared/icons'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 
@@ -163,7 +157,7 @@ export const RecapStory = ({ onClose, ...source }: RecapStoryProps) => {
           type='button'
           onClick={() => goTo(index - 1)}
         >
-          <TbChevronLeft fontSize={22} />
+          <ChevronLeftIcon fontSize={22} />
         </button>
         <div className='relative aspect-9/16 h-[min(calc(100vh-8.5rem),54rem)] overflow-hidden rounded-3xl bg-[#0a0524] shadow-[0_30px_90px_-20px_rgb(0_0_0/0.9)] ring-1 ring-white/15'>
           <canvas
@@ -220,14 +214,10 @@ export const RecapStory = ({ onClose, ...source }: RecapStoryProps) => {
                 type='button'
                 onClick={() => setIsPaused(paused => !paused)}
               >
-                {isPaused ? (
-                  <TbPlayerPlayFilled fontSize={15} />
-                ) : (
-                  <TbPlayerPauseFilled fontSize={15} />
-                )}
+                {isPaused ? <PlayIcon fontSize={15} /> : <PauseIcon fontSize={15} />}
               </button>
               <button aria-label='Close' className={topButtonClass} type='button' onClick={onClose}>
-                <TbX fontSize={16} />
+                <XIcon fontSize={16} />
               </button>
             </div>
           </div>
@@ -239,7 +229,7 @@ export const RecapStory = ({ onClose, ...source }: RecapStoryProps) => {
           type='button'
           onClick={() => goTo(index + 1)}
         >
-          <TbChevronRight fontSize={22} />
+          <ChevronRightIcon fontSize={22} />
         </button>
       </div>
       <div className='relative flex gap-2'>

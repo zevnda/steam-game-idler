@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <mask id="cut">
+    <path d="M-4-4h32v32h-32Z" fill="#fff"/>
+    <path d="M11.1 4.7h7a2.5 2.5 0 0 1 2.5 2.5v11.6a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-11.6a2.5 2.5 0 0 1 2.5 -2.5Z" fill-rule="evenodd" transform="rotate(9 14.5 13)" fill="#000" stroke="#000" stroke-width="2.8"/>
+  </mask>
+  <g mask="url(#cut)">
+    <g class="fan-back">
+      <path class="back" d="M5.6 4.3h6.2a2.4 2.4 0 0 1 2.4 2.4v10.6a2.4 2.4 0 0 1 -2.4 2.4h-6.2a2.4 2.4 0 0 1 -2.4 -2.4v-10.6a2.4 2.4 0 0 1 2.4 -2.4Z" fill-rule="evenodd" transform="rotate(-13 8.7 12)"/>
+    </g>
+  </g>
+  <g class="fan-front">
+    <g transform="rotate(9 14.5 13)">
+      <path d="M11.1 4.7h7a2.5 2.5 0 0 1 2.5 2.5v11.6a2.5 2.5 0 0 1 -2.5 2.5h-7a2.5 2.5 0 0 1 -2.5 -2.5v-11.6a2.5 2.5 0 0 1 2.5 -2.5ZM13.8 17.5v-2.9c-2.3.1-3.8-1.3-3.8-3.7 0-.4.2-.6.6-.6 1.7 0 3 .7 3.6 2 .5-2 2-3.2 4.2-3.2.4 0 .6.2.6.6 0 2.7-1.4 4.4-3.6 4.7v3.1a.8.8 0 0 1-1.6 0Z" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg>

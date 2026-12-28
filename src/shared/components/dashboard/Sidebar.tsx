@@ -3,18 +3,6 @@ import type { ComponentType } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbAward,
-  TbBuildingStore,
-  TbCards,
-  TbChartBar,
-  TbDeviceGamepad2,
-  TbGift,
-  TbHeart,
-  TbHourglassLow,
-  TbPlayerPlay,
-  TbSettings,
-} from 'react-icons/tb'
 import { SidebarItem } from './SidebarItem'
 import { SidebarPlugins } from './SidebarPlugins'
 import { cn } from '@heroui/react'
@@ -22,6 +10,18 @@ import { AccountSwitcher } from '@/features/account-switcher/components/AccountS
 import { useFreeGames } from '@/features/free-games/hooks/useFreeGames'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { GoPro } from '@/shared/components/pro/GoPro'
+import {
+  AchievementUnlockerIcon,
+  AutoIdleIcon,
+  CardFarmingIcon,
+  FavoritesIcon,
+  FreeGamesIcon,
+  GamesIcon,
+  IdlingIcon,
+  InventoryIcon,
+  SettingsIcon,
+  StatisticsIcon,
+} from '@/shared/icons'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
 import { useHiddenGamesViewStore } from '@/shared/stores/hiddenGamesViewStore'
@@ -31,7 +31,7 @@ import { NARROW_WINDOW_QUERY, useSidebarStore } from '@/shared/stores/sidebarSto
 
 interface SidebarItemConfig {
   href: string
-  icon: ComponentType<{ fontSize?: number; className?: string; strokeWidth?: number }>
+  icon: ComponentType<{ fontSize?: number; className?: string }>
   labelKey: TranslationKey
   // Driven by `idlingStore` (kept current by `useIdlingSync`, mounted in `DashboardShell`) - shows
   // SidebarItem's running dot (see the `running` prop passed below).
@@ -67,20 +67,24 @@ const sections: SidebarSectionConfig[] = [
     items: [
       {
         href: '/dashboard',
-        icon: TbDeviceGamepad2,
+        icon: GamesIcon,
         labelKey: 'dashboard.sidebar.nav.games',
         closesHiddenGames: true,
       },
       {
         href: '/dashboard/idling',
-        icon: TbPlayerPlay,
+        icon: IdlingIcon,
         labelKey: 'dashboard.sidebar.nav.idling',
         runningWhenIdling: true,
       },
-      { href: '/dashboard/favorites', icon: TbHeart, labelKey: 'dashboard.sidebar.nav.favorites' },
+      {
+        href: '/dashboard/favorites',
+        icon: FavoritesIcon,
+        labelKey: 'dashboard.sidebar.nav.favorites',
+      },
       {
         href: '/dashboard/free-games',
-        icon: TbGift,
+        icon: FreeGamesIcon,
         labelKey: 'dashboard.sidebar.nav.freeGames',
         goldWhenClaimable: true,
       },
@@ -91,19 +95,19 @@ const sections: SidebarSectionConfig[] = [
     items: [
       {
         href: '/dashboard/card-farming',
-        icon: TbCards,
+        icon: CardFarmingIcon,
         labelKey: 'dashboard.sidebar.nav.cardFarming',
         runningWhenFarming: true,
       },
       {
         href: '/dashboard/achievement-unlocker',
-        icon: TbAward,
+        icon: AchievementUnlockerIcon,
         labelKey: 'dashboard.sidebar.nav.achievementUnlocker',
         runningWhenUnlocking: true,
       },
       {
         href: '/dashboard/auto-idle',
-        icon: TbHourglassLow,
+        icon: AutoIdleIcon,
         labelKey: 'dashboard.sidebar.nav.autoIdle',
       },
     ],
@@ -113,12 +117,12 @@ const sections: SidebarSectionConfig[] = [
     items: [
       {
         href: '/dashboard/inventory-manager',
-        icon: TbBuildingStore,
+        icon: InventoryIcon,
         labelKey: 'dashboard.sidebar.nav.inventoryManager',
       },
       {
         href: '/dashboard/stats',
-        icon: TbChartBar,
+        icon: StatisticsIcon,
         labelKey: 'dashboard.achievements.tabs.statistics',
       },
     ],
@@ -227,7 +231,7 @@ export const Sidebar = () => {
                   type='button'
                   onClick={() => openSettings()}
                 >
-                  <TbSettings fontSize={18} />
+                  <SettingsIcon fontSize={20} />
                 </button>
               </AppTooltip.Trigger>
               <AppTooltip.Content placement='right'>
@@ -241,7 +245,7 @@ export const Sidebar = () => {
               type='button'
               onClick={() => openSettings()}
             >
-              <TbSettings fontSize={18} />
+              <SettingsIcon fontSize={20} />
             </button>
           )}
         </div>

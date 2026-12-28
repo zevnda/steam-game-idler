@@ -1,9 +1,9 @@
 'use client'
 
 import type { ProPriceData } from '@/app/(marketing)/pro/_components/data'
-import { FaArrowDown } from 'react-icons/fa6'
 import Image from 'next/image'
 import { HeroGlow } from '@/app/(marketing)/pro/_components/NightSky'
+import { ArrowDownIcon } from '@/lib/icons'
 
 interface HeroSectionProps {
   priceData: ProPriceData
@@ -46,7 +46,7 @@ export default function HeroSection({ priceData }: HeroSectionProps) {
             className='inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-white text-black font-extrabold cursor-pointer transition-transform duration-150 hover:scale-105'
           >
             View PRO Tiers
-            <FaArrowDown className='w-3 h-3' />
+            <ArrowDownIcon className='w-3 h-3' />
           </a>
 
           <p className='text-xs text-text-muted mt-4'>

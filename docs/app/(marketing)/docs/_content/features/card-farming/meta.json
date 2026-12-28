@@ -1,5 +1,5 @@
 {
   "title": "Card Farming",
-  "icon": "TbCards",
+  "icon": "CardFarming",
   "pages": ["how-it-works", "blacklisting-games", "card-drop-times"]
 }

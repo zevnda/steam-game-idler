@@ -1,21 +1,21 @@
 import type { RecommendedSlide } from '../hooks/useRecommendedSlides'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FaDiscord } from 'react-icons/fa6'
-import {
-  TbBell,
-  TbChevronLeft,
-  TbChevronRight,
-  TbLifebuoy,
-  TbMessages,
-  TbPlayerPlayFilled,
-  TbPlayerStopFilled,
-  TbTrophyFilled,
-} from 'react-icons/tb'
 import { Button, cn } from '@heroui/react'
 import { Unbounded } from 'next/font/google'
 import Image from 'next/image'
 import { Logo } from '@/shared/components/dashboard/Logo'
+import {
+  BellIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DiscordIcon,
+  MessagesIcon,
+  PlayIcon,
+  StopIcon,
+  SupportIcon,
+  TrophyIcon,
+} from '@/shared/icons'
 import { useAchievementManagerStore } from '@/shared/stores/achievementManagerStore'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { gameCardContextAttrs } from '@/shared/utils/gameCardContext'
@@ -29,9 +29,9 @@ const DISCORD_SLIDE_ART = '/recommended/discord-banner.svg'
 // is English too. So don't move these to en-US.json or flag them as hardcoded strings.
 const DISCORD_SLIDE_CTA = 'Join our Discord'
 const DISCORD_SLIDE_PERKS = [
-  { icon: TbMessages, label: 'Community chat' },
-  { icon: TbLifebuoy, label: 'Help & support' },
-  { icon: TbBell, label: 'App updates' },
+  { icon: MessagesIcon, label: 'Community chat' },
+  { icon: SupportIcon, label: 'Help & support' },
+  { icon: BellIcon, label: 'App updates' },
 ]
 
 const unbounded = Unbounded({
@@ -227,7 +227,7 @@ export const RecommendedBanner = ({
                 className='pointer-events-auto mt-1 bg-[#5865F2] text-white shadow-[0_0_24px_-4px_#5865F2] hover:bg-[#6D78F5]'
                 onPress={() => openExternalLink(DISCORD_URL)}
               >
-                <FaDiscord fontSize={18} />
+                <DiscordIcon fontSize={18} />
                 {DISCORD_SLIDE_CTA}
               </Button>
             </div>
@@ -285,11 +285,7 @@ export const RecommendedBanner = ({
                       isPending={idlePendingAppIds.has(game.appId)}
                       onPress={() => onToggleIdle(game.appId)}
                     >
-                      {isIdling ? (
-                        <TbPlayerStopFilled fontSize={16} />
-                      ) : (
-                        <TbPlayerPlayFilled fontSize={16} />
-                      )}
+                      {isIdling ? <StopIcon fontSize={16} /> : <PlayIcon fontSize={16} />}
                       {t(
                         isIdling
                           ? 'common.gameCardMenu.stopIdling'
@@ -302,7 +298,7 @@ export const RecommendedBanner = ({
                       className='bg-white/15 text-white backdrop-blur-sm hover:bg-white/25'
                       onPress={() => openAchievementManager(game.appId, name)}
                     >
-                      <TbTrophyFilled fontSize={16} />
+                      <TrophyIcon fontSize={16} />
                     </Button>
                   </div>
                 </>
@@ -317,7 +313,7 @@ export const RecommendedBanner = ({
                   size='sm'
                   onPress={() => goTo(index - 1)}
                 >
-                  <TbChevronLeft fontSize={16} />
+                  <ChevronLeftIcon fontSize={16} />
                 </Button>
                 <div className='flex items-center gap-1.5 px-1'>
                   {bannerSlides.map((slide, slideIndex) => (
@@ -346,7 +342,7 @@ export const RecommendedBanner = ({
                   size='sm'
                   onPress={() => goTo(index + 1)}
                 >
-                  <TbChevronRight fontSize={16} />
+                  <ChevronRightIcon fontSize={16} />
                 </Button>
               </div>
             )}

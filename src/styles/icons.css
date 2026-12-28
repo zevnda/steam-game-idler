@@ -1,0 +1,289 @@
+/* How SGI's own icons look and move. `pnpm icons` copies this to the app and the website, so change it in
+   icons/icons.css. The classes come from the SVG files, see icons/README.md. */
+.sgi-icon {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* The part behind is a lighter tone of the same colour. */
+.sgi-back {
+  opacity: 0.55;
+}
+
+/* On the page that's open, the front goes full strength and the part behind takes the accent colour. */
+.sgi-icon.sgi-icon--current {
+  color: var(--foreground);
+}
+
+.sgi-icon--current .sgi-back {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* Only the parts that move. It would shift the ones drawn at an angle, which have a `transform`. */
+.sgi-icon [class]:not([transform]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sgi-tilt,
+  .sgi-nudge,
+  .sgi-unwind,
+  .sgi-spin,
+  .sgi-turn,
+  .sgi-drop,
+  .sgi-rise,
+  .sgi-lid,
+  .sgi-shackle,
+  .sgi-fan-front,
+  .sgi-fan-back,
+  .sgi-hands,
+  .sgi-hands-back,
+  .sgi-look,
+  .sgi-slide-a,
+  .sgi-slide-b,
+  .sgi-slide-c {
+    transition:
+      rotate 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+      translate 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+      scale 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+
+  /* Also one level deeper, for an icon that shares its button with a badge */
+  :is(a, button, [role='button'], [role='menuitem'], [role='option'], [role='tab']):hover
+    > .sgi-icon,
+  :is(a, button, [role='button'], [role='menuitem'], [role='option'], [role='tab']):hover
+    > :is(span, div)
+    > .sgi-icon {
+    /* The whole icon */
+    &.sgi-hop {
+      animation: sgi-hop 0.45s ease-out;
+    }
+
+    &.sgi-rumble {
+      animation: sgi-rumble 0.5s ease-in-out;
+    }
+
+    /* Either */
+    &.sgi-tilt,
+    & .sgi-tilt {
+      rotate: 8deg;
+    }
+
+    &.sgi-nudge,
+    & .sgi-nudge {
+      translate: 1.5px 0;
+    }
+
+    &.sgi-ring,
+    & .sgi-ring {
+      transform-origin: 50% 0%;
+      animation: sgi-rumble 0.6s ease-in-out;
+    }
+
+    &.sgi-swing,
+    & .sgi-swing {
+      transform-origin: 20% 90%;
+      animation: sgi-swing 0.5s ease-in-out;
+    }
+
+    &.sgi-unwind {
+      rotate: -45deg;
+    }
+
+    /* Parts */
+    & .sgi-spin {
+      rotate: 45deg;
+    }
+
+    & .sgi-turn {
+      rotate: 14deg;
+    }
+
+    & .sgi-drop {
+      translate: 0 1.5px;
+    }
+
+    & .sgi-rise {
+      translate: 0 -1.5px;
+    }
+
+    & .sgi-lid {
+      rotate: 9deg;
+      translate: 0.3px -1.3px;
+    }
+
+    & .sgi-shackle {
+      rotate: -11deg;
+      translate: 0 -0.8px;
+    }
+
+    & .sgi-fan-front {
+      rotate: 6deg;
+    }
+
+    & .sgi-fan-back {
+      rotate: -6deg;
+    }
+
+    & .sgi-twinkle {
+      animation: sgi-twinkle 0.6s ease-in-out;
+    }
+
+    & .sgi-hands {
+      rotate: 45deg;
+    }
+
+    & .sgi-hands-back {
+      rotate: -45deg;
+    }
+
+    & .sgi-look {
+      translate: 1.8px 0;
+    }
+
+    & .sgi-slide-a {
+      translate: -5px 0;
+    }
+
+    & .sgi-slide-b {
+      translate: 5px 0;
+    }
+
+    & .sgi-slide-c {
+      translate: -4px 0;
+    }
+
+    & .sgi-snooze {
+      animation: sgi-snooze 1.2s ease-in-out;
+    }
+
+    & .sgi-beat {
+      animation: sgi-beat 0.7s ease-in-out;
+    }
+
+    & .sgi-wave {
+      transform-origin: 0% 50%;
+      animation: sgi-wave 0.6s ease-in-out;
+    }
+
+    & .sgi-grow-1,
+    & .sgi-grow-2,
+    & .sgi-grow-3 {
+      transform-origin: bottom;
+      animation: sgi-grow 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    }
+
+    & .sgi-grow-2 {
+      animation-delay: 0.07s;
+    }
+
+    & .sgi-grow-3 {
+      animation-delay: 0.14s;
+    }
+  }
+
+  .sgi-icon .sgi-lid {
+    transform-origin: 100% 100%;
+  }
+
+  .sgi-icon .sgi-shackle {
+    transform-origin: 0% 100%;
+  }
+
+  .sgi-icon .sgi-fan-front {
+    transform-origin: 40% 100%;
+  }
+
+  .sgi-icon .sgi-fan-back {
+    transform-origin: 60% 100%;
+  }
+}
+
+@keyframes sgi-hop {
+  35% {
+    transform: translateY(-2px);
+  }
+
+  75% {
+    transform: translateY(0) scale(1.02, 0.97);
+  }
+}
+
+@keyframes sgi-rumble {
+  25% {
+    transform: rotate(-7deg);
+  }
+
+  60% {
+    transform: rotate(5deg);
+  }
+
+  85% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes sgi-twinkle {
+  40% {
+    transform: scale(0.45);
+  }
+
+  75% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes sgi-swing {
+  40% {
+    transform: rotate(-14deg);
+  }
+
+  65% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes sgi-snooze {
+  0% {
+    transform: translate(-2px, 2px) scale(0.6);
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translate(1.5px, -2.5px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes sgi-beat {
+  25%,
+  70% {
+    transform: scale(1.09);
+  }
+
+  45% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes sgi-wave {
+  30% {
+    transform: skewY(-5deg);
+  }
+
+  65% {
+    transform: skewY(4deg);
+  }
+}
+
+@keyframes sgi-grow {
+  from {
+    transform: scaleY(0.75);
+  }
+}

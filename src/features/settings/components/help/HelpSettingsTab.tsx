@@ -1,11 +1,10 @@
 import type { HelpItem } from './helpSections'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbExternalLink, TbX } from 'react-icons/tb'
 import { HELP_SECTIONS, TROUBLESHOOTING_URL } from './helpSections'
 import { Button, InputGroup, Typography } from '@heroui/react'
 import { FAQItem } from '@/shared/components/FAQItem'
+import { ExternalIcon, SearchIcon, XIcon } from '@/shared/icons'
 import { searchFaq } from '@/shared/search/fuzzySearch'
 import { openExternalLink } from '@/shared/utils/links'
 
@@ -39,7 +38,7 @@ export const HelpSettingsTab = () => {
             onClick={() => item.href && openExternalLink(item.href)}
           >
             {t('common.learnMore')}
-            <TbExternalLink fontSize={12} />
+            <ExternalIcon fontSize={12} />
           </button>
         )
       }
@@ -56,7 +55,7 @@ export const HelpSettingsTab = () => {
       <div className='flex flex-wrap items-center gap-2'>
         <InputGroup className='min-w-48 flex-1 rounded-full'>
           <InputGroup.Prefix>
-            <RiSearchLine className='text-muted' fontSize={16} />
+            <SearchIcon className='text-muted' fontSize={16} />
           </InputGroup.Prefix>
           <InputGroup.Input
             aria-label={t('common.search.placeholder')}
@@ -71,7 +70,7 @@ export const HelpSettingsTab = () => {
                 type='button'
                 onClick={() => setQuery('')}
               >
-                <TbX fontSize={16} />
+                <XIcon fontSize={16} />
               </button>
             </InputGroup.Suffix>
           )}
@@ -83,7 +82,7 @@ export const HelpSettingsTab = () => {
           onClick={() => openExternalLink(TROUBLESHOOTING_URL)}
         >
           {t('dashboard.settings.help.troubleshooting')}
-          <TbExternalLink fontSize={14} />
+          <ExternalIcon fontSize={14} />
         </Button>
       </div>
 

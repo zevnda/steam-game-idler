@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="hop">
+  <mask id="cut">
+    <path d="M-4-4h32v32h-32Z" fill="#fff"/>
+    <g fill="#000" stroke="#000">
+      <path d="M16.2 8h3.3a4 4 0 0 1 4 4v7.5a4 4 0 0 1 -4 4h-3.3a4 4 0 0 1 -4 -4v-7.5a4 4 0 0 1 4 -4Z" stroke-width="0"/>
+    </g>
+  </mask>
+  <g mask="url(#cut)">
+    <path class="back" d="M4.5 3h14A3 3 0 0 1 21.5 6v8.5a3 3 0 0 1-3 3H2.9c-.8 0-1.4-.7-1.4-1.4V6a3 3 0 0 1 3-3Z" fill-rule="evenodd"/>
+  </g>
+  <path d="M16.5 9.8h3a2.5 2.5 0 0 1 2.5 2.5v7.2a2.5 2.5 0 0 1 -2.5 2.5h-3a2.5 2.5 0 0 1 -2.5 -2.5v-7.2a2.5 2.5 0 0 1 2.5 -2.5ZM16.9 19.2a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill-rule="evenodd"/>
+</svg>
