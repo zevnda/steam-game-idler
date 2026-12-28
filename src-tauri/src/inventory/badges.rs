@@ -32,6 +32,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
 use crate::error::{AppError, AppResult};
+use crate::history::{self, Counts};
 use crate::steam_community::session::is_session_revoked;
 use crate::steam_community::{badge_pages, cookie_header, steam_client, SteamCookies};
 
@@ -658,6 +659,11 @@ pub async fn craft_badges(
                                 new_level,
                                 "badge crafting: crafted badge"
                             );
+                            let counts = Counts {
+                                badges: levels.into(),
+                                ..Default::default()
+                            };
+                            history::record(app_handle, steam_id, Some(request.app_id), counts);
                             BadgeCraftOutcome::Crafted { levels, new_level }
                         }
                         CraftAttempt::RateLimited => {

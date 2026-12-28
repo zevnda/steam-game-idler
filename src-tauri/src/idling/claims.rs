@@ -405,6 +405,20 @@ impl IdleClaimsRegistry {
             .collect()
     }
 
+    /// The SteamID64 of the local sign-in account with something claimed, if any. There's only ever one:
+    /// `IdlingManager`'s processes belong to whoever the local Steam client is signed in as.
+    pub async fn idling_local_account(&self) -> Option<String> {
+        let claims = self.claims.lock().await;
+        let accounts = self.accounts.lock().await;
+        claims
+            .iter()
+            .find(|(steam_id, account_claims)| {
+                matches!(accounts.get(*steam_id), Some(GamesAccount::Local { .. }))
+                    && account_claims.values().any(|targets| !targets.is_empty())
+            })
+            .map(|(steam_id, _)| steam_id.clone())
+    }
+
     /// Every game the owners *other than* `owner` currently claim for an already-resolved
     /// `steam_id` - the slots already spoken for before `owner` gets any. Auto-idle (the
     /// lowest-priority owner, see [`OWNER_PRIORITY`]) is the only caller: it fills only the slots

@@ -20,6 +20,7 @@ mod fs_utils;
 mod game_art;
 mod games;
 mod hidden_games;
+mod history;
 mod idling;
 mod inventory;
 mod legacy_install;
@@ -119,6 +120,7 @@ pub fn run() {
         .manage(achievement_unlocker::AchievementUnlockerManager::new())
         .manage(achievements::library_run::LibraryRunRegistry::new())
         .manage(local_steam::commands::SteamStatusMonitor::new())
+        .manage(history::History::default())
         .manage(tray::TrayStrings::default())
         .manage(plugins::host::PluginHost::default())
         .manage(plugins::activity::Activity::default())
@@ -149,6 +151,7 @@ pub fn run() {
                 tracing::warn!(?err, "tray: unavailable, continuing without a tray icon");
             }
             tauri::async_runtime::spawn(max_playtime::enforcement::run(app.handle().clone()));
+            tauri::async_runtime::spawn(history::watch(app.handle().clone()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -353,6 +356,7 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 tauri::async_runtime::block_on(async {
                     if let Err(err) = updater::kill_all_steam_utility_processes(
+                        app_handle.clone(),
                         app_handle.state(),
                         app_handle.state(),
                         app_handle.state(),

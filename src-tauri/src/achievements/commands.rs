@@ -6,6 +6,7 @@ use crate::achievement_unlocker::AchievementUnlockerManager;
 use crate::error::{AppError, AppResult};
 use crate::games::achievement_progress;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
+use crate::history::{self, Counts};
 use crate::local_steam;
 use crate::local_steam::commands::require_steam_running;
 use crate::steam_agent::AgentManager;
@@ -152,6 +153,9 @@ pub async fn set_achievement(
                 unlock,
                 "achievement manager: set achievement"
             );
+            if unlock {
+                record_unlocks(&app_handle, &account, app_id, 1).await;
+            }
             achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
         }
         Err(e) => {
@@ -239,6 +243,11 @@ pub async fn set_achievements(
         "achievement manager: saved staged changes"
     );
     if !result.succeeded.is_empty() {
+        let unlocked = changes
+            .iter()
+            .filter(|c| c.unlock && result.succeeded.contains(&c.id))
+            .count();
+        record_unlocks(&app_handle, &account, app_id, unlocked).await;
         achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
     }
     Ok(result)
@@ -255,7 +264,8 @@ pub async fn unlock_all_achievements(
         require_steam_running()?;
     }
     let result = set_all(&agent_manager, &account, app_id, true).await;
-    if result.is_ok() {
+    if let Ok(result) = &result {
+        record_unlocks(&app_handle, &account, app_id, result.succeeded.len()).await;
         achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
     }
     result
@@ -276,6 +286,14 @@ pub async fn lock_all_achievements(
         achievement_progress::schedule_refresh(&app_handle, &account, [app_id]);
     }
     result
+}
+
+async fn record_unlocks(app: &AppHandle, account: &GamesAccount, app_id: u32, unlocked: usize) {
+    let counts = Counts {
+        achievements: unlocked as u64,
+        ..Default::default()
+    };
+    history::record_for(app, account, Some(app_id), counts).await;
 }
 
 /// Shared body of `unlock_all_achievements`/`lock_all_achievements`/
@@ -508,18 +526,22 @@ pub async fn set_all_owned_games_achievements(
             if matches!(super::web_api::confirm_empty_schema(app_id).await, Ok(true)) {
                 return None;
             }
-            Some(if unlock {
+            let result = if unlock {
                 set_all(agent_manager, account, app_id, true).await
             } else {
                 lock_all_via_reset(agent_manager, account, app_id).await
-            })
+            };
+            Some((app_id, result))
         })
         .buffer_unordered(LIBRARY_RUN_CONCURRENCY);
 
     // Folded as each game finishes (not collected first) so progress can be reported live.
     while let Some(outcome) = outcomes.next().await {
         match outcome {
-            Some(Ok(r)) => {
+            Some((app_id, Ok(r))) => {
+                if unlock {
+                    record_unlocks(&app_handle, account, app_id, r.succeeded.len()).await;
+                }
                 summary.achievements_changed += r.succeeded.len();
                 if !r.succeeded.is_empty() {
                     summary.games_changed += 1;
@@ -528,7 +550,7 @@ pub async fn set_all_owned_games_achievements(
                     summary.games_failed += 1;
                 }
             }
-            Some(Err(_)) => summary.games_failed += 1,
+            Some((_, Err(_))) => summary.games_failed += 1,
             None => {}
         }
         completed += 1;

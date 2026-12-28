@@ -2,6 +2,7 @@ use tauri::{AppHandle, State};
 
 use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
+use crate::history::{self, Counts};
 use crate::steam_agent::AgentManager;
 use crate::steam_community::{session, SteamCookies};
 
@@ -97,7 +98,13 @@ pub async fn list_items(
         manual_cookies,
     )
     .await?;
-    market::list_items(&steam_id, &cookies, items, currency, delay).await
+    let result = market::list_items(&steam_id, &cookies, items, currency, delay).await?;
+    let counts = Counts {
+        items_listed: result.successful as u64,
+        ..Default::default()
+    };
+    history::record(&app_handle, &steam_id, None, counts);
+    Ok(result)
 }
 
 /// Annotates every cached item matching `market_hash_name` with a freshly-fetched `price_data` (an

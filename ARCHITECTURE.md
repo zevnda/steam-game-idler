@@ -136,6 +136,17 @@ A feature that gets its games from somewhere other than a saved list has to filt
 the frontend, read `games` from `gamesListStore`, and only use `ownedGames` (which includes hidden
 games) to check whether the account owns something.
 
+## History
+
+`src-tauri/src/history/` adds up what SGI did for each account: hours idled, cards, achievements, free
+games, badges and market listings. A feature that does something worth counting calls `history::record`
+(or `record_for`, without the SteamID) once Steam has confirmed it, with a new field on `Counts` if none
+fits. Idle time is counted centrally from the games really running, so a feature that idles has nothing
+to add.
+
+The files stay on the device, in `platform::history_dir`, outside the cache folder so that clearing the
+cache keeps them.
+
 ## Plugins
 
 Plugins are complete new features written by other developers in JavaScript. The code is in

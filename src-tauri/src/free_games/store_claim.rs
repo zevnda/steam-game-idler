@@ -31,6 +31,7 @@ use crate::error::{AppError, AppResult};
 use crate::free_games::{
     FreeGameClaimCorrection, FreeGameClaimOutcome, FREE_GAME_CLAIM_CORRECTED_EVENT,
 };
+use crate::games::commands::GamesAccount;
 
 const STEAM_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -400,6 +401,15 @@ fn spawn_correction_recheck(
                 app_id,
                 "free games: claim corrected - confirmed owned after the initial window couldn't confirm it"
             );
+            let claimed_by = match &correction {
+                FreeGameClaimCorrection::Agent { username, .. } => GamesAccount::Agent {
+                    username: username.clone(),
+                },
+                FreeGameClaimCorrection::Local { steam_id, .. } => GamesAccount::Local {
+                    steam_id: steam_id.clone(),
+                },
+            };
+            super::record_claim(&app_handle, &claimed_by, app_id).await;
             let _ = app_handle.emit(FREE_GAME_CLAIM_CORRECTED_EVENT, correction);
         } else {
             tracing::info!(
