@@ -10,7 +10,7 @@
   │       └─⫸ Commit Scope: tauri|steam-agent|steam-utility|games-list|card-farming|
   │                          achievement-unlocker|achievement-manager|inventory-manager|
   │                          auto-idle|free-games|idling|favorites|account-switcher|sign-in|
-  │                          settings|customization|pro|automation|dashboard|states|
+  │                          settings|customization|plugins|pro|automation|dashboard|states|
   │                          components|hooks|ui|utils|types|cache|updater|i18n|deps|docs|readme
   │
   └─⫸ Commit Type: fix|feat|chore|refactor|libs|docs|ci|config|build|perf
@@ -55,6 +55,7 @@ Common scopes for this project include:
 | **automation**           | Changes that affect multiple automation features at once (e.g.: idling claims, shared concurrency logic)        |
 | **settings**             | Changes to `src/features/settings` and `src-tauri/src/settings`                                                 |
 | **customization**        | Changes to themes, fonts, or `src-tauri/src/customization`                                                      |
+| **plugins**              | Changes to `src/features/plugins`, `src-tauri/src/plugins` and what plugins can use (API, `sgi.css`, icons)     |
 | **pro**                  | Changes to subscription/tier gating, `GoProModal`, or `src-tauri/src/subscription`                              |
 | **dashboard**            | Changes to `DashboardShell`, sidebar, or dashboard routing shell                                                |
 | **states**               | Changes to Next.js frontend global state (`src/shared/stores`, zustand stores)                                  |
