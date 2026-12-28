@@ -1,5 +1,10 @@
 import { useRef } from 'react'
-import { FILTER_PANEL_CLASSNAME, GEM_FILTERS, ITEM_FILTERS } from './InventoryFilterPanel'
+import {
+  BOOSTER_FILTERS,
+  FILTER_PANEL_CLASSNAME,
+  GEM_FILTERS,
+  ITEM_FILTERS,
+} from './InventoryFilterPanel'
 import {
   CARD_BODY_CLASSNAME,
   CARD_TARGET_WIDTH,
@@ -18,12 +23,14 @@ import {
 // Varied so the placeholder filter labels don't read as one repeated block
 const FILTER_LABEL_WIDTHS = ['w-24', 'w-10', 'w-24', 'w-20', 'w-24', 'w-14', 'w-20', 'w-18', 'w-14']
 
+const FILTERS = { items: ITEM_FILTERS, gems: GEM_FILTERS, boosters: BOOSTER_FILTERS }
+
 // The loading state for InventoryManagerPage: the filter rail and a grid of item cards, each laid
 // out like the real thing (InventoryFilterPanel, InventoryItemGrid, InventoryItemCard), so the page
 // keeps its shape when the real content swaps in. Where the real components' sizes live in
 // constants, they're imported rather than copied - keep the rest in step if a card's layout
-// changes. The Gems tab has other filters, and a bar with the gem balance above its cards.
-export const InventorySkeleton = ({ isGemsTab = false }: { isGemsTab?: boolean }) => (
+// changes. The other tabs have their own filters, and a bar above their cards.
+export const InventorySkeleton = ({ tab = 'items' }: { tab?: 'items' | 'gems' | 'boosters' }) => (
   <div className='flex min-h-0 flex-1'>
     <div className={FILTER_PANEL_CLASSNAME}>
       {/* Search */}
@@ -41,7 +48,7 @@ export const InventorySkeleton = ({ isGemsTab = false }: { isGemsTab?: boolean }
         <div className='flex h-4 items-center px-1'>
           <Skeleton className='h-2.5 w-12 rounded-full' />
         </div>
-        {Array.from({ length: (isGemsTab ? GEM_FILTERS : ITEM_FILTERS).length }, (_, index) => (
+        {Array.from({ length: FILTERS[tab].length }, (_, index) => (
           <div key={index} className='flex items-center gap-2.5 px-2.5 py-2'>
             <Skeleton className='size-4 shrink-0 rounded-md' />
             <div className='flex h-5 items-center'>
@@ -53,7 +60,7 @@ export const InventorySkeleton = ({ isGemsTab = false }: { isGemsTab?: boolean }
         ))}
       </div>
     </div>
-    {isGemsTab ? (
+    {tab !== 'items' ? (
       <div className='flex min-h-0 min-w-0 flex-1 flex-col'>
         <div className={GEM_BAR_CLASSNAME}>
           <Skeleton className='h-18.5 w-full rounded-2xl' />
@@ -66,9 +73,8 @@ export const InventorySkeleton = ({ isGemsTab = false }: { isGemsTab?: boolean }
   </div>
 )
 
-// Same column count and spacing as InventoryItemGrid. The real grid is react-window's, with each
-// column a card plus a trailing GAP, then a PADDING spacer and the scrollbar on the right - which
-// as CSS grid padding comes to PADDING + GAP + the scrollbar's width.
+// Same column count and spacing as InventoryItemGrid. The real grid is react-window's, with
+// a PADDING spacer and the scrollbar on the right.
 const ItemGridSkeleton = ({ className }: { className: string }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const { height, columnCount } = useResponsiveColumnCount(containerRef, {
@@ -86,7 +92,7 @@ const ItemGridSkeleton = ({ className }: { className: string }) => {
           gap: GAP,
           gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
           paddingLeft: PADDING,
-          paddingRight: PADDING + GAP + GAME_GRID_SCROLLBAR_WIDTH,
+          paddingRight: PADDING + GAME_GRID_SCROLLBAR_WIDTH,
         }}
       >
         {height > 0 &&

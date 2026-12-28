@@ -39,6 +39,8 @@ interface UseGemsOptions {
   resolvedSteamId: string | null
   // They have to leave the Items tab too
   onTurnedIn: (assetIds: string[]) => void
+  // The gem balance, which other tabs show too, is different now
+  onGemsChanged: () => void
 }
 
 // The Gems tab's data and actions. Reads the whole inventory when the tab is first opened, since the
@@ -48,6 +50,7 @@ export const useGems = ({
   toastActionError,
   resolvedSteamId,
   onTurnedIn,
+  onGemsChanged,
 }: UseGemsOptions) => {
   const { t } = useTranslation()
   const [inventory, setInventory] = useState<GemInventory | null>(null)
@@ -172,6 +175,7 @@ export const useGems = ({
         }
         for (const assetId of gone) goneRef.current.add(assetId)
         onTurnedIn(gone)
+        onGemsChanged()
         if (gems > 0) {
           toast.success(
             t('dashboard.inventoryManager.gems.received', { gems: gems.toLocaleString() }),
@@ -188,7 +192,7 @@ export const useGems = ({
         setProgress(null)
       }
     },
-    [getSessionArgs, load, onTurnedIn, t, toastActionError],
+    [getSessionArgs, load, onTurnedIn, onGemsChanged, t, toastActionError],
   )
 
   const cancel = useCallback(async () => {
@@ -215,11 +219,12 @@ export const useGems = ({
         toastActionError(error)
       } finally {
         // Also after an error, since part of it may have gone through
+        onGemsChanged()
         await load(true)
         setIsExchanging(false)
       }
     },
-    [getSessionArgs, load, toastActionError],
+    [getSessionArgs, load, onGemsChanged, toastActionError],
   )
 
   return {

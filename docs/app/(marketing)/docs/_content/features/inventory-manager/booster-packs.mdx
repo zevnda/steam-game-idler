@@ -1,0 +1,80 @@
+---
+title: Booster Packs
+description: Make Steam booster packs from gems in SGI's Inventory Manager, by hand or automatically every day, and open the ones you own.
+keywords: ['steam booster packs', 'make steam booster packs', 'steam booster pack creator', 'automatic booster packs']
+---
+
+import DocsCTA from '@/app/(marketing)/docs/_components/DocsCTA';
+import MockButton from '@/app/(marketing)/docs/_components/MockButton';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# How to Make and Open Steam Booster Packs
+
+A booster pack holds three random trading cards for one game. You can sell it, or open it and use the cards to [craft a badge](/docs/features/inventory-manager/badge-crafting). Steam lets you make packs from [gems](/docs/features/inventory-manager/gems) for games you own, **one per game per day**.
+
+The **Booster packs** tab in the [Inventory Manager](/docs/features/inventory-manager) lists every game you can make a pack for and what it costs. If you've already made today's pack for a game, it shows when you can make the next one.
+
+<Callout type="warn">
+    Making a pack uses up the gems, and opening one uses up the pack. Neither **can be undone**.
+</Callout>
+
+<Callout type="info">
+    You must add your [Steam Credentials](/docs/steam-credentials) before you can use this feature.
+
+    Users using [Steam Sign-in](/docs/get-started/how-to-sign-in) with a [Gamer tier subscription](/pro) do not need to manually enter their Steam credentials.
+</Callout>
+
+## Make a pack
+
+<Steps>
+  <Step>
+    Click <MockButton type='inventory-manager' /> in the sidebar, then open the <MockButton type='boosters-tab' /> tab
+  </Step>
+  <Step>
+    Find the game and click **Make pack**
+  </Step>
+  <Step>
+    Check the cost, then click **Make pack** to confirm
+  </Step>
+</Steps>
+
+With the [Gamer tier](/pro), you can make many at once. Tick the games you want, or click **Select all**, then click <MockButton type='make-pack' /> in the page's toolbar.
+
+SGI only uses loose gems. If yours are in a Sack of Gems, [unpack it](/docs/features/inventory-manager/gems#pack-and-unpack-gems) first. When you have both tradable and untradable gems, it uses the tradable ones as long as there are enough, so you can trade or sell the pack.
+
+## Get packs every day
+
+<Callout type="info">
+    Daily packs are part of the [Gamer tier](/pro).
+</Callout>
+
+<Steps>
+  <Step>
+    Click the calendar button in the top right of each game you want a pack for every day
+  </Step>
+  <Step>
+    Click <MockButton type='daily-packs' /> at the top of the tab to see your list. Drag the games to change their order. The first ones get the gems first
+  </Step>
+  <Step>
+    To save some gems for something else, enter an amount in **Gems to keep**
+  </Step>
+</Steps>
+
+SGI makes the packs in the background while it's running, for every account you're signed in to. If there aren't enough gems for a game, SGI skips it and tries again about an hour later. Your sacks are never unpacked for this.
+
+With [Local Sign-in](/docs/get-started/how-to-sign-in), this only works while your Steam Credentials are saved in SGI.
+
+## Open your packs
+
+<Steps>
+  <Step>
+    Click **Open** at the top of the tab to see the packs you own
+  </Step>
+  <Step>
+    Click **Open** next to a pack to see which cards you got. With the [Gamer tier](/pro), you can also click **Open all**
+  </Step>
+</Steps>
+
+SGI never opens a pack by itself, and leaves out packs you've locked in the Inventory Manager. [Hidden games](/docs/features/hidden-games) aren't listed and get no daily packs.
+
+<DocsCTA />

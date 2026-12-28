@@ -222,6 +222,13 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Yes. The Inventory Manager's Gems tab shows how many gems each trading card, background and emoticon is worth. Turning in one at a time is free; several at once is part of the Gamer tier. It uses up the item and can't be undone.",
         href: `${DOCS_URL}/features/inventory-manager/gems`,
       },
+      {
+        id: 'boosterPacks',
+        question: 'Can SGI make booster packs?',
+        answer:
+          "Yes. The Inventory Manager's Booster packs tab makes packs from your gems and opens the ones you own. One at a time is free; several at once, and having them made every day, is part of the Gamer tier. Steam allows one pack per game per day.",
+        href: `${DOCS_URL}/features/inventory-manager/booster-packs`,
+      },
     ],
   },
   {

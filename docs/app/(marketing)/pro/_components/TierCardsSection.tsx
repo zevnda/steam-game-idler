@@ -61,7 +61,7 @@ export default function TierCardsSection({ priceData }: TierCardsSectionProps) {
     { title: 'Import Achievement Unlock Timings', icon: TbClock },
     { title: 'Perfect Game Keeper', icon: TbTrophy },
     { title: 'Craft All Badges At Once', icon: TbHammer },
-    { title: 'Gems In Bulk', icon: TbDiamond },
+    { title: 'Bulk Gems & Daily Booster Packs', icon: TbDiamond },
     { title: 'Detailed Statistics', icon: TbChartBar },
     { title: 'Custom Steam Status', icon: TbUserCircle },
   ]

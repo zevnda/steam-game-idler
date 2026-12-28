@@ -1,10 +1,12 @@
 import type { TranslationKey } from '@/i18n'
+import type { OwnedGameSortStyle } from '@/shared/utils/sortOwnedGames'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RiSearchLine } from 'react-icons/ri'
 import {
   TbAward,
   TbBox,
+  TbCalendarRepeat,
   TbCards,
   TbCheck,
   TbCopy,
@@ -19,10 +21,14 @@ import {
 } from 'react-icons/tb'
 import { cn, InputGroup, Typography } from '@heroui/react'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
+import { OWNED_GAME_SORT_LABEL_KEYS } from '@/shared/utils/sortOwnedGames'
 
 export type SortStyle = 'name-asc' | 'name-desc' | 'game-asc' | 'game-desc' | 'badge-desc'
 // The Gems tab's
 export type GemSortStyle = Exclude<SortStyle, 'badge-desc'> | 'gems-desc'
+
+// The Boosters tab's: the same as every other games list, and the price
+export type BoosterSortStyle = OwnedGameSortStyle | 'gems-asc'
 
 export const SORT_STYLES: SortStyle[] = [
   'name-asc',
@@ -40,14 +46,18 @@ export const GEM_SORT_STYLES: GemSortStyle[] = [
   'game-desc',
 ]
 
+type AnySortStyle = SortStyle | GemSortStyle | BoosterSortStyle
+
 // 'name-asc'/'name-desc' reuse the shared common.sort keys instead of duplicating the string here.
-const SORT_STYLE_LABEL_KEYS: Record<SortStyle | GemSortStyle, TranslationKey> = {
+const SORT_STYLE_LABEL_KEYS: Record<AnySortStyle, TranslationKey> = {
   'name-asc': 'common.sort.nameAsc',
   'name-desc': 'common.sort.nameDesc',
   'game-asc': 'dashboard.inventoryManager.sort.game-asc',
   'game-desc': 'dashboard.inventoryManager.sort.game-desc',
   'badge-desc': 'dashboard.inventoryManager.sort.badge-desc',
   'gems-desc': 'dashboard.inventoryManager.tabs.gems',
+  'gems-asc': 'dashboard.inventoryManager.tabs.gems',
+  ...OWNED_GAME_SORT_LABEL_KEYS,
 }
 
 export type FilterKey =
@@ -60,10 +70,11 @@ export type FilterKey =
   | 'dupes'
   | 'badge'
   | 'unsellable'
+  | 'daily'
   | 'locked'
   | 'selected'
 
-interface InventoryFilterPanelProps<Style extends SortStyle | GemSortStyle> {
+interface InventoryFilterPanelProps<Style extends AnySortStyle> {
   sortStyles: Style[]
   filterKeys: FilterKey[]
   isDisabled: boolean
@@ -104,6 +115,11 @@ const FILTER_OPTIONS: FilterOption[] = [
     labelKey: 'dashboard.inventoryManager.gems.cantBeSold',
     icon: TbTagOff,
   },
+  {
+    key: 'daily',
+    labelKey: 'dashboard.inventoryManager.boosters.daily',
+    icon: TbCalendarRepeat,
+  },
   { key: 'locked', labelKey: 'dashboard.inventoryManager.filter.locked', icon: TbLock },
   { key: 'selected', labelKey: 'dashboard.inventoryManager.filter.selected', icon: TbSquareCheck },
 ]
@@ -125,6 +141,8 @@ export const ITEM_FILTERS: FilterKey[] = [
   'selected',
 ]
 
+export const BOOSTER_FILTERS: FilterKey[] = ['daily', 'selected']
+
 // Without what can't be turned into gems
 export const GEM_FILTERS: FilterKey[] = [
   'cards',
@@ -144,7 +162,7 @@ export const GEM_FILTERS: FilterKey[] = [
 // stays its own row-list shape rather than being forced into the same widget). Mirrors `main`'s
 // `FilterPanel` scope (sort + type/foil/dupes/badge/locked filters), restyled to this rewrite's
 // `Typography`/`cn` conventions.
-export const InventoryFilterPanel = <Style extends SortStyle | GemSortStyle>({
+export const InventoryFilterPanel = <Style extends AnySortStyle>({
   sortStyles,
   filterKeys,
   isDisabled,
@@ -157,7 +175,7 @@ export const InventoryFilterPanel = <Style extends SortStyle | GemSortStyle>({
 }: InventoryFilterPanelProps<Style>) => {
   const { t } = useTranslation()
   // Its own step, since `t` can't work out the type of a key looked up by a generic
-  const sortLabelKeyOf = (style: SortStyle | GemSortStyle) => SORT_STYLE_LABEL_KEYS[style]
+  const sortLabelKeyOf = (style: AnySortStyle) => SORT_STYLE_LABEL_KEYS[style]
 
   const toggleFilter = (key: FilterKey) => {
     const next = new Set(filterValues)

@@ -1,5 +1,6 @@
 import type {
   BadgeCraftRequest,
+  BoosterGame,
   CraftableBadge,
   GemItem,
   InventoryItem,
@@ -7,12 +8,13 @@ import type {
   PriceData,
   TurnInRequest,
 } from '../types'
-import type { GemCandidate } from './gems/TurnIntoGemsModal'
+import type { GemCandidate } from './gems/GemReviewModal'
 import type { FilterKey } from './InventoryFilterPanel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbDiamond, TbHammer, TbRefresh } from 'react-icons/tb'
+import { TbBox, TbDiamond, TbHammer, TbRefresh } from 'react-icons/tb'
 import { useBadgeCrafting } from '../hooks/useBadgeCrafting'
+import { useBoosters } from '../hooks/useBoosters'
 import { useGemList } from '../hooks/useGemList'
 import { gemValueIdOf, useGems } from '../hooks/useGems'
 import { useInventory } from '../hooks/useInventory'
@@ -23,8 +25,9 @@ import { matchesSearch, matchesType } from '../utils/itemFilters'
 import { CraftAllModal } from './badges/CraftAllModal'
 import { CraftBadgeDialog } from './badges/CraftBadgeDialog'
 import { InventoryBadgesTab } from './badges/InventoryBadgesTab'
+import { InventoryBoostersTab } from './boosters/InventoryBoostersTab'
+import { GemReviewModal } from './gems/GemReviewModal'
 import { InventoryGemsTab } from './gems/InventoryGemsTab'
-import { TurnIntoGemsModal } from './gems/TurnIntoGemsModal'
 import { InventoryConnectPanel } from './InventoryConnectPanel'
 import { InventoryEmptyBanner } from './InventoryEmptyBanner'
 import {
@@ -85,10 +88,13 @@ const PRICE_FETCH_COOLDOWN_MS = 5_000
 // (the same template every cookie-gated feature follows), applied here to a one-shot fetch instead
 // of a background farming cycle.
 //
-// Three tabs: Items (everything above), Badges (crafting game badges from complete card sets - see
-// useBadgeCrafting and src-tauri/src/inventory/badges.rs) and Gems (turning items into gems - see
-// useGems and gems.rs). They share the one connected session and
-// the toolbar; Badges and Gems only ask Steam when they're first opened. The open tab resets to Items
+// Roughly how long turning in one item takes: the pause in gems.rs plus Steam's answer
+const SECONDS_PER_GEM_ITEM = 1.5
+
+// Four tabs: Items (everything above), Badges (crafting game badges from complete card sets - see
+// useBadgeCrafting and src-tauri/src/inventory/badges.rs), Gems (turning items into gems - see useGems and
+// gems.rs) and Booster packs (making and opening them - see useBoosters and boosters.rs). They share the
+// one connected session and the toolbar; all but Items only ask Steam when they're first opened. The open tab resets to Items
 // on every visit, since Items is what most people come here for.
 export const InventoryManagerPage = () => {
   const { t } = useTranslation()
@@ -126,11 +132,17 @@ export const InventoryManagerPage = () => {
     onInventoryChanged: reloadInventory,
   })
   const subscriptionTier = useSubscriptionStore(state => state.subscriptionTier)
+  // Tabs that show something another tab changed, and load it again the next time they're opened
+  const staleTabs = useRef(new Set<InventoryTab>())
+  const markBoostersStale = useCallback(() => {
+    staleTabs.current.add('boosters')
+  }, [])
   const gems = useGems({
     getSessionArgs,
     toastActionError,
     resolvedSteamId,
     onTurnedIn: forgetItems,
+    onGemsChanged: markBoostersStale,
   })
   const canCraftAll = hasGamerAccess(subscriptionTier)
   const openProModalWithTier = useProModalStore(state => state.openWithTier)
@@ -140,6 +152,18 @@ export const InventoryManagerPage = () => {
   const [gemCandidates, setGemCandidates] = useState<GemCandidate[] | null>(null)
   const { isLocked, toggleLock } = useLockedItems()
   const gemList = useGemList(gems, isLocked)
+  const boosters = useBoosters({
+    getSessionArgs,
+    toastActionError,
+    resolvedSteamId,
+    isLocked,
+    onOpened: assetIds => {
+      forgetItems(assetIds)
+      staleTabs.current.add('items').add('gems')
+    },
+    onMade: () => staleTabs.current.add('items').add('gems'),
+  })
+  const [reviewedGames, setReviewedGames] = useState<BoosterGame[] | null>(null)
   const { isChecking, isAutoConnecting } = useAutoConnectSteamCookies(account, connect)
   const currency = settings?.currency ?? '1'
   const currencyDecimalPlaces = getCurrencyDecimalPlaces(currency)
@@ -498,7 +522,8 @@ export const InventoryManagerPage = () => {
     isRemovingListings ||
     badgeCrafting.isCrafting ||
     gems.isRunning ||
-    gems.isExchanging
+    gems.isExchanging ||
+    boosters.running !== null
 
   const isShowingConnectPanel =
     !(isInitializing || isChecking || isAutoConnecting || isManualRefreshing) && !canAccessInventory
@@ -522,6 +547,33 @@ export const InventoryManagerPage = () => {
       loadGems()
     }
   }, [activeTab, canAccessInventory, gemInventory, isLoadingGems, loadGems])
+
+  const { hasLoaded: hasBoosters, isLoading: isLoadingBoosters, load: loadBoosters } = boosters
+  const hasTriedBoosters = useRef(false)
+  useEffect(() => {
+    if (activeTab !== 'boosters') hasTriedBoosters.current = false
+    else if (
+      canAccessInventory &&
+      !hasBoosters &&
+      !isLoadingBoosters &&
+      !hasTriedBoosters.current
+    ) {
+      // Once, for the same reason
+      hasTriedBoosters.current = true
+      loadBoosters()
+    }
+  }, [activeTab, canAccessInventory, hasBoosters, isLoadingBoosters, loadBoosters])
+
+  const { refreshGems } = boosters
+  useEffect(() => {
+    if (!canAccessInventory || !staleTabs.current.delete(activeTab)) return
+    // A tab that hasn't been opened yet loads everything anyway
+    if (activeTab === 'items') reloadInventory()
+    else if (activeTab === 'gems' && gemInventory) loadGems(true)
+    else if (activeTab === 'boosters' && hasBoosters) refreshGems()
+    // Only when a tab is opened
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab])
 
   const { values: gemValues } = gems
   // Never looked up for this, only shown when the Items tab already did
@@ -632,6 +684,45 @@ export const InventoryManagerPage = () => {
                       <TbRefresh fontSize={18} />
                     </Button>
                   </>
+                ) : activeTab === 'boosters' ? (
+                  <>
+                    <Button
+                      className={!canCraftAll ? 'opacity-50' : undefined}
+                      isDisabled={boosters.selectableGames.length === 0 || isBusy}
+                      variant='secondary'
+                      onPress={() =>
+                        canCraftAll ? boosters.toggleSelectAll() : openProModalWithTier('gamer')
+                      }
+                    >
+                      {t('dashboard.achievements.selection.selectAll')}
+                    </Button>
+                    <Button
+                      className={!canCraftAll ? 'opacity-50' : undefined}
+                      isDisabled={(canCraftAll && boosters.selectedGames.length === 0) || isBusy}
+                      onPress={() =>
+                        canCraftAll
+                          ? setReviewedGames(boosters.selectedGames)
+                          : openProModalWithTier('gamer')
+                      }
+                    >
+                      <TbBox fontSize={16} />
+                      {t('dashboard.inventoryManager.boosters.make')}
+                      {boosters.selectedGames.length > 0 && (
+                        <CountChip count={boosters.selectedGames.length} />
+                      )}
+                      {!canCraftAll && <TierBadge tier='gamer' />}
+                    </Button>
+                    <Button
+                      isIconOnly
+                      aria-label={t('common.actions.refresh')}
+                      isDisabled={isBusy}
+                      isPending={boosters.isLoading}
+                      variant='secondary'
+                      onPress={() => boosters.load()}
+                    >
+                      <TbRefresh fontSize={18} />
+                    </Button>
+                  </>
                 ) : (
                   <>
                     <Button
@@ -708,6 +799,10 @@ export const InventoryManagerPage = () => {
                     <Tab className='gap-2 whitespace-nowrap' id='gems'>
                       {t('dashboard.inventoryManager.tabs.gems')}
                       {gemInventory && <CountChip count={gemInventory.gems} />}
+                      <TabIndicator />
+                    </Tab>
+                    <Tab className='gap-2 whitespace-nowrap' id='boosters'>
+                      {t('dashboard.inventoryManager.filter.boosters')}
                       <TabIndicator />
                     </Tab>
                   </TabList>
@@ -835,6 +930,15 @@ export const InventoryManagerPage = () => {
                   }
                 />
               </TabPanel>
+
+              <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='boosters'>
+                <InventoryBoostersTab
+                  boosters={boosters}
+                  isBusy={isBusy}
+                  reviewed={reviewedGames}
+                  onReview={setReviewedGames}
+                />
+              </TabPanel>
             </>
           )}
         </TabsRoot>
@@ -854,8 +958,10 @@ export const InventoryManagerPage = () => {
           onOpenChange={setIsCraftAllOpen}
         />
 
-        <TurnIntoGemsModal
+        <GemReviewModal
           candidates={gemCandidates}
+          secondsPerItem={SECONDS_PER_GEM_ITEM}
+          title={t('dashboard.inventoryManager.gems.turnIn')}
           onClose={() => setGemCandidates(null)}
           onConfirm={handleTurnIntoGems}
         />

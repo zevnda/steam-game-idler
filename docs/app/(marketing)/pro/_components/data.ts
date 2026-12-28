@@ -189,13 +189,13 @@ export const allFeatures: Feature[] = [
   },
   {
     icon: TbDiamond,
-    title: 'Gems In Bulk',
-    description: 'Turn lots of items into gems in one go.',
+    title: 'Bulk Gems & Daily Booster Packs',
+    description: 'Turn lots of items into gems at once, and get new booster packs every day.',
     detail:
-      'Turning items into gems one at a time is free. With Gamer, select as many trading cards, backgrounds and emoticons as you like, see how many gems they add up to, and SGI turns them in one after another.',
+      'Turning items into gems one at a time is free. With Gamer, select as many trading cards, backgrounds and emoticons as you like, see how many gems they add up to, and SGI turns them in one after another. Then put those gems to use: pick your games once, and SGI makes a booster pack for each of them every day. You can also make or open as many packs as you like at once. Making and opening them one at a time is free.',
     tier: 'gamer',
     imgBg: '/pro-modal/gems.svg',
-    id: 'gems-in-bulk',
+    id: 'gems-and-booster-packs',
   },
   {
     icon: TbPalette,
@@ -331,7 +331,7 @@ export const comparisonRows: ComparisonRow[] = [
   { label: 'Import Achievement Unlock Timings', icon: TbClock, tier: 'gamer' },
   { label: 'Perfect Game Keeper', icon: TbTrophy, tier: 'gamer' },
   { label: 'Craft All Badges At Once', icon: TbHammer, tier: 'gamer' },
-  { label: 'Gems In Bulk', icon: TbDiamond, tier: 'gamer' },
+  { label: 'Bulk Gems & Daily Booster Packs', icon: TbDiamond, tier: 'gamer' },
   { label: 'Detailed Statistics', icon: TbChartBar, tier: 'gamer' },
   { label: 'Custom Steam Status', icon: TbUserCircle, tier: 'gamer' },
 ]
@@ -359,7 +359,7 @@ const FEATURE_DETAILS_ORDER = [
   'import-achievement-unlock-timings',
   'perfect-game-keeper',
   'craft-all-badges',
-  'gems-in-bulk',
+  'gems-and-booster-packs',
   'statistics',
   'custom-online-status',
 ]

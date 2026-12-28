@@ -54,11 +54,9 @@ const Cell = <T,>({
   if (columnIndex === 0 || columnIndex === realColumnCount + 1) return null
   const item = items[rowIndex * realColumnCount + (columnIndex - 1)]
   if (!item) return null
-  const isLastRealColumn = columnIndex === realColumnCount
-  const width = isLastRealColumn ? (style.width as number) : cardWidth
   const height = (style.height as number) - GAP
   return (
-    <div {...ariaAttributes} style={{ ...style, width, height }}>
+    <div {...ariaAttributes} style={{ ...style, width: cardWidth, height }}>
       {/* The grid reuses a cell for whatever item lands in it. Without its own key, a card would keep
           showing the last item's image until the new one has loaded. */}
       <Fragment key={idOf(item)}>{renderCard(item)}</Fragment>
@@ -109,8 +107,7 @@ export const VirtualizedCardGrid = <T,>({
     usableWidth,
     columnCount: realColumnCount,
   } = useResponsiveColumnCount(containerRef, { max: 10, targetCardWidth: CARD_TARGET_WIDTH })
-  const cardColumnWidth = usableWidth / realColumnCount
-  const cardWidth = cardColumnWidth - GAP
+  const cardWidth = (usableWidth - GAP * (realColumnCount - 1)) / realColumnCount
   const rowHeight = cardHeight + GAP
   const rowCount = Math.ceil(items.length / realColumnCount)
 
@@ -160,9 +157,11 @@ export const VirtualizedCardGrid = <T,>({
               className={className}
               columnCount={realColumnCount + 2}
               gridRef={setGridApi}
-              columnWidth={index =>
-                index === 0 || index === realColumnCount + 1 ? PADDING : cardColumnWidth
-              }
+              columnWidth={index => {
+                if (index === 0 || index === realColumnCount + 1) return PADDING
+                // Every card but the last in a row has a gap after it
+                return index === realColumnCount ? cardWidth : cardWidth + GAP
+              }}
               rowCount={rowCount}
               rowHeight={rowHeight}
               style={{ height: '100%', width: '100%' }}

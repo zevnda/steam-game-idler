@@ -8,6 +8,10 @@ use crate::steam_community::{session, SteamCookies};
 
 use super::badge_exclusions::{self, BadgeKey};
 use super::badges::{self, BadgeCraftRequest, BadgeCraftSummary, BadgeScanResult};
+use super::booster_list::{self, BoosterList};
+use super::boosters::{
+    self, BoosterGames, BoosterPacks, MakeRequest, MakeResult, OpenRequest, OpenResult,
+};
 use super::gems::{
     self, Exchange, GemInventory, TurnInRequest, TurnInResult, ValueLookup, ValueRequest,
 };
@@ -357,4 +361,145 @@ pub async fn exchange_gems(
     )
     .await?;
     gems::exchange(&steam_id, &cookies, exchange, sacks).await
+}
+
+/// The games `account` can make a booster pack for, and its gems - see `boosters::fetch_games`.
+/// `manual_cookies` behaves exactly like [`get_inventory`]'s.
+#[tauri::command]
+pub async fn get_booster_games(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+) -> AppResult<BoosterGames> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    boosters::fetch_games(&steam_id, &cookies).await
+}
+
+/// The booster packs `account` owns.
+#[tauri::command]
+pub async fn get_booster_packs(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+) -> AppResult<Vec<BoosterPacks>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    boosters::fetch_packs(&steam_id, &cookies).await
+}
+
+/// Makes a booster pack for each of `packs` from gems, in order - see `boosters::make`. Reports progress
+/// through `boosters::BOOSTER_RUN_PROGRESS_EVENT`.
+#[tauri::command]
+pub async fn make_booster_packs(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+    packs: Vec<MakeRequest>,
+) -> AppResult<Vec<MakeResult>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    boosters::make(&app_handle, &steam_id, &cookies, packs, 0).await
+}
+
+/// Opens each of `packs`, in order, which can't be undone. Reports progress like [`make_booster_packs`].
+#[tauri::command]
+pub async fn open_booster_packs(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+    packs: Vec<OpenRequest>,
+) -> AppResult<Vec<OpenResult>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    boosters::open(&app_handle, &steam_id, &cookies, packs).await
+}
+
+/// Stops `account`'s running [`make_booster_packs`] or [`open_booster_packs`] after the pack it's on.
+#[tauri::command]
+pub async fn cancel_booster_run(
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+) -> AppResult<()> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    boosters::cancel(&steam_id);
+    Ok(())
+}
+
+/// The games `account` gets a booster pack for every day.
+#[tauri::command]
+pub async fn get_booster_list(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+) -> AppResult<BoosterList> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    booster_list::read(&app_handle, &steam_id).await
+}
+
+#[tauri::command]
+pub async fn set_booster_list(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    list: BoosterList,
+) -> AppResult<BoosterList> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    booster_list::save(&app_handle, &steam_id, list).await
+}
+
+/// Makes today's packs from the daily list, and returns how many - see `booster_list::run`. Meant to be
+/// called regularly, and only for Gamer.
+#[tauri::command]
+pub async fn make_daily_booster_packs(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+) -> AppResult<u32> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    if !booster_list::is_due(&app_handle, &steam_id).await? {
+        return Ok(0);
+    }
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    booster_list::run(&app_handle, &steam_id, &cookies).await
 }

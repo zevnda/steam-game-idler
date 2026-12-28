@@ -11,6 +11,7 @@ export interface HistoryCounts {
   autoFreeGames?: number
   dupesListed?: number
   gamesRotated?: number
+  autoBoosters?: number
 }
 
 export type Metric = 'idleSecs' | 'cards' | 'achievements' | 'freeGames' | 'badges' | 'itemsListed'
