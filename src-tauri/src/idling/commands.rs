@@ -19,6 +19,7 @@ use crate::games::{
 };
 use crate::local_steam::commands::require_steam_running;
 use crate::max_playtime;
+use crate::steam_agent::presence_settings::PresenceSettings;
 use crate::steam_agent::AgentManager;
 
 use super::auto_stop::IdleAutoStopRegistry;
@@ -43,8 +44,14 @@ pub(super) async fn apply_idle_targets(
     match account {
         GamesAccount::Agent { username } => {
             let app_ids = cap_app_ids(targets.iter().map(|t| t.app_id));
-            let custom_status =
-                presence_custom_status(&app_handle, &agent_manager, &username).await;
+            let presence = presence_settings(&app_handle, &agent_manager, &username).await;
+            if let Some(presence) = &presence {
+                // Before the games, so friends never see the account start one.
+                agent_manager
+                    .sync_idle_presence(&app_handle, &username, presence, !app_ids.is_empty())
+                    .await;
+            }
+            let custom_status = presence.and_then(|presence| presence.custom_idle_status);
             let app_ids = agent_manager
                 .set_idle_games(&username, app_ids, custom_status)
                 .await?;
@@ -57,23 +64,23 @@ pub(super) async fn apply_idle_targets(
     }
 }
 
-/// Best-effort lookup of the account's saved custom idle-status text (see
+/// Best-effort lookup of the account's saved presence settings (see
 /// `steam_agent::presence_settings`). A lookup failure - `steam_id` not resolved yet, or a genuine
-/// settings IO error - degrades to "no custom text" rather than failing the whole idle announce:
-/// this is a cosmetic presence preference, not something idling itself depends on.
-async fn presence_custom_status(
+/// settings IO error - leaves the account's status as it is rather than failing the whole idle
+/// announce: these are cosmetic preferences, not something idling itself depends on.
+async fn presence_settings(
     app_handle: &AppHandle,
     agent_manager: &AgentManager,
     username: &str,
-) -> Option<String> {
+) -> Option<PresenceSettings> {
     let steam_id = agent_manager.steam_id(username).await.ok()?;
     match crate::steam_agent::presence_settings::get(app_handle, &steam_id).await {
-        Ok(settings) => settings.custom_idle_status,
+        Ok(settings) => Some(settings),
         Err(e) => {
             tracing::warn!(
                 steam_id,
                 error = %e,
-                "failed to read presence settings for idle announce, continuing with no custom status"
+                "failed to read presence settings for idle announce, continuing without them"
             );
             None
         }

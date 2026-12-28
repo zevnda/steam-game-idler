@@ -45,6 +45,11 @@ pub enum PersonaState {
 }
 
 impl PersonaState {
+    /// Whether friends already see the account as offline.
+    pub fn is_hidden(self) -> bool {
+        matches!(self, PersonaState::Invisible | PersonaState::Offline)
+    }
+
     pub fn as_wire_str(self) -> &'static str {
         match self {
             PersonaState::Online => "Online",
@@ -70,6 +75,10 @@ pub struct PresenceSettings {
     /// regardless of whether the account is currently idling - see this module's doc comment for
     /// why it has no visible effect until idling starts.
     pub custom_idle_status: Option<String>,
+    /// Appear invisible whenever anything is idling, and go back to `persona_state` afterwards - see
+    /// `AgentManager::sync_idle_presence`.
+    #[serde(default)]
+    pub invisible_while_idling: bool,
 }
 
 impl Default for PresenceSettings {
@@ -77,6 +86,7 @@ impl Default for PresenceSettings {
         Self {
             persona_state: PersonaState::Online,
             custom_idle_status: None,
+            invisible_while_idling: false,
         }
     }
 }

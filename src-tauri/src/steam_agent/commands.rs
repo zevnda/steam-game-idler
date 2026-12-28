@@ -137,14 +137,19 @@ pub async fn agent_set_presence_settings(
     let steam_id = manager.steam_id(&username).await?;
     let saved = presence_settings::set(&app_handle, &steam_id, settings).await?;
 
-    if let Err(e) = manager
-        .set_persona_state(&username, saved.persona_state)
-        .await
-    {
-        tracing::warn!(username, error = %e, "failed to live-apply persona state after presence settings save");
+    let idling = manager.idle_state(&username).await.unwrap_or_default();
+    manager
+        .sync_idle_presence(&app_handle, &username, &saved, !idling.is_empty())
+        .await;
+    if !manager.is_invisible_for_idling(&username).await {
+        if let Err(e) = manager
+            .set_persona_state(&username, saved.persona_state)
+            .await
+        {
+            tracing::warn!(username, error = %e, "failed to live-apply persona state after presence settings save");
+        }
     }
 
-    let idling = manager.idle_state(&username).await.unwrap_or_default();
     if !idling.is_empty() {
         if let Err(e) = manager
             .set_idle_games(&username, idling, saved.custom_idle_status.clone())

@@ -12,6 +12,7 @@ use crate::error::{AppError, AppResult};
 use crate::settings;
 
 use super::ipc::{AchievementChange, IpcRequest, IpcResponse, RawSteamRequest};
+use super::presence_settings::{PersonaState, PresenceSettings};
 use super::process::{AgentProcess, PlayingSession, OWNED_APPS_REQUEST_TIMEOUT};
 
 /// Outcome of a `login` (or `submit_guard_code`) round trip, mirroring the `status` values
@@ -81,7 +82,17 @@ pub struct AgentManager {
     /// for the first to finish, then re-hits the no-op check and returns immediately instead of
     /// sending a duplicate logon.
     resume_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
+    /// The accounts that are invisible because they're idling, see
+    /// [`sync_idle_presence`](Self::sync_idle_presence). The number changes whenever idling starts or
+    /// stops, which is how a restore that's waiting finds out it's outdated. Held while the status is
+    /// sent, so two changes can't arrive at Steam in the wrong order.
+    invisible_for_idling: Mutex<HashMap<String, u64>>,
 }
+
+/// How long an account stays invisible after its last game stopped. Card Farming stops everything
+/// between its cycles, which can take a minute or so when Steam Community has to be asked again, and
+/// friends would otherwise see the account come online every few minutes.
+const RESTORE_STATUS_AFTER: Duration = Duration::from_secs(2 * 60);
 
 // The code `ExceptionMapper.cs` reports when SteamKit2 gives up waiting for a response from Steam.
 const STEAM_REQUEST_TIMEOUT_CODE: &str = "steam_request_timeout";
@@ -116,6 +127,7 @@ impl AgentManager {
             sessions: Mutex::new(HashMap::new()),
             pending_qr: Mutex::new(HashMap::new()),
             resume_locks: Mutex::new(HashMap::new()),
+            invisible_for_idling: Mutex::new(HashMap::new()),
         }
     }
 
@@ -148,6 +160,7 @@ impl AgentManager {
     /// (credential flow) so a retried login never reuses a process that's mid-auth-flow (or
     /// mid-guard-code-prompt) from an earlier, possibly-abandoned attempt.
     async fn respawn(&self, app_handle: &AppHandle, key: &str) -> AppResult<Arc<AgentProcess>> {
+        self.forget_idle_presence(key).await;
         let mut sessions = self.sessions.lock().await;
         if let Some(old) = sessions.remove(key) {
             old.kill().await;
@@ -400,6 +413,7 @@ impl AgentManager {
     /// (and killed) it never has its fresh replacement torn down by this. `reason` only labels the
     /// log line.
     async fn discard_session(&self, key: &str, process: &Arc<AgentProcess>, reason: &'static str) {
+        self.forget_idle_presence(key).await;
         let removed = {
             let mut sessions = self.sessions.lock().await;
             let is_current = sessions
@@ -503,6 +517,9 @@ impl AgentManager {
     /// usably logged on with whatever persona state the daemon settled on (correct, if pre-seeded;
     /// the Online default otherwise).
     async fn apply_saved_persona_state(&self, app_handle: &AppHandle, key: &str) {
+        if self.is_invisible_for_idling(key).await {
+            return;
+        }
         let Ok(process) = self.existing(key).await else {
             return;
         };
@@ -544,6 +561,7 @@ impl AgentManager {
 
     pub async fn logout(&self, username: &str) -> AppResult<()> {
         let key = Self::key_for(username);
+        self.forget_idle_presence(&key).await;
         let process = {
             let mut sessions = self.sessions.lock().await;
             sessions.remove(&key).ok_or(AppError::SessionNotFound)?
@@ -683,7 +701,7 @@ impl AgentManager {
     pub async fn set_persona_state(
         &self,
         username: &str,
-        persona_state: crate::steam_agent::presence_settings::PersonaState,
+        persona_state: PersonaState,
     ) -> AppResult<()> {
         let key = Self::key_for(username);
         let process = self.existing(&key).await?;
@@ -691,6 +709,97 @@ impl AgentManager {
             .send_request(move |id| IpcRequest::set_persona_state(id, persona_state.as_wire_str()))
             .await?;
         ok_or_agent_error(response)
+    }
+
+    /// Makes an account that wants it invisible while it's idling (`invisible_while_idling`), and gives
+    /// it its own status back [`RESTORE_STATUS_AFTER`] it stops. Called with every idle announce and
+    /// whenever the settings change. Best-effort, like everything about the status: a failure never
+    /// stops anything from idling.
+    pub async fn sync_idle_presence(
+        &self,
+        app_handle: &AppHandle,
+        username: &str,
+        settings: &PresenceSettings,
+        is_idling: bool,
+    ) {
+        let key = Self::key_for(username);
+        let is_wanted = settings.invisible_while_idling && !settings.persona_state.is_hidden();
+        let mut invisible = self.invisible_for_idling.lock().await;
+        let current = invisible.get(&key).copied();
+
+        match (is_wanted, is_idling, current) {
+            (true, true, Some(change)) => {
+                invisible.insert(key, change + 1);
+            }
+            (true, true, None) => {
+                match self.set_persona_state(&key, PersonaState::Invisible).await {
+                    Ok(()) => {
+                        invisible.insert(key.clone(), 0);
+                        tracing::info!(account = %key, "presence: invisible while idling");
+                    }
+                    Err(e) => {
+                        tracing::warn!(account = %key, error = %e, "presence: couldn't go invisible before idling")
+                    }
+                }
+            }
+            (true, false, Some(change)) => {
+                let change = change + 1;
+                invisible.insert(key.clone(), change);
+                let app_handle = app_handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(RESTORE_STATUS_AFTER).await;
+                    app_handle
+                        .state::<AgentManager>()
+                        .restore_status(&app_handle, &key, change)
+                        .await;
+                });
+            }
+            (false, _, Some(_)) => {
+                invisible.remove(&key);
+                self.show_saved_status(&key, settings).await;
+            }
+            (_, _, None) => {}
+        }
+    }
+
+    /// For when the account's process ends: the next one starts from the saved status.
+    ///
+    /// Never call this with `sessions` locked, since sending a status takes the two in the other order.
+    async fn forget_idle_presence(&self, key: &str) {
+        self.invisible_for_idling.lock().await.remove(key);
+    }
+
+    pub async fn is_invisible_for_idling(&self, username: &str) -> bool {
+        let key = Self::key_for(username);
+        self.invisible_for_idling.lock().await.contains_key(&key)
+    }
+
+    async fn restore_status(&self, app_handle: &AppHandle, key: &str, change: u64) {
+        let mut invisible = self.invisible_for_idling.lock().await;
+        if invisible.get(key) != Some(&change) {
+            return;
+        }
+        invisible.remove(key);
+        let Ok(steam_id) = self.steam_id(key).await else {
+            return;
+        };
+        match super::presence_settings::get(app_handle, &steam_id).await {
+            Ok(settings) => self.show_saved_status(key, &settings).await,
+            Err(e) => {
+                tracing::warn!(account = %key, error = %e, "presence: couldn't read which status to go back to")
+            }
+        }
+    }
+
+    async fn show_saved_status(&self, key: &str, settings: &PresenceSettings) {
+        match self.set_persona_state(key, settings.persona_state).await {
+            Ok(()) => {
+                tracing::info!(account = %key, state = ?settings.persona_state, "presence: back to the saved status")
+            }
+            Err(e) => {
+                tracing::warn!(account = %key, error = %e, "presence: couldn't go back to the saved status")
+            }
+        }
     }
 
     /// This account's last-known idling set, as reported by the daemon's most recent `idle_state`
@@ -1036,6 +1145,7 @@ impl AgentManager {
     /// `logout`, this doesn't ask SteamUtility to log off cleanly first, since an update install
     /// is about to replace the binary out from under it regardless.
     pub async fn kill_all(&self) {
+        self.invisible_for_idling.lock().await.clear();
         let mut sessions = self.sessions.lock().await;
         for (_, process) in sessions.drain() {
             process.kill().await;
