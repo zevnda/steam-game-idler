@@ -24,7 +24,6 @@
       "manageAchievements": "Gestionar Logros",
       "viewOnSteam": "Ver en Steam"
     },
-    "minutes": "minutos",
     "zeroUnlimitedHint": "0 = Sin límite",
     "errorBoundary": {
       "title": "Algo salió mal",
@@ -221,36 +220,6 @@
         "multiAccount": "10 cuentas simultáneas"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "¿Compré la versión PRO, pero mi suscripción no está activada?",
-        "a": "Tras completar la compra, recibirás un correo electrónico con tu clave de licencia. Abre la aplicación, ve a Ajustes → Suscripción, pega tu clave de licencia en el campo correspondiente y pulsa Activar. Si sigues teniendo problemas, ponte en contacto con nosotros a través del servicio de asistencia que encontrarás en la esquina superior derecha de la aplicación o escribiendo a contact@steamgameidler.com."
-      },
-      "transferDevice": {
-        "q": "¿Cómo transfiero mi clave de licencia a un nuevo dispositivo?",
-        "a": "Tu clave de licencia está vinculada a un solo dispositivo a la vez. Para transferirla, abre la aplicación en tu nuevo dispositivo, ve a Ajustes → Suscripción, introduce tu clave de licencia y pulsa Activar. Aparecerá un mensaje para que confirmes la transferencia. Una vez confirmada, tu nuevo dispositivo estará activo y el dispositivo anterior perderá el acceso al iniciarlo de nuevo. Si reinstalaste la aplicación en el mismo equipo, no es necesario transferirla, ya que tu dispositivo se reconoce por su identificador de hardware."
-      },
-      "cancel": {
-        "q": "¿Cómo puedo cancelar mi suscripción?",
-        "a": "Ve a Configuración → Suscripción → Administrar suscripción y sigue las instrucciones para cancelar. Tras la cancelación, conservarás el acceso a los beneficios PRO hasta el final de tu período de facturación actual."
-      },
-      "switchTier": {
-        "q": "¿Puedo cambiar de nivel?",
-        "a": "Sí. Cancela tu suscripción actual y vuelve a suscribirte al nivel que desees siguiendo el proceso de suscripción estándar."
-      },
-      "invoices": {
-        "q": "¿Dónde puedo encontrar facturas y recibos?",
-        "a": "Recibirás un correo electrónico de confirmación tras suscribirte. Para consultar el historial completo de facturación, ve a Configuración → Suscripción → Gestionar suscripción."
-      },
-      "refund": {
-        "q": "¿Qué es la política de reembolso?",
-        "a": "Las suscripciones PRO se consideran donaciones y, por lo general, no son reembolsables. Los reembolsos se evalúan caso por caso. Contáctanos a través del servicio de asistencia en la esquina superior derecha de la aplicación o escribiendo a contact@steamgameidler.com."
-      },
-      "chargeback": {
-        "q": "¿Qué pasa si pierdo un contracargo?",
-        "a": "Las devoluciones de cargo fraudulentas afectan significativamente a este pequeño proyecto independiente. Presentar una sin previo aviso puede resultar en la revocación permanente de tu acceso a esta aplicación. Si hubo un error de facturación, con gusto te ayudaremos a resolverlo lo antes posible. Por favor, contáctanos a través del servicio de asistencia en la esquina superior derecha de la aplicación o a través de contact@steamgameidler.com."
-      }
-    },
     "modal": {
       "footer": "Los precios mostrados están en USD y no incluyen impuestos ni comisiones por conversión de divisas, que pueden aplicarse según su ubicación y método de pago."
     },
@@ -269,8 +238,6 @@
       "usernamePlaceholder": "Introduce tu nombre de usuario de Steam",
       "passwordLabel": "Contraseña",
       "passwordPlaceholder": "Introduce tu contraseña de Steam",
-      "usernameRequired": "Introduce tu nombre de usuario de Steam.",
-      "passwordRequired": "Introduce tu contraseña de Steam.",
       "guardCode": {
         "deviceTitle": "Comprueba tu aplicación móvil de Steam",
         "deviceDescription": "Introduce el código desde la aplicación Steam App Móvil.",
@@ -333,9 +300,7 @@
         "addAccount": {
           "trigger": "Agregar otra cuenta",
           "capReachedMax": "Has alcanzado el número máximo de cuentas que pueden estar conectadas a Steam simultáneamente.",
-          "added": "Añadido: {{name}}",
-          "capReached_one": "El plan {{tier}} permite {{count}} cuenta con la sesión iniciada en Steam a la vez. Cierra sesión en una para añadir otra o mejora tu plan para añadir más.",
-          "capReached_other": "El plan {{tier}} permite {{count}} cuentas con la sesión iniciada en Steam a la vez. Cierra sesión en una para añadir otra o mejora tu plan para añadir más."
+          "added": "Añadido: {{name}}"
         },
         "reauth": {
           "badge": "Sesión iniciada en otro lugar",
@@ -364,8 +329,7 @@
       "errors": {
         "title": "No se pudieron cargar los juegos",
         "webApiUnavailable": "No se pudieron cargar los datos de tiempo de juego desde Steam en este momento.",
-        "cacheIoFailed": "No se pudo leer ni escribir la caché del juego.",
-        "generic": "Se produjo un error al cargar tus juegos. Inténtalo de nuevo. ({{code}})"
+        "cacheIoFailed": "No se pudo leer ni escribir la caché del juego."
       },
       "privacyWarning": {
         "title": "Es posible que falten algunos datos del juego",
@@ -382,8 +346,7 @@
       },
       "errors": {
         "startFailed": "No se ha podido iniciar el farmeo de este juego.",
-        "maxPlaytimeCapReached": "Este juego ya ha alcanzado su límite máximo de tiempo de juego.",
-        "generic": "Se produjo un error al actualizar el estado inactivo. Inténtalo de nuevo. ({{code}})"
+        "maxPlaytimeCapReached": "Este juego ya ha alcanzado su límite máximo de tiempo de juego."
       }
     },
     "favorites": {
@@ -397,8 +360,7 @@
       },
       "errors": {
         "title": "No se pudieron actualizar los favoritos",
-        "cacheIoFailed": "No se pudo leer o escribir el caché de favoritos.",
-        "generic": "Se produjo un error al actualizar los favoritos. Inténtalo de nuevo. ({{code}})"
+        "cacheIoFailed": "No se pudo leer o escribir el caché de favoritos."
       }
     },
     "freeGames": {
@@ -418,8 +380,7 @@
         "scrapeFailed": "No pude comprobar si Steam ofrecía juegos gratuitos en este momento.",
         "storeLoginFailed": "No se pudo iniciar sesión en la Tienda de Steam. Por favor, inténtalo de nuevo.",
         "storeLogoutFailed": "No se pudo cerrar sesión en la tienda de Steam. Inténtalo de nuevo.",
-        "claimFailed": "No pude reclamar este juego. Puede que ya no sea gratuito o que ya lo tengas.",
-        "generic": "Se produjo un error al cargar los juegos gratuitos. Inténtalo de nuevo. ({{code}})"
+        "claimFailed": "No pude reclamar este juego. Puede que ya no sea gratuito o que ya lo tengas."
       },
       "notifications": {
         "title": "¡Juegos gratis disponibles!",
@@ -526,8 +487,7 @@
         "statNotFound": "No se pudo encontrar esa estadística.",
         "protected": "Ese valor lo establece el servidor del juego y no se puede cambiar.",
         "unsupportedGameCoordinator": "Este juego no es compatible con los logros cuando se inicia sesión con Steam; utilice su cliente local de Steam en su lugar.",
-        "unsupportedGameCoordinatorLinux": "Este juego no es compatible con los logros cuando se inicia sesión con Steam.",
-        "generic": "Se produjo un error al cargar los logros. Inténtalo de nuevo. ({{code}})"
+        "unsupportedGameCoordinatorLinux": "Este juego no es compatible con los logros cuando se inicia sesión con Steam."
       }
     },
     "cardFarming": {
@@ -582,8 +542,7 @@
         "title": "No se pudo actualizar la obtención de cartas",
         "sessionFailed": "No se pudo iniciar sesión en la Comunidad de Steam. Comprueba tus cookies e inténtalo de nuevo.",
         "sessionExpired": "Tu sesión en la Comunidad de Steam ha caducado. Vuelve a conectarte para continuar.",
-        "scrapeFailed": "No pude comprobar en Steam si había novedades sobre cartas coleccionables en este momento.",
-        "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+        "scrapeFailed": "No pude comprobar en Steam si había novedades sobre cartas coleccionables en este momento."
       },
       "settings": {
         "hoursUntilFarmable": {
@@ -711,8 +670,7 @@
       },
       "errors": {
         "title": "No se pudo actualizar el temporizador automático",
-        "cacheIoFailed": "No se pudo leer ni escribir en la cola de procesos inactivos automáticos.",
-        "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+        "cacheIoFailed": "No se pudo leer ni escribir en la cola de procesos inactivos automáticos."
       }
     },
     "inventoryManager": {
@@ -729,12 +687,10 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "¿Mostrar {{count}} elementos seleccionados?",
-          "description": "Esto mostrará todos los artículos seleccionados con su precio correspondiente. Tiempo estimado: {{time}}. Deje la aplicación en ejecución hasta que finalice el proceso."
+          "title": "¿Mostrar {{count}} elementos seleccionados?"
         },
         "removeListings": {
-          "title": "¿Eliminar todos los anuncios activos?",
-          "description": "Esto cancelará todos los anuncios activos de esta cuenta. Tiempo estimado: {{time}}. Deje la aplicación en ejecución hasta que finalice el proceso."
+          "title": "¿Eliminar todos los anuncios activos?"
         }
       },
       "filter": {
@@ -807,8 +763,7 @@
         "priceRateLimited": "Steam está limitando la frecuencia de las consultas de precios en este momento. Inténtalo de nuevo en un instante.",
         "itemNotFound": "No se pudo encontrar ese artículo en tu inventario guardado en caché.",
         "listingsFetchFailed": "No se pudieron leer sus listados de mercado activos.",
-        "settingsIoFailed": "No se pudo leer ni escribir la configuración de su inventario.",
-        "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+        "settingsIoFailed": "No se pudo leer ni escribir la configuración de su inventario."
       }
     },
     "settings": {
@@ -931,8 +886,7 @@
           "saved": "Fuente actualizada"
         },
         "errors": {
-          "backgroundInvalid": "No se pudo utilizar esa imagen; compruebe el tipo y el tamaño del archivo e inténtelo de nuevo.",
-          "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+          "backgroundInvalid": "No se pudo utilizar esa imagen; compruebe el tipo y el tamaño del archivo e inténtelo de nuevo."
         }
       },
       "steamCredentials": {
@@ -941,8 +895,7 @@
         "agentModeNote": "No es necesario. Esta cuenta inicia sesión a través de Steam y obtiene su sesión de la Comunidad de Steam automáticamente.",
         "automaticDescription": "Inicia sesión automáticamente en la Comunidad de Steam y guarda las cookies aquí.",
         "errors": {
-          "storeIoFailed": "No se pudo leer ni escribir en tus credenciales de Steam guardadas.",
-          "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+          "storeIoFailed": "No se pudo leer ni escribir en tus credenciales de Steam guardadas."
         }
       },
       "freeGames": {
@@ -959,8 +912,7 @@
           "sessionCleared": "Cerré sesión en la tienda de Steam"
         },
         "errors": {
-          "ioFailed": "No se pudo leer ni escribir la configuración de juegos gratuitos de esta cuenta.",
-          "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+          "ioFailed": "No se pudo leer ni escribir la configuración de juegos gratuitos de esta cuenta."
         }
       },
       "gameSettings": {
@@ -987,9 +939,6 @@
         "maxAchievementUnlocks": {
           "label": "Máximo logro desbloqueado",
           "description": "Detén el desbloqueado de logros en este juego después de desbloquear esta cantidad de logros."
-        },
-        "errors": {
-          "generic": "Se produjo un error al actualizar la configuración del juego. Inténtalo de nuevo. ({{code}})"
         }
       },
       "keybinds": {
@@ -1050,8 +999,7 @@
       "errors": {
         "title": "No se ha podido cargar la configuración",
         "ioFailed": "No se pudo leer ni escribir el archivo de configuración.",
-        "apiKeyInvalid": "Steam rechazó esa clave API. Revísala y vuelve a intentarlo.",
-        "generic": "Se produjo un error al actualizar la configuración. Inténtalo de nuevo. ({{code}})"
+        "apiKeyInvalid": "Steam rechazó esa clave API. Revísala y vuelve a intentarlo."
       }
     }
   }

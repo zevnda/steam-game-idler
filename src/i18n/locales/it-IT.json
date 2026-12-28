@@ -34,7 +34,6 @@
       "unhide": "Mostra gioco"
     },
     "copyFailed": "Impossibile copiare negli appunti",
-    "minutes": "minuti",
     "zeroUnlimitedHint": "0 = illimitato",
     "errorBoundary": {
       "title": "Qualcosa è andato storto",
@@ -306,36 +305,6 @@
         "autoIdleRotation": "Rotazione dei giochi in Idle automatico"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "Ho acquistato PRO ma il mio abbonamento non è attivo?",
-        "a": "Dopo aver completato il pagamento, riceverai un'email con la chiave di licenza. Apri l'app, vai in Impostazioni → Abbonamento, incolla la chiave nel campo di input e fai clic su Attiva. Se riscontri ancora problemi, contattaci tramite il servizio assistenza in alto a destra nell'app oppure all'indirizzo contact@steamgameidler.com."
-      },
-      "transferDevice": {
-        "q": "Come trasferisco la mia chiave di licenza su un nuovo dispositivo?",
-        "a": "La tua chiave di licenza è associata a un dispositivo alla volta. Per trasferirla, apri l'app sul nuovo dispositivo, vai in Impostazioni → Abbonamento, inserisci la chiave di licenza e fai clic su Attiva. Un messaggio ti chiederà di confermare il trasferimento. Una volta confermato, il nuovo dispositivo sarà attivo e il dispositivo precedente perderà l'accesso al prossimo avvio. Se hai reinstallato l'app sulla stessa macchina, non serve alcun trasferimento: il dispositivo viene riconosciuto tramite il suo ID hardware."
-      },
-      "cancel": {
-        "q": "Come annullo il mio abbonamento?",
-        "a": "Vai in Impostazioni → Abbonamento → Gestisci abbonamento e segui le istruzioni di annullamento. Dopo l'annullamento, manterrai l'accesso ai vantaggi PRO fino alla fine del periodo di fatturazione attuale."
-      },
-      "switchTier": {
-        "q": "Posso passare da un piano all'altro?",
-        "a": "Sì. Annulla l'abbonamento attuale e poi abbonati di nuovo al piano desiderato seguendo la procedura standard."
-      },
-      "invoices": {
-        "q": "Dove trovo fatture e ricevute?",
-        "a": "Riceverai una ricevuta via email dopo l'abbonamento. Per la cronologia completa dei pagamenti, vai in Impostazioni → Abbonamento → Gestisci abbonamento."
-      },
-      "refund": {
-        "q": "Qual è la politica di rimborso?",
-        "a": "Gli abbonamenti PRO sono considerati donazioni e in genere non sono rimborsabili. I rimborsi vengono valutati caso per caso. Contattaci tramite il servizio assistenza in alto a destra nell'app oppure all'indirizzo contact@steamgameidler.com."
-      },
-      "chargeback": {
-        "q": "Cosa succede se apro una contestazione di addebito?",
-        "a": "Le contestazioni di addebito fraudolente hanno un impatto significativo su questo piccolo progetto indipendente. Aprirne una senza averci contattato prima potrebbe comportare la revoca permanente dell'accesso a questa app. Se si è verificato un errore di fatturazione, siamo sempre felici di aiutarti a risolverlo il più rapidamente possibile: contattaci tramite il servizio assistenza in alto a destra nell'app oppure all'indirizzo contact@steamgameidler.com."
-      }
-    },
     "modal": {
       "footer": "I prezzi visualizzati sono in USD e non includono tasse e commissioni di conversione valuta, che possono variare in base alla tua posizione e al metodo di pagamento."
     },
@@ -358,8 +327,6 @@
       "usernamePlaceholder": "Inserisci il tuo nome utente Steam",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Inserisci la tua password Steam",
-      "usernameRequired": "Inserisci il tuo nome utente Steam.",
-      "passwordRequired": "Inserisci la tua password Steam.",
       "guardCode": {
         "deviceTitle": "Controlla l'app Steam Mobile",
         "deviceDescription": "Inserisci il codice dall'app Steam Mobile.",
@@ -439,9 +406,7 @@
         "addAccount": {
           "trigger": "Aggiungi un altro account",
           "capReachedMax": "Hai raggiunto il numero massimo di account che possono aver effettuato l'accesso con Steam contemporaneamente.",
-          "added": "{{name}} aggiunto",
-          "capReached_one": "Il piano {{tier}} consente {{count}} account con accesso Steam alla volta. Esci da un account per aggiungerne un altro oppure fai l'upgrade per averne di più.",
-          "capReached_other": "Il piano {{tier}} consente {{count}} account con accesso Steam alla volta. Esci da un account per aggiungerne un altro oppure fai l'upgrade per averne di più."
+          "added": "{{name}} aggiunto"
         },
         "reauth": {
           "badge": "Accesso effettuato altrove",
@@ -487,8 +452,7 @@
       "errors": {
         "title": "Impossibile caricare i giochi",
         "webApiUnavailable": "Impossibile caricare i dati sul tempo di gioco da Steam al momento.",
-        "cacheIoFailed": "Impossibile leggere o scrivere la cache dei giochi.",
-        "generic": "Qualcosa è andato storto durante il caricamento dei giochi. Riprova. ({{code}})"
+        "cacheIoFailed": "Impossibile leggere o scrivere la cache dei giochi."
       },
       "privacyWarning": {
         "title": "Dati dei giochi incompleti",
@@ -499,8 +463,7 @@
     },
     "playingElsewhere": {
       "title": "In pausa mentre giochi",
-      "description": "Stai giocando con questo account in un'altra sessione di Steam. L'idle e le automazioni sono in pausa e riprenderanno automaticamente circa un minuto dopo la chiusura del gioco nell'altra sessione.",
-      "descriptionWithGame": "Stai giocando a {{game}} con questo account in un'altra sessione di Steam. L'idle e le automazioni sono in pausa e riprenderanno automaticamente circa un minuto dopo la chiusura del gioco nell'altra sessione."
+      "description": "Stai giocando con questo account in un'altra sessione di Steam. L'idle e le automazioni sono in pausa e riprenderanno automaticamente circa un minuto dopo la chiusura del gioco nell'altra sessione."
     },
     "idling": {
       "stopAll": "Ferma tutti",
@@ -516,8 +479,7 @@
       },
       "errors": {
         "startFailed": "Impossibile avviare l'idle di questo gioco.",
-        "maxPlaytimeCapReached": "Questo gioco ha già raggiunto il limite massimo di tempo di gioco.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento dell'idle. Riprova. ({{code}})"
+        "maxPlaytimeCapReached": "Questo gioco ha già raggiunto il limite massimo di tempo di gioco."
       }
     },
     "favorites": {
@@ -531,8 +493,7 @@
       },
       "errors": {
         "title": "Impossibile aggiornare i preferiti",
-        "cacheIoFailed": "Impossibile leggere o scrivere la cache dei preferiti.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento dei preferiti. Riprova. ({{code}})"
+        "cacheIoFailed": "Impossibile leggere o scrivere la cache dei preferiti."
       }
     },
     "freeGames": {
@@ -552,8 +513,7 @@
         "scrapeFailed": "Impossibile controllare i giochi gratuiti su Steam al momento.",
         "storeLoginFailed": "Impossibile accedere al Negozio di Steam. Riprova.",
         "storeLogoutFailed": "Impossibile uscire dal Negozio di Steam. Riprova.",
-        "claimFailed": "Impossibile riscattare questo gioco. Potrebbe non essere più gratuito oppure potresti già possederlo.",
-        "generic": "Qualcosa è andato storto durante il caricamento dei giochi gratuiti. Riprova. ({{code}})"
+        "claimFailed": "Impossibile riscattare questo gioco. Potrebbe non essere più gratuito oppure potresti già possederlo."
       },
       "notifications": {
         "title": "Giochi gratuiti disponibili!",
@@ -589,8 +549,7 @@
       "incrementOnlyTooltip": "Questa statistica può solo aumentare, mai diminuire.",
       "sets": {
         "baseGame": "Gioco base",
-        "dlc": "DLC",
-        "notOwned": "Non posseduto"
+        "dlc": "DLC"
       },
       "archived": {
         "badge": "Archiviato"
@@ -680,8 +639,7 @@
         "statNotFound": "Impossibile trovare questa statistica.",
         "protected": "Questo valore è impostato dal server del gioco e non può essere modificato.",
         "unsupportedGameCoordinator": "Questo gioco non è supportato per gli obiettivi quando l'accesso è effettuato con Steam: usa invece il client Steam locale.",
-        "unsupportedGameCoordinatorLinux": "Questo gioco non è supportato per gli obiettivi quando l'accesso è effettuato con Steam.",
-        "generic": "Qualcosa è andato storto durante il caricamento degli obiettivi. Riprova. ({{code}})"
+        "unsupportedGameCoordinatorLinux": "Questo gioco non è supportato per gli obiettivi quando l'accesso è effettuato con Steam."
       },
       "pendingChanges_one": "{{count}} modifica",
       "pendingChanges_other": "{{count}} modifiche"
@@ -756,8 +714,7 @@
         "sessionFailed": "Impossibile accedere a Steam Community. Controlla i cookie e riprova.",
         "sessionExpired": "La tua sessione Steam Community è scaduta. Riconnettiti per continuare.",
         "scrapeFailed": "Impossibile controllare le carte su Steam al momento.",
-        "familyViewRestricted": "La Visuale per la famiglia è attiva sul tuo account Steam. Disattivala e riprova.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento di Raccolta carte. Riprova. ({{code}})"
+        "familyViewRestricted": "La Visuale per la famiglia è attiva sul tuo account Steam. Disattivala e riprova."
       },
       "settings": {
         "hoursUntilFarmable": {
@@ -848,7 +805,6 @@
           "heading": "Attesa prima di sbloccare <name>{{name}}</name>",
           "randomPreset": "Casuale",
           "custom": "Personalizzata",
-          "hours": "Ore",
           "hoursUnit": "h",
           "minutesUnit": "m"
         },
@@ -946,7 +902,6 @@
       "errors": {
         "title": "Impossibile aggiornare Idle automatico",
         "cacheIoFailed": "Impossibile leggere o scrivere la coda di Idle automatico.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento di Idle automatico. Riprova. ({{code}})",
         "settingsIoFailed": "Impossibile leggere o scrivere le impostazioni di Idle automatico."
       },
       "settings": {
@@ -964,7 +919,6 @@
     "inventoryManager": {
       "fetchPrice": "Recupera prezzo",
       "fetchingPrice": "Recupero prezzo...",
-      "priceLabel": "Prezzo dell'oggetto",
       "unlockHint": "Clicca per sbloccare e mettere in vendita",
       "badgeLevel": "Livello medaglia {{level}}",
       "noBadge": "Nessuna medaglia creata",
@@ -982,20 +936,16 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "Vendere {{count}} oggetti selezionati?",
-          "description": "Questo metterà in vendita ogni oggetto selezionato al prezzo inserito. Tempo stimato: {{time}}. Lascia l'app in esecuzione fino al completamento."
+          "title": "Vendere {{count}} oggetti selezionati?"
         },
         "sellAll": {
-          "title": "Vendere tutti gli oggetti visibili?",
-          "description": "Questo recupererà un prezzo di mercato e metterà in vendita fino a {{count}} oggetti attualmente mostrati, usando la preferenza di prezzo e i limiti di vendita delle impostazioni dell'inventario. Tempo stimato: {{time}}. Lascia l'app in esecuzione fino al completamento."
+          "title": "Vendere tutti gli oggetti visibili?"
         },
         "sellDupes": {
-          "title": "Vendere gli oggetti duplicati?",
-          "description": "Questo recupererà un prezzo di mercato e metterà in vendita fino a {{count}} oggetti duplicati (conservando una copia di ciascuno), usando la preferenza di prezzo e i limiti di vendita delle impostazioni dell'inventario. Tempo stimato: {{time}}. Lascia l'app in esecuzione fino al completamento."
+          "title": "Vendere gli oggetti duplicati?"
         },
         "removeListings": {
-          "title": "Rimuovere tutte le inserzioni attive?",
-          "description": "Questo annullerà ogni inserzione di mercato attiva per questo account. Tempo stimato: {{time}}. Lascia l'app in esecuzione fino al completamento."
+          "title": "Rimuovere tutte le inserzioni attive?"
         }
       },
       "filter": {
@@ -1078,7 +1028,6 @@
         "itemNotFound": "Impossibile trovare questo oggetto nell'inventario in cache.",
         "listingsFetchFailed": "Impossibile leggere le inserzioni di mercato attive.",
         "settingsIoFailed": "Impossibile leggere o scrivere le impostazioni dell'inventario.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento dell'inventario. Riprova. ({{code}})",
         "scanFailed": "Impossibile controllare le tue medaglie su Steam. Riprova tra qualche istante."
       },
       "tabs": {
@@ -1269,8 +1218,7 @@
           "saved": "Font aggiornato"
         },
         "errors": {
-          "backgroundInvalid": "Impossibile usare questa immagine: controlla tipo e dimensione del file e riprova.",
-          "generic": "Qualcosa è andato storto durante l'aggiornamento delle impostazioni di personalizzazione. Riprova. ({{code}})"
+          "backgroundInvalid": "Impossibile usare questa immagine: controlla tipo e dimensione del file e riprova."
         }
       },
       "steamCredentials": {
@@ -1279,8 +1227,7 @@
         "agentModeNote": "Non necessario. Questo account accede tramite Steam e ottiene automaticamente la sua sessione Steam Community.",
         "automaticDescription": "Accede automaticamente a Steam Community e salva qui i cookie.",
         "errors": {
-          "storeIoFailed": "Impossibile leggere o scrivere le credenziali di Steam salvate.",
-          "generic": "Qualcosa è andato storto durante l'aggiornamento delle credenziali di Steam. Riprova. ({{code}})"
+          "storeIoFailed": "Impossibile leggere o scrivere le credenziali di Steam salvate."
         }
       },
       "freeGames": {
@@ -1297,8 +1244,7 @@
           "sessionCleared": "Uscita dal Negozio di Steam effettuata"
         },
         "errors": {
-          "ioFailed": "Impossibile leggere o scrivere le impostazioni dei giochi gratuiti di questo account.",
-          "generic": "Qualcosa è andato storto durante l'aggiornamento delle impostazioni dei giochi gratuiti. Riprova. ({{code}})"
+          "ioFailed": "Impossibile leggere o scrivere le impostazioni dei giochi gratuiti di questo account."
         }
       },
       "gameSettings": {
@@ -1325,9 +1271,6 @@
         "maxAchievementUnlocks": {
           "label": "Massimo obiettivi",
           "description": "Ferma Sblocco obiettivi su questo gioco dopo aver sbloccato questo numero di obiettivi."
-        },
-        "errors": {
-          "generic": "Qualcosa è andato storto durante l'aggiornamento delle impostazioni dei giochi. Riprova. ({{code}})"
         }
       },
       "keybinds": {
@@ -1384,9 +1327,7 @@
         "lockAllAchievements": {
           "button": "Blocca tutti gli obiettivi delle app",
           "confirmTitle": "Bloccare tutti gli obiettivi di tutte le app?",
-          "confirmDescription": "Blocca tutti gli obiettivi di ogni app posseduta da questo account (giochi, mod, strumenti e altro). L'operazione può richiedere diversi minuti, o anche ore per una libreria grande, e non può essere annullata.",
-          "success": "Bloccati {{achievements}} obiettivi in {{games}} app",
-          "partial": "Bloccati {{achievements}} obiettivi in {{games}} app. Impossibile aggiornare {{failed}} app: controlla il log per i dettagli."
+          "success": "Bloccati {{achievements}} obiettivi in {{games}} app"
         },
         "allAchievementsRun": {
           "running": "Elaborazione della libreria in corso. Lascia l'app aperta fino al completamento.",
@@ -1395,9 +1336,7 @@
         "unlockAllAchievements": {
           "button": "Sblocca tutti gli obiettivi delle app",
           "confirmTitle": "Sbloccare tutti gli obiettivi di tutte le app?",
-          "confirmDescription": "Sblocca tutti gli obiettivi di ogni app posseduta da questo account (giochi, mod, strumenti e altro). L'operazione può richiedere diversi minuti, o anche ore per una libreria grande.",
-          "success": "Sbloccati {{achievements}} obiettivi in {{games}} app",
-          "partial": "Sbloccati {{achievements}} obiettivi in {{games}} app. Impossibile aggiornare {{failed}} app: controlla il log per i dettagli."
+          "success": "Sbloccati {{achievements}} obiettivi in {{games}} app"
         },
         "errors": {
           "logIoFailed": "Impossibile leggere o scrivere il file di log.",
@@ -1413,8 +1352,7 @@
         "title": "Impossibile caricare le impostazioni",
         "ioFailed": "Impossibile leggere o scrivere il file impostazioni.",
         "apiKeyInvalid": "Steam ha rifiutato questa chiave API. Controllala e riprova.",
-        "credentialStoreFailed": "Impossibile accedere all'archivio sicuro delle credenziali del sistema per salvare la tua chiave API.",
-        "generic": "Qualcosa è andato storto durante l'aggiornamento delle impostazioni. Riprova. ({{code}})"
+        "credentialStoreFailed": "Impossibile accedere all'archivio sicuro delle credenziali del sistema per salvare la tua chiave API."
       }
     }
   }

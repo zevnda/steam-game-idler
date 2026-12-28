@@ -24,7 +24,6 @@
       "manageAchievements": "Errungenschaft verwalten",
       "viewOnSteam": "Auf Steam anzeigen"
     },
-    "minutes": "Minuten",
     "zeroUnlimitedHint": "0 = unbegrenzt",
     "errorBoundary": {
       "title": "Etwas ist schiefgelaufen",
@@ -220,36 +219,6 @@
         "multiAccount": "10 gleichzeitige Konten"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "Ich habe PRO gekauft, aber mein Abonnement ist nicht aktiviert?",
-        "a": "Nach dem Kauf erhalten Sie eine E-Mail mit Ihrem Lizenzschlüssel. Öffnen Sie die App, gehen Sie zu Einstellungen → Abonnement, fügen Sie Ihren Lizenzschlüssel in das Eingabefeld ein und klicken Sie auf Aktivieren. Sollten weiterhin Probleme auftreten, kontaktieren Sie uns bitte über den Hilfebereich oben rechts in der App oder per E-Mail an contact@steamgameidler.com."
-      },
-      "transferDevice": {
-        "q": "Wie übertrage ich meinen Lizenzschlüssel auf ein neues Gerät?",
-        "a": "Ihr Lizenzschlüssel ist jeweils nur an ein Gerät gebunden. Um ihn zu übertragen, öffnen Sie die App auf Ihrem neuen Gerät, gehen Sie zu Einstellungen → Abonnement, geben Sie Ihren Lizenzschlüssel ein und klicken Sie auf Aktivieren. Sie werden aufgefordert, die Übertragung zu bestätigen. Nach der Bestätigung ist Ihr neues Gerät aktiv und das vorherige Gerät verliert beim nächsten Start den Zugriff. Wenn Sie die App auf demselben Gerät neu installiert haben, ist keine Übertragung erforderlich – Ihr Gerät wird anhand seiner Hardware-ID erkannt."
-      },
-      "cancel": {
-        "q": "Wie kündige ich mein Abonnement?",
-        "a": "Gehen Sie zu Einstellungen → Abonnement → Abonnement verwalten und folgen Sie den Anweisungen zur Kündigung. Nach der Kündigung behalten Sie bis zum Ende Ihres aktuellen Abrechnungszeitraums weiterhin Zugriff auf die PRO-Vorteile."
-      },
-      "switchTier": {
-        "q": "Kann ich zwischen verschiedenen Plänen wechseln?",
-        "a": "Ja. Kündigen Sie Ihr aktuelles Abonnement und abonnieren Sie anschließend Ihr gewünschtes Abonnement gemäß dem üblichen Abonnementprozess neu."
-      },
-      "invoices": {
-        "q": "Wo finde ich Rechnungen und Quittungen?",
-        "a": "Nach dem Abonnieren erhalten Sie eine E-Mail-Quittung. Für den vollständigen Zahlungsverlauf gehen Sie auf Einstellungen → Abonnement → Abonnement verwalten."
-      },
-      "refund": {
-        "q": "Wie lauten die Rückerstattungsbedingungen?",
-        "a": "PRO Abonnements werden als Spenden behandelt und sind in der Regel nicht rückerstattbar. Rückerstattungen werden im Einzelfall geprüft. Kontaktieren Sie uns über den Hilfebereich oben rechts in der App oder per E-Mail an contact@steamgameidler.com."
-      },
-      "chargeback": {
-        "q": "Was passiert, wenn ich eine Rückbuchung veranlasse?",
-        "a": "Betrügerische Rückbuchungen schaden diesem kleinen, unabhängigen Projekt erheblich. Wenn Sie ohne vorherige Absprache eine Rückbuchung veranlassen, kann Ihr Zugang zu dieser App dauerhaft gesperrt werden. Sollte ein Abrechnungsfehler vorliegen, helfen wir Ihnen gerne, diesen schnellstmöglich zu beheben. Bitte kontaktieren Sie uns dazu über den Hilfebereich oben rechts in der App oder per E-Mail an contact@steamgameidler.com."
-      }
-    },
     "modal": {
       "footer": "Die angezeigten Preise verstehen sich in US-Dollar und beinhalten keine Steuern und Gebühren für die Währungsumrechnung, die je nach Standort und Zahlungsmethode anfallen können."
     },
@@ -268,8 +237,6 @@
       "usernamePlaceholder": "Steam Benutzername eingeben",
       "passwordLabel": "Passwort",
       "passwordPlaceholder": "Steam Passwort eingeben",
-      "usernameRequired": "Steam Benutzername eingeben.",
-      "passwordRequired": "Steam Passwort eingeben.",
       "guardCode": {
         "deviceTitle": "Überprüfe deine Steam Mobile App",
         "deviceDescription": "Geben Sie den Code aus der Steam Mobile App ein.",
@@ -361,8 +328,7 @@
       "errors": {
         "title": "Spiele konnten nicht geladen werden",
         "webApiUnavailable": "Spielzeitdaten von Steam konnten momentan nicht geladen werden.",
-        "cacheIoFailed": "Der Spielecache konnte nicht gelesen oder beschrieben werden.",
-        "generic": "Beim Laden deiner Spiele ist ein Fehler aufgetreten. Bitte versuche es erneut. ({{code}})"
+        "cacheIoFailed": "Der Spielecache konnte nicht gelesen oder beschrieben werden."
       },
       "privacyWarning": {
         "title": "Es fehlen möglicherweise einige Spieldaten",
@@ -379,8 +345,7 @@
       },
       "errors": {
         "startFailed": "Das Spiel konnte nicht im Leerlauf gestartet werden.",
-        "maxPlaytimeCapReached": "Dieses Spiel hat bereits seine maximale Spielzeit erreicht.",
-        "generic": "Beim Aktualisieren des Leerlaufs ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut. ({{code}})"
+        "maxPlaytimeCapReached": "Dieses Spiel hat bereits seine maximale Spielzeit erreicht."
       }
     },
     "favorites": {
@@ -394,8 +359,7 @@
       },
       "errors": {
         "title": "Favoriten konnten nicht aktualisiert werden",
-        "cacheIoFailed": "Favoriten-Cache konnte nicht gelesen oder geschrieben werden.",
-        "generic": "Beim Aktualisieren der Favoriten ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut. ({{code}})"
+        "cacheIoFailed": "Favoriten-Cache konnte nicht gelesen oder geschrieben werden."
       }
     },
     "freeGames": {
@@ -415,8 +379,7 @@
         "scrapeFailed": "Steam konnte momentan nicht auf kostenlose Spiele überprüft werden.",
         "storeLoginFailed": "Anmeldung im Steam App Store fehlgeschlagen. Bitte versuchen Sie es erneut.",
         "storeLogoutFailed": "Die Abmeldung vom Steam Store ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
-        "claimFailed": "Dieses Spiel konnte nicht beansprucht werden. Es ist möglicherweise nicht mehr kostenlos oder Sie besitzen es bereits.",
-        "generic": "Beim Laden der kostenlosen Spiele ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut. ({{code}})"
+        "claimFailed": "Dieses Spiel konnte nicht beansprucht werden. Es ist möglicherweise nicht mehr kostenlos oder Sie besitzen es bereits."
       },
       "notifications": {
         "title": "Kostenlose Spiele verfügbar!",
@@ -514,8 +477,7 @@
         "statNotFound": "Diese Statistik konnte nicht gefunden werden.",
         "protected": "Dieser Wert wird vom Spielserver festgelegt und kann nicht geändert werden.",
         "unsupportedGameCoordinator": "Für dieses Spiel werden keine Erfolge unterstützt, wenn Sie bei Steam angemeldet sind – verwenden Sie stattdessen Ihren lokalen Steam-Client.",
-        "unsupportedGameCoordinatorLinux": "Für dieses Spiel werden keine Errungenschaften unterstützt, wenn Sie bei Steam angemeldet sind.",
-        "generic": "Beim laden der Errungenschaften ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut. ({{code}})"
+        "unsupportedGameCoordinatorLinux": "Für dieses Spiel werden keine Errungenschaften unterstützt, wenn Sie bei Steam angemeldet sind."
       }
     },
     "cardFarming": {
@@ -654,8 +616,7 @@
         "priceRateLimited": "Steam beschränkt derzeit die Anzahl der Preisabfragen. Bitte versuchen Sie es in Kürze erneut.",
         "itemNotFound": "Dieser Gegenstand konnte in deinem zwischengespeicherten Inventar nicht gefunden werden.",
         "listingsFetchFailed": "Ihre aktiven Marktangebote konnten nicht gelesen werden.",
-        "settingsIoFailed": "Ihre Inventareinstellungen konnten nicht gelesen oder geschrieben werden.",
-        "generic": "Beim Aktualisieren Ihres Inventars ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut. ({{code}})"
+        "settingsIoFailed": "Ihre Inventareinstellungen konnten nicht gelesen oder geschrieben werden."
       }
     },
     "settings": {

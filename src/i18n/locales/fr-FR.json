@@ -24,7 +24,6 @@
       "manageAchievements": "Gérer les succès",
       "viewOnSteam": "Voir sur Steam"
     },
-    "minutes": "minutes",
     "zeroUnlimitedHint": "0 = illimité",
     "errorBoundary": {
       "title": "Une erreur s’est produite",
@@ -221,36 +220,6 @@
         "multiAccount": "10 comptes simultanés"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "J'ai acheté PRO mais mon abonnement n'est pas activé ?",
-        "a": "Après avoir payé, vous recevrez un e-mail contenant votre clé de licence. Ouvrez l'application, allez dans Paramètres → Abonnement, collez votre clé de licence dans le champ de saisie, puis cliquez sur Activer. Si vous rencontrez toujours des problèmes, contactez-nous via le centre d'aide en haut à droite de l'application ou à contact@steamgameidler.com."
-      },
-      "transferDevice": {
-        "q": "Comment puis-je transférer ma clé de licence vers un nouvel appareil ?",
-        "a": "Votre clé de licence est liée à un appareil à la fois. Pour le transférer, ouvrez l'application sur votre nouvel appareil, allez dans Paramètres → Abonnement, entrez votre clé de licence et cliquez sur Activer. Un message vous demandera de confirmer le transfert. Une fois confirmé, votre nouvel appareil est actif et le périphérique précédent perd l'accès à son prochain lancement. Si vous avez réinstallé l'application sur la même machine, aucun transfert n'est nécessaire — votre appareil est reconnu par son ID matériel."
-      },
-      "cancel": {
-        "q": "Comment puis-je annuler mon abonnement ?",
-        "a": "Allez dans Paramètres → Abonnement → Gérer l'abonnement, et suivez les instructions d'annulation. Après l'annulation, vous conserverez les avantages PRO jusqu'à la fin de votre période de facturation actuelle."
-      },
-      "switchTier": {
-        "q": "Puis-je basculer entre les paliers ?",
-        "a": "Oui. Annulez votre abonnement actuel puis réabonnez-vous à votre palier désiré après le processus d'abonnement standard."
-      },
-      "invoices": {
-        "q": "Où puis-je trouver mes factures et reçus ?",
-        "a": "Vous recevrez un reçu par e-mail après vous être abonné. Pour un historique complet de facturation, allez dans Paramètres → Abonnement → Gérer l'abonnement."
-      },
-      "refund": {
-        "q": "Quelle est la politique de remboursement ?",
-        "a": "Les abonnements PRO sont traités comme des dons et ne sont généralement pas remboursables. Les remboursements sont considérés au cas par cas. Contactez-nous via le centre d'aide en haut à droite de l'application ou à contact@steamgameidler.com."
-      },
-      "chargeback": {
-        "q": "Que se passe-t-il si je demande un rejet de débit ?",
-        "a": "Les rejet de débits frauduleux impactent significativement ce petit projet indépendant. En initier une sans communication préalable peut entrainer la révocation permanente de votre accès à l'application. En cas d'erreur de facturation, nous sommes toujours heureux de travailler avec vous pour y remédier au plus vite, donc merci de nous contacter via le centre d'aide en haut à droite de l'application ou à contact@steamgameidler.com."
-      }
-    },
     "modal": {
       "footer": "Les prix affichés sont en USD et n'incluent pas les taxes ni les frais de conversion de devises qui peuvent s'appliquer selon votre localisation et votre mode de paiement."
     },
@@ -269,8 +238,6 @@
       "usernamePlaceholder": "Entrez votre nom d'utilisateur Steam",
       "passwordLabel": "Mot de passe",
       "passwordPlaceholder": "Entrez votre mot de passe Steam",
-      "usernameRequired": "Entrez votre nom d'utilisateur Steam.",
-      "passwordRequired": "Entrez votre mot de passe Steam.",
       "guardCode": {
         "deviceTitle": "Vérifiez votre application mobile Steam",
         "deviceDescription": "Entrez le code de l'application mobile Steam.",
@@ -333,9 +300,7 @@
         "addAccount": {
           "trigger": "Ajouter un autre compte",
           "capReachedMax": "Vous avez atteint le nombre maximum de comptes connecté avec Steam en même temps.",
-          "added": "{{name}} ajouté",
-          "capReached_one": "Le palier {{tier}} permet {{count}} compte connecté avec Steam en même temps. Déconnectez-vous d'un compte pour en ajouter un, ou mettez à niveau pour en avoir plus.",
-          "capReached_other": "Le palier {{tier}} permet {{count}} comptes connectés avec Steam en même temps. Déconnectez-vous d'un compte pour en ajouter un, ou mettez à niveau pour en avoir plus."
+          "added": "{{name}} ajouté"
         },
         "reauth": {
           "badge": "Connecté ailleurs",
@@ -364,8 +329,7 @@
       "errors": {
         "title": "Impossible de charger les jeux",
         "webApiUnavailable": "Impossible de charger les données de temps de jeu de Steam pour le moment.",
-        "cacheIoFailed": "Impossible de lire ou écrire le cache des jeux.",
-        "generic": "Une erreur s'est produite lors du chargement des jeux. Veuillez réessayer. ({{code}})"
+        "cacheIoFailed": "Impossible de lire ou écrire le cache des jeux."
       },
       "privacyWarning": {
         "title": "Certaines données de jeux peuvent manquer",
@@ -382,8 +346,7 @@
       },
       "errors": {
         "startFailed": "Impossible de commencer à idle ce jeu.",
-        "maxPlaytimeCapReached": "Ce jeu a déjà atteint sa limite de temps de jeu.",
-        "generic": "Une erreur s'est produite lors de la mise à jour des jeux idle. Veuillez réessayer. ({{code}})"
+        "maxPlaytimeCapReached": "Ce jeu a déjà atteint sa limite de temps de jeu."
       }
     },
     "favorites": {
@@ -397,8 +360,7 @@
       },
       "errors": {
         "title": "Impossible de mettre à jour les favoris",
-        "cacheIoFailed": "Impossible de lire ou écrire le cache de favoris.",
-        "generic": "Une erreur s'est produite lors de la mise à jour des favoris. Veuillez réessayer. ({{code}})"
+        "cacheIoFailed": "Impossible de lire ou écrire le cache de favoris."
       }
     },
     "freeGames": {
@@ -418,8 +380,7 @@
         "scrapeFailed": "Impossible de vérifier les jeux gratuits sur Steam pour le moment.",
         "storeLoginFailed": "Impossible de se connecter au Magasin Steam. Veuillez réessayer.",
         "storeLogoutFailed": "Impossible de se déconnecter du Magasin Steam. Veuillez réessayer.",
-        "claimFailed": "Impossible de réclamer ce jeu. Il n'est peut-être plus gratuit ou vous le possédez déjà.",
-        "generic": "Une erreur s'est produite lors du chargement des jeux gratuits. Veuillez réessayer. ({{code}})"
+        "claimFailed": "Impossible de réclamer ce jeu. Il n'est peut-être plus gratuit ou vous le possédez déjà."
       },
       "notifications": {
         "title": "Jeux Gratuits Disponibles !",
@@ -526,8 +487,7 @@
         "statNotFound": "Cette statistique est introuvable.",
         "protected": "Cette valeur est définie par le serveur du jeu et ne peut pas être modifiée.",
         "unsupportedGameCoordinator": "Ce jeu n'est pas pris en charge pour les succès lorsque vous êtes connectés avec Steam - utilisez votre client Steam local à la place.",
-        "unsupportedGameCoordinatorLinux": "Ce jeu n'est pas pris en charge pour les succès via la connexion Steam.",
-        "generic": "Une erreur s'est produite lors du chargement des succès. Veuillez réessayer. ({{code}})"
+        "unsupportedGameCoordinatorLinux": "Ce jeu n'est pas pris en charge pour les succès via la connexion Steam."
       }
     },
     "cardFarming": {
@@ -583,8 +543,7 @@
         "sessionFailed": "Impossible de se connecter à Steam Community. Vérifiez vos cookies et réessayez.",
         "sessionExpired": "Votre session Steam Community a expiré. Veuillez vous reconnecter pour continuer.",
         "scrapeFailed": "Impossible de vérifier les drops de cartes sur Steam pour le moment.",
-        "familyViewRestricted": "La fonction Vue de Famille est activée sur votre compte Steam. Désactivez-la et réessayez.",
-        "generic": "Une erreur s'est produite lors de la mise à jour du farming de cartes. Veuillez réessayer. ({{code}})"
+        "familyViewRestricted": "La fonction Vue de Famille est activée sur votre compte Steam. Désactivez-la et réessayez."
       },
       "settings": {
         "hoursUntilFarmable": {
@@ -712,8 +671,7 @@
       },
       "errors": {
         "title": "Impossible de mettre à jour l'idler automatique",
-        "cacheIoFailed": "Impossible de lire ou écrire la liste d'attente de l'idler automatique.",
-        "generic": "Une erreur s'est produite lors de la mise à jour de l'idler automatique. Veuillez réessayer. ({{code}})"
+        "cacheIoFailed": "Impossible de lire ou écrire la liste d'attente de l'idler automatique."
       }
     },
     "inventoryManager": {
@@ -730,12 +688,10 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "Afficher les {{count}} éléments sélectionnés ?",
-          "description": "Cette action va afficher tous les éléments sélectionnés au prix défini. Temps estimé : {{time}}. Laissez l'app s'exécuter jusqu'à ce que le processus soit terminé."
+          "title": "Afficher les {{count}} éléments sélectionnés ?"
         },
         "removeListings": {
-          "title": "Supprimer toutes les annonces actives ?",
-          "description": "Cette action va annuler toutes les annonces actives du marché pour ce compte. Temps estimé : {{time}}. Laissez l'app s'exécuter jusqu'à ce que le processus soit terminé."
+          "title": "Supprimer toutes les annonces actives ?"
         }
       },
       "filter": {
@@ -808,8 +764,7 @@
         "priceRateLimited": "Steam limite le débit des recherches de prix pour le moment. Veuillez réessayer dans un moment.",
         "itemNotFound": "Cet élément n'a pas pu être trouvé dans le cache de votre inventaire.",
         "listingsFetchFailed": "Impossible de lire vos annonces active du marché.",
-        "settingsIoFailed": "Impossible de lire ou écrire les paramètres de votre inventaire.",
-        "generic": "Une erreur s'est produite lors de la mise à jour de votre inventaire. Veuillez réessayer. ({{code}})"
+        "settingsIoFailed": "Impossible de lire ou écrire les paramètres de votre inventaire."
       }
     },
     "settings": {
@@ -932,8 +887,7 @@
           "saved": "Police mise à jour"
         },
         "errors": {
-          "backgroundInvalid": "Cette image n'a pas pu être utilisée - vérifiez le type et la taille du fichier et réessayez.",
-          "generic": "Une erreur s'est produite lors de la mise à jour des paramètres personnalisés. Veuillez réessayer. ({{code}})"
+          "backgroundInvalid": "Cette image n'a pas pu être utilisée - vérifiez le type et la taille du fichier et réessayez."
         }
       },
       "steamCredentials": {
@@ -942,8 +896,7 @@
         "agentModeNote": "Inutile. Ce compte se connecte avec Steam et obtient sa session Steam Community automatiquement.",
         "automaticDescription": "Se connecte à Steam Community automatiquement et enregistre les cookies ici.",
         "errors": {
-          "storeIoFailed": "Impossible de lire ou écrire vos identifiants Steam enregistrés.",
-          "generic": "Une erreur s'est produite lors de la mise à jour de vos identifiants Steam. Veuillez réessayer. ({{code}})"
+          "storeIoFailed": "Impossible de lire ou écrire vos identifiants Steam enregistrés."
         }
       },
       "freeGames": {
@@ -960,8 +913,7 @@
           "sessionCleared": "Déconnecté du Steam Store"
         },
         "errors": {
-          "ioFailed": "Impossible de lire ou écrire les paramètres de jeux gratuits de ce compte.",
-          "generic": "Une erreur s'est produite lors de la mise à jour de vos paramètres de jeux gratuits. Veuillez réessayer. ({{code}})"
+          "ioFailed": "Impossible de lire ou écrire les paramètres de jeux gratuits de ce compte."
         }
       },
       "gameSettings": {
@@ -988,9 +940,6 @@
         "maxAchievementUnlocks": {
           "label": "Nombre maximum de déblocages de succès",
           "description": "Arrêter le débloqueur de succès sur ce jeu lorsque ce nombre de succès ont été débloqués."
-        },
-        "errors": {
-          "generic": "Une erreur s'est produite lors de la mise à jour de vos paramètres de jeux. Veuillez réessayer. ({{code}})"
         }
       },
       "keybinds": {
@@ -1051,8 +1000,7 @@
       "errors": {
         "title": "Impossible de charger les paramètres",
         "ioFailed": "Impossible de lire ou écrire le fichier de paramètres.",
-        "apiKeyInvalid": "Steam a rejeté cette clé API. Vérifiez-la à nouveau et réessayez.",
-        "generic": "Une erreur s'est produite lors de la mise à jour des paramètres. Veuillez réessayer. ({{code}})"
+        "apiKeyInvalid": "Steam a rejeté cette clé API. Vérifiez-la à nouveau et réessayez."
       }
     }
   }

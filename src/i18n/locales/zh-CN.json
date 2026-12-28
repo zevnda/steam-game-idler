@@ -34,7 +34,6 @@
       "unhide": "显示游戏"
     },
     "copyFailed": "无法复制到剪贴板",
-    "minutes": "分钟",
     "zeroUnlimitedHint": "0 为 无限制",
     "errorBoundary": {
       "title": "出错了",
@@ -306,36 +305,6 @@
         "autoIdleRotation": "轮换自动挂机游戏"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "我购买了 PRO 套餐，但订阅未激活？",
-        "a": "结账后，您会收到一封包含许可证密钥的电子邮件，打开应用，进入「设置」→「订阅」，将您的许可证密钥粘贴到输入框中，然后点击「激活」，如果问题仍然存在，请通过应用右上角的帮助中心或 contact@steamgameidler.com 联系我们"
-      },
-      "transferDevice": {
-        "q": "如何将我的许可证密钥转移到新设备？",
-        "a": "您的许可证密钥一次只能绑定一台设备，如需转移，请在新设备上打开应用，进入「设置」→「订阅」，输入您的许可证密钥并点击「激活」，系统会提示您确认转移，确认后，新设备将激活，旧设备在下次启动时会失去访问权限，如果您在同一台机器上重新安装了应用，则无需转移——设备会通过硬件 ID 自动识别"
-      },
-      "cancel": {
-        "q": "如何取消订阅？",
-        "a": "前往「设置」→「订阅」→「管理订阅」，然后按取消提示操作，取消后，您仍在当前计费周期结束前享受 PRO 权益"
-      },
-      "switchTier": {
-        "q": "我可以在不同套餐之间切换吗？",
-        "a": "可以，先取消当前订阅，然后按标准订阅流程重新订阅您想要的套餐"
-      },
-      "invoices": {
-        "q": "在哪里可以找到发票和收据？",
-        "a": "订阅后您会收到邮件收据，如需完整账单记录，请前往「设置」→「订阅」→「管理订阅」"
-      },
-      "refund": {
-        "q": "退款政策是什么？",
-        "a": "PRO 订阅被视为捐赠，通常不予退款，退款将根据具体情况酌情考虑，请通过应用右上角的帮助中心或 contact@steamgameidler.com 联系我们"
-      },
-      "chargeback": {
-        "q": "发起拒付会有什么后果？",
-        "a": "恶意拒付将严重影响本项目运营，未经沟通直接拒付可能导致应用访问权限被永久撤销，如果存在计费错误，我们很乐意与您尽快沟通解决，因此请通过应用右上角的帮助中心或 contact@steamgameidler.com 联系我们"
-      }
-    },
     "modal": {
       "footer": "显示的价格为美元，不含税费和货币转换费（可能因您所在地区和付款方式而异）"
     },
@@ -358,8 +327,6 @@
       "usernamePlaceholder": "输入您的 Steam 用户名",
       "passwordLabel": "密码",
       "passwordPlaceholder": "输入您的 Steam 密码",
-      "usernameRequired": "请输入您的 Steam 用户名",
-      "passwordRequired": "请输入您的 Steam 密码",
       "guardCode": {
         "deviceTitle": "请查看您的 Steam 手机应用",
         "deviceDescription": "请输入 Steam 手机应用中的验证码",
@@ -421,7 +388,8 @@
         "cardFarming": "挂卡",
         "achievementUnlocker": "成就解锁器",
         "autoIdle": "自动挂机",
-        "inventoryManager": "库存管理器"
+        "inventoryManager": "库存管理器",
+        "plugins": "插件"
       },
       "signOut": {
         "confirmTitle": "确认登出？",
@@ -439,8 +407,7 @@
         "addAccount": {
           "trigger": "添加其他账号",
           "capReachedMax": "已达到同时登录 Steam 账号的上限",
-          "added": "已添加 {{name}}",
-          "capReached_other": "{{tier}} 套餐允许同时有 {{count}} 个 Steam 账号保持登录，如需添加其他账号，请先退出一个，或升级套餐获得更多名额"
+          "added": "已添加 {{name}}"
         },
         "reauth": {
           "badge": "已在其他设备登录",
@@ -486,8 +453,7 @@
       "errors": {
         "title": "无法加载游戏",
         "webApiUnavailable": "暂时无法从 Steam 获取时长数据",
-        "cacheIoFailed": "无法获取游戏缓存",
-        "generic": "加载游戏时出错，请重试，（{{code}}）"
+        "cacheIoFailed": "无法获取游戏缓存"
       },
       "privacyWarning": {
         "title": "部分游戏数据可能缺失",
@@ -498,8 +464,7 @@
     },
     "playingElsewhere": {
       "title": "游玩期间已暂停",
-      "description": "此帐户正在另一 Steam 会话中玩游戏，因此挂卡与自动化已暂停，该会话停止游玩约一分钟后，所有功能将自动恢复",
-      "descriptionWithGame": "此帐户正在另一 Steam 会话中游玩 {{game}}，因此挂卡和自动化功能已暂停，待该会话结束游玩约一分钟后，一切将自动恢复"
+      "description": "此帐户正在另一 Steam 会话中玩游戏，因此挂卡与自动化已暂停，该会话停止游玩约一分钟后，所有功能将自动恢复"
     },
     "idling": {
       "stopAll": "全部停止",
@@ -515,8 +480,7 @@
       },
       "errors": {
         "startFailed": "无法开始挂机该游戏",
-        "maxPlaytimeCapReached": "该游戏已达到最大游戏时长上限",
-        "generic": "更新挂机状态时出错，请重试，（{{code}}）"
+        "maxPlaytimeCapReached": "该游戏已达到最大游戏时长上限"
       }
     },
     "favorites": {
@@ -530,8 +494,7 @@
       },
       "errors": {
         "title": "无法更新收藏",
-        "cacheIoFailed": "无法获取收藏缓存",
-        "generic": "更新收藏时出错，请重试，（{{code}}）"
+        "cacheIoFailed": "无法获取收藏缓存"
       }
     },
     "freeGames": {
@@ -551,8 +514,7 @@
         "scrapeFailed": "暂时无法从 Steam 检查免费游戏",
         "storeLoginFailed": "无法登录 Steam 商店，请重试",
         "storeLogoutFailed": "无法登出 Steam 商店，请重试",
-        "claimFailed": "无法领取该游戏，它可能已结束免费，或者您已拥有它",
-        "generic": "加载免费游戏时出错，请重试，（{{code}}）"
+        "claimFailed": "无法领取该游戏，它可能已结束免费，或者您已拥有它"
       },
       "notifications": {
         "title": "有免费游戏可领取！",
@@ -588,8 +550,7 @@
       "incrementOnlyTooltip": "此统计数据只能增加，不能减少",
       "sets": {
         "baseGame": "游戏本体",
-        "dlc": "DLC",
-        "notOwned": "未拥有"
+        "dlc": "DLC"
       },
       "archived": {
         "badge": "已归档"
@@ -675,8 +636,7 @@
         "statNotFound": "找不到该统计数据",
         "protected": "该值由游戏服务器设置，无法更改",
         "unsupportedGameCoordinator": "通过 Steam 登录时，该游戏不支持成就——请改用您的本地 Steam 客户端",
-        "unsupportedGameCoordinatorLinux": "此游戏在通过 Steam 登录时不支持成就功能",
-        "generic": "加载成就时出错，请重试，（{{code}}）"
+        "unsupportedGameCoordinatorLinux": "此游戏在通过 Steam 登录时不支持成就功能"
       },
       "pendingChanges_other": "{{count}} 处更改"
     },
@@ -749,8 +709,7 @@
         "sessionFailed": "无法登录 Steam 社区，请检查您的 Cookie 并重试",
         "sessionExpired": "您的 Steam 社区会话已过期，请重新连接以继续",
         "scrapeFailed": "当前无法从 Steam 检查卡牌掉落",
-        "familyViewRestricted": "您的 Steam 帐户已启用家庭视图，请禁用后重试",
-        "generic": "更新挂卡状态时出错，请重试，（{{code}}）"
+        "familyViewRestricted": "您的 Steam 帐户已启用家庭视图，请禁用后重试"
       },
       "settings": {
         "hoursUntilFarmable": {
@@ -841,7 +800,6 @@
           "heading": "解锁 <name>{{name}}</name> 前等待",
           "randomPreset": "随机",
           "custom": "自定义",
-          "hours": "小时",
           "hoursUnit": "时",
           "minutesUnit": "分"
         },
@@ -936,7 +894,6 @@
       "errors": {
         "title": "无法更新自动挂机",
         "cacheIoFailed": "无法获取自动挂机队列",
-        "generic": "更新自动挂机时出错，请重试，（{{code}}）",
         "settingsIoFailed": "无法读取或写入自动挂机设置"
       },
       "settings": {
@@ -952,7 +909,6 @@
     "inventoryManager": {
       "fetchPrice": "获取市场价格",
       "fetchingPrice": "正在获取价格……",
-      "priceLabel": "物品价格",
       "unlockHint": "点击解锁并上架",
       "badgeLevel": "徽章等级 {{level}}",
       "noBadge": "未合成徽章",
@@ -970,20 +926,16 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "上架 {{count}} 件所选物品？",
-          "description": "这将按输入的价格上架每件所选物品，预计时间：{{time}}，请保持应用运行直至完成"
+          "title": "上架 {{count}} 件所选物品？"
         },
         "sellAll": {
-          "title": "上架所有可见物品？",
-          "description": "此操作将为当前显示的至多 {{count}} 件物品获取市场价格并上架，所用价格偏好与价格限制均取自您的库存设置，预计耗时：{{time}}，请保持应用运行，直至该过程完成"
+          "title": "上架所有可见物品？"
         },
         "sellDupes": {
-          "title": "上架重复物品？",
-          "description": "此操作将为至多 {{count}} 件重复物品获取市场价格并上架（每件保留一份），所用价格偏好与价格限制均取自您的库存设置，预计耗时：{{time}}，请保持应用运行，直至该过程完成"
+          "title": "上架重复物品？"
         },
         "removeListings": {
-          "title": "移除所有活跃上架？",
-          "description": "这将取消此账号的所有活跃市场挂牌，预计时间：{{time}}，请保持应用运行直至完成"
+          "title": "移除所有活跃上架？"
         }
       },
       "filter": {
@@ -1062,7 +1014,6 @@
         "itemNotFound": "在缓存的库存中找不到该物品",
         "listingsFetchFailed": "无法读取您的活跃市场挂牌",
         "settingsIoFailed": "无法获取您的库存设置",
-        "generic": "更新您的库存时出错，请重试，（{{code}}）",
         "scanFailed": "无法读取您的 Steam 徽章信息，请稍后再试"
       },
       "tabs": {
@@ -1171,7 +1122,7 @@
           "description": "您当前的套餐和账单详情",
           "inactive": "未激活",
           "renewsOn": "续费日期：{{date}}",
-          "cancelsOn": "取消日期：{{date}}",
+          "cancelsOn": "订阅到期：{{date}}",
           "manage": "管理订阅",
           "upgrade": "升级"
         },
@@ -1249,8 +1200,7 @@
           "saved": "字体已更新"
         },
         "errors": {
-          "backgroundInvalid": "无法使用该图片——请检查文件类型和大小后重试",
-          "generic": "更新个性化设置时出错，请重试，（{{code}}）"
+          "backgroundInvalid": "无法使用该图片——请检查文件类型和大小后重试"
         }
       },
       "steamCredentials": {
@@ -1259,8 +1209,7 @@
         "agentModeNote": "无需填写，此账号通过 Steam 登录并自动获取 Steam 社区会话",
         "automaticDescription": "自动登录 Steam 社区并在此 Cookie",
         "errors": {
-          "storeIoFailed": "无法获取您保存的 Steam 凭据",
-          "generic": "更新您的 Steam 凭据时出错，请重试，（{{code}}）"
+          "storeIoFailed": "无法获取您保存的 Steam 凭据"
         }
       },
       "freeGames": {
@@ -1277,8 +1226,7 @@
           "sessionCleared": "已登出 Steam 商店"
         },
         "errors": {
-          "ioFailed": "无法获取此账号的免费游戏设置",
-          "generic": "更新您的免费游戏设置时出错，请重试，（{{code}}）"
+          "ioFailed": "无法获取此账号的免费游戏设置"
         }
       },
       "gameSettings": {
@@ -1305,9 +1253,6 @@
         "maxAchievementUnlocks": {
           "label": "最大成就解锁数",
           "description": "该游戏解锁达到此数量后停止成就解锁器"
-        },
-        "errors": {
-          "generic": "更新您的游戏设置时出错，请重试，（{{code}}）"
         }
       },
       "keybinds": {
@@ -1364,9 +1309,7 @@
         "lockAllAchievements": {
           "button": "锁定所有应用成就",
           "confirmTitle": "要锁定所有应用中的全部成就吗？",
-          "confirmDescription": "将锁定此账号拥有的所有应用（游戏、模组、工具等）中的全部成就，此操作可能需要几分钟，库较大时甚至可能需要数小时，且无法撤销",
-          "success": "已在 {{games}} 个应用中锁定 {{achievements}} 个成就",
-          "partial": "已在 {{games}} 个应用中锁定 {{achievements}} 个成就，有 {{failed}} 个应用未能更新，详情请查看日志"
+          "success": "已在 {{games}} 个应用中锁定 {{achievements}} 个成就"
         },
         "allAchievementsRun": {
           "running": "正在处理您的游戏库，请保持应用开启，直至处理完成",
@@ -1375,9 +1318,7 @@
         "unlockAllAchievements": {
           "button": "解锁所有应用成就",
           "confirmTitle": "要解锁所有应用中的全部成就吗？",
-          "confirmDescription": "将解锁此账号拥有的所有应用（游戏、模组、工具等）中的全部成就，此操作可能需要几分钟，库较大时甚至可能需要数小时",
-          "success": "已在 {{games}} 个应用中解锁 {{achievements}} 个成就",
-          "partial": "已在 {{games}} 个应用中解锁 {{achievements}} 个成就，有 {{failed}} 个应用未能更新，详情请查看日志"
+          "success": "已在 {{games}} 个应用中解锁 {{achievements}} 个成就"
         },
         "errors": {
           "logIoFailed": "无法获取日志文件",
@@ -1393,9 +1334,125 @@
         "title": "无法加载设置",
         "ioFailed": "无法获取您的设置文件",
         "apiKeyInvalid": "Steam 拒绝了该 API 密钥，请仔细检查后重试",
-        "credentialStoreFailed": "无法访问您系统的安全凭据存储，因此无法保存您的 API 密钥",
-        "generic": "更新设置时出错，请重试，（{{code}}）"
+        "credentialStoreFailed": "无法访问您系统的安全凭据存储，因此无法保存您的 API 密钥"
       }
+    },
+    "plugins": {
+      "browse": "浏览",
+      "new": "新建",
+      "installed": "已安装",
+      "installFile": "从文件安装",
+      "loadFolder": "从文件夹加载",
+      "fromFolder": "已从文件夹加载",
+      "emptyTitle": "为 SGI 添加新功能",
+      "emptyDescription": "插件是由我们及其他开发者制作的扩展功能",
+      "agentOnly": "插件仅在 Steam 登录后可用",
+      "unsigned": "未签名",
+      "notRunning": "在账户登录后启动",
+      "stopped": "已停止：{{reason}}",
+      "version": "版本：{{version}}，作者：{{author}}",
+      "failed": "无法安装插件，{{error}}",
+      "actionFailed": "此插件出现问题，{{error}}",
+      "install": {
+        "title": "安装 {{name}}？",
+        "updateTitle": "更新 {{name}}？",
+        "permissions": "此应用将能",
+        "newPermissions": "新增权限",
+        "noNew": "无需任何新权限",
+        "none": "无需任何权限",
+        "reviewed": "此版本已通过审核并签署，但安装风险仍须自行承担",
+        "disclaimer": "插件始终无法获取您的密码或登录信息",
+        "unsignedWarning": "此插件尚未经过审核，安装时风险须自行承担",
+        "confirmDangerous": "我已知晓此插件可能导致我的 Steam 账户受损",
+        "allow": "允许并安装",
+        "allowUpdate": "允许并更新"
+      },
+      "remove": {
+        "title": "要移除 {{name}} 吗？",
+        "description": "这也会删除其设置与已保存的数据"
+      },
+      "permissions": {
+        "notifications": "显示通知",
+        "clipboard": "读取并更改您的剪贴板",
+        "idle": "挂机您的游戏",
+        "features": "查看并停止 SGI 自身的功能",
+        "featuresStart": "启动 SGI 自身的功能",
+        "secrets": "将机密信息保存到您系统的安全凭据存储中",
+        "netAny": "连接到任何网站",
+        "net": "连接到 {{host}}",
+        "steamAny": "使用所有 Steam 服务",
+        "steam": "使用 Steam 的 {{service}} 服务",
+        "steamWrite": "通过 Steam 的 {{service}} 服务进行更改",
+        "steamMessages": "发送和接收任何 Steam 消息",
+        "steamGameServers": "与您的游戏服务器通信",
+        "steamWebRead": "以您的身份读取 Steam 网站",
+        "steamWeb": "以您的身份在 Steam 网站上执行任何操作",
+        "steamWebHint": "包括交易、出售与购买",
+        "steamGuard": "设置或移除 Steam 令牌",
+        "steamGuardHint": "这可能导致您无法访问您的账户",
+        "steamChat": "读取并发送您的 Steam 消息",
+        "steamFriends": "查看您的好友列表",
+        "steamPlayer": "查看您的个人资料与游戏",
+        "steamEcon": "查看并回应您的交易报价",
+        "steamFriendsWrite": "更改您的好友收藏",
+        "steamPlayerWrite": "更改您的个人资料与好友",
+        "steamGroups": "读取、发送并管理您的 Steam 群组聊天",
+        "steamNotifications": "查看您的 Steam 通知"
+      },
+      "openLink": {
+        "title": "{{name}} 想要打开一个链接",
+        "open": "打开链接"
+      },
+      "add": "安装",
+      "by": "作者：{{author}}",
+      "listFailed": "无法加载插件",
+      "updateTo": "更新至 {{version}}",
+      "whatsNew": "{{version}} 有哪些新内容",
+      "viewSource": "查看源代码",
+      "unavailable": "不可用",
+      "unavailableReason": "由于该插件存在问题，SGI 已将其停用",
+      "harmful": {
+        "title": "{{name}} 存在危害",
+        "description": "SGI 已将其停用，因此它无法再执行任何操作，在其安装期间，它将：",
+        "advice": "请检查您的 Steam 账户是否存在并非由您本人进行的操作，例如交易、市场挂单或消息"
+      },
+      "view": "查看",
+      "official": "官方",
+      "about": "关于",
+      "reportProblem": "报告问题",
+      "restart": "重新启动",
+      "rate": "为此插件评分",
+      "yourRating": "您的评分",
+      "rated": "感谢您的评分",
+      "rateFailed": "无法保存您的评分，请重试",
+      "facts": {
+        "version": "版本",
+        "updated": "已更新",
+        "size": "大小",
+        "needs": "需要"
+      },
+      "create": {
+        "title": "制作您自己的插件",
+        "description": "有功能上的新想法？动手实现并分享出来吧"
+      },
+      "removeAll": {
+        "button": "全部移除",
+        "title": "要移除所有插件吗？",
+        "description": "这也会删除其全部设置与已保存的数据"
+      },
+      "sort": {
+        "installs": "安装量最多",
+        "rating": "评分最高",
+        "newest": "最新优先",
+        "oldest": "最旧优先",
+        "updated": "最近更新"
+      },
+      "needsVersion": "需要 SGI {{version}} 或更高版本",
+      "installs_other": "{{number}} 次安装"
+    },
+    "ads": {
+      "label": "广告",
+      "remove": "移除广告"
     }
   }
 }
