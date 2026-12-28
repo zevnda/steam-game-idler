@@ -22,6 +22,7 @@ import { usePluginFeatureStarts } from '@/features/plugins/hooks/usePluginFeatur
 import { usePluginsSync } from '@/features/plugins/hooks/usePluginsSync'
 import { usePluginTierSync } from '@/features/plugins/hooks/usePluginTier'
 import { SettingsModal } from '@/features/settings/components/SettingsModal'
+import { RecapHost } from '@/features/stats/components/RecapHost'
 import { Banner } from '@/shared/components/Banner'
 import { CustomBackground } from '@/shared/components/CustomBackground'
 import { GlobalSearchModal } from '@/shared/components/search/GlobalSearchModal'
@@ -110,6 +111,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
       <SteamWarning />
       <PluginLinkPrompt />
       <HarmfulPluginDialog />
+      <RecapHost />
       <Banner />
 
       {/*

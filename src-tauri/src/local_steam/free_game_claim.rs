@@ -396,6 +396,7 @@ pub async fn claim(
     app_handle: &AppHandle,
     steam_id: &str,
     app_id: u32,
+    automatic: bool,
 ) -> AppResult<FreeGameClaimOutcome> {
     tracing::info!(steam_id, app_id, "free games: claiming");
     let cookies = resolve_store_session(app_handle, steam_id).await?;
@@ -412,6 +413,7 @@ pub async fn claim(
     let correction = FreeGameClaimCorrection::Local {
         steam_id: steam_id.to_string(),
         app_id,
+        automatic,
     };
 
     store_claim::claim_via_direct_post(

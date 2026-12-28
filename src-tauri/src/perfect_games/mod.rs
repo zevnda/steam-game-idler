@@ -17,6 +17,7 @@ use tauri::{AppHandle, Emitter};
 use crate::achievement_unlocker::settings::{self, PerfectGames};
 use crate::error::AppResult;
 use crate::games::{AchievementProgress, OwnedGame};
+use crate::history::{self, Counts};
 
 /// Emitted when games were found, so the frontend checks straight away. No payload.
 pub const PERFECT_GAMES_CHANGED_EVENT: &str = "perfect-games-changed";
@@ -63,6 +64,20 @@ pub async fn record(app_handle: &AppHandle, steam_id: &str, games: Vec<PerfectGa
     }
     if let Err(e) = try_record(app_handle, steam_id, games).await {
         tracing::warn!(steam_id, error = %e, "perfect games: couldn't save what was found");
+    }
+}
+
+/// Counts an achievement the unlocker just unlocked if it was in a game this gave it.
+pub async fn record_unlock(app_handle: &AppHandle, steam_id: &str, app_id: u32) {
+    let is_ours = cache::read(app_handle, steam_id)
+        .await
+        .is_ok_and(|games| games.iter().any(|g| g.app_id == app_id && g.queued));
+    if is_ours {
+        let counts = Counts {
+            auto_achievements: 1,
+            ..Default::default()
+        };
+        history::record(app_handle, steam_id, Some(app_id), counts);
     }
 }
 

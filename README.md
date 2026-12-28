@@ -75,6 +75,7 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
   * **[Auto-redeem](https://steamgameidler.com/docs/features/free-games#automated-redemption)**: Automatically claim free games for any signed-in account
 * **[Favorites](https://steamgameidler.com/docs/features/favorites)**: Save your favorite games for quick access
 * **[Manually Add Games](https://steamgameidler.com/docs/features/manual-add)**: Add any games you own that have since been removed from the Steam store
+* **[Statistics](https://steamgameidler.com/docs/features/statistics)**: See what SGI did for you by day, month and year, and get a yearly recap to share
 * **[Plugins](https://steamgameidler.com/docs/features/plugins)**: Add new features with plugins created by the community, or **[build your own](https://steamgameidler.com/docs/plugins)**
 * **[Customization](https://steamgameidler.com/docs/settings/customization)**: Customize the app with 25 built-in themes, 10+ unique fonts, and custom background images
 * **[Steam Status](https://steamgameidler.com/docs/settings/general#online-status-steam-sign-in-only)**: Control what your friends see while you're signed in with Steam Sign-in

@@ -6,6 +6,7 @@ import {
   TbAd,
   TbAward,
   TbCards,
+  TbChartBar,
   TbClock,
   TbCurrencyDollar,
   TbGift,
@@ -234,6 +235,10 @@ export const GoProModal = () => {
                           icon: TbTrophy,
                         },
                         { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer },
+                        {
+                          label: t('proMode.tier.gamer.stats'),
+                          icon: TbChartBar,
+                        },
                         { label: t('proMode.cards.customPresence.title'), icon: TbUserCircle },
                       ]}
                     />

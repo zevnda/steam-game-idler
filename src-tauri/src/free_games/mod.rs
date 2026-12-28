@@ -56,9 +56,15 @@ pub enum FreeGameClaimOutcome {
     Failed { reason: String },
 }
 
-async fn record_claim(app_handle: &AppHandle, account: &GamesAccount, app_id: u32) {
+async fn record_claim(
+    app_handle: &AppHandle,
+    account: &GamesAccount,
+    app_id: u32,
+    automatic: bool,
+) {
     let counts = Counts {
         free_games: 1,
+        auto_free_games: automatic.into(),
         ..Default::default()
     };
     history::record_for(app_handle, account, Some(app_id), counts).await;
@@ -82,6 +88,15 @@ pub const FREE_GAME_CLAIM_CORRECTED_EVENT: &str = "free-game-claim-corrected";
     tag = "mode"
 )]
 pub enum FreeGameClaimCorrection {
-    Agent { username: String, app_id: u32 },
-    Local { steam_id: String, app_id: u32 },
+    Agent {
+        username: String,
+        app_id: u32,
+        /// Claimed by auto-redeem rather than by the user.
+        automatic: bool,
+    },
+    Local {
+        steam_id: String,
+        app_id: u32,
+        automatic: bool,
+    },
 }

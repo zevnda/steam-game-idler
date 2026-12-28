@@ -293,7 +293,7 @@ export const useInventory = () => {
   )
 
   const listItems = useCallback(
-    async (pairs: [string, string][], delay?: number) => {
+    async (pairs: [string, string][], delay?: number, dupes = false) => {
       if (!account || pairs.length === 0) return null
       if (!enforceCookieGate(manualCookiesRef.current)) return null
       setIsListing(true)
@@ -304,6 +304,7 @@ export const useInventory = () => {
           items: pairs,
           currency: settings?.currency,
           delay,
+          dupes,
         })
         if (result.successful > 0) {
           toast.success(t('dashboard.inventoryManager.toasts.listed', { count: result.successful }))

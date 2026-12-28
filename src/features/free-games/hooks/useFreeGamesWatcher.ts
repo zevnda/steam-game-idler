@@ -100,6 +100,7 @@ async function autoRedeemForSignedInAccounts(games: FreeGameEntry[], t: TFunctio
         const outcome = await invoke<FreeGameClaimOutcome>('claim_free_game', {
           account,
           appId: game.appId,
+          automatic: true,
         })
         if (outcome.outcome === 'granted') {
           toast.success(t('dashboard.freeGames.autoRedeem.success', { name: game.name }))

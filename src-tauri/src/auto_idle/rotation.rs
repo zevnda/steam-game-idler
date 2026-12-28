@@ -53,6 +53,7 @@ use crate::games::{
     self,
     commands::{resolve_steam_id, GamesAccount},
 };
+use crate::history::{self, Counts};
 use crate::idling::auto_stop::IdleAutoStopRegistry;
 use crate::idling::claims::{IdleClaimsRegistry, OWNER_AUTO_IDLE};
 use crate::idling::{IdleSetResult, IdleTarget, IdlingManager, MAX_CONCURRENT_GAMES};
@@ -374,6 +375,14 @@ impl AutoIdleRuntime {
                 plan.batch,
             )
             .await?;
+
+        if trigger == Trigger::Rotate {
+            let counts = Counts {
+                games_rotated: next.difference(&previous).count() as u64,
+                ..Default::default()
+            };
+            history::record(app_handle, &steam_id, None, counts);
+        }
 
         // Max idle time timers per game stint: a game leaving the batch loses its timer, a game
         // joining gets a fresh one, and a game staying keeps the one it has (re-arming it would

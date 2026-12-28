@@ -401,15 +401,29 @@ fn spawn_correction_recheck(
                 app_id,
                 "free games: claim corrected - confirmed owned after the initial window couldn't confirm it"
             );
-            let claimed_by = match &correction {
-                FreeGameClaimCorrection::Agent { username, .. } => GamesAccount::Agent {
-                    username: username.clone(),
-                },
-                FreeGameClaimCorrection::Local { steam_id, .. } => GamesAccount::Local {
-                    steam_id: steam_id.clone(),
-                },
+            let (claimed_by, automatic) = match &correction {
+                FreeGameClaimCorrection::Agent {
+                    username,
+                    automatic,
+                    ..
+                } => (
+                    GamesAccount::Agent {
+                        username: username.clone(),
+                    },
+                    *automatic,
+                ),
+                FreeGameClaimCorrection::Local {
+                    steam_id,
+                    automatic,
+                    ..
+                } => (
+                    GamesAccount::Local {
+                        steam_id: steam_id.clone(),
+                    },
+                    *automatic,
+                ),
             };
-            super::record_claim(&app_handle, &claimed_by, app_id).await;
+            super::record_claim(&app_handle, &claimed_by, app_id, automatic).await;
             let _ = app_handle.emit(FREE_GAME_CLAIM_CORRECTED_EVENT, correction);
         } else {
             tracing::info!(

@@ -3,16 +3,6 @@ import type { FarmingState } from '@/features/card-farming/types'
 
 export type AccountFeature = 'cardFarming' | 'achievementUnlocker' | 'autoIdle'
 
-// Mirrors src-tauri/src/history/mod.rs::Counts, which leaves out whatever is zero.
-export interface HistoryCounts {
-  idleSecs?: number
-  cards?: number
-  achievements?: number
-  freeGames?: number
-  badges?: number
-  itemsListed?: number
-}
-
 export interface AccountActivity {
   farming: FarmingState
   unlocker: AchievementUnlockerState

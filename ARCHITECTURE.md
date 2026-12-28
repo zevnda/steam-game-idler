@@ -142,7 +142,8 @@ games) to check whether the account owns something.
 games, badges and market listings. A feature that does something worth counting calls `history::record`
 (or `record_for`, without the SteamID) once Steam has confirmed it, with a new field on `Counts` if none
 fits. Idle time is counted centrally from the games really running, so a feature that idles has nothing
-to add.
+to add. The `auto...` counts are for what PRO features did by themselves, shown under "What PRO did for you" on
+the Statistics page (`src/features/stats/`).
 
 It also keeps 90 days of achievement changes, which is what Achievement history undoes. Anything that
 unlocks or locks achievements has to go through `history::record_achievements`, the way

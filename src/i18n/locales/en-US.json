@@ -278,6 +278,9 @@
       },
       "perfectGames": {
         "description": "Automatically unlock achievements that developers add to games you've finished."
+      },
+      "stats": {
+        "description": "See every day, your top games and what PRO did for you, plus a longer recap each December."
       }
     },
     "tier": {
@@ -302,6 +305,7 @@
         "freeGames": "Automatic Free Game Redemption",
         "sellDupes": "List Duplicate Inventory Items",
         "craftAll": "Craft All Badges At Once",
+        "stats": "Detailed Statistics",
         "importTimings": "Import Achievement Unlock Timings",
         "multipleUnlockerGames": "Unlock 32 Games At Once",
         "multiAccount": "10 Concurrent Accounts",
@@ -1104,6 +1108,16 @@
         }
       }
     },
+    "stats": {
+      "hoursIdled": "Hours idled",
+      "itemsListed": "Items listed",
+      "topGames": "Top games",
+      "proTitle": "What PRO did for you",
+      "recap": {
+        "title": "{{year}} recap",
+        "ready": "Your {{year}} recap is ready"
+      }
+    },
     "settings": {
       "title": "Settings",
       "general": {
@@ -1356,7 +1370,8 @@
         "clearData": {
           "button": "Clear data",
           "confirmTitle": "Clear all local data?",
-          "confirmDescription": "Signs every account out, stops any running automation, clears logs, and clears locally-stored app data on this device (recent searches, inventory locks, etc.). This can't be undone."
+          "confirmDescription": "Signs every account out, stops any running automation, clears logs, and clears locally-stored app data on this device (recent searches, inventory locks, etc.). This can't be undone.",
+          "kept": "Your statistics and achievement history are kept."
         },
         "lockAllAchievements": {
           "button": "Lock all app achievements",

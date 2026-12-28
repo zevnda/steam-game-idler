@@ -19,6 +19,7 @@ const DASHBOARD_ROUTES = [
   '/dashboard/achievement-unlocker',
   '/dashboard/auto-idle',
   '/dashboard/inventory-manager',
+  '/dashboard/stats',
 ]
 
 // Mounted once in DashboardShell, not the app root - unlike `useZoomControls`/

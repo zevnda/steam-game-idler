@@ -80,6 +80,7 @@ pub async fn get_item_price(
 /// `market::list_items`'s doc comment) on the Steam Community market for `account`.
 /// `manual_cookies` behaves exactly like [`get_inventory`]'s.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn list_items(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -88,6 +89,7 @@ pub async fn list_items(
     items: Vec<(String, String)>,
     currency: Option<String>,
     delay: Option<f64>,
+    dupes: Option<bool>,
 ) -> AppResult<ListItemsResult> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
     let cookies = session::resolve(
@@ -99,8 +101,10 @@ pub async fn list_items(
     )
     .await?;
     let result = market::list_items(&steam_id, &cookies, items, currency, delay).await?;
+    let listed = result.successful as u64;
     let counts = Counts {
-        items_listed: result.successful as u64,
+        items_listed: listed,
+        dupes_listed: if dupes.unwrap_or_default() { listed } else { 0 },
         ..Default::default()
     };
     history::record(&app_handle, &steam_id, None, counts);

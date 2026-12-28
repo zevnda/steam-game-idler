@@ -17,6 +17,7 @@
     "./features/favorites",
     "./features/manual-add",
     "./features/hidden-games",
+    "./features/statistics",
     "./features/plugins",
     "---Settings---",
     "./settings/general",

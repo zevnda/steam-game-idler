@@ -4,6 +4,7 @@ import {
   TbAd,
   TbAward,
   TbCards,
+  TbChartBar,
   TbClock,
   TbCurrencyDollar,
   TbGift,
@@ -29,6 +30,8 @@ export interface Feature {
   imgBg: string
   id: string
   cta?: { label: string; url: string }
+  // Has a row to itself among the feature cards
+  isFullWidth?: boolean
   // Overrides the tick/cross in the comparison table's tier columns with a literal value (e.g. an
   // account count) - for a feature both tiers get, but at a different quantity.
   casualValue?: string
@@ -58,8 +61,8 @@ export interface ComparisonRow {
 // How many feature cards show before "Show more"
 export const INITIAL_FEATURE_CARDS = 9
 
-// Most valuable to a customer first, in the same order as the app's GoProModal/data.ts. The 18 cards
-// fill the last row at both 3 and 2 columns; with one more or less, the last one has to be double width.
+// Most valuable to a customer first, in the same order as the app's GoProModal/data.ts. 18 cards
+// fill whole rows at both 3 and 2 columns, and the last one has a row to itself.
 export const allFeatures: Feature[] = [
   {
     icon: TbUsers,
@@ -184,17 +187,6 @@ export const allFeatures: Feature[] = [
     id: 'craft-all-badges',
   },
   {
-    icon: TbRefresh,
-    title: 'Automatic Games List Updates',
-    description:
-      'Your games list refreshes automatically every 15 minutes as you add and play games.',
-    detail:
-      'When you buy a new game or remove one from your library, SGI picks up the change on its own — your games list silently refreshes every 15 minutes, no manual refresh needed.',
-    tier: 'casual',
-    imgBg: '/pro-modal/games-list.svg',
-    id: 'automatic-games-list-updates',
-  },
-  {
     icon: TbPalette,
     title: 'Exclusive Themes',
     description:
@@ -227,6 +219,17 @@ export const allFeatures: Feature[] = [
     id: 'custom-fonts',
   },
   {
+    icon: TbRefresh,
+    title: 'Automatic Games List Updates',
+    description:
+      'Your games list refreshes automatically every 15 minutes as you add and play games.',
+    detail:
+      'When you buy a new game or remove one from your library, SGI picks up the change on its own — your games list silently refreshes every 15 minutes, no manual refresh needed.',
+    tier: 'casual',
+    imgBg: '/pro-modal/games-list.svg',
+    id: 'automatic-games-list-updates',
+  },
+  {
     icon: TbHeadset,
     title: 'Real-Time Live Support',
     description:
@@ -257,6 +260,18 @@ export const allFeatures: Feature[] = [
     tier: 'gamer',
     imgBg: '/pro-modal/custom-status.svg',
     id: 'custom-online-status',
+  },
+  {
+    icon: TbChartBar,
+    title: 'Detailed Statistics',
+    description:
+      'See every day, your top games and what PRO did for you, plus a longer recap each December.',
+    detail:
+      'Everyone can see their hours idled, trading cards, achievements, free games, badges and items listed for each month and year, and watch a yearly recap from December 2027. Gamer adds a chart of every day, your top games and everything PRO did for you by itself. It also adds more cards to the recap, such as your game of the year, your high scores and what type of idler you are.',
+    tier: 'gamer',
+    imgBg: '/pro-modal/stats.svg',
+    isFullWidth: true,
+    id: 'statistics',
   },
 ]
 
@@ -305,6 +320,7 @@ export const comparisonRows: ComparisonRow[] = [
   { label: 'Import Achievement Unlock Timings', icon: TbClock, tier: 'gamer' },
   { label: 'Perfect Game Keeper', icon: TbTrophy, tier: 'gamer' },
   { label: 'Craft All Badges At Once', icon: TbHammer, tier: 'gamer' },
+  { label: 'Detailed Statistics', icon: TbChartBar, tier: 'gamer' },
   { label: 'Custom Steam Status', icon: TbUserCircle, tier: 'gamer' },
 ]
 
@@ -331,6 +347,7 @@ const FEATURE_DETAILS_ORDER = [
   'import-achievement-unlock-timings',
   'perfect-game-keeper',
   'craft-all-badges',
+  'statistics',
   'custom-online-status',
 ]
 

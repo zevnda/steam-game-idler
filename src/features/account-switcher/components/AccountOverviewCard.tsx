@@ -1,6 +1,7 @@
+import type { HistoryCounts } from '@/features/stats/types'
 import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import type { ReactNode } from 'react'
-import type { AccountActivity, AccountFeature, HistoryCounts } from '../types'
+import type { AccountActivity, AccountFeature } from '../types'
 import { useTranslation } from 'react-i18next'
 import { TbArrowsExchange, TbAward, TbCards, TbClock, TbGift } from 'react-icons/tb'
 import {

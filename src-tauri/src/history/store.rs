@@ -23,12 +23,10 @@ fn days_file(dir: &Path, month: &str) -> PathBuf {
     dir.join("days").join(format!("{month}.json"))
 }
 
-#[cfg(test)]
 pub(super) fn totals(dir: &Path) -> io::Result<Totals> {
     read(&dir.join(TOTALS_FILE))
 }
 
-#[cfg(test)]
 pub(super) fn days(dir: &Path, month: &str) -> io::Result<Days> {
     read(&days_file(dir, month))
 }
