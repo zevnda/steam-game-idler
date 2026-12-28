@@ -1,9 +1,9 @@
 import type { SteamAccount } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbRefresh } from 'react-icons/tb'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import AccountOption, { AccountOptionSkeleton } from './AccountOption'
 import { Alert, Button, cn, EmptyState, RadioGroup, Skeleton, Typography } from '@heroui/react'
+import { RefreshIcon } from '@/shared/icons'
 
 // Bounded and scrollable on its own, so Continue and Refresh stay in view however many accounts are
 // signed into this Steam client. The negative right margin puts the scrollbar in the padding of the
@@ -136,7 +136,7 @@ const AccountPicker = ({
           variant='secondary'
           onPress={onRefresh}
         >
-          <TbRefresh fontSize={18} />
+          <RefreshIcon fontSize={18} />
         </Button>
       </div>
 

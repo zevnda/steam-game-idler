@@ -75,6 +75,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm docs:plugins --check
 
+      - name: Icons match their SVG files
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm icons --check
+
   # Decides whether the slow `rust` job needs to run at all - most PRs never touch src-tauri/.
   changes:
     runs-on: ubuntu-latest

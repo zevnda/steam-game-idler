@@ -1,9 +1,9 @@
 import type { StatDto } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbBan, TbTrendingUp } from 'react-icons/tb'
 import { cn, NumberField, Typography } from '@heroui/react'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { LiveNumberField } from '@/shared/components/LiveNumberField'
+import { BanIcon, TrendIcon } from '@/shared/icons'
 
 interface StatisticRowProps {
   stat: StatDto
@@ -54,7 +54,7 @@ export const StatisticRow = ({ stat, value, isEdited, onChange }: StatisticRowPr
             <AppTooltip.Root>
               <AppTooltip.Trigger>
                 <span className='inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-muted'>
-                  <TbTrendingUp fontSize={11} />
+                  <TrendIcon fontSize={11} />
                   {t('dashboard.achievements.incrementOnly')}
                 </span>
               </AppTooltip.Trigger>
@@ -69,7 +69,7 @@ export const StatisticRow = ({ stat, value, isEdited, onChange }: StatisticRowPr
           <AppTooltip.Root>
             <AppTooltip.Trigger>
               <span className='text-warning inline-flex shrink-0 items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1.5'>
-                <TbBan fontSize={14} />
+                <BanIcon fontSize={14} />
                 <Typography type='body-xs' weight='semibold'>
                   {value}
                 </Typography>

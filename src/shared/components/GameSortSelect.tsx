@@ -1,5 +1,5 @@
-import { TbSortDescending2 } from 'react-icons/tb'
 import { cn, ListBox, Select } from '@heroui/react'
+import { SortByIcon } from '@/shared/icons'
 
 export interface SortOption<T extends string> {
   id: T
@@ -37,7 +37,7 @@ export const GameSortSelect = <T extends string>({
     onSelectionChange={key => onChange(key as T)}
   >
     <Select.Trigger className='border-none rounded-full'>
-      <TbSortDescending2 className='shrink-0 mr-1 text-muted' fontSize={20} />
+      <SortByIcon className='shrink-0 mr-1 text-muted' fontSize={20} />
       <Select.Value className='truncate' />
       <Select.Indicator />
     </Select.Trigger>

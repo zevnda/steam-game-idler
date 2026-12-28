@@ -1,11 +1,12 @@
+import type { AppIcon } from '@/lib/icons'
 import { useId } from 'react'
-import { FaChevronDown } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
+import { ChevronDownIcon } from '@/lib/icons'
 
 interface FAQItemProps {
   q: string
   a: string
-  icon: React.ElementType
+  icon: AppIcon
   isOpen: boolean
   onToggle: () => void
 }
@@ -32,7 +33,7 @@ export default function FAQItem({ q, a, icon: Icon, isOpen, onToggle }: FAQItemP
           aria-hidden
           className={`grid size-9 shrink-0 place-items-center rounded-[11px] transition-colors duration-250 ${isOpen ? 'bg-white text-[#6b30b0]' : 'bg-white/13 text-white'}`}
         >
-          <Icon size={20} />
+          <Icon fontSize={20} />
         </span>
         <span className='flex-1 text-[15px] font-bold leading-snug text-white sm:text-[16.5px]'>
           {q}
@@ -42,7 +43,7 @@ export default function FAQItem({ q, a, icon: Icon, isOpen, onToggle }: FAQItemP
           transition={{ duration: 0.25 }}
           className='shrink-0 text-[#b1abd6]'
         >
-          <FaChevronDown aria-hidden className='size-3.75' />
+          <ChevronDownIcon aria-hidden className='size-3.75' />
         </motion.span>
       </button>
 

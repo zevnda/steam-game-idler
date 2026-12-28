@@ -1,15 +1,24 @@
 'use client'
 
 import { useState } from 'react'
-import { FaApple, FaLinux, FaSteam, FaWindows } from 'react-icons/fa6'
-import { FiArrowUpRight } from 'react-icons/fi'
-import { TbAward, TbCards, TbCheck, TbDownload, TbPlayerPlay } from 'react-icons/tb'
 import { easeBack, easeOut, prog, useElapsed, useInViewPlay } from './art/storyboard'
 import SectionHeading from './SectionHeading'
 import Link from 'next/link'
 import { Logo } from '@/app/(marketing)/_components/Logo'
 import { FadeIn } from '@/app/lib/animations'
 import { offeredOS, useGlobalStore } from '@/app/lib/globalStore'
+import {
+  AchievementUnlockerIcon,
+  AppleIcon,
+  ArrowUpRightIcon,
+  CardFarmingIcon,
+  CheckIcon,
+  DownloadIcon,
+  IdlingIcon,
+  LinuxIcon,
+  SteamIcon,
+  WindowsIcon,
+} from '@/lib/icons'
 
 // One loop of the pipeline: each step plays in turn and a beam of light carries on to the next.
 const LOOP = 11
@@ -101,11 +110,11 @@ export default function GetStarted() {
                     <>
                       <span className='text-emerald-300'>Recommended</span>
                       <span className='w-1 h-1 rounded-full bg-white/25' />
-                      <FaWindows /> <FaLinux /> <FaApple /> All platforms
+                      <WindowsIcon /> <LinuxIcon /> <AppleIcon /> All platforms
                     </>
                   ) : (
                     <>
-                      <FaWindows /> Windows only
+                      <WindowsIcon /> Windows only
                     </>
                   )}
                 </div>
@@ -172,7 +181,7 @@ function Step({
   return (
     <div className={`pipe-step pipe-step--${state}`}>
       <div className='pipe-step__node' aria-hidden='true'>
-        {state === 'done' ? <TbCheck /> : n}
+        {state === 'done' ? <CheckIcon /> : n}
       </div>
       <div className='pipe-step__card'>
         <div className='pipe-step__visual' aria-hidden='true'>
@@ -200,7 +209,7 @@ function Step({
             className='mt-auto pt-1 inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text-primary transition-colors'
           >
             Learn more<span className='sr-only'> {more}</span>{' '}
-            <FiArrowUpRight className='w-3.5 h-3.5' />
+            <ArrowUpRightIcon className='w-3.5 h-3.5' />
           </Link>
         </div>
       </div>
@@ -236,7 +245,7 @@ function DownloadScene({ t }: { t: number }) {
     <div className='scene-dl'>
       <div className='scene-dl__row'>
         <span className='scene-dl__file'>
-          {os === 'linux' ? <FaLinux /> : os === 'macos' ? <FaApple /> : <FaWindows />}
+          {os === 'linux' ? <LinuxIcon /> : os === 'macos' ? <AppleIcon /> : <WindowsIcon />}
         </span>
         <div className='flex-1 min-w-0'>
           <div className='truncate text-[13px] font-medium text-text-primary'>{name}</div>
@@ -269,13 +278,13 @@ function DownloadScene({ t }: { t: number }) {
         <Logo size={30} />
         {ready && (
           <span className='scene-dl__badge'>
-            <TbCheck />
+            <CheckIcon />
           </span>
         )}
       </div>
       {t <= 0 && (
         <span className='scene-dl__cta'>
-          <TbDownload /> Download
+          <DownloadIcon /> Download
         </span>
       )}
     </div>
@@ -332,7 +341,7 @@ function LocalScene({ t }: { t: number }) {
   return (
     <div className='scene-qr'>
       <div className={`scene-steam ${searching ? 'scene-steam--search' : ''}`}>
-        <FaSteam />
+        <SteamIcon />
       </div>
       <div className='text-[12px] text-text-muted mt-3'>
         {found ? 'Steam client detected' : searching ? 'Looking for Steam…' : 'Steam client'}
@@ -353,7 +362,7 @@ function SignedIn({ pop, visible }: { pop: number; visible: boolean }) {
     >
       <span className='scene-signed__avatar'>I</span>
       <span className='text-[13px] text-text-primary font-semibold'>Idler</span>
-      <TbCheck className='text-emerald-400' />
+      <CheckIcon className='text-emerald-400' />
     </div>
   )
 }
@@ -361,9 +370,9 @@ function SignedIn({ pop, visible }: { pop: number; visible: boolean }) {
 /** Toggles switch on one by one, then SGI settles into the tray. */
 function AutomateScene({ t }: { t: number }) {
   const rows: [React.ElementType, string, number][] = [
-    [TbCards, 'Card Farming', 7.3],
-    [TbAward, 'Achievement Unlocker', 7.8],
-    [TbPlayerPlay, 'Playtime Booster', 8.3],
+    [CardFarmingIcon, 'Card Farming', 7.3],
+    [AchievementUnlockerIcon, 'Achievement Unlocker', 7.8],
+    [IdlingIcon, 'Playtime Booster', 8.3],
   ]
   const tray = t >= 8.9
   return (

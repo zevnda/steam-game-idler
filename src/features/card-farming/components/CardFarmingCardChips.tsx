@@ -1,7 +1,7 @@
 import type { GameWithDrops } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbCards } from 'react-icons/tb'
 import { GameChip, PlaytimeChip } from '@/shared/components/GameStatChips'
+import { CardFarmingIcon } from '@/shared/icons'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
 
 interface CardFarmingCardChipsProps {
@@ -30,7 +30,7 @@ export const CardFarmingCardChips = ({ appId, drops, isSelected }: CardFarmingCa
           corner='right'
           label={t('dashboard.cardFarming.progress.dropsRemaining', { count: drops.remaining })}
         >
-          <TbCards aria-hidden fontSize={11} />
+          <CardFarmingIcon aria-hidden fontSize={11} />
           {drops.remaining}
         </GameChip>
       )}

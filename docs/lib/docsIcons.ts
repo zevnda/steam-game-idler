@@ -1,114 +1,111 @@
 import type { LoaderPlugin } from 'fumadocs-core/source'
-import type { IconType } from 'react-icons'
+import type { ComponentType } from 'react'
 import { createElement } from 'react'
 import {
-  TbAdjustments,
-  TbApi,
-  TbAward,
-  TbBell,
-  TbBook,
-  TbBrandSteam,
-  TbBrush,
-  TbBug,
-  TbBuildingStore,
-  TbCards,
-  TbChartBar,
-  TbCode,
-  TbCreditCard,
-  TbCrown,
-  TbDatabase,
-  TbDownload,
-  TbEyeOff,
-  TbFileDescription,
-  TbGift,
-  TbHammer,
-  TbHeart,
-  TbHelpCircle,
-  TbHourglassLow,
-  TbKey,
-  TbKeyboard,
-  TbLanguage,
-  TbLayout,
-  TbPalette,
-  TbPlayerPlay,
-  TbPlus,
-  TbPuzzle,
-  TbRobot,
-  TbRocket,
-  TbSend,
-  TbSettings,
-  TbShieldLock,
-  TbStack2,
-  TbTerminal2,
-  TbTool,
-  TbTrophy,
-  TbUserCheck,
-  TbUsers,
-  TbWorld,
-} from 'react-icons/tb'
+  AchievementUnlockerIcon,
+  AutoIdleIcon,
+  BellIcon,
+  BookIcon,
+  BrushIcon,
+  BugIcon,
+  CardFarmingIcon,
+  CodeIcon,
+  ConnectIcon,
+  CreditCardIcon,
+  CrownIcon,
+  DatabaseIcon,
+  DocumentIcon,
+  DownloadIcon,
+  EyeOffIcon,
+  FavoritesIcon,
+  FreeGamesIcon,
+  GlobeIcon,
+  HammerIcon,
+  HelpIcon,
+  IdlingIcon,
+  InventoryIcon,
+  KeyboardIcon,
+  KeyIcon,
+  LanguageIcon,
+  LayersIcon,
+  LayoutIcon,
+  PaletteIcon,
+  PluginsIcon,
+  PlusIcon,
+  RobotIcon,
+  RocketIcon,
+  SendIcon,
+  SettingsIcon,
+  ShieldIcon,
+  SlidersIcon,
+  StatisticsIcon,
+  SteamIcon,
+  TerminalIcon,
+  TrophyIcon,
+  UserCheckIcon,
+  UsersIcon,
+  WrenchIcon,
+} from './icons'
 
 /**
  * The docs sidebar's icons, by the name a page's frontmatter `icon:` (or a folder's meta.json
- * `icon`) gives. Tabler, the desktop app's own icon set, so a feature or settings tab carries the
- * same icon here as in the app's sidebar (src/shared/components/dashboard/Sidebar.tsx) and
- * settings (src/features/settings/components/SettingsModal.tsx) - match those when they change.
- * Pages with no app counterpart use the nearest fitting Tabler icon. Pages inside a feature folder
- * (How It Works, Special Flags...) deliberately have none - only the folder carries one.
- *
- * An explicit list rather than `import * as Tb` (fumadocs' lucide plugin does that with Lucide):
- * the whole Tabler set is thousands of icons, and an unknown name should be caught, not resolved.
+ * `icon`) gives. SGI's own set, so a feature or settings tab carries the same icon here as in the app's
+ * sidebar (src/shared/components/dashboard/Sidebar.tsx) and settings
+ * (src/features/settings/components/SettingsModal.tsx) - match those when they change. Pages with no
+ * app counterpart use the nearest fitting one. Pages inside a feature folder (How It Works, Special
+ * Flags...) deliberately have none - only the folder carries one.
  */
-const ICONS: Record<string, IconType> = {
-  TbAdjustments,
-  TbApi,
-  TbAward,
-  TbBell,
-  TbBook,
-  TbBrandSteam,
-  TbBrush,
-  TbBug,
-  TbBuildingStore,
-  TbCards,
-  TbChartBar,
-  TbCode,
-  TbCreditCard,
-  TbCrown,
-  TbDatabase,
-  TbLanguage,
-  TbDownload,
-  TbEyeOff,
-  TbFileDescription,
-  TbGift,
-  TbHammer,
-  TbHeart,
-  TbHelpCircle,
-  TbHourglassLow,
-  TbKey,
-  TbKeyboard,
-  TbLayout,
-  TbPalette,
-  TbPlayerPlay,
-  TbPlus,
-  TbPuzzle,
-  TbRobot,
-  TbRocket,
-  TbSend,
-  TbSettings,
-  TbShieldLock,
-  TbStack2,
-  TbTerminal2,
-  TbTool,
-  TbTrophy,
-  TbUserCheck,
-  TbUsers,
-  TbWorld,
+const ICONS: Record<string, ComponentType> = {
+  AchievementUnlocker: AchievementUnlockerIcon,
+  AutoIdle: AutoIdleIcon,
+  Bell: BellIcon,
+  Book: BookIcon,
+  Brush: BrushIcon,
+  Bug: BugIcon,
+  CardFarming: CardFarmingIcon,
+  Code: CodeIcon,
+  Connect: ConnectIcon,
+  CreditCard: CreditCardIcon,
+  Crown: CrownIcon,
+  Database: DatabaseIcon,
+  Document: DocumentIcon,
+  Download: DownloadIcon,
+  EyeOff: EyeOffIcon,
+  Favorites: FavoritesIcon,
+  FreeGames: FreeGamesIcon,
+  Globe: GlobeIcon,
+  Hammer: HammerIcon,
+  Help: HelpIcon,
+  Idling: IdlingIcon,
+  Inventory: InventoryIcon,
+  Key: KeyIcon,
+  Keyboard: KeyboardIcon,
+  Language: LanguageIcon,
+  Layers: LayersIcon,
+  Layout: LayoutIcon,
+  Palette: PaletteIcon,
+  Plugins: PluginsIcon,
+  Plus: PlusIcon,
+  Robot: RobotIcon,
+  Rocket: RocketIcon,
+  Send: SendIcon,
+  Settings: SettingsIcon,
+  Shield: ShieldIcon,
+  Sliders: SlidersIcon,
+  Statistics: StatisticsIcon,
+  Terminal: TerminalIcon,
+  Trophy: TrophyIcon,
+  UserCheck: UserCheckIcon,
+  Users: UsersIcon,
+  Wrench: WrenchIcon,
+  Steam: SteamIcon,
 }
 
 /**
- * Resolves the page tree's icon names into Tabler icons - the same shape as fumadocs' own
+ * Resolves the page tree's icon names into components - the same shape as fumadocs' own
  * lucideIconsPlugin (its generic icon plugin isn't exported), over this file's list.
  */
-export function tablerIconsPlugin() {
+export function docsIconsPlugin() {
   const resolve = <T extends { icon?: unknown }>(node: T) => {
     if (typeof node.icon !== 'string') return node
     const Icon = ICONS[node.icon]
@@ -118,7 +115,7 @@ export function tablerIconsPlugin() {
   }
 
   return {
-    name: 'sgi:tabler-icons',
+    name: 'sgi:docs-icons',
     transformPageTree: { file: resolve, folder: resolve, separator: resolve },
   } satisfies LoaderPlugin
 }

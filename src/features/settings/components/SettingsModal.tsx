@@ -4,22 +4,6 @@ import type { ComponentType, ReactNode } from 'react'
 import { getVersion } from '@tauri-apps/api/app'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbAdjustments,
-  TbAward,
-  TbBug,
-  TbBuildingStore,
-  TbCards,
-  TbChevronRight,
-  TbCreditCard,
-  TbGift,
-  TbHelpCircle,
-  TbHourglassLow,
-  TbKey,
-  TbKeyboard,
-  TbPalette,
-  TbSettings,
-} from 'react-icons/tb'
 import { useAgentOwnershipSettings } from '../hooks/useAgentOwnershipSettings'
 import { useSettingsModal } from '../hooks/useSettingsModal'
 import { useSteamCredentialsSettings } from '../hooks/useSteamCredentialsSettings'
@@ -54,6 +38,22 @@ import { useInventorySettings } from '@/features/inventory-manager/hooks/useInve
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
 import { SocialButtons } from '@/shared/components/SocialButtons'
+import {
+  AchievementUnlockerIcon,
+  AutoIdleIcon,
+  BugIcon,
+  CardFarmingIcon,
+  ChevronRightIcon,
+  CreditCardIcon,
+  FreeGamesIcon,
+  HelpIcon,
+  InventoryIcon,
+  KeyboardIcon,
+  KeyIcon,
+  PaletteIcon,
+  SettingsIcon,
+  SlidersIcon,
+} from '@/shared/icons'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
 import { switchSettingsTab } from '@/shared/utils/pageTransition'
 import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
@@ -73,40 +73,40 @@ import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
 const TABS: {
   key: SettingsTab
   labelKey: TranslationKey
-  icon: ComponentType<{ fontSize?: number; className?: string; strokeWidth?: number }>
+  icon: ComponentType<{ fontSize?: number; className?: string }>
   groupStart?: boolean
 }[] = [
-  { key: 'general', labelKey: 'dashboard.settings.general.title', icon: TbSettings },
-  { key: 'subscription', labelKey: 'dashboard.settings.subscription.title', icon: TbCreditCard },
-  { key: 'customization', labelKey: 'dashboard.settings.customization.title', icon: TbPalette },
-  { key: 'steamCredentials', labelKey: 'dashboard.settings.steamCredentials.title', icon: TbKey },
+  { key: 'general', labelKey: 'dashboard.settings.general.title', icon: SettingsIcon },
+  { key: 'subscription', labelKey: 'dashboard.settings.subscription.title', icon: CreditCardIcon },
+  { key: 'customization', labelKey: 'dashboard.settings.customization.title', icon: PaletteIcon },
+  { key: 'steamCredentials', labelKey: 'dashboard.settings.steamCredentials.title', icon: KeyIcon },
   {
     key: 'cardFarming',
     labelKey: 'dashboard.sidebar.nav.cardFarming',
-    icon: TbCards,
+    icon: CardFarmingIcon,
     groupStart: true,
   },
   {
     key: 'achievementUnlocker',
     labelKey: 'dashboard.sidebar.nav.achievementUnlocker',
-    icon: TbAward,
+    icon: AchievementUnlockerIcon,
   },
-  { key: 'autoIdle', labelKey: 'dashboard.sidebar.nav.autoIdle', icon: TbHourglassLow },
+  { key: 'autoIdle', labelKey: 'dashboard.sidebar.nav.autoIdle', icon: AutoIdleIcon },
   {
     key: 'inventoryManager',
     labelKey: 'dashboard.sidebar.nav.inventoryManager',
-    icon: TbBuildingStore,
+    icon: InventoryIcon,
   },
-  { key: 'freeGames', labelKey: 'dashboard.sidebar.nav.freeGames', icon: TbGift },
-  { key: 'gameSettings', labelKey: 'dashboard.settings.gameSettings.title', icon: TbAdjustments },
+  { key: 'freeGames', labelKey: 'dashboard.sidebar.nav.freeGames', icon: FreeGamesIcon },
+  { key: 'gameSettings', labelKey: 'dashboard.settings.gameSettings.title', icon: SlidersIcon },
   {
     key: 'keybinds',
     labelKey: 'dashboard.settings.keybinds.title',
-    icon: TbKeyboard,
+    icon: KeyboardIcon,
     groupStart: true,
   },
-  { key: 'help', labelKey: 'dashboard.settings.help.title', icon: TbHelpCircle },
-  { key: 'debug', labelKey: 'dashboard.settings.debug.title', icon: TbBug },
+  { key: 'help', labelKey: 'dashboard.settings.help.title', icon: HelpIcon },
+  { key: 'debug', labelKey: 'dashboard.settings.debug.title', icon: BugIcon },
 ]
 
 // One `TabPanel` + a `main`-style "Settings >" breadcrumb and the category's title, shared by every
@@ -161,7 +161,7 @@ const SettingsPanel = ({
             weight='semibold'
           >
             {t('dashboard.settings.title')}
-            <TbChevronRight fontSize={12} />
+            <ChevronRightIcon fontSize={12} />
           </Typography>
           <div className='mb-8 flex items-center justify-between gap-4'>
             <Typography type='h3' className='font-bold'>
@@ -267,7 +267,10 @@ export const SettingsModal = () => {
                           id={key}
                           key={key}
                         >
-                          <Icon className='shrink-0' fontSize={18} strokeWidth={1.5} />
+                          <Icon
+                            className={cn('shrink-0', key === activeTab && 'sgi-icon--current')}
+                            fontSize={20}
+                          />
                           {/* `Tab` itself renders `display:flex` (HeroUI's `.tabs__tab`), so
                               `truncate` has to live on a child span, not the `Tab` directly - a
                               flex container can't ellipsis its own anonymous-flex-item text.

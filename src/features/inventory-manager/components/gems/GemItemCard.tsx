@@ -1,11 +1,11 @@
 import type { GemItem } from '../../types'
 import { useTranslation } from 'react-i18next'
-import { TbDiamond, TbLock } from 'react-icons/tb'
 import { shortItemName } from '../../utils/itemFilters'
 import { ITEM_TYPE_LABEL_KEYS } from '../InventoryItemCard'
 import { CARD_BODY_CLASSNAME } from '../VirtualizedCardGrid'
 import { Button, Checkbox, cn, Spinner } from '@heroui/react'
 import Image from 'next/image'
+import { GemIcon, LockIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 
 interface GemItemCardProps {
@@ -74,7 +74,7 @@ export const GemItemCard = ({
           </Checkbox>
           <span className='flex items-center gap-1.5 text-xs font-semibold text-muted tabular-nums'>
             {isLocked && (
-              <TbLock
+              <LockIcon
                 aria-label={t('dashboard.inventoryManager.filter.locked')}
                 className='text-warning'
                 fontSize={14}
@@ -132,7 +132,7 @@ export const GemItemCard = ({
         <div className='mt-auto flex h-16 items-center gap-2 rounded-b-xl border-t border-border/70 bg-background/40 p-3'>
           <div className='flex min-w-0 flex-1 flex-col'>
             <span className='flex items-center gap-1.5 text-base font-bold tabular-nums'>
-              <TbDiamond aria-hidden className='shrink-0 text-accent' fontSize={17} />
+              <GemIcon aria-hidden className='shrink-0 text-accent' fontSize={17} />
               {gems === undefined ? (
                 <Spinner aria-label='Looking up the gem value' size='sm' />
               ) : (

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FaDiscord } from 'react-icons/fa6'
-import {
-  TbBookFilled,
-  TbBugFilled,
-  TbBulbFilled,
-  TbDownload,
-  TbListCheck,
-  TbSquareRoundedChevronDown,
-} from 'react-icons/tb'
 import { Dropdown, toast } from '@heroui/react'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import {
+  BookIcon,
+  BugIcon,
+  BulbIcon,
+  ChangesIcon,
+  DiscordIcon,
+  DownloadIcon,
+  MenuIcon,
+} from '@/shared/icons'
 import { useUpdateStore } from '@/shared/stores/updateStore'
 import { logFrontendWarn } from '@/shared/utils/frontendLogging'
 import { DISCORD_URL, openExternalLink } from '@/shared/utils/links'
@@ -96,7 +96,7 @@ export const Menu = () => {
             className='flex h-14 w-12 items-center justify-center text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus'
             isDisabled={isChecking}
           >
-            <TbSquareRoundedChevronDown fontSize={18} />
+            <MenuIcon fontSize={18} />
           </Dropdown.Trigger>
         </AppTooltip.Trigger>
         <AppTooltip.Content placement='bottom'>{t('common.menu')}</AppTooltip.Content>
@@ -108,28 +108,28 @@ export const Menu = () => {
           onAction={key => handleAction(key as MenuAction)}
         >
           <Dropdown.Item id='guide' textValue={t('menu.guide')}>
-            <TbBookFilled fontSize={16} />
+            <BookIcon fontSize={16} />
             {t('menu.guide')}
           </Dropdown.Item>
           <Dropdown.Item id='report' textValue={t('menu.issue')}>
-            <TbBugFilled fontSize={16} />
+            <BugIcon fontSize={16} />
             {t('menu.issue')}
           </Dropdown.Item>
           <Dropdown.Item id='feature' textValue={t('menu.feature')}>
-            <TbBulbFilled fontSize={16} />
+            <BulbIcon fontSize={16} />
             {t('menu.feature')}
           </Dropdown.Item>
           <Dropdown.Item id='discord' textValue={t('menu.joinDiscord')}>
-            <FaDiscord fontSize={16} />
+            <DiscordIcon fontSize={16} />
             {t('menu.joinDiscord')}
           </Dropdown.Item>
           <Dropdown.Item id='changelog' textValue={t('menu.changelog')}>
-            <TbListCheck fontSize={16} />
+            <ChangesIcon fontSize={16} />
             {t('menu.changelog')}
           </Dropdown.Item>
           {canAutoUpdate && (
             <Dropdown.Item id='checkUpdate' textValue={t('menu.update')}>
-              <TbDownload fontSize={16} />
+              <DownloadIcon fontSize={16} />
               {t('menu.update')}
             </Dropdown.Item>
           )}

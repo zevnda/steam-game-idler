@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react'
 import type { ChangelogTag } from './tags'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FiSearch, FiX } from 'react-icons/fi'
 import { CHANGELOG_TAGS, tagClass } from './tags'
+import { SearchIcon, XIcon } from '@/lib/icons'
 
 export interface ChangelogEntry {
   version: string
@@ -242,7 +242,7 @@ export default function ChangelogClient({ entries }: { entries: ChangelogEntry[]
         </div>
 
         <label className='changelog-search'>
-          <FiSearch className='w-4 h-4 shrink-0' aria-hidden='true' />
+          <SearchIcon className='w-4 h-4 shrink-0' aria-hidden='true' />
           <input
             type='search'
             value={query}
@@ -267,7 +267,7 @@ export default function ChangelogClient({ entries }: { entries: ChangelogEntry[]
               aria-label='Clear search'
               className='changelog-search__clear'
             >
-              <FiX className='w-4 h-4' aria-hidden='true' />
+              <XIcon className='w-4 h-4' aria-hidden='true' />
             </button>
           )}
         </label>
@@ -298,7 +298,7 @@ export default function ChangelogClient({ entries }: { entries: ChangelogEntry[]
         <div className='text-center py-16'>
           <p className='text-text-muted text-lg'>No releases match that.</p>
           <button type='button' onClick={clear} className='btn-ghost mt-6 rounded-full px-5 py-2.5'>
-            <FiX className='h-4 w-4' aria-hidden='true' />
+            <XIcon className='h-4 w-4' aria-hidden='true' />
             Clear filters
           </button>
         </div>

@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { TbChevronDown, TbMoon, TbSun } from 'react-icons/tb'
 import { KIT_EXAMPLES } from './kitExamples'
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock'
+import { ChevronDownIcon, MoonIcon, SunIcon } from '@/lib/icons'
 
 // The app's own colors, from its two kinds of theme: src/shared/theme/ (the default) and HeroUI's
 // stock light one. What a plugin's page gets as CSS variables (PluginFrame.tsx).
@@ -101,7 +101,7 @@ export default function KitPreview({
           title={`Show in ${other === 'Light' ? 'a light' : 'a dark'} theme`}
           onClick={() => setTheme(other)}
         >
-          {other === 'Light' ? <TbSun aria-hidden /> : <TbMoon aria-hidden />}
+          {other === 'Light' ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
         </button>
       </div>
       <div className='kit-preview__code' data-folded={isLong && !isOpen}>
@@ -114,7 +114,7 @@ export default function KitPreview({
             onClick={() => setIsOpen(open => !open)}
           >
             {isOpen ? 'Hide code' : 'View code'}
-            <TbChevronDown aria-hidden />
+            <ChevronDownIcon aria-hidden />
           </button>
         )}
       </div>

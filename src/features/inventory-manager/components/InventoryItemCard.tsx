@@ -1,8 +1,6 @@
 import type { TranslationKey } from '@/i18n'
 import type { InventoryItem } from '../types'
 import { useTranslation } from 'react-i18next'
-import { SiExpertsexchange } from 'react-icons/si'
-import { TbAward, TbChartLine, TbLock, TbLockOpen } from 'react-icons/tb'
 import { getCurrencyNumberFormatOptions, getCurrencyStep } from '../utils/currency'
 import { shortItemName } from '../utils/itemFilters'
 import { CARD_BODY_CLASSNAME } from './VirtualizedCardGrid'
@@ -10,6 +8,13 @@ import { Button, Checkbox, cn, Spinner } from '@heroui/react'
 import Image from 'next/image'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { InputField } from '@/shared/components/InputField'
+import {
+  BadgeIcon,
+  LockIcon,
+  LockOpenIcon,
+  PricesIcon,
+  SteamCardExchangeIcon,
+} from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { openExternalLink } from '@/shared/utils/links'
 
@@ -128,7 +133,7 @@ export const InventoryItemCard = ({
                     )
                   }
                 >
-                  <SiExpertsexchange fontSize={12} />
+                  <SteamCardExchangeIcon fontSize={12} />
                 </button>
               </AppTooltip.Trigger>
               <AppTooltip.Content>
@@ -145,7 +150,7 @@ export const InventoryItemCard = ({
                   type='button'
                   onClick={onToggleLock}
                 >
-                  {isLocked ? <TbLock fontSize={14} /> : <TbLockOpen fontSize={14} />}
+                  {isLocked ? <LockIcon fontSize={14} /> : <LockOpenIcon fontSize={14} />}
                 </button>
               </AppTooltip.Trigger>
               <AppTooltip.Content>
@@ -182,7 +187,7 @@ export const InventoryItemCard = ({
                   )}
                 >
                   {/* The award icon is what makes "green = badge crafted" visible without hovering */}
-                  {hasBadge && <TbAward className='shrink-0' fontSize={13} />}
+                  {hasBadge && <BadgeIcon className='shrink-0' fontSize={13} />}
                   <span className='truncate'>{item.appName}</span>
                 </span>
               </AppTooltip.Trigger>
@@ -223,7 +228,7 @@ export const InventoryItemCard = ({
               onClick={onToggleLock}
             >
               <span className='flex items-center gap-1.5 text-xs font-medium text-warning'>
-                <TbLock fontSize={14} />
+                <LockIcon fontSize={14} />
                 {t('dashboard.inventoryManager.filter.locked')}
               </span>
               <span className='text-[11px] text-muted'>
@@ -243,7 +248,7 @@ export const InventoryItemCard = ({
                 {isFetchingPrice ? (
                   <Spinner size='sm' />
                 ) : (
-                  <TbChartLine className='text-accent' fontSize={13} />
+                  <PricesIcon className='text-accent' fontSize={13} />
                 )}
                 {isFetchingPrice
                   ? t('dashboard.inventoryManager.fetchingPrice')

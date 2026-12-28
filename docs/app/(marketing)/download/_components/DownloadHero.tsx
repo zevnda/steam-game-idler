@@ -1,13 +1,12 @@
 'use client'
 
 import type { SiteOS } from '@/app/lib/globalStore'
-import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
-import { TbArrowDown } from 'react-icons/tb'
 import Link from 'next/link'
 import { scrollBehavior } from '@/app/(marketing)/(home)/_components/landing/demoStore'
 import { OLDER_VERSIONS_ID } from '@/app/(marketing)/download/_components/PreviousVersionsSection'
 import { offeredOS, useGlobalStore } from '@/app/lib/globalStore'
 import { useSwapKey } from '@/app/lib/useSwapKey'
+import { AppleIcon, ArrowDownIcon, LinuxIcon, WindowsIcon } from '@/lib/icons'
 
 // The home page hero's flat snapshot of the mock app:
 // the real UI, but filled with the landing page's fictional games - never real capsule art, which
@@ -23,9 +22,9 @@ const inlineLinkClass =
   'underline underline-offset-4 hover:text-text-primary transition-colors duration-150'
 
 const PLATFORMS = {
-  windows: { label: 'Windows', Icon: FaWindows, requirement: 'Windows 10 / 11' },
-  linux: { label: 'Linux', Icon: FaLinux, requirement: 'Most 64-bit distros' },
-  macos: { label: 'macOS', Icon: FaApple, requirement: 'macOS 12+ on Apple Silicon' },
+  windows: { label: 'Windows', Icon: WindowsIcon, requirement: 'Windows 10 / 11' },
+  linux: { label: 'Linux', Icon: LinuxIcon, requirement: 'Most 64-bit distros' },
+  macos: { label: 'macOS', Icon: AppleIcon, requirement: 'macOS 12+ on Apple Silicon' },
 } as const
 
 export default function DownloadHero() {
@@ -105,7 +104,7 @@ export default function DownloadHero() {
               className='btn-ghost px-6 py-3 rounded-full'
             >
               Previous versions
-              <TbArrowDown className='w-4 h-4' />
+              <ArrowDownIcon className='w-4 h-4' />
             </a>
           </div>
 
@@ -146,7 +145,7 @@ export default function DownloadHero() {
                   href={linuxRpmUrl || LATEST_RELEASE}
                   className={secondaryLinkClass}
                 >
-                  <FaLinux className='w-3.5 h-3.5' />
+                  <LinuxIcon className='w-3.5 h-3.5' />
                   Download .rpm
                 </Link>
                 <Link
@@ -154,7 +153,7 @@ export default function DownloadHero() {
                   href={linuxAppImageUrl || LATEST_RELEASE}
                   className={secondaryLinkClass}
                 >
-                  <FaLinux className='w-3.5 h-3.5' />
+                  <LinuxIcon className='w-3.5 h-3.5' />
                   Download .AppImage
                 </Link>
               </>
@@ -166,7 +165,7 @@ export default function DownloadHero() {
                 href='/docs/get-started/install#macos'
                 className={secondaryLinkClass}
               >
-                <FaApple className='w-3.5 h-3.5' />
+                <AppleIcon className='w-3.5 h-3.5' />
                 First launch on macOS
               </Link>
             ) : (
@@ -175,7 +174,7 @@ export default function DownloadHero() {
                 href={windowsPortableUrl || LATEST_RELEASE}
                 className={secondaryLinkClass}
               >
-                <FaWindows className='w-3.5 h-3.5' />
+                <WindowsIcon className='w-3.5 h-3.5' />
                 Download portable .zip
               </Link>
             )}

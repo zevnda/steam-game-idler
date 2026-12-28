@@ -43,6 +43,7 @@ Or if you prefer, you can **[build it yourself](https://steamgameidler.com/docs/
 Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detailed guide on all features and settings
 
 * **[Multi-Account Support](https://steamgameidler.com/docs/get-started/multi-account)**: Easily manage all features for multiple Steam accounts at the same time
+  * **[Accounts overview](https://steamgameidler.com/docs/get-started/multi-account#seeing-all-your-accounts-at-once)**: See what every account is doing in one place, and start or stop its features without switching
 * **[Card Farming](https://steamgameidler.com/docs/features/card-farming)**: Farm trading cards to sell for a profit or use in badge crafting
   * **[Two-phase farming engine](https://steamgameidler.com/docs/features/card-farming/how-it-works)**: Automatically optimizes farming to ensure cards drop as fast as possible
   * **[Skip refundable games](https://steamgameidler.com/docs/settings/card-farming#skip-refundable-games-steam-sign-in-only)**: Avoid farming games still inside Steam's refund window
@@ -57,6 +58,8 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
   * **[Scheduled unlocking](https://steamgameidler.com/docs/settings/achievement-unlocker#only-unlock-during-a-schedule)**: Only unlock achievements during a set time window
   * **[Unlock multiple games](https://steamgameidler.com/docs/settings/achievement-unlocker#run-multiple-games-at-once)**: Run up to 32 games at the same time
   * **[Idle while unlocking](https://steamgameidler.com/docs/settings/achievement-unlocker#idle-while-unlocking)**: Automatically idle a game for playtime while its achievements unlock
+  * **[Perfect Game Keeper](https://steamgameidler.com/docs/settings/achievement-unlocker#perfect-game-keeper)**: Find out when a game you've finished gets new achievements, or have them unlocked for you
+  * **[Achievement history](https://steamgameidler.com/docs/features/achievement-unlocker#undo-unlocks)**: See every achievement SGI changed in the last 90 days, and undo it
 * **[Achievement Manager](https://steamgameidler.com/docs/features/achievement-manager)**: Manually unlock or lock any achievement for any game
   * **[Full stats editor](https://steamgameidler.com/docs/features/achievement-manager#edit-game-statistics)**: View and edit a game's numeric statistics, not just its achievements
   * **[Special flags handling](https://steamgameidler.com/docs/features/achievement-manager/special-flags)**: Clearly see which achievements or stats are Protected, IncrementOnly, or Hidden
@@ -70,19 +73,27 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
   * **[Gems](https://steamgameidler.com/docs/features/inventory-manager/gems)**: Turn trading cards, backgrounds and emoticons you don't need into gems
   * **[Booster packs](https://steamgameidler.com/docs/features/inventory-manager/booster-packs)**: Make booster packs from gems by hand or every day automatically, and open them
 * **[Playtime Booster](https://steamgameidler.com/docs/features/playtime-booster)**: Increase a game's total playtime by idling it manually
+  * **[Playtime limits](https://steamgameidler.com/docs/features/playtime-booster#stop-at-a-playtime-limit)**: Stop idling a game once it reaches the playtime you choose
 * **[Automatic Idler](https://steamgameidler.com/docs/features/auto-idle)**: Automatically idle chosen games when SGI is launched
   * **[Rotate games](https://steamgameidler.com/docs/settings/auto-idle#rotate-games)**: Swap in the next batch of queued games on a schedule, so queues over 32 games all get a turn
+  * **[Least played first](https://steamgameidler.com/docs/settings/auto-idle#least-played-first)**: Rotate in the games with the least playtime first
 * **[Task Scheduling](https://steamgameidler.com/docs/settings/card-farming#start-another-task-when-done)**: When one feature finishes, automatically start another one
 * **[Free Game Alerts](https://steamgameidler.com/docs/features/free-games)**: Get notified when there are free Steam games to claim
   * **[Auto-redeem](https://steamgameidler.com/docs/features/free-games#automated-redemption)**: Automatically claim free games for any signed-in account
 * **[Favorites](https://steamgameidler.com/docs/features/favorites)**: Save your favorite games for quick access
 * **[Manually Add Games](https://steamgameidler.com/docs/features/manual-add)**: Add any games you own that have since been removed from the Steam store
-* **[Statistics](https://steamgameidler.com/docs/features/statistics)**: See what SGI did for you by day, month and year, and get a yearly recap to share
-* **[Plugins](https://steamgameidler.com/docs/features/plugins)**: Add new features with plugins created by the community, or **[build your own](https://steamgameidler.com/docs/plugins)**
+* **[Statistics](https://steamgameidler.com/docs/features/statistics)**: See the hours, cards, achievements, free games and more that SGI got you, by day, month and year
+* **[Plugins](https://steamgameidler.com/docs/features/plugins)**: Add completely new features to SGI with official and community-made plugins
+  * **Steam Chat**: Chat with your Steam friends and groups, and reply automatically while you idle
+  * **Trade Manager**: Send and answer trade offers, get warned about bad ones, and swap spare trading cards
+  * **Free Game Alerts**: See what Epic and GOG are giving away, and get notified about each new game
+  * **Discord Remote**: Check on SGI and control it from your own Discord server
+  * **[Build your own](https://steamgameidler.com/docs/plugins)**: Make a plugin with JavaScript or TypeScript and share it with everyone who uses SGI
 * **[Customization](https://steamgameidler.com/docs/settings/customization)**: Customize the app with 25 built-in themes, 10+ unique fonts, and custom background images
 * **[Steam Status](https://steamgameidler.com/docs/settings/general#online-status-steam-sign-in-only)**: Control what your friends see while you're signed in with Steam Sign-in
   * **[Custom idling status](https://steamgameidler.com/docs/settings/general#custom-status-while-idling-steam-sign-in-only--pro-gamer-tier)**: Replace the default "Playing game" status with your own custom text while idling
   * **[Per-account online status](https://steamgameidler.com/docs/settings/general#online-status-steam-sign-in-only)**: Set your Steam status to Online, Away, Invisible, and more, per account
+  * **[Appear invisible while idling](https://steamgameidler.com/docs/settings/general#appear-invisible-while-idling-steam-sign-in-only)**: Hide from your friends while games are idling, and get your status back afterwards
 * **[Multiple Sign-In Methods](https://steamgameidler.com/docs/get-started/how-to-sign-in)**: Choose exactly how you want to sign in
   * **[Local Steam accounts](https://steamgameidler.com/docs/get-started/how-to-sign-in#local-sign-in)**: Sign in with an account already logged in to your local Steam client, no username/password needed
   * **[QR code scanning](https://steamgameidler.com/docs/get-started/how-to-sign-in#steam-sign-in)**: Scan a QR code with your Steam mobile app, no username/password needed

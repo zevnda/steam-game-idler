@@ -332,6 +332,9 @@ Turning on a language once it's translated is just adding it to `ENABLED_LANGUAG
 - Lists that can get big, like someone's whole games library, should be virtualized. Every game
   grid uses `src/shared/components/VirtualizedGameGrid.tsx`.
 - Animations are plain CSS. SGI doesn't use framer-motion.
+- Icons are SGI's own, one SVG each in `icons/`. `pnpm icons` turns them into the components in
+  `src/shared/icons` and `docs/lib/icons.tsx`, so never edit those by hand. Don't add an icon library.
+  `icons/README.md` covers how to draw one, or say in your pull request which one you need.
 - Themes are just data. Adding one is a new entry in `src/shared/theme/presets.ts`, no new CSS.
 
 ### HeroUI v3 gotchas

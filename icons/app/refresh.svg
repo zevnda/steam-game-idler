@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <g class="spin">
+    <path d="M4 11a8.2 8.2 0 0 1 14.6-4l1.9 2.2M20.5 4v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="back" d="M20 13a8.2 8.2 0 0 1-14.6 4l-1.9-2.2M3.5 20v-5.2h5.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

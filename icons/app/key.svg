@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <g class="turn">
+    <g transform="rotate(-45 12 12)">
+      <path class="back" d="M11 12h11.3M17 12.5v3.8M21.5 12.5v3" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0.7 12a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM4.2 12a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg>

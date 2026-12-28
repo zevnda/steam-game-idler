@@ -1,9 +1,9 @@
 import type { CraftableBadge } from '../../types'
 import { useTranslation } from 'react-i18next'
-import { TbAward, TbHammer, TbSparkles } from 'react-icons/tb'
 import { XP_PER_BADGE_LEVEL } from '../../hooks/useBadgeCrafting'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
 import { GameChip } from '@/shared/components/GameStatChips'
+import { BadgeIcon, HammerIcon, SparklesIcon } from '@/shared/icons'
 
 interface BadgeCraftCardProps {
   badge: CraftableBadge
@@ -28,7 +28,7 @@ export const BadgeCraftCard = ({ badge, isDisabled, onCraft }: BadgeCraftCardPro
           isDisabled={isDisabled}
           onPress={onCraft}
         >
-          <TbHammer fontSize={16} />
+          <HammerIcon fontSize={16} />
         </GamePosterAction>
       }
       appId={badge.appId}
@@ -38,12 +38,12 @@ export const BadgeCraftCard = ({ badge, isDisabled, onCraft }: BadgeCraftCardPro
             corner='left'
             label={t('dashboard.inventoryManager.badgeLevel', { level: badge.currentLevel })}
           >
-            <TbAward aria-hidden fontSize={11} />
+            <BadgeIcon aria-hidden fontSize={11} />
             {badge.currentLevel}
           </GameChip>
           {badge.foil && (
             <GameChip corner='right' label={t('dashboard.inventoryManager.filter.foil')}>
-              <TbSparkles aria-hidden fontSize={11} />
+              <SparklesIcon aria-hidden fontSize={11} />
               {t('dashboard.inventoryManager.filter.foil')}
             </GameChip>
           )}

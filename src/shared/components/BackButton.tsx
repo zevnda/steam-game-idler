@@ -1,5 +1,5 @@
-import { TbArrowLeft } from 'react-icons/tb'
 import { Button } from '@heroui/react'
+import { ArrowLeftIcon } from '@/shared/icons'
 
 interface BackButtonProps {
   onPress: () => void
@@ -13,7 +13,7 @@ interface BackButtonProps {
 const BackButton = ({ onPress, inline = false }: BackButtonProps) => {
   const button = (
     <Button isIconOnly variant='secondary' onPress={onPress}>
-      <TbArrowLeft fontSize={18} />
+      <ArrowLeftIcon fontSize={18} />
     </Button>
   )
 

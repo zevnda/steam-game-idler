@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbTrash } from 'react-icons/tb'
 import { AlertDialog, Button, toast } from '@heroui/react'
+import { TrashIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 import { invoke } from '@/shared/utils/invoke'
 
@@ -27,7 +27,7 @@ export const RemoveAllPlugins = () => {
   return (
     <>
       <Button variant='danger-soft' onPress={() => setIsOpen(true)}>
-        <TbTrash fontSize={18} />
+        <TrashIcon fontSize={18} />
         {t('dashboard.plugins.removeAll.button')}
       </Button>
       <AlertDialog isOpen={isOpen} onOpenChange={open => !isRemoving && setIsOpen(open)}>

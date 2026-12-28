@@ -1,8 +1,8 @@
 import type { OwnedGame } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbPlayerPlayFilled, TbPlayerStopFilled, TbTrophyFilled } from 'react-icons/tb'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
 import { IdleTimer } from '@/shared/components/IdleTimer'
+import { PlayIcon, StopIcon, TrophyIcon } from '@/shared/icons'
 import { useAchievementManagerStore } from '@/shared/stores/achievementManagerStore'
 
 interface GameCardProps {
@@ -40,13 +40,13 @@ export const GameCard = ({
             isPending={isIdlePending}
             onPress={onToggleIdle}
           >
-            {isIdling ? <TbPlayerStopFilled fontSize={16} /> : <TbPlayerPlayFilled fontSize={16} />}
+            {isIdling ? <StopIcon fontSize={16} /> : <PlayIcon fontSize={16} />}
           </GamePosterAction>
           <GamePosterAction
             aria-label={`Open achievements for ${displayName}`}
             onPress={() => openAchievementManager(game.appId, displayName)}
           >
-            <TbTrophyFilled fontSize={16} />
+            <TrophyIcon fontSize={16} />
           </GamePosterAction>
         </>
       }

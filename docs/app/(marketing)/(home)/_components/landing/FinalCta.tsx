@@ -1,7 +1,6 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { TbArrowUp, TbBook } from 'react-icons/tb'
 import { scrollToPlayground } from './demoStore'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -9,6 +8,7 @@ import { Logo } from '@/app/(marketing)/_components/Logo'
 import DownloadButton from '@/app/(marketing)/(home)/_components/DownloadButton'
 import { FadeIn } from '@/app/lib/animations'
 import { offeredOS, useGlobalStore } from '@/app/lib/globalStore'
+import { ArrowUpIcon, BookIcon } from '@/lib/icons'
 
 /**
  * The closing call to action - framed in the same slowly rotating, muted rainbow rim the 3D app
@@ -62,12 +62,12 @@ export default function FinalCta({
                   onClick={scrollToPlayground}
                   className='btn-ghost px-6 py-3 rounded-full'
                 >
-                  <TbArrowUp className='w-4 h-4' />
+                  <ArrowUpIcon className='w-4 h-4' />
                   Back to the demo
                 </button>
               ) : (
                 <Link prefetch={false} href='/docs' className='btn-ghost px-6 py-3 rounded-full'>
-                  <TbBook className='w-4 h-4' />
+                  <BookIcon className='w-4 h-4' />
                   Read the docs
                 </Link>
               )}

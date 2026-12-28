@@ -2,13 +2,13 @@ import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import type { CompletedFarm, FarmingProgress, FarmingState, GameWithDrops } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbCheck } from 'react-icons/tb'
 import { cn, ProgressBar, Skeleton } from '@heroui/react'
 import { GamePosterCard } from '@/shared/components/GamePosterCard'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { RunHero, RunHeroCard } from '@/shared/components/running/RunHero'
 import { RunSection, RunSummary, StatTile, StatTiles } from '@/shared/components/running/RunPanels'
 import { useNow } from '@/shared/hooks/useNow'
+import { CheckIcon } from '@/shared/icons'
 import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { formatDuration } from '@/shared/utils/formatDuration'
@@ -79,7 +79,7 @@ const formatFarmableAt = (unixSeconds: number) =>
 const CompletedReason = ({ game }: { game: CompletedFarm }) => {
   const { t } = useTranslation()
   if (game.reason === 'dropsExhausted') {
-    return <TbCheck aria-hidden className='shrink-0 text-success' fontSize={16} />
+    return <CheckIcon aria-hidden className='shrink-0 text-success' fontSize={16} />
   }
   const text =
     game.reason === 'refundWindow'

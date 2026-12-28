@@ -2,16 +2,6 @@ import type { ListedPlugin, Plugin } from '@/shared/stores/pluginsStore'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbBrandGithub,
-  TbBug,
-  TbCode,
-  TbDotsVertical,
-  TbInfoCircle,
-  TbRefresh,
-  TbSettings,
-  TbTrash,
-} from 'react-icons/tb'
 import { useIsPluginIncluded } from '../hooks/usePluginTier'
 import { sourceLinks } from '../utils/sourceLinks'
 import { PluginIcon } from './PluginIcon'
@@ -20,6 +10,16 @@ import { AlertDialog, Button, Chip, Dropdown, Modal, toast, Typography } from '@
 import { useRouter } from 'next/router'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
+import {
+  BugIcon,
+  CodeIcon,
+  DotsIcon,
+  GithubIcon,
+  InfoIcon,
+  RefreshIcon,
+  SettingsIcon,
+  TrashIcon,
+} from '@/shared/icons'
 import { hasPluginSettings, pluginHref, pluginInstanceFor } from '@/shared/stores/pluginsStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { invoke } from '@/shared/utils/invoke'
@@ -140,18 +140,18 @@ export const PluginRow = ({
           variant='secondary'
           onPress={openSettings}
         >
-          <TbSettings fontSize={18} />
+          <SettingsIcon fontSize={18} />
         </Button>
       )}
       <Dropdown.Root>
         <Button isIconOnly aria-label={`More for ${manifest.name}`} variant='secondary'>
-          <TbDotsVertical fontSize={18} />
+          <DotsIcon fontSize={18} />
         </Button>
         <Dropdown.Popover placement='bottom end'>
           <Dropdown.Menu aria-label={t('common.menu')}>
             {onDetails && (
               <Dropdown.Item id='details' textValue={t('common.tabs.details')} onAction={onDetails}>
-                <TbInfoCircle fontSize={16} />
+                <InfoIcon fontSize={16} />
                 {t('common.tabs.details')}
               </Dropdown.Item>
             )}
@@ -161,7 +161,7 @@ export const PluginRow = ({
                 textValue={t('dashboard.plugins.viewSource')}
                 onAction={() => openExternalLink(source)}
               >
-                {isGitHub ? <TbBrandGithub fontSize={16} /> : <TbCode fontSize={16} />}
+                {isGitHub ? <GithubIcon fontSize={16} /> : <CodeIcon fontSize={16} />}
                 {t('dashboard.plugins.viewSource')}
               </Dropdown.Item>
             )}
@@ -171,7 +171,7 @@ export const PluginRow = ({
                 textValue={t('dashboard.plugins.reportProblem')}
                 onAction={() => openExternalLink(issues)}
               >
-                <TbBug fontSize={16} />
+                <BugIcon fontSize={16} />
                 {t('dashboard.plugins.reportProblem')}
               </Dropdown.Item>
             )}
@@ -181,7 +181,7 @@ export const PluginRow = ({
                 textValue={t('dashboard.plugins.restart')}
                 onAction={() => void restart()}
               >
-                <TbRefresh fontSize={16} />
+                <RefreshIcon fontSize={16} />
                 {t('dashboard.plugins.restart')}
               </Dropdown.Item>
             )}
@@ -191,7 +191,7 @@ export const PluginRow = ({
               variant='danger'
               onAction={() => setRemoveOpen(true)}
             >
-              <TbTrash fontSize={16} />
+              <TrashIcon fontSize={16} />
               {t('legacyInstall.remove')}
             </Dropdown.Item>
           </Dropdown.Menu>

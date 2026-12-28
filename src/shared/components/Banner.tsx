@@ -2,18 +2,12 @@ import type { TranslationKey } from '@/i18n'
 import type { ActiveBanner, PromoColor } from '@/shared/hooks/useBanners'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbAlertTriangle,
-  TbCircleCheck,
-  TbInfoCircle,
-  TbPlayerPlayFilled,
-  TbX,
-} from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import Image from 'next/image'
 import { RecapFan } from '@/features/stats/components/RecapFan'
 import { CDN_BASE_URL } from '@/shared/constants'
 import { useBanners } from '@/shared/hooks/useBanners'
+import { InfoIcon, PlayIcon, SuccessIcon, WarningIcon, XIcon } from '@/shared/icons'
 import { useRecapStore } from '@/shared/stores/recapStore'
 import { openExternalLink } from '@/shared/utils/links'
 
@@ -26,7 +20,7 @@ type AlertVariant = Exclude<ActiveBanner['variant'], 'promo' | 'recap'>
 
 interface VariantStyle {
   wrapperClassName: string
-  icon: typeof TbAlertTriangle
+  icon: typeof WarningIcon
   iconClassName: string
   titleClassName: string
   messageClassName: string
@@ -36,7 +30,7 @@ interface VariantStyle {
 const ALERT_VARIANT_STYLES: Record<AlertVariant, VariantStyle> = {
   danger: {
     wrapperClassName: 'bg-linear-to-r from-red-950 via-red-900 to-zinc-950',
-    icon: TbAlertTriangle,
+    icon: WarningIcon,
     iconClassName: 'text-red-400',
     titleClassName: 'font-semibold text-content',
     messageClassName: 'text-content',
@@ -44,7 +38,7 @@ const ALERT_VARIANT_STYLES: Record<AlertVariant, VariantStyle> = {
   },
   warning: {
     wrapperClassName: 'bg-linear-to-r from-yellow-950 via-yellow-900 to-zinc-950',
-    icon: TbAlertTriangle,
+    icon: WarningIcon,
     iconClassName: 'text-yellow-400',
     titleClassName: 'font-semibold text-content',
     messageClassName: 'text-content',
@@ -52,7 +46,7 @@ const ALERT_VARIANT_STYLES: Record<AlertVariant, VariantStyle> = {
   },
   info: {
     wrapperClassName: 'bg-linear-to-r from-blue-950 via-blue-900 to-zinc-950',
-    icon: TbInfoCircle,
+    icon: InfoIcon,
     iconClassName: 'text-blue-400',
     titleClassName: 'font-semibold text-content',
     messageClassName: 'text-content',
@@ -60,7 +54,7 @@ const ALERT_VARIANT_STYLES: Record<AlertVariant, VariantStyle> = {
   },
   success: {
     wrapperClassName: 'bg-linear-to-r from-green-950 via-green-900 to-zinc-950',
-    icon: TbCircleCheck,
+    icon: SuccessIcon,
     iconClassName: 'text-green-400',
     titleClassName: 'font-semibold text-content',
     messageClassName: 'text-content',
@@ -254,7 +248,7 @@ function PromoBanner({
             className='flex items-center justify-center hover:bg-white/10 rounded-full p-1 duration-150 cursor-pointer'
             onClick={onDismiss}
           >
-            <TbX className='text-white/70 hover:text-white' fontSize={20} />
+            <XIcon className='text-white/70 hover:text-white' fontSize={20} />
           </button>
         </div>
       </div>
@@ -307,7 +301,7 @@ function AlertBanner({
             className='flex items-center justify-center hover:bg-white/10 rounded-full p-1 duration-150 cursor-pointer'
             onClick={onDismiss}
           >
-            <TbX className='text-content' fontSize={18} />
+            <XIcon className='text-content' fontSize={18} />
           </button>
         </div>
       </div>
@@ -359,7 +353,7 @@ const RecapBanner = ({
             className='bg-white px-6 font-bold text-purple-700 shadow-lg transition-transform duration-150 hover:scale-105'
             onPress={openRecap}
           >
-            <TbPlayerPlayFilled fontSize={16} />
+            <PlayIcon fontSize={16} />
             {t('dashboard.plugins.view')}
           </Button>
           <button
@@ -368,7 +362,7 @@ const RecapBanner = ({
             type='button'
             onClick={onDismiss}
           >
-            <TbX className='text-white/70 hover:text-white' fontSize={20} />
+            <XIcon className='text-white/70 hover:text-white' fontSize={20} />
           </button>
         </div>
       </div>

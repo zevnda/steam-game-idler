@@ -1,13 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FiChevronDown, FiDownload } from 'react-icons/fi'
 import Link from 'next/link'
 import SectionHeading from '@/app/(marketing)/(home)/_components/landing/SectionHeading'
 import { FadeIn } from '@/app/lib/animations'
 import { formatBytes } from '@/app/lib/format'
 import { useGlobalStore } from '@/app/lib/globalStore'
 import { useSwapKey } from '@/app/lib/useSwapKey'
+import { ChevronDownIcon, DownloadIcon } from '@/lib/icons'
 
 /** the section's id - DownloadHero's "Previous versions" button scrolls here */
 export const OLDER_VERSIONS_ID = 'older-versions'
@@ -277,7 +277,7 @@ export default function PreviousVersionsSection() {
                 className='inline-flex items-center gap-2 bg-white/5 border border-white/8 text-text-primary text-sm font-semibold rounded-full px-4 py-2 hover:bg-white/8 transition-colors duration-150 disabled:opacity-60 disabled:cursor-default cursor-pointer'
               >
                 {selectedGroup ? `${selectedGroup}.x` : 'Loading…'}
-                <FiChevronDown
+                <ChevronDownIcon
                   className={`w-3.5 h-3.5 text-text-muted transition-transform duration-150 ${isDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </button>
@@ -350,7 +350,7 @@ export default function PreviousVersionsSection() {
                         href={asset.url}
                         className='btn-ghost text-sm px-3.5 py-2 rounded-full shrink-0'
                       >
-                        <FiDownload className='w-3.5 h-3.5' />
+                        <DownloadIcon className='w-3.5 h-3.5' />
                         {assetLabel}
                       </Link>
                     ) : (

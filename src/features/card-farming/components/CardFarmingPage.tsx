@@ -1,8 +1,6 @@
 import type { CardFarmingSettings, GameWithDrops } from '../types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbPlayerPlayFilled, TbPlayerStopFilled, TbSettings } from 'react-icons/tb'
 import { useCardFarming } from '../hooks/useCardFarming'
 import { useCardFarmingBlacklist } from '../hooks/useCardFarmingBlacklist'
 import { useCardFarmingWhitelist } from '../hooks/useCardFarmingWhitelist'
@@ -44,6 +42,7 @@ import { GameListTabPanel } from '@/shared/components/GameListTabPanel'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
 import { RunScreen } from '@/shared/components/running/RunScreen'
 import { useAutoConnectSteamCookies } from '@/shared/hooks/useAutoConnectSteamCookies'
+import { PlayIcon, SearchIcon, SettingsIcon, StopIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
 import { useSearchStore } from '@/shared/stores/searchStore'
@@ -281,11 +280,11 @@ export const CardFarmingPage = () => {
         variant='secondary'
         onPress={() => openSettings('cardFarming')}
       >
-        <TbSettings fontSize={18} />
+        <SettingsIcon fontSize={18} />
       </Button>
       {isShowingConnectPanel ? null : state.isFarming ? (
         <Button isPending={isStopping} variant='danger-soft' onPress={handleStop}>
-          <TbPlayerStopFilled fontSize={18} />
+          <StopIcon fontSize={18} />
           {t('dashboard.cardFarming.actions.stop')}
         </Button>
       ) : (
@@ -300,7 +299,7 @@ export const CardFarmingPage = () => {
           variant='primary'
           onPress={presenceNotice.requestStart}
         >
-          <TbPlayerPlayFilled fontSize={16} />
+          <PlayIcon fontSize={16} />
           {t('common.actions.start')}
         </Button>
       )}
@@ -444,7 +443,7 @@ export const CardFarmingPage = () => {
                   </PageBannerArea>
                 ) : filteredBrowseGames.length === 0 ? (
                   <EmptyState className='flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center'>
-                    <RiSearchLine fontSize={40} />
+                    <SearchIcon fontSize={40} />
                     <Typography type='h3'>{t('common.search.noResultsTitle')}</Typography>
                     <Typography color='muted' type='body-sm'>
                       {t('common.search.noResultsDescription')}

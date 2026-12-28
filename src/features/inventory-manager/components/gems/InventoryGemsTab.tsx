@@ -4,8 +4,6 @@ import type { useGems } from '../../hooks/useGems'
 import type { GemItem, TurnInResult } from '../../types'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbDiamond } from 'react-icons/tb'
 import { gemValueIdOf } from '../../hooks/useGems'
 import { InventoryPreview } from '../InventoryEmptyBanner'
 import { InventorySkeleton } from '../InventorySkeleton'
@@ -15,6 +13,7 @@ import { GemBalance } from './GemBalance'
 import { GemItemCard } from './GemItemCard'
 import { Alert, Button, CloseButton, EmptyState, Typography } from '@heroui/react'
 import { PageBanner, PageBannerArea } from '@/shared/components/dashboard/PageBanner'
+import { GemIcon, SearchIcon } from '@/shared/icons'
 
 const REASON_KEYS: Record<string, TranslationKey> = {
   rateLimited: 'dashboard.inventoryManager.badges.results.rateLimited',
@@ -152,7 +151,7 @@ export const InventoryGemsTab = ({
             className='pt-1 pb-6'
             emptyState={
               <EmptyState className='flex h-full flex-col items-center justify-center gap-2 p-8 text-center'>
-                {isFiltered ? <RiSearchLine fontSize={40} /> : <TbDiamond fontSize={40} />}
+                {isFiltered ? <SearchIcon fontSize={40} /> : <GemIcon fontSize={40} />}
                 <Typography type='h3'>
                   {t(
                     isFiltered

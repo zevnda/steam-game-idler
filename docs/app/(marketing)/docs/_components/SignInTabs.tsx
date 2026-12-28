@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { DocTabItem } from './DocTabs'
-import { FaSteam, FaWindows } from 'react-icons/fa6'
 import { DocTab, DocTabs } from './DocTabs'
+import { SteamIcon, WindowsIcon } from '@/lib/icons'
 
 type SignInMethod = 'steam' | 'local'
 
@@ -10,8 +10,8 @@ type SignInMethod = 'steam' | 'local'
 const SIGN_IN_GROUP = 'sgi-docs-sign-in'
 
 const SIGN_IN_TABS: DocTabItem[] = [
-  { value: 'steam', label: 'Steam Sign-in', icon: <FaSteam /> },
-  { value: 'local', label: 'Local Sign-in (Windows only)', icon: <FaWindows /> },
+  { value: 'steam', label: 'Steam Sign-in', icon: <SteamIcon /> },
+  { value: 'local', label: 'Local Sign-in (Windows only)', icon: <WindowsIcon /> },
 ]
 
 interface SignInTabsProps {

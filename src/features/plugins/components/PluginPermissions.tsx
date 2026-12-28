@@ -1,8 +1,8 @@
 import type { PluginPermission } from '@/shared/stores/pluginsStore'
 import { useTranslation } from 'react-i18next'
-import { TbAlertTriangle, TbCheck } from 'react-icons/tb'
 import { permissionText } from '../utils/permissionText'
 import { cn, Typography } from '@heroui/react'
+import { CheckIcon, WarningIcon } from '@/shared/icons'
 
 const RISK_STYLE = {
   normal: 'bg-surface',
@@ -24,7 +24,7 @@ export const PluginPermissions = ({
       {(['dangerous', 'risky', 'normal'] as const).map(risk => {
         const group = permissions.filter(permission => permission.risk === risk)
         if (group.length === 0) return null
-        const Icon = risk === 'normal' ? TbCheck : TbAlertTriangle
+        const Icon = risk === 'normal' ? CheckIcon : WarningIcon
         return (
           <ul
             key={risk}

@@ -1,30 +1,30 @@
 'use client'
 
+import type { AppIcon } from '@/lib/icons'
 import type { CSSProperties, Ref } from 'react'
-import type { IconType } from 'react-icons'
 import type { FeatureId } from '../features'
-import { FiArrowUpRight } from 'react-icons/fi'
-import {
-  TbAward,
-  TbBuildingStore,
-  TbCards,
-  TbDeviceGamepad2,
-  TbGift,
-  TbListCheck,
-  TbPlayerPlay,
-} from 'react-icons/tb'
 import { useDemoStore } from '../demoStore'
 import { FEATURES } from '../features'
 import Link from 'next/link'
+import {
+  AchievementUnlockerIcon,
+  ArrowUpRightIcon,
+  CardFarmingIcon,
+  ChangesIcon,
+  FreeGamesIcon,
+  GamesIcon,
+  IdlingIcon,
+  InventoryIcon,
+} from '@/lib/icons'
 
-export const FEATURE_ICONS: Record<FeatureId, IconType> = {
-  'games': TbDeviceGamepad2,
-  'card-farming': TbCards,
-  'achievement-unlocker': TbAward,
-  'achievement-manager': TbListCheck,
-  'playtime': TbPlayerPlay,
-  'inventory': TbBuildingStore,
-  'free-games': TbGift,
+export const FEATURE_ICONS: Record<FeatureId, AppIcon> = {
+  'games': GamesIcon,
+  'card-farming': CardFarmingIcon,
+  'achievement-unlocker': AchievementUnlockerIcon,
+  'achievement-manager': ChangesIcon,
+  'playtime': IdlingIcon,
+  'inventory': InventoryIcon,
+  'free-games': FreeGamesIcon,
 }
 
 interface PlaygroundProps {
@@ -113,7 +113,7 @@ export default function Playground({
             {/* visually hidden: gives the link a descriptive name ("How it works: Card Farming")
                 for search engines and screen readers without lengthening the visible label */}
             <span className='sr-only'>: {active.name}</span>{' '}
-            <FiArrowUpRight className='w-3.5 h-3.5' />
+            <ArrowUpRightIcon className='w-3.5 h-3.5' />
           </Link>
         </p>
       </div>
@@ -212,7 +212,7 @@ function FeatureFooter({ feature }: { feature: (typeof FEATURES)[number] }) {
       How it works
       {/* see the stacked layout's link above */}
       <span className='sr-only'>: {feature.name}</span>
-      <FiArrowUpRight className='w-3.5 h-3.5' />
+      <ArrowUpRightIcon className='w-3.5 h-3.5' />
     </Link>
   )
 }

@@ -3,6 +3,7 @@
 @import 'fumadocs-ui/css/generated/spacious.css';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
+@import './icons.css';
 
 /* ─── Registered custom properties ─────────────────────────── */
 @property --angle {

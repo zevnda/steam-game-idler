@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path class="back" d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="slide-a" d="M12.5 6.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" fill-rule="evenodd"/>
+  <path class="slide-b" d="M5 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" fill-rule="evenodd"/>
+  <path class="slide-c" d="M11 17.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" fill-rule="evenodd"/>
+</svg>

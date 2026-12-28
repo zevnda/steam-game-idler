@@ -1,6 +1,5 @@
 import type { ListedPlugin } from '@/shared/stores/pluginsStore'
 import { useTranslation } from 'react-i18next'
-import { TbBrandGithub, TbCheck, TbCode } from 'react-icons/tb'
 import { loadPluginList } from '../utils/loadPluginList'
 import { sortPlugins } from '../utils/sortPlugins'
 import { sourceLinks } from '../utils/sourceLinks'
@@ -11,6 +10,7 @@ import { PluginIcon } from './PluginIcon'
 import { PluginStatsLine } from './PluginStatsLine'
 import { Button, Spinner, Typography } from '@heroui/react'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { CheckIcon, CodeIcon, GithubIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 import { useSortPreferencesStore } from '@/shared/stores/sortPreferencesStore'
 import { openExternalLink } from '@/shared/utils/links'
@@ -99,7 +99,7 @@ export const BrowsePlugins = ({ query, newIds, onDetails }: BrowsePluginsProps) 
             <div className='flex flex-wrap items-center gap-2'>
               {installed.some(({ manifest }) => manifest.id === listed.id) && (
                 <span className='flex items-center gap-1.5 text-sm text-muted'>
-                  <TbCheck className='text-success' fontSize={16} />
+                  <CheckIcon className='text-success' fontSize={16} />
                   {t('dashboard.plugins.installed')}
                 </span>
               )}
@@ -111,9 +111,9 @@ export const BrowsePlugins = ({ query, newIds, onDetails }: BrowsePluginsProps) 
                 onPress={() => openExternalLink(listed.source)}
               >
                 {sourceLinks(listed.source).isGitHub ? (
-                  <TbBrandGithub fontSize={18} />
+                  <GithubIcon fontSize={18} />
                 ) : (
-                  <TbCode fontSize={18} />
+                  <CodeIcon fontSize={18} />
                 )}
               </Button>
               <Button onPress={() => onDetails(listed.id)}>{t('dashboard.plugins.view')}</Button>

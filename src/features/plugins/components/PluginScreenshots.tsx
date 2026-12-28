@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { TbChevronLeft, TbChevronRight } from 'react-icons/tb'
 import { Lightbox } from './Lightbox'
 import { Button, cn } from '@heroui/react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/shared/icons'
 
 // The same two hosts as src-tauri/src/plugins/catalog.rs, for where GitHub is unreliable.
 const RELEASES = 'https://github.com/zevnda/steam-game-idler-plugins/releases/download/'
@@ -70,7 +70,7 @@ export const PluginScreenshots = ({ urls }: { urls: string[] }) => {
         ))}
       </div>
       {([-1, 1] as const).map(direction => {
-        const Icon = direction < 0 ? TbChevronLeft : TbChevronRight
+        const Icon = direction < 0 ? ChevronLeftIcon : ChevronRightIcon
         if (!(direction < 0 ? more.before : more.after)) return null
         return (
           <Button

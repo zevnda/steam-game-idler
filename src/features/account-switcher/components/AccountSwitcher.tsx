@@ -2,20 +2,20 @@ import type { AgentReauthReason } from '@/shared/stores/agentReauthStore'
 import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbAlertTriangle,
-  TbChevronDown,
-  TbLayoutGrid,
-  TbLogout,
-  TbPlayerPauseFilled,
-  TbPlus,
-} from 'react-icons/tb'
 import { AccountsOverviewModal } from './AccountsOverviewModal'
 import { AlertDialog, Avatar, Button, cn, Popover, Spinner, toast } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { signOutAccount } from '@/shared/hooks/signOutAccount'
+import {
+  ChevronDownIcon,
+  GridIcon,
+  PauseIcon,
+  PlusIcon,
+  SignOutIcon,
+  WarningIcon,
+} from '@/shared/icons'
 import { useAccountSummaryStore } from '@/shared/stores/accountSummaryStore'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
 import { useAddAccountModalStore } from '@/shared/stores/addAccountModalStore'
@@ -156,7 +156,7 @@ const AccountRow = ({
           {isOverCap ? <TierBadge className='shrink-0' tier='gamer' /> : null}
           {needsReauth ? (
             <span className='flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest leading-3.5 text-danger'>
-              <TbAlertTriangle fontSize={10} />
+              <WarningIcon fontSize={10} />
               {reauthReason === 'sessionEnded'
                 ? t('dashboard.sidebar.accountSwitcher.reauth.sessionEnded.badge')
                 : t('dashboard.sidebar.accountSwitcher.reauth.badge')}
@@ -164,7 +164,7 @@ const AccountRow = ({
           ) : null}
           {isPaused && !needsReauth ? (
             <span className='flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest leading-3.5 text-warning'>
-              <TbPlayerPauseFilled fontSize={10} />
+              <PauseIcon fontSize={10} />
               {t('common.status.paused')}
             </span>
           ) : null}
@@ -182,7 +182,7 @@ const AccountRow = ({
             onRequestSignOut(accountKey, displayName, isActiveAutomation)
           }}
         >
-          <TbLogout fontSize={16} />
+          <SignOutIcon fontSize={16} />
         </button>
       )}
     </div>
@@ -359,7 +359,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
               <Avatar.Fallback>{activeInitial}</Avatar.Fallback>
             </Avatar>
             <span className='min-w-0 flex-1 truncate text-left'>{activeDisplayName}</span>
-            <TbChevronDown className='shrink-0' fontSize={16} />
+            <ChevronDownIcon className='shrink-0' fontSize={16} />
           </Popover.Trigger>
         )}
         <Popover.Content placement='top'>
@@ -405,7 +405,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
                   setIsOverviewOpen(true)
                 }}
               >
-                <TbLayoutGrid fontSize={14} />
+                <GridIcon fontSize={14} />
                 {t('common.tabs.overview')}
               </button>
             )}
@@ -417,7 +417,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
                 openAddAccount()
               }}
             >
-              <TbPlus fontSize={14} />
+              <PlusIcon fontSize={14} />
               {t('dashboard.sidebar.accountSwitcher.addAccount.trigger')}
             </button>
           </Popover.Dialog>

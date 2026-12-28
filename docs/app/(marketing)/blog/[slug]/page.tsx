@@ -1,4 +1,3 @@
-import { FiArrowLeft, FiChevronRight, FiGithub } from 'react-icons/fi'
 import { getBlogMDXComponents } from '../_components/mdx'
 import PostCard from '../_components/PostCard'
 import TableOfContents from '../_components/TableOfContents'
@@ -21,6 +20,7 @@ import {
   getSlug,
   SITE_URL,
 } from '@/lib/blog'
+import { ArrowLeftIcon, ChevronRightIcon, GithubIcon } from '@/lib/icons'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -141,13 +141,13 @@ export default async function BlogPostPage(props: PageProps) {
               </Link>
             </li>
             <li className='flex items-center gap-1.5'>
-              <FiChevronRight className='h-3.5 w-3.5' aria-hidden='true' />
+              <ChevronRightIcon className='h-3.5 w-3.5' aria-hidden='true' />
               <Link prefetch={false} href='/blog' className='hover:text-text-primary'>
                 Blog
               </Link>
             </li>
             <li aria-current='page' className='flex items-center gap-1.5 text-text-primary'>
-              <FiChevronRight className='h-3.5 w-3.5 text-text-muted' aria-hidden='true' />
+              <ChevronRightIcon className='h-3.5 w-3.5 text-text-muted' aria-hidden='true' />
               {category}
             </li>
           </ol>
@@ -229,7 +229,7 @@ export default async function BlogPostPage(props: PageProps) {
               aria-label='About the author'
               className='card mt-4 flex items-start gap-4 p-5 hover:border-border'
             >
-              <FiGithub className='mt-0.5 h-6 w-6 shrink-0 text-text-muted' aria-hidden='true' />
+              <GithubIcon className='mt-0.5 h-6 w-6 shrink-0 text-text-muted' aria-hidden='true' />
               <div>
                 <p className='font-semibold text-text-primary'>
                   <a href={author.url} target='_blank' rel='author noopener noreferrer'>
@@ -245,7 +245,7 @@ export default async function BlogPostPage(props: PageProps) {
               href='/blog'
               className='mt-10 inline-flex items-center gap-2 text-sm text-text-muted hover:text-text-primary'
             >
-              <FiArrowLeft className='h-4 w-4' aria-hidden='true' />
+              <ArrowLeftIcon className='h-4 w-4' aria-hidden='true' />
               All posts
             </Link>
           </article>

@@ -1,30 +1,31 @@
 import type { IdleSetResult } from '@/features/idling/types'
 import type { TranslationKey } from '@/i18n'
+import type { AppIcon } from '@/shared/icons'
 import type { ContextMenuEntry } from '@/shared/stores/contextMenuStore'
 import type { SignedInAccount } from '@/shared/stores/sessionStore'
 import type { GameListName } from '@/shared/utils/gameListsBus'
 import type { TFunction } from 'i18next'
-import type { IconType } from 'react-icons'
 import { writeText } from '@tauri-apps/plugin-clipboard-manager'
-import { SiSteam, SiSteamdb } from 'react-icons/si'
-import {
-  TbArrowsSort,
-  TbAward,
-  TbBan,
-  TbCards,
-  TbCheck,
-  TbCopy,
-  TbEye,
-  TbEyeOff,
-  TbHeart,
-  TbHourglassLow,
-  TbListCheck,
-  TbPlayerPlayFilled,
-  TbPlayerStopFilled,
-  TbTrophyFilled,
-} from 'react-icons/tb'
 import { toast } from '@heroui/react'
 import { errorMessageKey } from '@/features/idling/utils/errorMessageKey'
+import {
+  AchievementUnlockerIcon,
+  AutoIdleIcon,
+  BanIcon,
+  CardFarmingIcon,
+  ChangesIcon,
+  CheckIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
+  FavoritesIcon,
+  PlayIcon,
+  SortIcon,
+  SteamdbIcon,
+  SteamIcon,
+  StopIcon,
+  TrophyIcon,
+} from '@/shared/icons'
 import { useAchievementManagerStore } from '@/shared/stores/achievementManagerStore'
 import { useAchievementOrderStore } from '@/shared/stores/achievementOrderStore'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
@@ -61,7 +62,7 @@ interface GameList {
   name: GameListName
   label: TranslationKey
   // Each list's sidebar/page icon, swapped for a tick while the game is in the list
-  icon: IconType
+  icon: AppIcon
   add: string
   remove: string
   // Extra fields the list's entry needs beyond appId/name
@@ -77,14 +78,14 @@ const GAME_LISTS: GameList[] = [
   {
     name: 'favorites',
     label: 'dashboard.sidebar.nav.favorites',
-    icon: TbHeart,
+    icon: FavoritesIcon,
     add: 'add_favorite',
     remove: 'remove_favorite',
   },
   {
     name: 'cardFarmingWhitelist',
     label: 'dashboard.sidebar.nav.cardFarming',
-    icon: TbCards,
+    icon: CardFarmingIcon,
     add: 'add_to_card_farming_whitelist',
     remove: 'remove_from_card_farming_whitelist',
     excludes: 'cardFarmingBlacklist',
@@ -92,7 +93,7 @@ const GAME_LISTS: GameList[] = [
   {
     name: 'cardFarmingBlacklist',
     label: 'common.gameCardMenu.cardFarmingBlacklist',
-    icon: TbBan,
+    icon: BanIcon,
     add: 'add_to_card_farming_blacklist',
     remove: 'remove_from_card_farming_blacklist',
     excludes: 'cardFarmingWhitelist',
@@ -100,14 +101,14 @@ const GAME_LISTS: GameList[] = [
   {
     name: 'achievementUnlockerQueue',
     label: 'dashboard.sidebar.nav.achievementUnlocker',
-    icon: TbAward,
+    icon: AchievementUnlockerIcon,
     add: 'add_to_achievement_unlocker_queue',
     remove: 'remove_from_achievement_unlocker_queue',
   },
   {
     name: 'autoIdleList',
     label: 'dashboard.sidebar.nav.autoIdle',
-    icon: TbHourglassLow,
+    icon: AutoIdleIcon,
     add: 'add_to_auto_idle_list',
     remove: 'remove_from_auto_idle_list',
     extra: { enabled: true },
@@ -179,21 +180,21 @@ function buildLinkEntries(appId: number, t: TFunction) {
       kind: 'item',
       id: 'view-on-steam',
       label: t('common.gameCardMenu.viewOnSteam'),
-      icon: SiSteam,
+      icon: SteamIcon,
       onAction: () => openExternalLink(`https://store.steampowered.com/app/${appId}`),
     },
     {
       kind: 'item',
       id: 'view-on-steamdb',
       label: t('dashboard.achievements.header.viewOnSteamDb'),
-      icon: SiSteamdb,
+      icon: SteamdbIcon,
       onAction: () => openExternalLink(`https://steamdb.info/app/${appId}/`),
     },
     {
       kind: 'item',
       id: 'copy-app-id',
       label: t('common.gameCardMenu.copyAppId'),
-      icon: TbCopy,
+      icon: CopyIcon,
       onAction: () => copyAppId(appId, t),
     },
   ]
@@ -210,7 +211,7 @@ export async function buildGameCardMenu({ appId, name, account, t }: BuildGameCa
         kind: 'item',
         id: 'unhide',
         label: t('common.gameCardMenu.unhide'),
-        icon: TbEye,
+        icon: EyeIcon,
         onAction: () => unhideGame(appId, account, t),
       },
       { kind: 'separator', id: 'separator-links' },
@@ -227,14 +228,14 @@ export async function buildGameCardMenu({ appId, name, account, t }: BuildGameCa
       kind: 'item',
       id: 'toggle-idle',
       label: isIdling ? t('common.gameCardMenu.stopIdling') : t('common.gameCardMenu.startIdling'),
-      icon: isIdling ? TbPlayerStopFilled : TbPlayerPlayFilled,
+      icon: isIdling ? StopIcon : PlayIcon,
       onAction: () => toggleIdling(appId, name, account, t),
     },
     {
       kind: 'item',
       id: 'manage-achievements',
       label: t('common.gameCardMenu.manageAchievements'),
-      icon: TbTrophyFilled,
+      icon: TrophyIcon,
       onAction: () => useAchievementManagerStore.getState().open(appId, name),
     },
     // The order is saved per game, not per queue entry, so it can be set up before the game is
@@ -243,7 +244,7 @@ export async function buildGameCardMenu({ appId, name, account, t }: BuildGameCa
       kind: 'item',
       id: 'custom-order',
       label: t('common.gameCardMenu.customOrder'),
-      icon: TbArrowsSort,
+      icon: SortIcon,
       onAction: () => useAchievementOrderStore.getState().open(appId, name),
     },
     { kind: 'separator', id: 'separator-lists' },
@@ -251,14 +252,14 @@ export async function buildGameCardMenu({ appId, name, account, t }: BuildGameCa
       kind: 'submenu',
       id: 'lists',
       label: t('common.gameCardMenu.lists'),
-      icon: TbListCheck,
+      icon: ChangesIcon,
       // A list the game is already in shows a tick in place of its icon; clicking an item adds or
       // removes it.
       items: GAME_LISTS.map((list, index) => ({
         kind: 'item',
         id: `list-${list.name}`,
         label: t(list.label),
-        icon: memberships[index] ? TbCheck : list.icon,
+        icon: memberships[index] ? CheckIcon : list.icon,
         onAction: () => toggleListMembership(list, memberships[index], account, appId, name),
       })),
     },
@@ -266,7 +267,7 @@ export async function buildGameCardMenu({ appId, name, account, t }: BuildGameCa
       kind: 'item',
       id: 'hide',
       label: t('common.gameCardMenu.hide'),
-      icon: TbEyeOff,
+      icon: EyeOffIcon,
       onAction: () => hideGame({ appId, name }, account, t),
     },
     { kind: 'separator', id: 'separator-links' },

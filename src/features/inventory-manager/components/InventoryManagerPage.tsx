@@ -12,7 +12,6 @@ import type { GemCandidate } from './gems/GemReviewModal'
 import type { FilterKey } from './InventoryFilterPanel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbBox, TbDiamond, TbHammer, TbRefresh } from 'react-icons/tb'
 import { useBadgeCrafting } from '../hooks/useBadgeCrafting'
 import { useBoosters } from '../hooks/useBoosters'
 import { useGemList } from '../hooks/useGemList'
@@ -60,6 +59,7 @@ import { CountChip } from '@/shared/components/dashboard/PageToolbar'
 import { GameListTabPanel } from '@/shared/components/GameListTabPanel'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { useAutoConnectSteamCookies } from '@/shared/hooks/useAutoConnectSteamCookies'
+import { GemIcon, HammerIcon, PackIcon, RefreshIcon } from '@/shared/icons'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
@@ -669,7 +669,7 @@ export const InventoryManagerPage = () => {
                         canCraftAll ? setIsCraftAllOpen(true) : openProModalWithTier('gamer')
                       }
                     >
-                      <TbHammer fontSize={16} />
+                      <HammerIcon fontSize={16} />
                       {t('dashboard.inventoryManager.badges.craftAll')}
                       {!canCraftAll && <TierBadge tier='gamer' />}
                     </Button>
@@ -681,7 +681,7 @@ export const InventoryManagerPage = () => {
                       variant='secondary'
                       onPress={scan}
                     >
-                      <TbRefresh fontSize={18} />
+                      <RefreshIcon fontSize={18} />
                     </Button>
                   </>
                 ) : activeTab === 'boosters' ? (
@@ -705,7 +705,7 @@ export const InventoryManagerPage = () => {
                           : openProModalWithTier('gamer')
                       }
                     >
-                      <TbBox fontSize={16} />
+                      <PackIcon fontSize={16} />
                       {t('dashboard.inventoryManager.boosters.make')}
                       {boosters.selectedGames.length > 0 && (
                         <CountChip count={boosters.selectedGames.length} />
@@ -720,7 +720,7 @@ export const InventoryManagerPage = () => {
                       variant='secondary'
                       onPress={() => boosters.load()}
                     >
-                      <TbRefresh fontSize={18} />
+                      <RefreshIcon fontSize={18} />
                     </Button>
                   </>
                 ) : (
@@ -744,7 +744,7 @@ export const InventoryManagerPage = () => {
                           : openProModalWithTier('gamer')
                       }
                     >
-                      <TbDiamond fontSize={16} />
+                      <GemIcon fontSize={16} />
                       {t('dashboard.inventoryManager.gems.turnIn')}
                       {gemList.selectedItems.length > 0 && (
                         <CountChip count={gemList.selectedItems.length} />
@@ -759,7 +759,7 @@ export const InventoryManagerPage = () => {
                       variant='secondary'
                       onPress={() => gems.load()}
                     >
-                      <TbRefresh fontSize={18} />
+                      <RefreshIcon fontSize={18} />
                     </Button>
                   </>
                 )

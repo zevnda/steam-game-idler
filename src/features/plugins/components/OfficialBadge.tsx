@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { TbRosetteDiscountCheckFilled } from 'react-icons/tb'
 import { cn } from '@heroui/react'
+import { VerifiedIcon } from '@/shared/icons'
 
 // On plugins made by this project. Others don't get a badge of their own: everything in the list has
 // been approved, so one would say nothing.
@@ -13,7 +13,7 @@ export const OfficialBadge = ({ className }: { className?: string }) => {
         className,
       )}
     >
-      <TbRosetteDiscountCheckFilled fontSize={14} />
+      <VerifiedIcon fontSize={14} />
       {t('dashboard.plugins.official')}
     </span>
   )

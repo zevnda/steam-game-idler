@@ -1,29 +1,29 @@
-import type { IconType } from 'react-icons'
-import { FaDiscord } from 'react-icons/fa6'
+import type { AppIcon } from '@/lib/icons'
 import {
-  TbAd,
-  TbAward,
-  TbCards,
-  TbChartBar,
-  TbClock,
-  TbCurrencyDollar,
-  TbDiamond,
-  TbGift,
-  TbHammer,
-  TbHeadset,
-  TbHourglassLow,
-  TbKey,
-  TbPalette,
-  TbPhoto,
-  TbRefresh,
-  TbTrophy,
-  TbTypography,
-  TbUserCircle,
-  TbUsers,
-} from 'react-icons/tb'
+  AchievementUnlockerIcon,
+  AdsIcon,
+  AutoIdleIcon,
+  CardFarmingIcon,
+  ClockIcon,
+  CoinIcon,
+  DiscordIcon,
+  FontIcon,
+  FreeGamesIcon,
+  GemIcon,
+  HammerIcon,
+  ImageIcon,
+  KeyIcon,
+  PaletteIcon,
+  RefreshIcon,
+  StatisticsIcon,
+  SupportIcon,
+  TrophyIcon,
+  UserIcon,
+  UsersIcon,
+} from '@/lib/icons'
 
 export interface Feature {
-  icon: IconType
+  icon: AppIcon
   title: string
   description: string
   detail: string
@@ -40,16 +40,16 @@ export interface Feature {
 }
 
 export interface TierFeature {
-  icon: IconType
+  icon: AppIcon
   title: string
 }
 
 // Mirrors src/shared/components/pro/GoProModal/types.ts's ComparisonRowDef field-for-field
-// (just `IconType` instead of `React.ElementType`) so a row object can be copy-pasted verbatim
+// (just `AppIcon` instead of `React.ElementType`) so a row object can be copy-pasted verbatim
 // between that file's getComparisonRows and this file's comparisonRows below.
 export interface ComparisonRow {
   label: string
-  icon: IconType
+  icon: AppIcon
   tier: 'casual' | 'gamer'
   casualValue?: string
   gamerValue?: string
@@ -66,7 +66,7 @@ export const INITIAL_FEATURE_CARDS = 9
 // fill whole rows at both 3 and 2 columns, and the last one has a row to itself.
 export const allFeatures: Feature[] = [
   {
-    icon: TbUsers,
+    icon: UsersIcon,
     title: 'Multi-Account Support',
     description: 'Sign in and manage multiple Steam accounts at the same time.',
     detail:
@@ -78,7 +78,7 @@ export const allFeatures: Feature[] = [
     gamerValue: '10',
   },
   {
-    icon: TbAward,
+    icon: AchievementUnlockerIcon,
     title: 'Unlock Achievements For Multiple Games',
     description:
       'Unlock achievements for several games at the same time in Achievement Unlocker instead of one at a time.',
@@ -91,7 +91,7 @@ export const allFeatures: Feature[] = [
     gamerValue: '32',
   },
   {
-    icon: TbGift,
+    icon: FreeGamesIcon,
     title: 'Free Game Redemption',
     description:
       'Automatically redeem free games on Steam the moment they become available — never miss a freebie.',
@@ -102,7 +102,7 @@ export const allFeatures: Feature[] = [
     id: 'free-game-redemption',
   },
   {
-    icon: TbCards,
+    icon: CardFarmingIcon,
     title: 'Trading Card Monitor',
     description:
       'SGI monitors your library and automatically starts farming any game that still has card drops remaining.',
@@ -116,7 +116,7 @@ export const allFeatures: Feature[] = [
     id: 'automatic-card-farming',
   },
   {
-    icon: TbCurrencyDollar,
+    icon: CoinIcon,
     title: 'List Duplicate Items',
     description: 'Easily list all duplicate inventory items for sale with a single click.',
     detail:
@@ -126,7 +126,7 @@ export const allFeatures: Feature[] = [
     id: 'sell-duplicate-items',
   },
   {
-    icon: TbAd,
+    icon: AdsIcon,
     title: 'Ad-Free Experience',
     description:
       'Use SGI without any advertisements for a completely clean, distraction-free interface.',
@@ -137,7 +137,7 @@ export const allFeatures: Feature[] = [
     id: 'ad-free-experience',
   },
   {
-    icon: TbKey,
+    icon: KeyIcon,
     title: 'Automatic Steam Credentials Retrieval',
     description: 'Automatically retrieve your Steam credentials without any manual input.',
     detail:
@@ -147,7 +147,7 @@ export const allFeatures: Feature[] = [
     id: 'automatic-steam-credentials-retrieval',
   },
   {
-    icon: TbHourglassLow,
+    icon: AutoIdleIcon,
     title: 'Rotate Automatic Idler Games',
     description: "Work through an Automatic Idler queue bigger than Steam's 32-game limit.",
     detail:
@@ -157,7 +157,7 @@ export const allFeatures: Feature[] = [
     id: 'auto-idle-rotation',
   },
   {
-    icon: TbTrophy,
+    icon: TrophyIcon,
     title: 'Perfect Game Keeper',
     description: "Automatically unlock achievements that developers add to games you've finished.",
     detail:
@@ -167,7 +167,7 @@ export const allFeatures: Feature[] = [
     id: 'perfect-game-keeper',
   },
   {
-    icon: TbClock,
+    icon: ClockIcon,
     title: 'Import Achievement Unlock Timings',
     description:
       'Copy the exact achievement unlock order and timing delays from any public Steam profile.',
@@ -178,7 +178,7 @@ export const allFeatures: Feature[] = [
     id: 'import-achievement-unlock-timings',
   },
   {
-    icon: TbHammer,
+    icon: HammerIcon,
     title: 'Craft All Badges At Once',
     description: 'Craft every badge you have a full card set for in one go.',
     detail:
@@ -188,7 +188,7 @@ export const allFeatures: Feature[] = [
     id: 'craft-all-badges',
   },
   {
-    icon: TbDiamond,
+    icon: GemIcon,
     title: 'Bulk Gems & Daily Booster Packs',
     description: 'Turn lots of items into gems at once, and get new booster packs every day.',
     detail:
@@ -198,7 +198,7 @@ export const allFeatures: Feature[] = [
     id: 'gems-and-booster-packs',
   },
   {
-    icon: TbPalette,
+    icon: PaletteIcon,
     title: 'Exclusive Themes',
     description:
       'Customize SGI with exclusive color themes and animated signature themes, available only to PRO subscribers.',
@@ -209,7 +209,7 @@ export const allFeatures: Feature[] = [
     id: 'exclusive-themes',
   },
   {
-    icon: TbPhoto,
+    icon: ImageIcon,
     title: 'Custom Background Image',
     description:
       'Personalize SGI with your own custom background image instead of the default backdrop.',
@@ -220,7 +220,7 @@ export const allFeatures: Feature[] = [
     id: 'custom-background-image',
   },
   {
-    icon: TbTypography,
+    icon: FontIcon,
     title: 'Custom Fonts',
     description: "Choose from a selection of custom fonts to personalize SGI's interface.",
     detail:
@@ -230,7 +230,7 @@ export const allFeatures: Feature[] = [
     id: 'custom-fonts',
   },
   {
-    icon: TbRefresh,
+    icon: RefreshIcon,
     title: 'Automatic Games List Updates',
     description:
       'Your games list refreshes automatically every 15 minutes as you add and play games.',
@@ -241,7 +241,7 @@ export const allFeatures: Feature[] = [
     id: 'automatic-games-list-updates',
   },
   {
-    icon: TbHeadset,
+    icon: SupportIcon,
     title: 'Real-Time Live Support',
     description:
       'Skip the queue — chat directly with the developer via the in-app help desk and get support in real time.',
@@ -252,7 +252,7 @@ export const allFeatures: Feature[] = [
     id: 'real-time-live-support',
   },
   {
-    icon: FaDiscord,
+    icon: DiscordIcon,
     title: 'Discord PRO Role',
     description: 'Stand out in the community with an exclusive Discord role for PRO subscribers.',
     detail:
@@ -263,7 +263,7 @@ export const allFeatures: Feature[] = [
     cta: { label: 'Join our Discord', url: 'https://discord.com/invite/5kY2ZbVnZ8' },
   },
   {
-    icon: TbUserCircle,
+    icon: UserIcon,
     title: 'Custom Steam Status',
     description: 'Show a custom message to friends instead of "Playing [game]" while idling.',
     detail:
@@ -273,7 +273,7 @@ export const allFeatures: Feature[] = [
     id: 'custom-online-status',
   },
   {
-    icon: TbChartBar,
+    icon: StatisticsIcon,
     title: 'Detailed Statistics',
     description:
       'See every day, your top games and what PRO did for you, plus a longer recap each December.',
@@ -298,7 +298,7 @@ export const allFeatures: Feature[] = [
 export const comparisonRows: ComparisonRow[] = [
   {
     label: 'Multi-Account Support',
-    icon: TbUsers,
+    icon: UsersIcon,
     tier: 'casual',
     freeValue: '1',
     casualValue: '3',
@@ -306,34 +306,34 @@ export const comparisonRows: ComparisonRow[] = [
   },
   {
     label: 'Unlock Achievements For Multiple Games',
-    icon: TbAward,
+    icon: AchievementUnlockerIcon,
     tier: 'casual',
     freeValue: '1',
     casualValue: '3',
     gamerValue: '32',
   },
-  { label: 'Ad-Free Experience', icon: TbAd, tier: 'casual' },
-  { label: 'Automatic Games List Updates', icon: TbRefresh, tier: 'casual' },
-  { label: 'Real-Time Live Support', icon: TbHeadset, tier: 'casual' },
-  { label: 'Exclusive Themes', icon: TbPalette, tier: 'casual' },
-  { label: 'Custom Background Image', icon: TbPhoto, tier: 'casual' },
-  { label: 'Custom Fonts', icon: TbTypography, tier: 'casual' },
-  { label: 'Discord PRO Role', icon: FaDiscord, tier: 'casual' },
-  { label: 'Automatic Free Game Redemption', icon: TbGift, tier: 'gamer' },
-  { label: 'Trading Card Monitor', icon: TbCards, tier: 'gamer' },
+  { label: 'Ad-Free Experience', icon: AdsIcon, tier: 'casual' },
+  { label: 'Automatic Games List Updates', icon: RefreshIcon, tier: 'casual' },
+  { label: 'Real-Time Live Support', icon: SupportIcon, tier: 'casual' },
+  { label: 'Exclusive Themes', icon: PaletteIcon, tier: 'casual' },
+  { label: 'Custom Background Image', icon: ImageIcon, tier: 'casual' },
+  { label: 'Custom Fonts', icon: FontIcon, tier: 'casual' },
+  { label: 'Discord PRO Role', icon: DiscordIcon, tier: 'casual' },
+  { label: 'Automatic Free Game Redemption', icon: FreeGamesIcon, tier: 'gamer' },
+  { label: 'Trading Card Monitor', icon: CardFarmingIcon, tier: 'gamer' },
   {
     label: 'List Duplicate Inventory Items',
-    icon: TbCurrencyDollar,
+    icon: CoinIcon,
     tier: 'gamer',
   },
-  { label: 'Automatic Steam Credentials Retrieval', icon: TbKey, tier: 'gamer' },
-  { label: 'Rotate Automatic Idler Games', icon: TbHourglassLow, tier: 'gamer' },
-  { label: 'Import Achievement Unlock Timings', icon: TbClock, tier: 'gamer' },
-  { label: 'Perfect Game Keeper', icon: TbTrophy, tier: 'gamer' },
-  { label: 'Craft All Badges At Once', icon: TbHammer, tier: 'gamer' },
-  { label: 'Bulk Gems & Daily Booster Packs', icon: TbDiamond, tier: 'gamer' },
-  { label: 'Detailed Statistics', icon: TbChartBar, tier: 'gamer' },
-  { label: 'Custom Steam Status', icon: TbUserCircle, tier: 'gamer' },
+  { label: 'Automatic Steam Credentials Retrieval', icon: KeyIcon, tier: 'gamer' },
+  { label: 'Rotate Automatic Idler Games', icon: AutoIdleIcon, tier: 'gamer' },
+  { label: 'Import Achievement Unlock Timings', icon: ClockIcon, tier: 'gamer' },
+  { label: 'Perfect Game Keeper', icon: TrophyIcon, tier: 'gamer' },
+  { label: 'Craft All Badges At Once', icon: HammerIcon, tier: 'gamer' },
+  { label: 'Bulk Gems & Daily Booster Packs', icon: GemIcon, tier: 'gamer' },
+  { label: 'Detailed Statistics', icon: StatisticsIcon, tier: 'gamer' },
+  { label: 'Custom Steam Status', icon: UserIcon, tier: 'gamer' },
 ]
 
 // Casual-then-gamer order for FeatureDetailsSection's "Every Feature, Explained" full list -

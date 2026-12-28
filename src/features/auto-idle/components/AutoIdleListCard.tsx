@@ -1,9 +1,9 @@
 import type { AutoIdleEntry } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbPin, TbPinnedFilled, TbX } from 'react-icons/tb'
 import { Switch } from '@heroui/react'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { PinIcon, PinnedIcon, XIcon } from '@/shared/icons'
 
 interface AutoIdleListCardProps {
   game: AutoIdleEntry
@@ -56,7 +56,7 @@ export const AutoIdleListCard = ({
                     isPending={isPending}
                     onPress={onTogglePinned}
                   >
-                    {game.pinned ? <TbPinnedFilled fontSize={16} /> : <TbPin fontSize={16} />}
+                    {game.pinned ? <PinnedIcon fontSize={16} /> : <PinIcon fontSize={16} />}
                   </GamePosterAction>
                 </AppTooltip.Trigger>
                 <AppTooltip.Content>{t('dashboard.autoIdle.neverRotateOut')}</AppTooltip.Content>
@@ -67,7 +67,7 @@ export const AutoIdleListCard = ({
               isPending={isPending}
               onPress={onRemove}
             >
-              <TbX fontSize={16} />
+              <XIcon fontSize={16} />
             </GamePosterAction>
           </div>
         </>

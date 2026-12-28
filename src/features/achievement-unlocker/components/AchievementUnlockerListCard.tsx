@@ -1,6 +1,6 @@
 import type { AchievementUnlockerEntry } from '../types'
-import { TbArrowsSort, TbX } from 'react-icons/tb'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { SortIcon, XIcon } from '@/shared/icons'
 
 interface AchievementUnlockerListCardProps {
   game: AchievementUnlockerEntry
@@ -25,14 +25,14 @@ export const AchievementUnlockerListCard = ({
       actions={
         <>
           <GamePosterAction aria-label={`Edit unlock order for ${game.name}`} onPress={onEditOrder}>
-            <TbArrowsSort fontSize={16} />
+            <SortIcon fontSize={16} />
           </GamePosterAction>
           <GamePosterAction
             aria-label={`Remove ${game.name}`}
             isPending={isPending}
             onPress={onRemove}
           >
-            <TbX fontSize={16} />
+            <XIcon fontSize={16} />
           </GamePosterAction>
         </>
       }

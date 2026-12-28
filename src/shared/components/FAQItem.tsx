@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useId } from 'react'
-import { FaChevronDown } from 'react-icons/fa6'
 import { cn } from '@heroui/react'
+import { ChevronDownIcon } from '@/shared/icons'
 
 // One expandable question. The expand/collapse is a pure-CSS grid-rows transition (`.faq-panel`, see
 // globals.css), which needs no JS-measured height. Only the question toggles it, so text in an open
@@ -31,9 +31,9 @@ export function FAQItem({
         onClick={onToggle}
       >
         <span className='text-sm font-semibold text-foreground'>{q}</span>
-        <FaChevronDown
+        <ChevronDownIcon
           className={cn('faq-chevron shrink-0 text-muted', isOpen && 'is-open')}
-          size={12}
+          fontSize={12}
         />
       </button>
 

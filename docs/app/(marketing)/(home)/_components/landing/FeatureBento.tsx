@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react'
 import type { FeatureId } from './features'
 import type { ThemeId } from './showcase/engine/palette'
-import { FiArrowUpRight } from 'react-icons/fi'
 import {
   ACCOUNTS_LOOP,
   AccountsArt,
@@ -33,6 +32,7 @@ import SectionHeading from './SectionHeading'
 import { THEMES } from './showcase/engine/palette'
 import Link from 'next/link'
 import { FadeIn } from '@/app/lib/animations'
+import { ArrowUpRightIcon } from '@/lib/icons'
 
 /**
  * "Every Steam chore, handled." - one tile per feature. Each illustration is a short storyboard
@@ -218,7 +218,7 @@ function Tile({
               {/* visually hidden prefix: a descriptive link name ("Card Farming docs") for search
                   engines and screen readers, same short visible label */}
               <span className='sr-only'>{title} </span>
-              Docs <FiArrowUpRight className='w-3.5 h-3.5' />
+              Docs <ArrowUpRightIcon className='w-3.5 h-3.5' />
             </Link>
           </div>
         </div>

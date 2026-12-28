@@ -3,23 +3,24 @@ import type { AchievementManagerView } from '../types'
 import type { AchievementSection } from '../utils/groupAchievements'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SiSteam, SiSteamdb } from 'react-icons/si'
-import {
-  TbArchive,
-  TbChartBar,
-  TbHistory,
-  TbLock,
-  TbLockOpen,
-  TbRefresh,
-  TbShoppingCartX,
-  TbX,
-} from 'react-icons/tb'
 import { AchievementManagerSidebarSkeleton } from './AchievementManagerSkeletons'
 import { DlcBadge } from './DlcBadge'
 import { ProgressRing } from './ProgressRing'
 import { Button, cn, Typography } from '@heroui/react'
 import Image from 'next/image'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import {
+  ArchiveIcon,
+  CartXIcon,
+  HistoryIcon,
+  LockIcon,
+  LockOpenIcon,
+  RefreshIcon,
+  StatisticsIcon,
+  SteamdbIcon,
+  SteamIcon,
+  XIcon,
+} from '@/shared/icons'
 import { openExternalLink } from '@/shared/utils/links'
 
 interface AchievementManagerSidebarProps {
@@ -155,7 +156,7 @@ export const AchievementManagerSidebar = ({
           window draggable while the overlay is open (see Titlebar.tsx for the same pattern). */}
       <div className='flex shrink-0 items-center gap-1 px-3 pt-3' data-tauri-drag-region>
         <Button isIconOnly aria-label={t('common.actions.close')} variant='ghost' onPress={onClose}>
-          <TbX fontSize={18} />
+          <XIcon fontSize={18} />
         </Button>
         <div className='flex-1' data-tauri-drag-region />
         {/* Refresh reloads the whole game's data (achievements and statistics alike), so it lives
@@ -170,7 +171,7 @@ export const AchievementManagerSidebar = ({
               variant='ghost'
               onPress={onRefresh}
             >
-              <TbRefresh fontSize={15} />
+              <RefreshIcon fontSize={15} />
             </Button>
           </AppTooltip.Trigger>
           <AppTooltip.Content>{t('common.actions.refresh')}</AppTooltip.Content>
@@ -184,7 +185,7 @@ export const AchievementManagerSidebar = ({
               variant='ghost'
               onPress={onOpenHistory}
             >
-              <TbHistory fontSize={15} />
+              <HistoryIcon fontSize={15} />
             </Button>
           </AppTooltip.Trigger>
           <AppTooltip.Content>{t('dashboard.achievements.history.title')}</AppTooltip.Content>
@@ -200,7 +201,7 @@ export const AchievementManagerSidebar = ({
                 openExternalLink(`https://steamcommunity.com/stats/${appId}/achievements/`)
               }
             >
-              <SiSteam fontSize={15} />
+              <SteamIcon fontSize={15} />
             </Button>
           </AppTooltip.Trigger>
           <AppTooltip.Content>{t('dashboard.achievements.header.viewOnSteam')}</AppTooltip.Content>
@@ -214,7 +215,7 @@ export const AchievementManagerSidebar = ({
               variant='ghost'
               onPress={() => openExternalLink(`https://steamdb.info/app/${appId}/stats/`)}
             >
-              <SiSteamdb fontSize={15} />
+              <SteamdbIcon fontSize={15} />
             </Button>
           </AppTooltip.Trigger>
           <AppTooltip.Content>
@@ -260,7 +261,7 @@ export const AchievementManagerSidebar = ({
                   variant='primary'
                   onPress={onUnlockAll}
                 >
-                  <TbLockOpen fontSize={15} />
+                  <LockOpenIcon fontSize={15} />
                   {t('dashboard.achievements.actions.unlockAll')}
                 </Button>
                 <Button
@@ -271,7 +272,7 @@ export const AchievementManagerSidebar = ({
                   variant='danger-soft'
                   onPress={onLockAll}
                 >
-                  <TbLock fontSize={15} />
+                  <LockIcon fontSize={15} />
                   {t('dashboard.achievements.actions.lockAll')}
                 </Button>
               </div>
@@ -300,13 +301,13 @@ export const AchievementManagerSidebar = ({
                   }
                   icon={
                     section.isUnownedDlc ? (
-                      <TbShoppingCartX
+                      <CartXIcon
                         aria-label='Not owned'
                         className='shrink-0 text-muted'
                         fontSize={14}
                       />
                     ) : section.isArchived ? (
-                      <TbArchive
+                      <ArchiveIcon
                         aria-label={t('dashboard.achievements.archived.badge')}
                         className='shrink-0 text-muted'
                         fontSize={14}
@@ -333,7 +334,7 @@ export const AchievementManagerSidebar = ({
 
             <div className='mx-3 my-2 border-t border-border' />
             <NavItem
-              icon={<TbChartBar className='shrink-0 text-muted' fontSize={15} />}
+              icon={<StatisticsIcon className='shrink-0 text-muted' fontSize={15} />}
               isActive={view.kind === 'statistics'}
               label={t('dashboard.achievements.tabs.statistics')}
               meta={String(statCount)}

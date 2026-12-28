@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M10 3.7Q12.6 10.6 19.5 13.2Q12.6 15.8 10 22.7Q7.4 15.8 0.5 13.2Q7.4 10.6 10 3.7Z" fill-rule="evenodd"/>
+  <path class="back twinkle" d="M19 0.4Q20.2 3.7 23.5 4.9Q20.2 6.1 19 9.4Q17.8 6.1 14.5 4.9Q17.8 3.7 19 0.4Z" fill-rule="evenodd"/>
+</svg>

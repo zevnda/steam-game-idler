@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbX } from 'react-icons/tb'
 import { cn } from '@heroui/react'
+import { SearchIcon, XIcon } from '@/shared/icons'
 import { useActiveSearchScope } from '@/shared/search/scopes'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { useSearchStore } from '@/shared/stores/searchStore'
@@ -52,7 +51,7 @@ export const GlobalSearchBar = () => {
           type='button'
           onClick={() => open(scope.id)}
         >
-          <RiSearchLine className='shrink-0' fontSize={16} />
+          <SearchIcon className='shrink-0' fontSize={16} />
           <span className={cn('flex-1 truncate', query && 'text-foreground')}>
             {query || t('common.search.placeholder')}
           </span>
@@ -69,7 +68,7 @@ export const GlobalSearchBar = () => {
             type='button'
             onClick={() => clearQuery(scope.id)}
           >
-            <TbX fontSize={14} />
+            <XIcon fontSize={14} />
           </button>
         )}
       </div>

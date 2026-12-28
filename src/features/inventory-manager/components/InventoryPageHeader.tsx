@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import type { InventoryTab } from '../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbRefresh, TbSettings } from 'react-icons/tb'
 import { AlertDialog, Button } from '@heroui/react'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { RefreshIcon, SettingsIcon } from '@/shared/icons'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { formatDuration } from '@/shared/utils/formatDuration'
@@ -150,7 +150,7 @@ export const InventoryPageHeader = ({
               variant='secondary'
               onPress={onRefresh}
             >
-              <TbRefresh fontSize={18} />
+              <RefreshIcon fontSize={18} />
             </Button>
           </>
         )}
@@ -161,7 +161,7 @@ export const InventoryPageHeader = ({
           variant='secondary'
           onPress={onOpenSettings}
         >
-          <TbSettings fontSize={18} />
+          <SettingsIcon fontSize={18} />
         </Button>
       </PageToolbar>
 

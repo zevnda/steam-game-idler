@@ -1,6 +1,6 @@
 import type { FavoriteEntry } from '../types'
-import { TbX } from 'react-icons/tb'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { XIcon } from '@/shared/icons'
 
 interface FavoriteListCardProps {
   favorite: FavoriteEntry
@@ -19,7 +19,7 @@ export const FavoriteListCard = ({ favorite, isPending, onRemove }: FavoriteList
           isPending={isPending}
           onPress={onRemove}
         >
-          <TbX fontSize={16} />
+          <XIcon fontSize={16} />
         </GamePosterAction>
       }
       appId={favorite.appId}

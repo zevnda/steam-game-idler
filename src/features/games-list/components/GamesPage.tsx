@@ -1,7 +1,5 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbEyeOff, TbRefresh } from 'react-icons/tb'
 import { useGamesList } from '../hooks/useGamesList'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import { GamesList } from './GamesList'
@@ -16,6 +14,7 @@ import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolba
 import { GameGridSkeleton } from '@/shared/components/GameGridSkeleton'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
 import { useOwnedGameSort } from '@/shared/hooks/useOwnedGameSort'
+import { EyeOffIcon, RefreshIcon, SearchIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 import { useHiddenGamesViewStore } from '@/shared/stores/hiddenGamesViewStore'
 import { useSearchStore } from '@/shared/stores/searchStore'
@@ -190,7 +189,7 @@ export const GamesPage = () => {
             switchViewWithTransition('page', () => openHiddenView(getAccountKey(account)))
           }
         >
-          <TbEyeOff fontSize={18} />
+          <EyeOffIcon fontSize={18} />
           {hiddenGames.length.toLocaleString()}
         </Button>
       )}
@@ -201,7 +200,7 @@ export const GamesPage = () => {
         variant='secondary'
         onPress={refresh}
       >
-        <TbRefresh fontSize={18} />
+        <RefreshIcon fontSize={18} />
       </Button>
     </PageToolbar>
   )
@@ -270,7 +269,7 @@ export const GamesPage = () => {
           </PageBannerArea>
         ) : filteredGames.length === 0 ? (
           <EmptyState className='flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center'>
-            <RiSearchLine fontSize={40} />
+            <SearchIcon fontSize={40} />
             <Typography type='h3'>{t('common.search.noResultsTitle')}</Typography>
             <Typography color='muted' type='body-sm'>
               {t('common.search.noResultsDescription')}

@@ -2,12 +2,12 @@ import type { SignedInAccount } from '@/shared/stores/sessionStore'
 import type { HiddenGame, OwnedGame } from '../types'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbArrowLeft, TbEye } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
 import { VirtualizedGameGrid } from '@/shared/components/VirtualizedGameGrid'
+import { ArrowLeftIcon, EyeIcon } from '@/shared/icons'
 import { useSearchStore } from '@/shared/stores/searchStore'
 import { unhideAllGames, unhideGame } from '@/shared/utils/hiddenGames'
 
@@ -63,14 +63,14 @@ export const HiddenGamesView = ({ account, hiddenGames, onBack }: HiddenGamesVie
                 variant='secondary'
                 onPress={onBack}
               >
-                <TbArrowLeft fontSize={18} />
+                <ArrowLeftIcon fontSize={18} />
               </Button>
               <PageTitle count={games.length} title={t('dashboard.games.hidden.title')} />
             </div>
           }
         >
           <Button isPending={isUnhidingAll} variant='secondary' onPress={handleUnhideAll}>
-            <TbEye fontSize={18} />
+            <EyeIcon fontSize={18} />
             {t('dashboard.games.hidden.unhideAll')}
           </Button>
         </PageToolbar>
@@ -89,7 +89,7 @@ export const HiddenGamesView = ({ account, hiddenGames, onBack }: HiddenGamesVie
                       aria-label={`Unhide ${name}`}
                       onPress={() => unhideGame(game.appId, account, t)}
                     >
-                      <TbEye fontSize={16} />
+                      <EyeIcon fontSize={16} />
                     </GamePosterAction>
                   }
                   appId={game.appId}

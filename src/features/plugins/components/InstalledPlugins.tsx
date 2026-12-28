@@ -1,7 +1,6 @@
 import type { Plugin } from '@/shared/stores/pluginsStore'
 import type { DragEndEvent } from '@dnd-kit/core'
 import type { ComponentProps } from 'react'
-import { TbGripVertical } from 'react-icons/tb'
 import { PluginRow } from './PluginRow'
 import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import {
@@ -13,6 +12,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { cn } from '@heroui/react'
+import { GripIcon } from '@/shared/icons'
 import { pluginUpdateFor, usePluginsStore } from '@/shared/stores/pluginsStore'
 
 const SortableRow = (props: Omit<ComponentProps<typeof PluginRow>, 'handle'>) => {
@@ -38,7 +38,7 @@ const SortableRow = (props: Omit<ComponentProps<typeof PluginRow>, 'handle'>) =>
             {...attributes}
             {...listeners}
           >
-            <TbGripVertical fontSize={18} />
+            <GripIcon fontSize={18} />
           </button>
         }
       />

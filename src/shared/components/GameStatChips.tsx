@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbClockHour4, TbTrophyFilled } from 'react-icons/tb'
 import { cn } from '@heroui/react'
+import { ClockIcon, TrophyIcon } from '@/shared/icons'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
 
 interface GameStatChipsProps {
@@ -58,7 +58,7 @@ export const PlaytimeChip = ({ minutes }: { minutes: number }) => {
   if (minutes <= 0) return null
   return (
     <GameChip corner='left'>
-      <TbClockHour4 aria-hidden fontSize={11} />
+      <ClockIcon aria-hidden fontSize={11} />
       {formatPlaytime(minutes, i18n.language)}
     </GameChip>
   )
@@ -84,7 +84,7 @@ export const GameStatChips = ({ appId, showPlaytime, isSelected }: GameStatChips
       {showPlaytime && <PlaytimeChip minutes={playtime} />}
       {!isSelected && hasAchievements && (
         <GameChip className={cn(isComplete && 'text-[#ffc700]')} corner='right'>
-          <TbTrophyFilled aria-hidden fontSize={10} />
+          <TrophyIcon aria-hidden fontSize={10} />
           {unlocked}/{total}
         </GameChip>
       )}

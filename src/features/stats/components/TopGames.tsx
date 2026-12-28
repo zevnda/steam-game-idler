@@ -2,12 +2,12 @@ import type { HistoryDetail } from '../types'
 import type { MetricStyle } from '../utils/metrics'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbTrophyFilled } from 'react-icons/tb'
 import { formatMetric, metricColors } from '../utils/metrics'
 import { LockedPreview } from './LockedPreview'
 import { cn } from '@heroui/react'
 import Image from 'next/image'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
+import { TrophyIcon } from '@/shared/icons'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
 import { heroImageUrl } from '@/shared/utils/heroImageUrl'
 
@@ -68,7 +68,7 @@ export const TopGames = ({ games, style, isLocked }: TopGamesProps) => {
           className='absolute inset-0 bg-linear-to-t from-black/85 via-black/25 to-transparent'
         />
         <span className='stats-chip absolute top-3 left-3 flex size-9 items-center justify-center rounded-xl'>
-          <TbTrophyFilled fontSize={18} />
+          <TrophyIcon fontSize={18} />
         </span>
         <span className='relative flex w-full items-end gap-3'>
           <span className='min-w-0 flex-1 truncate text-xl font-extrabold' title={first.name}>

@@ -1,5 +1,5 @@
 import type { InferPageType } from 'fumadocs-core/source'
-import { tablerIconsPlugin } from './docsIcons'
+import { docsIconsPlugin } from './docsIcons'
 import { loader } from 'fumadocs-core/source'
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema'
 import { defineCollections, defineDocs } from 'fumadocs-mdx/macro'
@@ -79,8 +79,8 @@ const posts = defineCollections({
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader(docs.toFumadocsSource(), {
   baseUrl: '/docs',
-  // the app's own Tabler icons for the sidebar - see lib/docsIcons.ts
-  plugins: [tablerIconsPlugin()],
+  // the app's own icons for the sidebar - see lib/docsIcons.ts
+  plugins: [docsIconsPlugin()],
 })
 
 export const changelog = loader(changelogEntries.toFumadocsSource(), {

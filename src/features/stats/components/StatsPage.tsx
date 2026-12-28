@@ -1,7 +1,6 @@
 import type { Metric, Period } from '../types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbChevronLeft, TbChevronRight } from 'react-icons/tb'
 import { useHistoryDetail, useHistoryTotals } from '../hooks/useStats'
 import { addCounts, METRICS } from '../utils/metrics'
 import {
@@ -30,6 +29,7 @@ import {
 import { useRouter } from 'next/router'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/shared/icons'
 import { useRecapStore } from '@/shared/stores/recapStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -116,7 +116,7 @@ export const StatsPage = () => {
                   variant='ghost'
                   onPress={() => setPeriod(shiftPeriod(period, -1))}
                 >
-                  <TbChevronLeft fontSize={18} />
+                  <ChevronLeftIcon fontSize={18} />
                 </Button>
                 <span className='min-w-32 text-center text-sm font-semibold first-letter:uppercase'>
                   {formatPeriod(period, i18n.language)}
@@ -129,7 +129,7 @@ export const StatsPage = () => {
                   variant='ghost'
                   onPress={() => setPeriod(shiftPeriod(period, 1))}
                 >
-                  <TbChevronRight fontSize={18} />
+                  <ChevronRightIcon fontSize={18} />
                 </Button>
               </div>
             </div>

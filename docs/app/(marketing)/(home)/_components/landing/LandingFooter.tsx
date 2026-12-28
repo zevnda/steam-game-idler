@@ -1,7 +1,6 @@
-import { FaDiscord, FaGithub } from 'react-icons/fa6'
-import { FiMail } from 'react-icons/fi'
 import Link from 'next/link'
 import { Logo } from '@/app/(marketing)/_components/Logo'
+import { DiscordIcon, GithubIcon, MailIcon } from '@/lib/icons'
 
 const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
@@ -54,14 +53,18 @@ export default function LandingFooter() {
                 {
                   href: 'https://github.com/zevnda/steam-game-idler',
                   label: 'GitHub',
-                  icon: FaGithub,
+                  icon: GithubIcon,
                 },
                 {
                   href: 'https://discord.com/invite/5kY2ZbVnZ8',
                   label: 'Discord',
-                  icon: FaDiscord,
+                  icon: DiscordIcon,
                 },
-                { href: 'mailto:contact@steamgameidler.com', label: 'Email support', icon: FiMail },
+                {
+                  href: 'mailto:contact@steamgameidler.com',
+                  label: 'Email support',
+                  icon: MailIcon,
+                },
               ].map(s => (
                 <a
                   key={s.label}

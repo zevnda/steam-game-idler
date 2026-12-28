@@ -2,8 +2,8 @@
 
 import type { ProTier } from '@/app/lib/analytics'
 import { useState } from 'react'
-import { FaPaypal } from 'react-icons/fa6'
 import { rememberCheckout, trackEvent } from '@/app/lib/analytics'
+import { PaypalIcon } from '@/lib/icons'
 
 interface PayPalButtonProps {
   tier: ProTier
@@ -39,7 +39,7 @@ export default function PayPalButton({ tier, className }: PayPalButtonProps) {
     <button type='button' onClick={handleClick} disabled={isLoading} className={className}>
       {!isLoading ? (
         <span className='flex items-center gap-2'>
-          <FaPaypal className='w-4 h-4' />
+          <PaypalIcon className='w-4 h-4' />
           PayPal
         </span>
       ) : (

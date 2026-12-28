@@ -1,4 +1,4 @@
-import type { IconType } from 'react-icons'
+import type { AppIcon } from '@/shared/icons'
 import { create } from 'zustand'
 
 // One entry in the app's right-click menu (ContextMenu.tsx). Plain data, so whatever builds a menu
@@ -8,12 +8,12 @@ export type ContextMenuEntry =
       kind: 'item'
       id: string
       label: string
-      icon?: IconType
+      icon?: AppIcon
       isDisabled?: boolean
       onAction: () => unknown
     }
   | { kind: 'separator'; id: string }
-  | { kind: 'submenu'; id: string; label: string; icon?: IconType; items: ContextMenuEntry[] }
+  | { kind: 'submenu'; id: string; label: string; icon?: AppIcon; items: ContextMenuEntry[] }
 
 interface OpenContextMenu {
   // Viewport coordinates the menu opens from

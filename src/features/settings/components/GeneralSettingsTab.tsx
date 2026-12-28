@@ -3,7 +3,6 @@ import type { OwnershipSettings, PersonaState } from '../types'
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbExternalLink } from 'react-icons/tb'
 import { usePresenceSettings } from '../hooks/usePresenceSettings'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import {
@@ -24,6 +23,7 @@ import { LanguageSwitch } from '@/shared/components/LanguageSwitch'
 import { SettingsRow } from '@/shared/components/SettingsRow'
 import { TierBadge } from '@/shared/components/TierBadge'
 import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
+import { ExternalIcon } from '@/shared/icons'
 import { useAccountSummaryStore } from '@/shared/stores/accountSummaryStore'
 import { useAntiAwayStore } from '@/shared/stores/antiAwayStore'
 import { useAutoUpdateGamesListStore } from '@/shared/stores/autoUpdateGamesListStore'
@@ -398,7 +398,7 @@ export const GeneralSettingsTab = ({
               onClick={() => openExternalLink(CROWDIN_PROJECT_URL)}
             >
               {t('dashboard.settings.general.language.helpTranslate')}
-              <TbExternalLink fontSize={12} />
+              <ExternalIcon fontSize={12} />
             </button>
           </>
         }

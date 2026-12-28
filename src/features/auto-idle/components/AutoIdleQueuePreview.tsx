@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { TbPlayerPlayFilled, TbX } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { PlayIcon, XIcon } from '@/shared/icons'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
 const CARDS = [
@@ -20,7 +20,7 @@ export const AutoIdleQueuePreview = () => {
     <PageBannerPreview
       action={
         <Button size='sm' variant='primary'>
-          <TbPlayerPlayFilled fontSize={14} />
+          <PlayIcon fontSize={14} />
           {t('common.actions.start')}
         </Button>
       }
@@ -34,7 +34,7 @@ export const AutoIdleQueuePreview = () => {
           {...game}
           actions={
             <GamePosterAction aria-label={t('common.actions.clear')}>
-              <TbX fontSize={16} />
+              <XIcon fontSize={16} />
             </GamePosterAction>
           }
           hasContextMenu={false}

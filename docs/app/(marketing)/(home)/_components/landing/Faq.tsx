@@ -1,13 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { FaDiscord } from 'react-icons/fa6'
-import { FiArrowUpRight } from 'react-icons/fi'
-import { TbPlus } from 'react-icons/tb'
 import { FAQ } from './faqData'
 import SectionHeading from './SectionHeading'
 import Link from 'next/link'
 import { FadeIn } from '@/app/lib/animations'
+import { ArrowUpRightIcon, DiscordIcon, PlusIcon } from '@/lib/icons'
 
 export default function Faq() {
   const [open, setOpen] = useState<number | null>(0)
@@ -28,7 +26,7 @@ export default function Faq() {
           />
           <div className='mt-8 flex flex-wrap justify-center lg:justify-start gap-3'>
             <Link prefetch={false} href='/docs/faq' className='btn-ghost px-5 py-2.5 rounded-full'>
-              All FAQs <FiArrowUpRight className='w-4 h-4' />
+              All FAQs <ArrowUpRightIcon className='w-4 h-4' />
             </Link>
             <Link
               prefetch={false}
@@ -36,7 +34,7 @@ export default function Faq() {
               target='_blank'
               className='btn-ghost px-5 py-2.5 rounded-full'
             >
-              <FaDiscord className='w-4 h-4' /> Ask on Discord
+              <DiscordIcon className='w-4 h-4' /> Ask on Discord
             </Link>
           </div>
         </div>
@@ -58,7 +56,7 @@ export default function Faq() {
                       {question}
                     </span>
                     <span className='faq-card__toggle' aria-hidden='true'>
-                      <TbPlus className='w-4 h-4' />
+                      <PlusIcon className='w-4 h-4' />
                     </span>
                   </button>
                 </h3>

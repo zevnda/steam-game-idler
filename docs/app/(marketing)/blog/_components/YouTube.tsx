@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { FaYoutube } from 'react-icons/fa6'
+import { YoutubeIcon } from '@/lib/icons'
 
 interface YouTubeProps {
   id: string
@@ -48,7 +48,7 @@ export default function YouTube({ id, title, caption }: YouTubeProps) {
               className='h-full w-full object-cover opacity-80 transition-opacity duration-200 group-hover:opacity-100'
             />
             <span className='absolute inset-0 flex items-center justify-center'>
-              <FaYoutube className='h-16 w-16 text-[#ff0033] drop-shadow-lg transition-transform duration-200 group-hover:scale-110' />
+              <YoutubeIcon className='h-16 w-16 text-[#ff0033] drop-shadow-lg transition-transform duration-200 group-hover:scale-110' />
             </span>
           </a>
         )}

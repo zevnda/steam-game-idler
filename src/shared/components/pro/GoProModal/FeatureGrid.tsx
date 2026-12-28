@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { FaArrowDown } from 'react-icons/fa6'
 import { collapseCards } from './collapseCards'
 import { getFeatureCards, INITIAL_FEATURE_CARDS } from './data'
 import { FeatureCard } from './FeatureCard'
 import { preloadImages } from './preloadImages'
 import { cn } from '@heroui/react'
+import { ArrowDownIcon } from '@/shared/icons'
 
 // Its own component so the expanded state lives inside the modal's content, which unmounts on close,
 // and the grid is back to its short form the next time the modal opens.
@@ -73,7 +73,7 @@ export function FeatureGrid() {
         onClick={handleToggle}
       >
         {t(isExpanded ? 'common.showLess' : 'common.showMore')}
-        <FaArrowDown className={cn('h-3 w-3 duration-150', isExpanded && 'rotate-180')} />
+        <ArrowDownIcon className={cn('h-3 w-3 duration-150', isExpanded && 'rotate-180')} />
       </button>
     </>
   )

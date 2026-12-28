@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M3 8.3c0-2.3 2.5-3.8 4.5-2.6l9.7 5.7c2 1.2 2 4 0 5.2l-9.7 5.7C5.5 23.5 3 22 3 19.7Z" fill-rule="evenodd"/>
+  <path class="back snooze" d="M15.4 2.6h5.4l-5.4 5.9h5.4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

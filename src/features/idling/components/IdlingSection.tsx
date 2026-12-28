@@ -1,9 +1,9 @@
 import type { OwnedGame } from '@/features/games-list/types'
 import { useTranslation } from 'react-i18next'
-import { TbPlayerStopFilled } from 'react-icons/tb'
 import { Button, Typography } from '@heroui/react'
 import { GameCard } from '@/features/games-list/components/GameCard'
 import { CountChip } from '@/shared/components/dashboard/PageToolbar'
+import { StopIcon } from '@/shared/icons'
 
 interface IdlingSectionProps {
   title: string
@@ -42,7 +42,7 @@ export const IdlingSection = ({
         </div>
         {onStop && (
           <Button size='sm' variant='danger-soft' isPending={isStopping} onPress={onStop}>
-            <TbPlayerStopFilled fontSize={16} />
+            <StopIcon fontSize={16} />
             {t('common.actions.stop')}
           </Button>
         )}

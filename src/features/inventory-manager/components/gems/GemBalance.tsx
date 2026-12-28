@@ -1,9 +1,9 @@
 import type { GemExchange, GemInventory } from '../../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbDiamond, TbPackage, TbPackageExport, TbPackageImport } from 'react-icons/tb'
 import { AlertDialog, Button } from '@heroui/react'
 import { InputField } from '@/shared/components/InputField'
+import { GemIcon, SackIcon, SackInIcon, SackOutIcon } from '@/shared/icons'
 
 const SACK_SIZE = 1000
 
@@ -35,7 +35,7 @@ export const GemBalance = ({
   return (
     <div className='flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-border bg-surface px-5 py-4'>
       <span className='flex items-center gap-3'>
-        <TbDiamond aria-hidden className='text-accent' fontSize={26} />
+        <GemIcon aria-hidden className='text-accent' fontSize={26} />
         <span className='flex flex-col'>
           <span className='text-xs text-muted'>{t('dashboard.inventoryManager.tabs.gems')}</span>
           <span className='text-xl leading-tight font-bold tabular-nums'>
@@ -44,7 +44,7 @@ export const GemBalance = ({
         </span>
       </span>
       <span className='flex items-center gap-3'>
-        <TbPackage aria-hidden className='text-accent' fontSize={26} />
+        <SackIcon aria-hidden className='text-accent' fontSize={26} />
         <span className='flex flex-col'>
           <span className='text-xs text-muted'>{t('dashboard.inventoryManager.gems.sacks')}</span>
           <span className='text-xl leading-tight font-bold tabular-nums'>
@@ -59,7 +59,7 @@ export const GemBalance = ({
           variant='secondary'
           onPress={() => open('pack')}
         >
-          <TbPackageImport fontSize={18} />
+          <SackInIcon fontSize={18} />
           {t('dashboard.inventoryManager.gems.pack')}
         </Button>
         <Button
@@ -68,7 +68,7 @@ export const GemBalance = ({
           variant='secondary'
           onPress={() => open('unpack')}
         >
-          <TbPackageExport fontSize={18} />
+          <SackOutIcon fontSize={18} />
           {t('dashboard.inventoryManager.gems.unpack')}
         </Button>
       </div>
@@ -100,7 +100,7 @@ export const GemBalance = ({
                       />
                     </div>
                     <span className='flex items-center gap-1.5 font-semibold tabular-nums'>
-                      <TbDiamond aria-hidden className='text-accent' fontSize={16} />
+                      <GemIcon aria-hidden className='text-accent' fontSize={16} />
                       {exchange === 'pack' ? '−' : '+'}
                       {(sacks * SACK_SIZE).toLocaleString()}
                     </span>

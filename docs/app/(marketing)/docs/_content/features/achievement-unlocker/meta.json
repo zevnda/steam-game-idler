@@ -1,5 +1,5 @@
 {
   "title": "Achievement Unlocker",
-  "icon": "TbAward",
+  "icon": "AchievementUnlocker",
   "pages": ["custom-order-and-unlock-delay", "import-timings"]
 }

@@ -1,12 +1,12 @@
 import type { Plugin } from '@/shared/stores/pluginsStore'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbChevronDown, TbPuzzle } from 'react-icons/tb'
 import { SidebarItem } from './SidebarItem'
 import { cn } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { NewBadge } from '@/features/plugins/components/NewBadge'
 import { PluginSymbol } from '@/features/plugins/components/PluginIcon'
+import { ChevronDownIcon, PluginsIcon } from '@/shared/icons'
 import {
   isNewPlugin,
   pluginHref,
@@ -103,7 +103,7 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
           collapsed={collapsed}
           collapsedNote={showsNew ? t('dashboard.plugins.new') : undefined}
           href='/dashboard/plugins'
-          icon={TbPuzzle}
+          icon={PluginsIcon}
           label={t('dashboard.sidebar.nav.plugins')}
         />
         {/* Beside the link rather than in it, since a button can't be inside one. */}
@@ -115,7 +115,7 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
             type='button'
             onClick={togglePlugins}
           >
-            <TbChevronDown
+            <ChevronDownIcon
               className={cn('transition-transform duration-200', isHidden && '-rotate-90')}
               fontSize={16}
             />

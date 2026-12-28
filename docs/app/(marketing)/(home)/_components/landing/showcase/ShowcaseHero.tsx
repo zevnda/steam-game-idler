@@ -1,13 +1,12 @@
 'use client'
 
 import type { Ref } from 'react'
-import { FaApple, FaGithub, FaLinux, FaStar, FaWindows } from 'react-icons/fa6'
-import { TbArrowDown } from 'react-icons/tb'
 import { scrollToPlayground } from '../demoStore'
 import ReleaseBanner from './ReleaseBanner'
 import Link from 'next/link'
 import DownloadButton from '@/app/(marketing)/(home)/_components/DownloadButton'
 import { useGlobalStore } from '@/app/lib/globalStore'
+import { AppleIcon, ArrowDownIcon, GithubIcon, LinuxIcon, StarIcon, WindowsIcon } from '@/lib/icons'
 
 /**
  * The hero's copy, centred above the 3D window. As the window rises into the playground the copy
@@ -89,7 +88,7 @@ export default function ShowcaseHero({
             className='btn-ghost px-6 py-3 rounded-full bg-black/40 backdrop-blur-sm'
           >
             Try the live demo
-            <TbArrowDown className='w-4 h-4' />
+            <ArrowDownIcon className='w-4 h-4' />
           </button>
         </div>
 
@@ -106,9 +105,9 @@ export default function ShowcaseHero({
           <span className='inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1'>
             {(
               [
-                ['Windows', FaWindows],
-                ['Linux', FaLinux],
-                ['macOS', FaApple],
+                ['Windows', WindowsIcon],
+                ['Linux', LinuxIcon],
+                ['macOS', AppleIcon],
               ] as const
             ).map(([name, Icon]) => (
               <span key={name} className='inline-flex items-center gap-1.5 whitespace-nowrap'>
@@ -124,8 +123,8 @@ export default function ShowcaseHero({
             target='_blank'
             className='inline-flex items-center gap-1.5 hover:text-text-primary transition-colors'
           >
-            <FaGithub className='w-3.5 h-3.5' />
-            <FaStar className='w-3 h-3 text-amber-300' />
+            <GithubIcon className='w-3.5 h-3.5' />
+            <StarIcon className='w-3 h-3 text-amber-300' />
             <strong className='text-text-primary font-semibold'>
               {repoStars.toLocaleString()}
             </strong>{' '}

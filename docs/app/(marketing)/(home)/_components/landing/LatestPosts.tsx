@@ -1,8 +1,8 @@
-import { FiArrowRight } from 'react-icons/fi'
 import SectionHeading from './SectionHeading'
 import Link from 'next/link'
 import PostCard from '@/app/(marketing)/blog/_components/PostCard'
 import { getPublishedPosts, getReadingTime } from '@/lib/blog'
+import { ArrowRightIcon } from '@/lib/icons'
 
 // Grid sized to the number of posts, so one or two posts sit centered instead of leaving empty
 // columns. Literal class strings so Tailwind generates them.
@@ -53,7 +53,7 @@ export default async function LatestPosts() {
         <div className='mt-10 text-center'>
           <Link prefetch={false} href='/blog' className='btn-ghost px-5 py-2.5 rounded-full'>
             All posts
-            <FiArrowRight className='h-4 w-4' aria-hidden='true' />
+            <ArrowRightIcon className='h-4 w-4' aria-hidden='true' />
           </Link>
         </div>
       </div>

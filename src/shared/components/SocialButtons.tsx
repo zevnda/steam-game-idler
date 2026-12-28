@@ -1,8 +1,7 @@
 import type { SettingsTab } from '@/shared/stores/settingsModalStore'
 import { useTranslation } from 'react-i18next'
-import { FaDiscord, FaGithub } from 'react-icons/fa6'
-import { TbBookFilled } from 'react-icons/tb'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import { BookIcon, DiscordIcon, GithubIcon } from '@/shared/icons'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
 import { DISCORD_URL, openExternalLink } from '@/shared/utils/links'
 
@@ -39,11 +38,11 @@ export const SocialButtons = () => {
   const links = [
     {
       href: `https://steamgameidler.com/docs/${DOCS_SLUG_BY_TAB[activeTab]}`,
-      icon: TbBookFilled,
+      icon: BookIcon,
       labelKey: 'menu.guide',
     },
-    { href: GITHUB_URL, icon: FaGithub, labelKey: 'dashboard.settings.footer.github' },
-    { href: DISCORD_URL, icon: FaDiscord, labelKey: 'menu.joinDiscord' },
+    { href: GITHUB_URL, icon: GithubIcon, labelKey: 'dashboard.settings.footer.github' },
+    { href: DISCORD_URL, icon: DiscordIcon, labelKey: 'menu.joinDiscord' },
   ] as const
 
   return (

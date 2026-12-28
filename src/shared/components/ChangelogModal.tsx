@@ -1,9 +1,9 @@
 import { getVersion } from '@tauri-apps/api/app'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FaStar } from 'react-icons/fa6'
 import { Button, Modal, Spinner } from '@heroui/react'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { StarIcon } from '@/shared/icons'
 import { useUpdateStore } from '@/shared/stores/updateStore'
 import { openExternalLink } from '@/shared/utils/links'
 
@@ -69,7 +69,7 @@ export const ChangelogModal = () => {
                 className='bg-amber-500 hover:bg-amber-500'
                 onPress={() => openExternalLink('https://github.com/zevnda/steam-game-idler')}
               >
-                <FaStar fontSize={16} />
+                <StarIcon fontSize={16} />
                 {t('changelog.star')}
               </Button>
               <Button

@@ -1,8 +1,8 @@
 import type { ListedPlugin, Plugin } from '@/shared/stores/pluginsStore'
 import { useTranslation } from 'react-i18next'
-import { TbCheck } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { useRouter } from 'next/router'
+import { CheckIcon } from '@/shared/icons'
 import { pluginHref, pluginUpdateFor } from '@/shared/stores/pluginsStore'
 import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
 
@@ -52,7 +52,7 @@ export const PluginAction = ({
   }
   return (
     <span className='flex h-9 items-center gap-2 text-sm text-muted'>
-      <TbCheck className='text-success' fontSize={18} />
+      <CheckIcon className='text-success' fontSize={18} />
       {t('dashboard.plugins.installed')}
     </span>
   )

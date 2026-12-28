@@ -2,13 +2,12 @@ import type { SearchScopeId } from '@/shared/search/scopes'
 import type { KeyboardEvent } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbPlayerPlayFilled, TbPlayerStopFilled, TbTrophyFilled, TbX } from 'react-icons/tb'
 import { Button, cn, InputGroup, Modal, Typography } from '@heroui/react'
 import { useGamesList } from '@/features/games-list/hooks/useGamesList'
 import { useIdling } from '@/features/idling/hooks/useIdling'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { PlayIcon, SearchIcon, StopIcon, TrophyIcon, XIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 import { useAchievementManagerStore } from '@/shared/stores/achievementManagerStore'
 import { useAchievementOrderStore } from '@/shared/stores/achievementOrderStore'
@@ -138,7 +137,7 @@ export const GlobalSearchModal = () => {
                 )}
               >
                 <InputGroup.Prefix className='border-none! bg-transparent!'>
-                  <RiSearchLine className='text-muted' fontSize={22} />
+                  <SearchIcon className='text-muted' fontSize={22} />
                 </InputGroup.Prefix>
                 <InputGroup.Input
                   autoFocus
@@ -155,7 +154,7 @@ export const GlobalSearchModal = () => {
                       onClick={() => activeScope && setQuery(activeScope, '')}
                       className='cursor-pointer'
                     >
-                      <TbX fontSize={16} />
+                      <XIcon fontSize={16} />
                     </button>
                   </InputGroup.Suffix>
                 )}
@@ -207,11 +206,7 @@ export const GlobalSearchModal = () => {
                             variant='ghost'
                             onPress={() => toggleIdle(game.appId)}
                           >
-                            {isIdling ? (
-                              <TbPlayerStopFilled fontSize={16} />
-                            ) : (
-                              <TbPlayerPlayFilled fontSize={16} />
-                            )}
+                            {isIdling ? <StopIcon fontSize={16} /> : <PlayIcon fontSize={16} />}
                           </Button>
                           <Button
                             isIconOnly
@@ -220,7 +215,7 @@ export const GlobalSearchModal = () => {
                             variant='ghost'
                             onPress={() => openAchievementManager(game.appId, displayName)}
                           >
-                            <TbTrophyFilled fontSize={16} />
+                            <TrophyIcon fontSize={16} />
                           </Button>
                         </div>
                       )
@@ -228,7 +223,7 @@ export const GlobalSearchModal = () => {
                   </div>
                 ) : (
                   <div className='flex flex-col items-center gap-2 p-8 text-center'>
-                    <RiSearchLine className='text-muted' fontSize={28} />
+                    <SearchIcon className='text-muted' fontSize={28} />
                     <Typography color='muted' type='body-sm'>
                       {t('common.search.noResults')}
                     </Typography>
@@ -266,14 +261,14 @@ export const GlobalSearchModal = () => {
                         type='button'
                         onClick={() => removeRecentSearch(recent)}
                       >
-                        <TbX fontSize={14} />
+                        <XIcon fontSize={14} />
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className='flex flex-col items-center gap-2 p-8 text-center'>
-                  <RiSearchLine className='text-muted' fontSize={28} />
+                  <SearchIcon className='text-muted' fontSize={28} />
                   <Typography color='muted' type='body-sm'>
                     {t('common.search.noRecentSearches')}
                   </Typography>

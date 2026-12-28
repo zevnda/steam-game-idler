@@ -1,9 +1,9 @@
 import type { QrSignInPhase } from '../hooks/useAgentQrSignIn'
 import { useTranslation } from 'react-i18next'
-import { TbCheck } from 'react-icons/tb'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import { Alert, Button, cn, Skeleton, Spinner } from '@heroui/react'
 import { QRCodeSVG } from 'qrcode.react'
+import { CheckIcon } from '@/shared/icons'
 
 // The code gives up height before its host starts to scroll. 623px is the window height taken by
 // everything else on the sign-in screen (AuthLayout's top row and footer, plus the heading, form,
@@ -47,7 +47,7 @@ const QrSignInPanel = ({ phase, errorCode, onRetry, onNewCode }: QrSignInPanelPr
                     {scanState === 'scanned' ? (
                       <Spinner color='current' />
                     ) : (
-                      <TbCheck fontSize={30} strokeWidth={3} />
+                      <CheckIcon fontSize={30} strokeWidth={3} />
                     )}
                   </div>
                 </div>

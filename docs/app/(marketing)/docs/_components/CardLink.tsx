@@ -1,5 +1,5 @@
 import React from 'react'
-import { FaArrowRight } from 'react-icons/fa6'
+import { ArrowRightIcon } from '@/lib/icons'
 
 export default function CardLink({
   icon,
@@ -17,8 +17,8 @@ export default function CardLink({
       <a href={href} className='flex items-center gap-2.5 font-medium text-text-primary'>
         <div className='docs-card__icon'>{React.createElement(icon)}</div>
         <div>{title}</div>
-        <FaArrowRight
-          size={13}
+        <ArrowRightIcon
+          fontSize={13}
           className='-ml-1 shrink-0 text-text-muted transition-transform duration-150 group-hover:translate-x-1 group-hover:text-text-primary'
         />
       </a>

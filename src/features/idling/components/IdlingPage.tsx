@@ -2,7 +2,6 @@ import type { TranslationKey } from '@/i18n'
 import type { IdleOwner } from '../types'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbPlayerStopFilled } from 'react-icons/tb'
 import { useIdling } from '../hooks/useIdling'
 import { groupIdlingGames } from '../utils/groupIdlingGames'
 import { IdlingEmptyBanner } from './IdlingEmptyBanner'
@@ -16,6 +15,7 @@ import { PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { useBackToTop } from '@/shared/hooks/useBackToTop'
+import { StopIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 
@@ -85,7 +85,7 @@ export const IdlingPage = () => {
             start={<PageTitle count={appIds.length} title={t('dashboard.sidebar.nav.idling')} />}
           >
             <Button isPending={isStoppingAll} variant='danger-soft' onPress={stopAll}>
-              <TbPlayerStopFilled fontSize={18} />
+              <StopIcon fontSize={18} />
               {t('dashboard.idling.stopAll')}
             </Button>
           </PageToolbar>

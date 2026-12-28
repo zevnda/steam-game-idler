@@ -1,21 +1,21 @@
 import {
-  SiAmericanexpress,
-  SiApplepay,
-  SiGooglepay,
-  SiMastercard,
-  SiPaypal,
-  SiVisa,
-} from 'react-icons/si'
+  AmexIcon,
+  ApplePayIcon,
+  GooglePayIcon,
+  MastercardIcon,
+  PaypalIcon,
+  VisaIcon,
+} from '@/lib/icons'
 
 // The cards and wallets are all paid through the Stripe button, which doesn't say so itself.
 // Apple Pay and Google Pay only show in Stripe's checkout while enabled in the Stripe dashboard.
 const METHODS = [
-  { name: 'Visa', icon: SiVisa, size: 30 },
-  { name: 'Mastercard', icon: SiMastercard, size: 20 },
-  { name: 'American Express', icon: SiAmericanexpress, size: 18 },
-  { name: 'Apple Pay', icon: SiApplepay, size: 32 },
-  { name: 'Google Pay', icon: SiGooglepay, size: 32 },
-  { name: 'PayPal', icon: SiPaypal, size: 16 },
+  { name: 'Visa', icon: VisaIcon, size: 30 },
+  { name: 'Mastercard', icon: MastercardIcon, size: 20 },
+  { name: 'American Express', icon: AmexIcon, size: 18 },
+  { name: 'Apple Pay', icon: ApplePayIcon, size: 32 },
+  { name: 'Google Pay', icon: GooglePayIcon, size: 32 },
+  { name: 'PayPal', icon: PaypalIcon, size: 16 },
 ]
 
 export default function PaymentMethods() {
@@ -30,7 +30,7 @@ export default function PaymentMethods() {
           title={name}
           className='flex items-center justify-center w-12 h-8 rounded-md border border-white/10 bg-white/5 text-white/60'
         >
-          <Icon size={size} aria-hidden />
+          <Icon fontSize={size} aria-hidden />
           <span className='sr-only'>{name}</span>
         </li>
       ))}

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiSearchLine } from 'react-icons/ri'
-import { TbFolderCode, TbPlus, TbRefresh, TbX } from 'react-icons/tb'
 import { useInstallPlugin } from '../hooks/useInstallPlugin'
 import { useNewPlugins } from '../hooks/useNewPlugins'
 import { loadPluginList } from '../utils/loadPluginList'
@@ -30,6 +28,7 @@ import { useRouter } from 'next/router'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { CountChip, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
+import { FolderIcon, PlusIcon, RefreshIcon, SearchIcon, XIcon } from '@/shared/icons'
 import { pluginUpdateFor, usePluginsStore } from '@/shared/stores/pluginsStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSortPreferencesStore } from '@/shared/stores/sortPreferencesStore'
@@ -91,13 +90,13 @@ export const PluginsPage = () => {
   const fileButtons = (
     <>
       <Button variant='secondary' onPress={installFile}>
-        <TbPlus fontSize={18} />
+        <PlusIcon fontSize={18} />
         {t('dashboard.plugins.installFile')}
       </Button>
       {/* For people making plugins, so it's not in the app anyone else gets. */}
       {process.env.NODE_ENV === 'development' && (
         <Button variant='secondary' onPress={installFolder}>
-          <TbFolderCode fontSize={18} />
+          <FolderIcon fontSize={18} />
           {t('dashboard.plugins.loadFolder')}
         </Button>
       )}
@@ -139,7 +138,7 @@ export const PluginsPage = () => {
                 activeTab === 'browse' && (
                   <InputGroup className='w-full max-w-72 rounded-full'>
                     <InputGroup.Prefix>
-                      <RiSearchLine className='text-muted' fontSize={16} />
+                      <SearchIcon className='text-muted' fontSize={16} />
                     </InputGroup.Prefix>
                     <InputGroup.Input
                       // Otherwise it keeps its own width, and pushes the clear button out.
@@ -156,7 +155,7 @@ export const PluginsPage = () => {
                           type='button'
                           onClick={() => setQuery('')}
                         >
-                          <TbX fontSize={14} />
+                          <XIcon fontSize={14} />
                         </button>
                       </InputGroup.Suffix>
                     )}
@@ -200,7 +199,7 @@ export const PluginsPage = () => {
                       variant='secondary'
                       onPress={refresh}
                     >
-                      <TbRefresh fontSize={18} />
+                      <RefreshIcon fontSize={18} />
                     </Button>
                   )}
                 </>
@@ -210,7 +209,7 @@ export const PluginsPage = () => {
                     <RemoveAllPlugins />
                     {fileButtons}
                     <Button isPending={isChecking} variant='secondary' onPress={checkForUpdates}>
-                      <TbRefresh fontSize={18} />
+                      <RefreshIcon fontSize={18} />
                       {t('menu.update')}
                     </Button>
                   </>

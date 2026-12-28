@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiPencilLine, RiSearchLine } from 'react-icons/ri'
-import { TbX } from 'react-icons/tb'
 import { useGameSettings } from '../../hooks/useGameSettings'
 import { errorMessageKey, gameSettingsErrorMessageKey } from '../../utils/errorMessageKey'
 import { GameSettingsGameList } from './GameSettingsGameList'
@@ -10,6 +8,7 @@ import { Alert, Button, InputGroup, Skeleton, toast, ToggleButton, Typography } 
 import { useGamesList } from '@/features/games-list/hooks/useGamesList'
 import { InputField } from '@/shared/components/InputField'
 import { SettingsRow } from '@/shared/components/SettingsRow'
+import { PencilIcon, SearchIcon, XIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 
 // The Game Settings tab - a cross-cutting screen over idling/achievement-unlocker's own auto-stop
@@ -131,7 +130,7 @@ export const GameSettingsTab = () => {
                 side that gives - otherwise the clear button appearing squeezes the toggle. */}
             <InputGroup className='min-w-0 flex-1'>
               <InputGroup.Prefix>
-                <RiSearchLine className='text-muted' fontSize={16} />
+                <SearchIcon className='text-muted' fontSize={16} />
               </InputGroup.Prefix>
               <InputGroup.Input
                 aria-label={t('common.search.placeholder')}
@@ -143,7 +142,7 @@ export const GameSettingsTab = () => {
               {searchTerm && (
                 <InputGroup.Suffix>
                   <button type='button' onClick={() => setSearchTerm('')}>
-                    <TbX fontSize={14} />
+                    <XIcon fontSize={14} />
                   </button>
                 </InputGroup.Suffix>
               )}
@@ -155,7 +154,7 @@ export const GameSettingsTab = () => {
               isSelected={showOnlyCustomized}
               onChange={setShowOnlyCustomized}
             >
-              <RiPencilLine fontSize={16} />
+              <PencilIcon fontSize={16} />
             </ToggleButton>
           </div>
           <div

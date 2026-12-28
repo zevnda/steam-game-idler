@@ -1,53 +1,60 @@
 import type { TranslationKey } from '@/i18n'
-import type { IconType } from 'react-icons'
+import type { AppIcon } from '@/shared/icons'
 import type { HistoryCounts } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbBox, TbCards, TbCurrencyDollar, TbGift, TbRefresh, TbTrophy } from 'react-icons/tb'
 import { UpgradeButton } from './UpgradeButton'
 import { cn } from '@heroui/react'
 import { TierBadge } from '@/shared/components/TierBadge'
+import {
+  CardFarmingIcon,
+  CoinIcon,
+  FreeGamesIcon,
+  PackIcon,
+  RefreshIcon,
+  TrophyIcon,
+} from '@/shared/icons'
 
 const PRO_FEATURES: {
   count: keyof HistoryCounts
   feature: TranslationKey
   what: TranslationKey
-  Icon: IconType
+  Icon: AppIcon
 }[] = [
   {
     count: 'autoFreeGames',
     feature: 'proMode.cards.freeGames.title',
     what: 'dashboard.sidebar.nav.freeGames',
-    Icon: TbGift,
+    Icon: FreeGamesIcon,
   },
   {
     count: 'autoCards',
     feature: 'proMode.cards.autoFarmCards.title',
     what: 'dashboard.inventoryManager.filter.cards',
-    Icon: TbCards,
+    Icon: CardFarmingIcon,
   },
   {
     count: 'gamesRotated',
     feature: 'dashboard.autoIdle.settings.rotation.title',
     what: 'dashboard.sidebar.nav.games',
-    Icon: TbRefresh,
+    Icon: RefreshIcon,
   },
   {
     count: 'autoAchievements',
     feature: 'dashboard.achievementUnlocker.settings.perfectGames.title',
     what: 'dashboard.achievements.tabs.achievements',
-    Icon: TbTrophy,
+    Icon: TrophyIcon,
   },
   {
     count: 'dupesListed',
     feature: 'proMode.cards.sellDupes.title',
     what: 'dashboard.stats.itemsListed',
-    Icon: TbCurrencyDollar,
+    Icon: CoinIcon,
   },
   {
     count: 'autoBoosters',
     feature: 'dashboard.inventoryManager.boosters.daily',
     what: 'dashboard.inventoryManager.filter.boosters',
-    Icon: TbBox,
+    Icon: PackIcon,
   },
 ]
 

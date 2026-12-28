@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbStar, TbStarFilled } from 'react-icons/tb'
 import { ratePlugin } from '../utils/pluginStats'
 import { cn, toast, Typography } from '@heroui/react'
+import { StarEmptyIcon, StarIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 
 const STARS = [1, 2, 3, 4, 5]
@@ -33,7 +33,7 @@ export const PluginRating = ({ pluginId }: { pluginId: string }) => {
       </Typography>
       <div className='-ml-1 flex w-fit' onMouseLeave={() => setPointedAt(0)}>
         {STARS.map(star => {
-          const Icon = star <= shown ? TbStarFilled : TbStar
+          const Icon = star <= shown ? StarIcon : StarEmptyIcon
           return (
             <button
               key={star}

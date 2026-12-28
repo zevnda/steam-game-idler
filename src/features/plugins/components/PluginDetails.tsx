@@ -1,7 +1,6 @@
 import type { ListedPlugin } from '@/shared/stores/pluginsStore'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbArrowLeft, TbBrandGithub, TbBug, TbCode } from 'react-icons/tb'
 import { sourceLinks } from '../utils/sourceLinks'
 import { OfficialBadge } from './OfficialBadge'
 import { PluginChanges } from './PluginChanges'
@@ -13,6 +12,7 @@ import { PluginStatsLine } from './PluginStatsLine'
 import { Button, Typography } from '@heroui/react'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { ArrowLeftIcon, BugIcon, CodeIcon, GithubIcon } from '@/shared/icons'
 import { openExternalLink } from '@/shared/utils/links'
 
 // The header is tinted with the icon's colours, which the usual grey button can disappear into.
@@ -52,7 +52,7 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
       <PageToolbar
         start={
           <Button variant='secondary' onPress={onBack}>
-            <TbArrowLeft fontSize={18} />
+            <ArrowLeftIcon fontSize={18} />
             {t('dashboard.sidebar.nav.plugins')}
           </Button>
         }
@@ -97,7 +97,7 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
                   variant='secondary'
                   onPress={() => openExternalLink(issues)}
                 >
-                  <TbBug fontSize={18} />
+                  <BugIcon fontSize={18} />
                   {t('dashboard.plugins.reportProblem')}
                 </Button>
               )}
@@ -107,7 +107,7 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
                   variant='secondary'
                   onPress={() => openExternalLink(source)}
                 >
-                  {isGitHub ? <TbBrandGithub fontSize={18} /> : <TbCode fontSize={18} />}
+                  {isGitHub ? <GithubIcon fontSize={18} /> : <CodeIcon fontSize={18} />}
                   {t('dashboard.plugins.viewSource')}
                 </Button>
               )}

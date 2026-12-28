@@ -2,12 +2,12 @@
 title: Overview
 seoTitle: 'Build Plugins for Steam Game Idler - Developer Docs'
 description: Build your own features for Steam Game Idler with JavaScript or TypeScript. Plugins get their own pages, background scripts and full access to Steam.
-icon: TbPuzzle
+icon: Plugins
 ---
 
 import Cards from '@/app/(marketing)/docs/_components/Cards';
 import CardLink from '@/app/(marketing)/docs/_components/CardLink';
-import { TbRocket, TbCode, TbShieldLock, TbBrandSteam, TbSend } from 'react-icons/tb';
+import { CodeIcon, RocketIcon, SendIcon, ShieldIcon, SteamIcon } from '@/lib/icons';
 
 # Building Plugins
 
@@ -48,9 +48,9 @@ Both scripts and pages use the `sgi` object to do things, such as `sgi.steam.cal
 ## Where to Go Next
 
 <Cards>
-  <CardLink icon={TbRocket} title='Quick Start' href='/docs/plugins/quick-start' />
-  <CardLink icon={TbCode} title='Examples' href='/docs/plugins/examples' />
-  <CardLink icon={TbShieldLock} title='Permissions' href='/docs/plugins/permissions' />
-  <CardLink icon={TbBrandSteam} title='Using Steam' href='/docs/plugins/steam' />
-  <CardLink icon={TbSend} title='Submitting a Plugin' href='/docs/plugins/submitting' />
+  <CardLink icon={RocketIcon} title='Quick Start' href='/docs/plugins/quick-start' />
+  <CardLink icon={CodeIcon} title='Examples' href='/docs/plugins/examples' />
+  <CardLink icon={ShieldIcon} title='Permissions' href='/docs/plugins/permissions' />
+  <CardLink icon={SteamIcon} title='Using Steam' href='/docs/plugins/steam' />
+  <CardLink icon={SendIcon} title='Submitting a Plugin' href='/docs/plugins/submitting' />
 </Cards>

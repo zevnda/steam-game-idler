@@ -1,9 +1,9 @@
 import type { TranslationKey } from '@/i18n'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbChevronRight } from 'react-icons/tb'
 import { cn } from '@heroui/react'
 import { AppTooltip } from '@/shared/components/AppTooltip'
+import { ChevronRightIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -182,7 +182,7 @@ export const GoPro = ({ collapsed }: { collapsed: boolean }) => {
               </span>
             </span>
           </span>
-          <TbChevronRight
+          <ChevronRightIcon
             className='shrink-0 text-foreground/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-foreground'
             fontSize={16}
           />

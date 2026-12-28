@@ -1,4 +1,4 @@
-import { TbCheck, TbMinus } from 'react-icons/tb'
+import { CheckIcon, MinusIcon } from '@/lib/icons'
 
 /**
  * One value in a comparison table (`.cmp`): a tick, a dash, or a short note like "Plugin
@@ -15,9 +15,9 @@ export default function CompareCell({ value, sgi }: { value: boolean | string; s
   }
   return value ? (
     <span className={`cmp-yes ${sgi ? 'cmp-yes--sgi' : ''}`} aria-label='Supported'>
-      <TbCheck />
+      <CheckIcon />
     </span>
   ) : (
-    <TbMinus className='text-white/15 w-4 h-4' aria-label='Not supported' />
+    <MinusIcon className='text-white/15 w-4 h-4' aria-label='Not supported' />
   )
 }

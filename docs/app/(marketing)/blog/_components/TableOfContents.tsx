@@ -3,8 +3,8 @@
 import type { TOCItemType } from 'fumadocs-core/toc'
 import { TOCProvider, TOCScrollArea } from 'fumadocs-ui/components/toc'
 import { TOCItem, TOCItems } from 'fumadocs-ui/components/toc/clerk'
-import { Text } from 'lucide-react'
 import TocHead from '@/app/(marketing)/_components/TocHead'
+import { TocIcon } from '@/lib/icons'
 
 /**
  * Desktop-only "On this page" rail, built from the same Fumadocs pieces as the docs' TOC (the
@@ -22,7 +22,7 @@ export default function TableOfContents({ items }: { items: TOCItemType[] }) {
       >
         {/* a <p>, not the docs' <h3>: a heading here would join the article's own outline */}
         <p id='blog-toc-title' className='blog-toc__title inline-flex items-center gap-1.5 text-sm'>
-          <Text className='size-4' aria-hidden='true' />
+          <TocIcon className='size-4' aria-hidden='true' />
           On this page
         </p>
         <TOCScrollArea>

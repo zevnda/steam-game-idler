@@ -2,12 +2,12 @@ import type { RowComponentProps } from 'react-window'
 import type { TurnInRequest } from '../../types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbDiamond } from 'react-icons/tb'
 import { List } from 'react-window'
 import { Button, Modal } from '@heroui/react'
 import Image from 'next/image'
 import { InputField } from '@/shared/components/InputField'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { GemIcon } from '@/shared/icons'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
 // A row's own height plus the space under it
@@ -70,7 +70,7 @@ const CandidateRow = ({
           />
         )}
         <span className='flex w-20 shrink-0 items-center justify-end gap-1 text-sm font-semibold tabular-nums'>
-          <TbDiamond aria-hidden className='text-accent' fontSize={14} />
+          <GemIcon aria-hidden className='text-accent' fontSize={14} />
           {(candidate.gems * amount).toLocaleString()}
         </span>
       </div>
@@ -157,7 +157,7 @@ export const GemReviewModal = ({
             </Modal.Body>
             <Modal.Footer className='flex-wrap items-center justify-between gap-3'>
               <span className='flex items-center gap-1.5 text-lg font-bold tabular-nums'>
-                <TbDiamond aria-hidden className='text-accent' fontSize={19} />
+                <GemIcon aria-hidden className='text-accent' fontSize={19} />
                 {total.toLocaleString()}
                 {isOverBudget && (
                   <span className='text-sm font-semibold text-danger'>

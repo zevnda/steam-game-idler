@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { TbBan, TbCards, TbPlus, TbSettings } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBanner, PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
 import { GameChip } from '@/shared/components/GameStatChips'
+import { BanIcon, CardFarmingIcon, PlusIcon, SettingsIcon } from '@/shared/icons'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
@@ -32,10 +32,10 @@ export const GamesWithDropsPreview = ({
           actions={
             <>
               <GamePosterAction aria-label={t('dashboard.cardFarming.tabs.whitelisted')}>
-                <TbPlus fontSize={16} />
+                <PlusIcon fontSize={16} />
               </GamePosterAction>
               <GamePosterAction aria-label={t('dashboard.cardFarming.tabs.blacklisted')}>
-                <TbBan fontSize={16} />
+                <BanIcon fontSize={16} />
               </GamePosterAction>
             </>
           }
@@ -45,7 +45,7 @@ export const GamesWithDropsPreview = ({
           badge={
             !(variant === 'whitelist' && index === 0) && (
               <GameChip corner='right'>
-                <TbCards aria-hidden fontSize={11} />
+                <CardFarmingIcon aria-hidden fontSize={11} />
                 {PREVIEW_DROPS[index]}
               </GameChip>
             )
@@ -92,12 +92,12 @@ export const CardFarmingEmptyBanner = ({ variant, onBrowseGames }: CardFarmingEm
             className='bg-white text-black hover:bg-white/85'
             onPress={() => openSettings('cardFarming')}
           >
-            <TbSettings fontSize={18} />
+            <SettingsIcon fontSize={18} />
             {t('common.actions.settings')}
           </Button>
         ) : (
           <Button className='bg-white text-black hover:bg-white/85' onPress={onBrowseGames}>
-            <TbCards fontSize={18} />
+            <CardFarmingIcon fontSize={18} />
             {t('dashboard.cardFarming.tabs.gamesWithDrops')}
           </Button>
         )

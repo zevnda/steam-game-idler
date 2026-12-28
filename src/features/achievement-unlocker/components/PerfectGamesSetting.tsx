@@ -1,11 +1,11 @@
 import type { PerfectGame, PerfectGamesAction } from '../types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbPlus } from 'react-icons/tb'
 import { Button, ListBox, Select } from '@heroui/react'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { SettingsRow } from '@/shared/components/SettingsRow'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { PlusIcon } from '@/shared/icons'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
@@ -153,7 +153,7 @@ export const PerfectGamesSetting = ({ value, onChange }: PerfectGamesSettingProp
                   variant='secondary'
                   onPress={() => queue(game)}
                 >
-                  <TbPlus fontSize={16} />
+                  <PlusIcon fontSize={16} />
                 </Button>
               </li>
             )

@@ -3,7 +3,6 @@ import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import type { ReactNode } from 'react'
 import type { AccountActivity, AccountFeature } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbArrowsExchange, TbAward, TbCards, TbClock, TbGift } from 'react-icons/tb'
 import {
   ACCOUNT_FEATURES,
   canStartFeature,
@@ -12,6 +11,13 @@ import {
 } from '../utils/accountFeatures'
 import { Avatar, Button, cn, Skeleton } from '@heroui/react'
 import { TierBadge } from '@/shared/components/TierBadge'
+import {
+  AchievementUnlockerIcon,
+  CardFarmingIcon,
+  ClockIcon,
+  ExchangeIcon,
+  FreeGamesIcon,
+} from '@/shared/icons'
 import { useAccountSummaryStore } from '@/shared/stores/accountSummaryStore'
 import { useAgentReauthStore } from '@/shared/stores/agentReauthStore'
 import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
@@ -155,7 +161,7 @@ export const AccountOverviewCard = ({
   const stats = [
     {
       label: 'Time idled',
-      Icon: TbClock,
+      Icon: ClockIcon,
       value:
         minutes > 0
           ? new Intl.NumberFormat(i18n.language, {
@@ -165,9 +171,9 @@ export const AccountOverviewCard = ({
             }).format(hours < 1 ? minutes : hours)
           : null,
     },
-    { label: 'Cards dropped', Icon: TbCards, value: today?.cards },
-    { label: 'Achievements unlocked', Icon: TbAward, value: today?.achievements },
-    { label: 'Free games claimed', Icon: TbGift, value: today?.freeGames },
+    { label: 'Cards dropped', Icon: CardFarmingIcon, value: today?.cards },
+    { label: 'Achievements unlocked', Icon: AchievementUnlockerIcon, value: today?.achievements },
+    { label: 'Free games claimed', Icon: FreeGamesIcon, value: today?.freeGames },
   ].filter(stat => stat.value)
   const todayLabel = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' }).format(
     0,
@@ -198,7 +204,7 @@ export const AccountOverviewCard = ({
             variant='ghost'
             onPress={onSwitch}
           >
-            <TbArrowsExchange fontSize={17} />
+            <ExchangeIcon fontSize={17} />
           </Button>
         )}
       </div>

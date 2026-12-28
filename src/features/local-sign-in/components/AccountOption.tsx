@@ -1,8 +1,8 @@
 import type { SteamAccount } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbCheck } from 'react-icons/tb'
 import { Avatar, Radio, Skeleton } from '@heroui/react'
 import { timeAgo } from '@/shared/hooks/useNotifications'
+import { CheckIcon } from '@/shared/icons'
 
 interface AccountOptionProps {
   account: SteamAccount
@@ -54,7 +54,7 @@ const AccountOption = ({ account }: AccountOptionProps) => {
           aria-hidden
           className='flex size-5 shrink-0 items-center justify-center rounded-full text-accent-foreground ring-1 ring-foreground/25 group-data-selected:bg-accent group-data-selected:ring-0'
         >
-          <TbCheck className='hidden group-data-selected:block' fontSize={12} strokeWidth={3} />
+          <CheckIcon className='hidden group-data-selected:block' fontSize={12} strokeWidth={3} />
         </span>
       </Radio.Content>
     </Radio>

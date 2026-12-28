@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { FiArrowRight, FiX } from 'react-icons/fi'
 import Link from 'next/link'
 import { useGlobalStore } from '@/app/lib/globalStore'
+import { ArrowRightIcon, XIcon } from '@/lib/icons'
 
 // The version the visitor last dismissed. Dismissing is per release: a newer version no longer
 // matches, so the banner comes back for it.
@@ -75,7 +75,7 @@ export default function ReleaseBanner() {
             </span>
             <span className='release-banner__more'>
               See what&apos;s new
-              <FiArrowRight className='w-3.5 h-3.5' aria-hidden='true' />
+              <ArrowRightIcon className='w-3.5 h-3.5' aria-hidden='true' />
             </span>
           </Link>
           <button
@@ -84,7 +84,7 @@ export default function ReleaseBanner() {
             className='release-banner__close'
             aria-label={`Dismiss the v${latestVersion} release banner`}
           >
-            <FiX className='w-3.5 h-3.5' aria-hidden='true' />
+            <XIcon className='w-3.5 h-3.5' aria-hidden='true' />
           </button>
         </span>
       </div>

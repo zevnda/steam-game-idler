@@ -6,14 +6,6 @@ import type { OrderableAchievement } from '../hooks/useAchievementOrder'
 import type { OrderTimeline } from '../utils/orderTimeline'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TbArchive,
-  TbBan,
-  TbFlagFilled,
-  TbMinus,
-  TbPlayerPlayFilled,
-  TbShoppingCartX,
-} from 'react-icons/tb'
 import { List } from 'react-window'
 import { formatTimeRange } from '../utils/orderTimeline'
 import { AchievementOrderRow } from './AchievementOrderRow'
@@ -22,6 +14,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { cn, Skeleton, Typography } from '@heroui/react'
 import { isInGroups } from '@/features/achievement-manager/utils/groupAchievements'
+import { ArchiveIcon, BanIcon, CartXIcon, FlagIcon, MinusIcon, PlayIcon } from '@/shared/icons'
 import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
 
 // AchievementOrderRow's intrinsic height (44px icon + 2 * 10px `py-2.5` padding + 2px border = 66)
@@ -84,7 +77,7 @@ const Rail = ({
 export const StepNode = ({ step }: { step: number | undefined }) =>
   step === undefined ? (
     <span className='relative flex size-5 items-center justify-center rounded-full bg-background text-muted ring-1 ring-surface-tertiary'>
-      <TbMinus fontSize={10} />
+      <MinusIcon fontSize={10} />
     </span>
   ) : (
     <span className='relative flex size-7 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground tabular-nums'>
@@ -174,7 +167,7 @@ const StartRow = ({
       <div className='flex h-7 items-center gap-3'>
         <Rail line='fromCenter'>
           <span className='relative flex size-7 items-center justify-center rounded-full bg-default text-foreground'>
-            <TbPlayerPlayFilled fontSize={12} />
+            <PlayIcon fontSize={12} />
           </span>
         </Rail>
         <div className='flex min-w-0 flex-wrap items-center gap-x-2'>
@@ -208,7 +201,7 @@ const EndRow = () => {
     <div className='flex h-14 items-center gap-3'>
       <Rail line='toCenter'>
         <span className='relative flex size-7 items-center justify-center rounded-full bg-default text-foreground'>
-          <TbFlagFilled fontSize={12} />
+          <FlagIcon fontSize={12} />
         </span>
       </Rail>
       <Typography type='body-xs' weight='semibold'>
@@ -309,9 +302,9 @@ const READ_ONLY_SECTION_TITLE_KEYS = {
 } as const satisfies Record<ReadOnlyReason, TranslationKey>
 
 const READ_ONLY_SECTION_ICONS = {
-  protected: TbBan,
-  unownedDlc: TbShoppingCartX,
-  archived: TbArchive,
+  protected: BanIcon,
+  unownedDlc: CartXIcon,
+  archived: ArchiveIcon,
 } as const
 
 // Everything after the real order: one read-only section per reason an achievement can't be part

@@ -1,4 +1,3 @@
-import { FiRss } from 'react-icons/fi'
 import ChangelogClient from './client'
 import { compareReleases, toPlainNotes } from './releases'
 import { tagClass } from './tags'
@@ -6,6 +5,7 @@ import Link from 'next/link'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
 import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
 import { getChangelogVersion, getReleasedChangelogPages } from '@/lib/changelog'
+import { RssIcon } from '@/lib/icons'
 import { getMDXComponents } from '@/mdx-components'
 
 interface BlogData {
@@ -85,7 +85,7 @@ export default async function Page() {
             href='/changelog/rss.xml'
             className='btn-ghost shrink-0 self-start rounded-full px-5 py-2.5 sm:self-auto'
           >
-            <FiRss className='h-4 w-4' aria-hidden='true' />
+            <RssIcon className='h-4 w-4' aria-hidden='true' />
             RSS feed
           </a>
         </header>

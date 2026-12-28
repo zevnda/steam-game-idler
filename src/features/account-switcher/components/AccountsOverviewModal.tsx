@@ -2,7 +2,6 @@ import type { AccountKey } from '@/shared/stores/sessionStore'
 import type { AccountFeature } from '../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbChevronDown, TbPlayerPlayFilled, TbPlayerStopFilled } from 'react-icons/tb'
 import { useAccountActivity } from '../hooks/useAccountActivity'
 import {
   ACCOUNT_FEATURES,
@@ -16,6 +15,7 @@ import {
 import { AccountOverviewCard } from './AccountOverviewCard'
 import { Button, Dropdown, Modal, toast } from '@heroui/react'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
+import { ChevronDownIcon, PlayIcon, StopIcon } from '@/shared/icons'
 import { useAccountSummaryStore } from '@/shared/stores/accountSummaryStore'
 import { useAgentReauthStore } from '@/shared/stores/agentReauthStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
@@ -141,14 +141,14 @@ const AccountsOverview = ({
       <Modal.Header className='flex-row items-center gap-2 pr-10'>
         <Modal.Heading className='flex-1'>{t('common.tabs.overview')}</Modal.Heading>
         <Button isDisabled={isBusyWithAll} size='sm' variant='danger-soft' onPress={stopAll}>
-          <TbPlayerStopFilled fontSize={14} />
+          <StopIcon fontSize={14} />
           {t('dashboard.idling.stopAll')}
         </Button>
         <Dropdown.Root>
           <Button isPending={isBusyWithAll} size='sm'>
-            <TbPlayerPlayFilled fontSize={14} />
+            <PlayIcon fontSize={14} />
             {t('dashboard.sidebar.accountSwitcher.startAll')}
-            <TbChevronDown fontSize={14} />
+            <ChevronDownIcon fontSize={14} />
           </Button>
           <Dropdown.Popover placement='bottom end'>
             <Dropdown.Menu aria-label='Feature to start on every account'>

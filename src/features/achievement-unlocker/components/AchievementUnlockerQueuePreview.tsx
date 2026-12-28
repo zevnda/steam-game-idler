@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { TbArrowsSort, TbPlayerPlayFilled, TbX } from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import { PageBannerPreview } from '@/shared/components/dashboard/PageBanner'
 import { GamePosterAction, GamePosterCard } from '@/shared/components/GamePosterCard'
+import { PlayIcon, SortIcon, XIcon } from '@/shared/icons'
 import { PREVIEW_GAMES } from '@/shared/utils/previewGameArt'
 
 const CARDS = [PREVIEW_GAMES.baldursGate3, PREVIEW_GAMES.eldenRing, PREVIEW_GAMES.wukong]
@@ -16,7 +16,7 @@ export const AchievementUnlockerQueuePreview = () => {
     <PageBannerPreview
       action={
         <Button size='sm' variant='primary'>
-          <TbPlayerPlayFilled fontSize={14} />
+          <PlayIcon fontSize={14} />
           {t('common.actions.start')}
         </Button>
       }
@@ -31,10 +31,10 @@ export const AchievementUnlockerQueuePreview = () => {
           actions={
             <>
               <GamePosterAction aria-label={t('common.actions.settings')}>
-                <TbArrowsSort fontSize={16} />
+                <SortIcon fontSize={16} />
               </GamePosterAction>
               <GamePosterAction aria-label={t('common.actions.clear')}>
-                <TbX fontSize={16} />
+                <XIcon fontSize={16} />
               </GamePosterAction>
             </>
           }

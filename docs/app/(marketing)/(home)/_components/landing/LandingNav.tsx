@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { FiChevronRight, FiMenu, FiX } from 'react-icons/fi'
 import { scrollBehavior } from './demoStore'
 import { LINKS, SOCIALS } from './navLinks'
 import { Unbounded } from 'next/font/google'
@@ -9,6 +8,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Logo } from '@/app/(marketing)/_components/Logo'
 import DownloadButton from '@/app/(marketing)/(home)/_components/DownloadButton'
+import { ChevronRightIcon, LinesIcon, XIcon } from '@/lib/icons'
 
 const SHEET_GROUPS = [
   { id: 'explore', label: 'Explore' },
@@ -148,7 +148,7 @@ export default function LandingNav({ sheetLead }: LandingNavProps) {
               onClick={() => setOpen(true)}
               aria-label='Open menu'
             >
-              <FiMenu className='w-5 h-5' />
+              <LinesIcon className='w-5 h-5' />
             </button>
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function LandingNav({ sheetLead }: LandingNavProps) {
               onClick={() => setOpen(false)}
               aria-label='Close menu'
             >
-              <FiX className='w-5 h-5' />
+              <XIcon className='w-5 h-5' />
             </button>
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function LandingNav({ sheetLead }: LandingNavProps) {
                         className='sheet-link'
                       >
                         {l.label}
-                        <FiChevronRight className='sheet-link__chevron' aria-hidden='true' />
+                        <ChevronRightIcon className='sheet-link__chevron' aria-hidden='true' />
                       </Link>
                     </li>
                   ))}
@@ -246,7 +246,7 @@ export default function LandingNav({ sheetLead }: LandingNavProps) {
                       Extra features, and support development
                     </span>
                   </span>
-                  <FiChevronRight className='sheet-link__chevron shrink-0' aria-hidden='true' />
+                  <ChevronRightIcon className='sheet-link__chevron shrink-0' aria-hidden='true' />
                 </span>
               </Link>
             </div>
