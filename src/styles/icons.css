@@ -52,10 +52,10 @@
 
   /* Also one level deeper, for an icon that shares its button with a badge */
   :is(a, button, [role='button'], [role='menuitem'], [role='option'], [role='tab']):hover
-    > .sgi-icon,
+    > .sgi-icon:not(.sgi-still, .sgi-still *),
   :is(a, button, [role='button'], [role='menuitem'], [role='option'], [role='tab']):hover
     > :is(span, div)
-    > .sgi-icon {
+    > .sgi-icon:not(.sgi-still, .sgi-still *) {
     /* The whole icon */
     &.sgi-hop {
       animation: sgi-hop 0.45s ease-out;

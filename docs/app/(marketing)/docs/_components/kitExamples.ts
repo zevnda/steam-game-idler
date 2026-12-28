@@ -33,10 +33,15 @@ export const KIT_EXAMPLES = {
   <button class="sgi-button small">Small</button>
   <button class="sgi-button" disabled>Disabled</button>
   <button class="sgi-button icon" aria-label="Refresh">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M20 11a8 8 0 1 0-1 5M20 5v6h-6" />
-    </svg>
+    <i class="sgi-icon-refresh"></i>
   </button>
+</div>`,
+
+  icons: `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+  <button class="sgi-button"><i class="sgi-icon-download"></i> Download</button>
+  <button class="sgi-button icon" aria-label="Settings"><i class="sgi-icon-settings"></i></button>
+  <span><i class="sgi-icon-clock"></i> 147 hours</span>
+  <i class="sgi-icon-trophy" style="font-size: 28px; color: var(--warning)"></i>
 </div>`,
 
   textFields: `<input class="sgi-input" placeholder="Search" />
