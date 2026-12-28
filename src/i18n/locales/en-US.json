@@ -1134,6 +1134,7 @@
             "offline": "Offline"
           }
         },
+        "invisibleWhileIdling": "Appear invisible while idling",
         "customIdleStatus": {
           "label": "Custom status while idling",
           "description": "Replace the \"Playing [game]\" text your friends see while idling with your own custom message.",

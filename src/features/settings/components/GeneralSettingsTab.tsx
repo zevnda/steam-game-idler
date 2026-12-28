@@ -10,6 +10,7 @@ import {
   Alert,
   Avatar,
   Button,
+  Checkbox,
   FieldError,
   Input,
   ListBox,
@@ -250,6 +251,14 @@ export const GeneralSettingsTab = ({
     }
   }
 
+  const handleToggleInvisibleWhileIdling = async (invisibleWhileIdling: boolean) => {
+    if (!presence.settings) return
+    const ok = await presence.save({ ...presence.settings, invisibleWhileIdling })
+    if (!ok && presence.actionErrorCode) {
+      toast.danger(t(errorMessageKey(presence.actionErrorCode), { code: presence.actionErrorCode }))
+    }
+  }
+
   // A text field with an explicit Save button, matching the Steam Web API key field above - not
   // instant-apply, since every keystroke shouldn't trigger a save.
   const handleSaveCustomIdleStatus = async () => {
@@ -421,32 +430,49 @@ export const GeneralSettingsTab = ({
             description={t('dashboard.settings.general.personaState.description')}
             title={t('dashboard.settings.general.personaState.label')}
           >
-            <Select.Root
-              aria-label={t('dashboard.settings.general.personaState.label')}
-              className='w-62.5'
-              isDisabled={presence.isLoading || !presence.settings}
-              selectedKey={presence.settings?.personaState ?? 'Online'}
-              onSelectionChange={key => handleChangePersonaState(key as PersonaState)}
-            >
-              <Select.Trigger className='border-none'>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                {/* `dependencies` is required here: React Aria caches each rendered item by the
+            <div className='flex w-62.5 shrink-0 flex-col gap-2.5'>
+              <Select.Root
+                aria-label={t('dashboard.settings.general.personaState.label')}
+                className='w-62.5'
+                isDisabled={presence.isLoading || !presence.settings}
+                selectedKey={presence.settings?.personaState ?? 'Online'}
+                onSelectionChange={key => handleChangePersonaState(key as PersonaState)}
+              >
+                <Select.Trigger className='border-none'>
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  {/* `dependencies` is required here: React Aria caches each rendered item by the
                     `items` array's identity, and `PERSONA_STATE_OPTIONS` is a stable module-level
                     constant - without it, a language change never re-runs `t()` and both the list
                     and the trigger's `Select.Value` keep the old language until the tab remounts. */}
-                <ListBox dependencies={[i18n.language]} items={PERSONA_STATE_OPTIONS}>
-                  {item => (
-                    <ListBox.Item id={item.id} textValue={t(item.labelKey)}>
-                      {t(item.labelKey)}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  )}
-                </ListBox>
-              </Select.Popover>
-            </Select.Root>
+                  <ListBox dependencies={[i18n.language]} items={PERSONA_STATE_OPTIONS}>
+                    {item => (
+                      <ListBox.Item id={item.id} textValue={t(item.labelKey)}>
+                        {t(item.labelKey)}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    )}
+                  </ListBox>
+                </Select.Popover>
+              </Select.Root>
+              {/* Stays usable while Offline or Invisible, where the backend leaves the status alone */}
+              <Checkbox
+                isDisabled={presence.isLoading || !presence.settings}
+                isSelected={presence.settings?.invisibleWhileIdling ?? false}
+                onChange={handleToggleInvisibleWhileIdling}
+              >
+                <Checkbox.Content>
+                  <Checkbox.Control className='bg-field hover:bg-field-hover text-foreground'>
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                  <span className='text-sm'>
+                    {t('dashboard.settings.general.invisibleWhileIdling')}
+                  </span>
+                </Checkbox.Content>
+              </Checkbox>
+            </div>
           </SettingsRow>
 
           <SettingsRow

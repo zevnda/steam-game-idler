@@ -18,7 +18,8 @@ const LOG_SOURCE = 'CardFarmingPresenceNotice'
 //
 // Wraps `start` rather than living inside useCardFarming so the dialog stays a page concern and the
 // hook keeps one job. Agent mode only: CLI mode has no status setting (its local Steam client owns
-// presence). Shown only while the status is exactly Online and the user hasn't ticked "Don't show
+// presence). Shown only while friends would see the games (Online, and not
+// invisible while idling) and the user hasn't ticked "Don't show
 // this again" (`CardFarmingSettings::presence_notice_seen`, per account).
 export const useCardFarmingPresenceNotice = (start: () => Promise<void>) => {
   const account = useSessionStore(state => state.account)
@@ -40,7 +41,11 @@ export const useCardFarmingPresenceNotice = (start: () => Promise<void>) => {
         invoke<CardFarmingSettings>('get_card_farming_settings', { account }),
         invoke<PresenceSettings>('agent_get_presence_settings', { username: account.username }),
       ])
-      if (farming.presenceNoticeSeen || currentPresence.personaState !== 'Online') {
+      if (
+        farming.presenceNoticeSeen ||
+        currentPresence.personaState !== 'Online' ||
+        currentPresence.invisibleWhileIdling
+      ) {
         await start()
         return
       }
@@ -111,11 +116,11 @@ export const CardFarmingPresenceNotice = ({ notice }: { notice: PresenceNoticeSt
     setIsApplying(true)
     if (appearOffline && presence) {
       try {
-        // The same save the Settings > General status picker makes, so the change is persisted for
-        // this account and applied live to the signed-in session straight away.
+        // Turns on the setting in Settings > General rather than changing the status itself, so the
+        // user is back to Online by themselves once farming is done.
         await invoke('agent_set_presence_settings', {
           username: account.username,
-          settings: { ...presence, personaState: 'Offline' },
+          settings: { ...presence, invisibleWhileIdling: true },
         })
       } catch (error) {
         console.error('Error in (agent_set_presence_settings):', error)

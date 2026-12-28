@@ -76,6 +76,7 @@ export type PersonaState =
 export interface PresenceSettings {
   personaState: PersonaState
   customIdleStatus: string | null
+  invisibleWhileIdling: boolean
 }
 
 // Mirrors src-tauri/src/steam_agent/ownership_settings.rs's `OwnershipSettings` (serde
