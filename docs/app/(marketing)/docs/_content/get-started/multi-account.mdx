@@ -46,6 +46,20 @@ The number of **Steam Sign-in** accounts you can have signed in at the same time
 
 Click your account name/avatar at the bottom of the sidebar, then click the account you want to switch to. Every account you've added keeps idling, farming, and unlocking in the background while you're viewing a different one. Switching only changes which account's dashboard you're looking at.
 
+## Seeing All Your Accounts at Once
+
+With two or more accounts signed in, click your account name/avatar at the bottom of the sidebar, then <MockButton type='accounts-overview' />. Each account gets a card that shows:
+
+- Whether **Card Farming**, the **Achievement Unlocker** and the **Automatic Idler** are running, and how far along they are
+- What SGI has done for that account today, such as hours idled and cards farmed
+- Whether it needs you to sign in again
+
+You can start and stop each feature from the card without switching accounts. To do it for every account, use <MockButton type='start-all' /> and pick a feature, or <MockButton type='stop-all' />, which stops everything that's idling. **Start all** skips accounts that have nothing to run, or that need you to sign in first.
+
+<Callout type='info'>
+  If **Card Farming** needs your Steam Community cookies first, starting it for a single account takes you to that account's **Card Farming** page to add them. **Start all** skips that account
+</Callout>
+
 ## Signing Out
 
 Click your account name/avatar at the bottom of the sidebar and click <MockButton type='sign-out' /> on the account you no longer want signed in.

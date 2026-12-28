@@ -1,4 +1,4 @@
-//! An account's history files: `totals.json` with a line per month, and `days/2026-12.json` with each
+//! An account's history files: `today.json`, `totals.json` with a line per month, and `days/2026-12.json` with each
 //! day's detail. The detail has a file per month because it's rewritten on every save, and with a big
 //! rotation a year of it is a few megabytes.
 
@@ -10,10 +10,11 @@ use std::path::{Path, PathBuf};
 use chrono::NaiveDate;
 use serde::{de::DeserializeOwned, Serialize};
 
-use super::{achievements, Counts, Day, Pending};
+use super::{achievements, Counts, Day, Pending, Today};
 use crate::fs_utils::atomic_write_json;
 
 pub(super) const TOTALS_FILE: &str = "totals.json";
+const TODAY_FILE: &str = "today.json";
 
 type Totals = BTreeMap<String, Counts>;
 type Days = BTreeMap<NaiveDate, Day>;
@@ -30,6 +31,10 @@ pub(super) fn totals(dir: &Path) -> io::Result<Totals> {
 #[cfg(test)]
 pub(super) fn days(dir: &Path, month: &str) -> io::Result<Days> {
     read(&days_file(dir, month))
+}
+
+pub(super) fn today(dir: &Path) -> io::Result<Option<Today>> {
+    read(&dir.join(TODAY_FILE))
 }
 
 /// Returns whatever couldn't be written.
@@ -62,6 +67,15 @@ pub(super) fn add(dir: &Path, pending: Pending) -> Pending {
         });
         if !result {
             unwritten.days.extend(new_days);
+        }
+    }
+
+    if let Some(today) = pending.today {
+        let result = update(&dir.join(TODAY_FILE), |saved: &mut Option<Today>| {
+            *saved = Some(Today::merge(saved.take(), today.clone()));
+        });
+        if !result {
+            unwritten.today = Some(today);
         }
     }
 
@@ -145,6 +159,7 @@ pub(super) mod tests {
             months: BTreeMap::from([(date[..7].to_string(), counts)]),
             days: BTreeMap::from([(date.parse().unwrap(), day)]),
             runs: Vec::new(),
+            today: None,
         }
     }
 
