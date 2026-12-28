@@ -301,6 +301,11 @@ please don't edit those files directly.
 - Reuse keys where you can. `pnpm i18n:check` fails on duplicate strings and on keys that aren't
   used anywhere. Check `common.*` before adding something new, and remove a key once nothing uses
   it.
+- Keep new text short, or better, use something that's already there. Our Crowdin plan has a word
+  limit and every English word counts once per language, so `pnpm i18n:check` also fails when
+  `en-US.json` gets too long. For errors, use `common.errors.generic` unless the user can do
+  something about the specific problem. Rewording a string throws away its translations, so only do
+  that when it's worth it.
 - If a key is built dynamically, type it as `TranslationKey` where it's created, not as `string`.
 - Don't build sentences by dropping different words into one template, like "Start {{thing}}" for
   several different things. Lots of languages change the word order or grammar depending on the

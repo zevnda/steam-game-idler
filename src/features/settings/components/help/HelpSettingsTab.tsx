@@ -46,7 +46,6 @@ export const HelpSettingsTab = () => {
       isOpen={openId === item.id}
       key={item.id}
       q={item.question}
-      variant='settings'
       onToggle={() => setOpenId(openId === item.id ? null : item.id)}
     />
   )

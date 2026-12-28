@@ -39,7 +39,7 @@ const CredentialsForm = ({ isSubmitting, errorCode, onSubmit }: CredentialsFormP
         <TextField isRequired isDisabled={isSubmitting} name='username'>
           <Label>{t('auth.signIn.usernameLabel')}</Label>
           <Input autoComplete='username' placeholder={t('auth.signIn.usernamePlaceholder')} />
-          <FieldError>{t('auth.signIn.usernameRequired')}</FieldError>
+          <FieldError>{t('auth.signIn.usernamePlaceholder')}</FieldError>
         </TextField>
 
         <TextField isRequired isDisabled={isSubmitting} name='password'>
@@ -49,7 +49,7 @@ const CredentialsForm = ({ isSubmitting, errorCode, onSubmit }: CredentialsFormP
             placeholder={t('auth.signIn.passwordPlaceholder')}
             type='password'
           />
-          <FieldError>{t('auth.signIn.passwordRequired')}</FieldError>
+          <FieldError>{t('auth.signIn.passwordPlaceholder')}</FieldError>
         </TextField>
 
         <Button fullWidth isPending={isSubmitting} type='submit'>

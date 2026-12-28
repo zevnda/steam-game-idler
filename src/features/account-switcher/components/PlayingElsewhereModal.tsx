@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { AccountStatusModal } from './AccountStatusModal'
 import { Button } from '@heroui/react'
-import { useGamesListStore } from '@/shared/stores/gamesListStore'
 import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 
@@ -16,10 +15,6 @@ import { useSessionStore } from '@/shared/stores/sessionStore'
 // Active account only - a background account's pause shows as just its switcher badge, since
 // accounts pausing independently (every play session, per account) would otherwise stack popups.
 // Switching to a still-paused account whose popup was never closed shows it then.
-//
-// Names the game when it's in this account's own library (it usually is - it's the same account);
-// the other session's game can be one it doesn't own (family sharing, free weekend), and right
-// after the kick Steam hasn't said which game yet, hence the generic fallback.
 export const PlayingElsewhereModal = () => {
   const { t } = useTranslation()
   const activeKey = useSessionStore(state => state.activeAccountKey)
@@ -30,10 +25,6 @@ export const PlayingElsewhereModal = () => {
     Boolean(activeKey && session?.sinceMs && state.dismissed[activeKey] === session.sinceMs),
   )
   const dismiss = usePlayingSessionStore(state => state.dismiss)
-  const gameName = useGamesListStore(state => {
-    if (!activeKey || !session?.appId) return undefined
-    return state.entries[activeKey]?.games.find(game => game.appId === session.appId)?.name
-  })
 
   const close = () => {
     if (activeKey) dismiss(activeKey)
@@ -47,9 +38,7 @@ export const PlayingElsewhereModal = () => {
     >
       <div className='flex flex-col items-center gap-4'>
         <p className='text-center text-sm text-muted'>
-          {gameName
-            ? t('dashboard.playingElsewhere.descriptionWithGame', { game: gameName })
-            : t('dashboard.playingElsewhere.description')}
+          {t('dashboard.playingElsewhere.description')}
         </p>
         <Button className='w-full' onPress={close}>
           {t('common.actions.ok')}

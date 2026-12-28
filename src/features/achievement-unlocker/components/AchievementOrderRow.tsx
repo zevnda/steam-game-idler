@@ -108,10 +108,7 @@ export const AchievementOrderRow = ({
       <div className='flex items-center justify-center'>
         {readOnlyReason === 'unownedDlc' ? (
           // No tooltip - the "From DLC you don't own" section header above already says why.
-          <span
-            aria-label={t('dashboard.achievements.sets.notOwned')}
-            className='inline-flex text-muted'
-          >
+          <span aria-label='Not owned' className='inline-flex text-muted'>
             <TbShoppingCartX fontSize={16} />
           </span>
         ) : readOnlyReason === 'archived' ? (

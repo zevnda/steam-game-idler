@@ -36,7 +36,7 @@ const UNSUPPORTED_GAME_COORDINATOR_LINUX_KEY: TranslationKey =
 // an arrow function is banned project-wide (see eslint's no-restricted-syntax) - without either one,
 // TS's return-type inference widens a bare string-literal fallback to plain `string`, which then no
 // longer satisfies `TranslationKey` at every `t(errorMessageKey(...), ...)` call site.
-const GENERIC_KEY: TranslationKey = 'dashboard.achievements.errors.generic'
+const GENERIC_KEY: TranslationKey = 'common.errors.generic'
 
 // `currentOs` is optional (undefined at any call site that hasn't been updated to pass it) and
 // only ever changes the `unsupported_game_coordinator` case - every other code's message is

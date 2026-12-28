@@ -301,7 +301,7 @@ export const AchievementManagerSidebar = ({
                   icon={
                     section.isUnownedDlc ? (
                       <TbShoppingCartX
-                        aria-label={t('dashboard.achievements.sets.notOwned')}
+                        aria-label='Not owned'
                         className='shrink-0 text-muted'
                         fontSize={14}
                       />

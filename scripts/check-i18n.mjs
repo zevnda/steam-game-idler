@@ -125,6 +125,34 @@ const findUnusedKeys = leaves => {
   return leaves.filter(leaf => !used.has(leaf))
 }
 
+// Crowdin's free plan holds 60,000 words, counted as English words times languages. With 9 languages
+// this is 58,500, which leaves a little room to notice before Crowdin stops taking new text.
+const MAX_WORDS = 6500
+
+const countWords = value =>
+  value
+    .replace(/\{\{[^}]*\}\}|<[^>]*>/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length
+
+const INVISIBLE_USE = /\b(?:aria-[a-z]+|ariaLabel|alt)=\{t\(\s*$/
+
+// Keys only ever used for an `aria-label` or `alt`. Users can't see those, so they're plain English in
+// the component instead of using up words. Only finds a `t()` passed straight to the attribute.
+const findInvisibleKeys = leaves => {
+  const files = []
+  walkSourceFiles(SRC_DIR, files)
+  const haystack = files.map(f => readFileSync(f, 'utf-8')).join('\n')
+
+  return leaves.filter(leaf => {
+    const uses = [...haystack.matchAll(new RegExp(`['"\`]${escapeRegExp(leaf)}['"\`]`, 'g'))]
+    return (
+      uses.length > 0 &&
+      uses.every(use => INVISIBLE_USE.test(haystack.slice(Math.max(0, use.index - 60), use.index)))
+    )
+  })
+}
+
 const main = () => {
   const json = JSON.parse(readFileSync(LOCALE_PATH, 'utf-8'))
   const byValue = new Map()
@@ -134,7 +162,19 @@ const main = () => {
   const duplicates = findDuplicates(byValue)
   const unused = findUnusedKeys(leaves)
 
-  if (duplicates.length === 0 && unused.length === 0) {
+  const invisible = findInvisibleKeys(leaves)
+  const words = [...byValue].reduce(
+    (total, [value, paths]) => total + countWords(value) * paths.length,
+    0,
+  )
+  console.debug(`en-US.json has ${words} words (limit ${MAX_WORDS})`)
+
+  if (
+    duplicates.length === 0 &&
+    unused.length === 0 &&
+    invisible.length === 0 &&
+    words <= MAX_WORDS
+  ) {
     process.exit(0)
   }
 
@@ -159,6 +199,18 @@ const main = () => {
       '\nRemove these keys (and their parent object if it becomes empty), or add a real ' +
         "reference if this was a false positive - see findUnusedKeys's doc comment in " +
         'scripts/check-i18n.mjs for what it does and does not detect.',
+    )
+  }
+
+  if (invisible.length > 0) {
+    console.error(`Found ${invisible.length} key(s) only used for text users can't see:\n`)
+    for (const path of invisible) console.error(`  - ${path}`)
+    console.error('\nWrite these in plain English in the component and remove the keys.\n')
+  }
+
+  if (words > MAX_WORDS) {
+    console.error(
+      'Too many words for the Crowdin plan. Reuse or shorten existing text before adding more.',
     )
   }
 
