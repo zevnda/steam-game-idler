@@ -42,6 +42,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::error::AppResult;
+use crate::perfect_games;
 use crate::steam_agent::AgentManager;
 
 use super::commands::{resolve_steam_id, GamesAccount};
@@ -274,6 +275,8 @@ async fn refresh_now(
     let by_app_id: HashMap<u32, AchievementProgress> =
         fetched.iter().map(|p| (p.app_id, *p)).collect();
     let mut changed = Vec::new();
+    let mut no_longer_perfect = Vec::new();
+    let now_ms = chrono::Utc::now().timestamp_millis();
     cache::update(app_handle, &steam_id, |games| {
         for game in games.iter_mut() {
             let Some(progress) = by_app_id.get(&game.app_id) else {
@@ -282,6 +285,7 @@ async fn refresh_now(
             if game.achievements_unlocked != Some(progress.unlocked)
                 || game.achievements_total != Some(progress.total)
             {
+                no_longer_perfect.extend(perfect_games::lost(game, progress, now_ms));
                 game.achievements_unlocked = Some(progress.unlocked);
                 game.achievements_total = Some(progress.total);
                 changed.push(*progress);
@@ -297,6 +301,7 @@ async fn refresh_now(
         changed = changed.len(),
         "achievement progress: refreshed"
     );
+    perfect_games::record(app_handle, &steam_id, no_longer_perfect).await;
 
     if !changed.is_empty() {
         let _ = app_handle.emit(

@@ -71,14 +71,11 @@ export default function FeaturesSection() {
                 <StaggerItem
                   key={f.id}
                   className={`h-full ${
-                    // Double width fills the last row at 2 and 3 columns
-                    i === allFeatures.length - 1
-                      ? 'sm:col-span-2'
-                      : // 9 cards leave one alone on the last row at 2 columns, so it waits for
-                        // "Show more" there
-                        phase === 'collapsed' && i === INITIAL_FEATURE_CARDS - 1
-                        ? 'sm:max-lg:hidden'
-                        : ''
+                    // 9 cards leave one alone on the last row at 2 columns, so it waits for
+                    // "Show more" there
+                    phase === 'collapsed' && i === INITIAL_FEATURE_CARDS - 1
+                      ? 'sm:max-lg:hidden'
+                      : ''
                   }`}
                 >
                   <FeatureCard feature={f} isPreloaded={i >= INITIAL_FEATURE_CARDS} />

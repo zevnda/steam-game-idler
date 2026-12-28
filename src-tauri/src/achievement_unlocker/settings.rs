@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::LazyLock;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
@@ -33,6 +34,35 @@ static WRITE_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 pub struct ScheduleTime {
     pub hour: u8,
     pub minute: u8,
+}
+
+/// What to do when a game that was at 100% gets new achievements - see `perfect_games`. Everything that
+/// unlocks is Gamer-tier: the frontend gates it, and sets it back to `Notify` on a downgrade
+/// (`usePerfectGamesProGuard`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PerfectGames {
+    #[default]
+    Off,
+    Notify,
+    Now,
+    OneDay,
+    ThreeDays,
+    OneWeek,
+}
+
+impl PerfectGames {
+    /// How long after finding the game to unlock its new achievements, or `None` not to.
+    pub fn unlocks_after(self) -> Option<Duration> {
+        let days = match self {
+            Self::Off | Self::Notify => return None,
+            Self::Now => 0,
+            Self::OneDay => 1,
+            Self::ThreeDays => 3,
+            Self::OneWeek => 7,
+        };
+        Some(Duration::from_secs(days * 24 * 60 * 60))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -59,6 +89,8 @@ pub struct AchievementUnlockerSettings {
     /// task-picker UI uses, for no real safety benefit over just matching on the string once, where
     /// `maybe_start_next_task` already does.
     pub next_task: Option<String>,
+    #[serde(default)]
+    pub perfect_games: PerfectGames,
 }
 
 impl Default for AchievementUnlockerSettings {
@@ -81,6 +113,7 @@ impl Default for AchievementUnlockerSettings {
             },
             next_task_checkbox: false,
             next_task: None,
+            perfect_games: PerfectGames::Off,
         }
     }
 }

@@ -15,9 +15,14 @@ export function compareReleases(a: Release, b: Release) {
 }
 
 /**
- * Fumadocs' processed markdown keeps each heading's generated id as a trailing `[#id]`
- * ("### Fixed 🐛 [#fixed-]") - not something a reader or the search box should see.
+ * A release's notes as plain markdown, from Fumadocs' processed markdown. That keeps each heading's
+ * generated id as a trailing `[#id]` ("### Fixed 🐛 [#fixed-]") and the PRO badges as tags - not
+ * something a reader or the search box should see.
  */
-export function stripHeadingIds(markdown: string) {
-  return markdown.replace(/\s*\[#[^\]]*\]\s*$/gm, '')
+export function toPlainNotes(markdown: string) {
+  return markdown
+    .replace(/\s*\[#[^\]]*\]\s*$/gm, '')
+    .replace(/<TierBadge\s+tier=["'](\w)(\w*)["']\s*\/>/g, (_, first: string, rest: string) => {
+      return `(${first.toUpperCase()}${rest})`
+    })
 }

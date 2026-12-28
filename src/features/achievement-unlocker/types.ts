@@ -22,6 +22,19 @@ export interface AchievementUnlockerSettings {
   scheduleTo: ScheduleTime
   nextTaskCheckbox: boolean
   nextTask: string | null
+  perfectGames: PerfectGamesAction
+}
+
+// Mirrors settings.rs::PerfectGames. Everything after `notify` unlocks, which is Gamer-tier.
+export type PerfectGamesAction = 'off' | 'notify' | 'now' | 'oneDay' | 'threeDays' | 'oneWeek'
+
+// Mirrors src-tauri/src/perfect_games/mod.rs::PerfectGame.
+export interface PerfectGame {
+  appId: number
+  name: string
+  foundAtMs: number
+  announced: boolean
+  queued: boolean
 }
 
 // Mirrors src-tauri/src/achievement_unlocker/order.rs::AchievementOrderEntry. `id` matches

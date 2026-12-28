@@ -30,6 +30,7 @@ mod logging;
 #[cfg(target_os = "macos")]
 mod macos_titlebar;
 mod max_playtime;
+mod perfect_games;
 mod platform;
 mod plugins;
 mod settings;
@@ -252,6 +253,8 @@ pub fn run() {
             achievements::commands::reset_all_stats,
             achievements::commands::get_achievement_history,
             achievements::commands::undo_achievement_changes,
+            perfect_games::commands::get_perfect_games,
+            perfect_games::commands::check_perfect_games,
             subscription::get_device_fingerprint,
             subscription::quit_app,
             card_farming::commands::get_games_with_drops,

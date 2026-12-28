@@ -1,9 +1,10 @@
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 
 use crate::achievements::library_run::LibraryRunRegistry;
 use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
 use crate::local_steam::commands::require_steam_running;
+use crate::perfect_games::PERFECT_GAMES_CHANGED_EVENT;
 use crate::steam_agent::AgentManager;
 
 use super::{
@@ -78,7 +79,10 @@ pub async fn set_achievement_unlocker_settings(
     settings: AchievementUnlockerSettings,
 ) -> AppResult<AchievementUnlockerSettings> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
-    super::settings::set(&app_handle, &steam_id, settings).await
+    let saved = super::settings::set(&app_handle, &steam_id, settings).await?;
+    // Games already found may be due straight away with what was just picked.
+    let _ = app_handle.emit(PERFECT_GAMES_CHANGED_EVENT, ());
+    Ok(saved)
 }
 
 #[tauri::command]
@@ -187,8 +191,42 @@ pub async fn start_achievement_unlocker(
         return Err(AppError::LibraryAchievementRunInProgress);
     }
     unlocker_manager
-        .start(&app_handle, steam_id, account, max_concurrent_games)
+        .start(&app_handle, steam_id, account, max_concurrent_games, None)
         .await
+}
+
+/// Queues one game and unlocks it without starting the rest of the queue, for `perfect_games`. If the
+/// unlocker is already running, the game just joins it.
+pub async fn unlock_only(
+    app_handle: &AppHandle,
+    unlocker_manager: &AchievementUnlockerManager,
+    library_runs: &LibraryRunRegistry,
+    account: &GamesAccount,
+    steam_id: &str,
+    app_id: u32,
+    name: &str,
+) -> AppResult<()> {
+    if matches!(account, GamesAccount::Local { .. }) {
+        require_steam_running()?;
+    }
+    if library_runs.is_running(steam_id) {
+        return Err(AppError::LibraryAchievementRunInProgress);
+    }
+    let game = AchievementUnlockerEntry {
+        app_id,
+        name: name.to_string(),
+    };
+    cache::add(app_handle, steam_id, game).await?;
+    unlocker_manager
+        .start(
+            app_handle,
+            steam_id.to_string(),
+            account.clone(),
+            1,
+            Some(app_id),
+        )
+        .await?;
+    Ok(())
 }
 
 /// Live-corrects an already-running session's worker count - called by the frontend's

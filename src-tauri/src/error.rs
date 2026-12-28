@@ -237,6 +237,9 @@ pub enum AppError {
     #[error("failed to clear the cache directory: {0}")]
     CacheClearIo(String),
 
+    #[error("failed to read/write the list of games that were at 100%: {0}")]
+    PerfectGamesIo(String),
+
     /// An account's saved history couldn't be read (see `history`).
     #[error("history io error: {0}")]
     HistoryIo(String),
@@ -342,6 +345,7 @@ impl AppError {
             AppError::LogIo(_) => "log_io_failed".to_string(),
             AppError::CacheClearIo(_) => "cache_clear_failed".to_string(),
             AppError::HistoryIo(_) => "history_failed".to_string(),
+            AppError::PerfectGamesIo(_) => "perfect_games_io_failed".to_string(),
             AppError::SteamCredentialsStoreIo(_) => "steam_credentials_store_io_failed".to_string(),
             AppError::ZoomFactorFailed(_) => "zoom_factor_failed".to_string(),
             AppError::CustomBackgroundInvalid(_) => "custom_background_invalid".to_string(),

@@ -15,6 +15,7 @@ import {
   TbPalette,
   TbPhoto,
   TbRefresh,
+  TbTrophy,
   TbTypography,
   TbUserCircle,
   TbUsers,
@@ -28,8 +29,8 @@ export const INITIAL_FEATURE_CARDS = 9
 // Every PRO feature needs a card here, most valuable to a customer first, since only the first
 // `INITIAL_FEATURE_CARDS` show until "Show more", with the customization features (themes, background,
 // fonts) together on one row at 3 columns. This is separate from the comparison table's order.
-// The last card is double width, which is what fills the final row at both 3 and 2 columns with 17
-// cards, so adding or removing one means revisiting `colSpan`.
+// The 18 cards fill the final row at both 3 and 2 columns. With one more or less, make the last card
+// double width (`colSpan`) or the row has a gap.
 export function getFeatureCards(t: TFunction) {
   return [
     {
@@ -89,6 +90,13 @@ export function getFeatureCards(t: TFunction) {
       learnMoreUrl: `${PRO_DOCS_URL}#auto-idle-rotation`,
     },
     {
+      title: t('dashboard.achievementUnlocker.settings.perfectGames.title'),
+      description: t('proMode.cards.perfectGames.description'),
+      colSpan: 1,
+      imgBg: '/pro-modal/perfect-games.svg',
+      learnMoreUrl: `${PRO_DOCS_URL}#perfect-game-keeper`,
+    },
+    {
       title: t('proMode.tier.gamer.importTimings'),
       description: t('proMode.cards.importTimings.description'),
       colSpan: 1,
@@ -108,13 +116,6 @@ export function getFeatureCards(t: TFunction) {
       colSpan: 1,
       imgBg: '/pro-modal/games-list.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#automatic-games-list-updates`,
-    },
-    {
-      title: t('proMode.cards.liveSupport.title'),
-      description: t('proMode.cards.liveSupport.description'),
-      colSpan: 1,
-      imgBg: '/pro-modal/live-support.svg',
-      learnMoreUrl: `${PRO_DOCS_URL}#real-time-live-support`,
     },
     {
       title: t('proMode.cards.themes.title'),
@@ -138,6 +139,13 @@ export function getFeatureCards(t: TFunction) {
       learnMoreUrl: `${PRO_DOCS_URL}#custom-fonts`,
     },
     {
+      title: t('proMode.cards.liveSupport.title'),
+      description: t('proMode.cards.liveSupport.description'),
+      colSpan: 1,
+      imgBg: '/pro-modal/live-support.svg',
+      learnMoreUrl: `${PRO_DOCS_URL}#real-time-live-support`,
+    },
+    {
       title: t('proMode.tier.casual.discordRole'),
       description: t('proMode.cards.discordRole.description'),
       colSpan: 1,
@@ -147,7 +155,7 @@ export function getFeatureCards(t: TFunction) {
     {
       title: t('proMode.cards.customPresence.title'),
       description: t('dashboard.settings.general.customIdleStatus.description'),
-      colSpan: 2,
+      colSpan: 1,
       imgBg: '/pro-modal/custom-status.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#custom-online-status`,
     },
@@ -219,6 +227,11 @@ export function getComparisonRows(t: TFunction) {
     {
       label: t('proMode.tier.gamer.importTimings'),
       icon: TbClock,
+      tier: 'gamer',
+    },
+    {
+      label: t('dashboard.achievementUnlocker.settings.perfectGames.title'),
+      icon: TbTrophy,
       tier: 'gamer',
     },
     { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer, tier: 'gamer' },

@@ -465,7 +465,7 @@ async fn set_all(
 }
 
 /// For when only the ids and flags matter, never the text, so the language is irrelevant.
-async fn fetch_achievements(
+pub(crate) async fn fetch_achievements(
     agent_manager: &AgentManager,
     account: &GamesAccount,
     app_id: u32,

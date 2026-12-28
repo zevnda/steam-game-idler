@@ -14,6 +14,7 @@ import {
   TbPalette,
   TbPhoto,
   TbRefresh,
+  TbTrophy,
   TbTypography,
   TbUserCircle,
   TbUsers,
@@ -56,6 +57,7 @@ export default function TierCardsSection({ priceData }: TierCardsSectionProps) {
     { title: 'Automatic Steam Credentials Retrieval', icon: TbKey },
     { title: 'Rotate Automatic Idler Games', icon: TbHourglassLow },
     { title: 'Import Achievement Unlock Timings', icon: TbClock },
+    { title: 'Perfect Game Keeper', icon: TbTrophy },
     { title: 'Craft All Badges At Once', icon: TbHammer },
     { title: 'Custom Steam Status', icon: TbUserCircle },
   ]
