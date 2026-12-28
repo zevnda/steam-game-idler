@@ -225,8 +225,10 @@ pub fn flush(app: &AppHandle) {
 /// Counts idle time for as long as the app runs.
 pub async fn watch(app: AppHandle) {
     let mut last_sample = Instant::now();
-    for sample in 1u32.. {
+    let mut samples: u32 = 0;
+    loop {
         tokio::time::sleep(SAMPLE_EVERY).await;
+        samples += 1;
         let elapsed = last_sample.elapsed().min(MAX_SAMPLE);
         last_sample = Instant::now();
 
@@ -240,7 +242,7 @@ pub async fn watch(app: AppHandle) {
             }
         }
 
-        if sample % FLUSH_EVERY == 0 {
+        if samples.is_multiple_of(FLUSH_EVERY) {
             let app = app.clone();
             if let Err(e) = tauri::async_runtime::spawn_blocking(move || flush(&app)).await {
                 tracing::warn!(error = %e, "history: saving stopped unexpectedly");
