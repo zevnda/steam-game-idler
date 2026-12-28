@@ -7,6 +7,7 @@
 //! `mod.rs`'s doc comment.
 
 use std::collections::HashMap;
+use std::time::Duration;
 
 use reqwest::Client;
 use serde::Deserialize;
@@ -81,20 +82,35 @@ async fn fetch_badge_levels(
         .collect()
 }
 
+/// How often to ask again after [`is_duplicate`], and how long to wait before each time.
+const MAX_DUPLICATES: u32 = 4;
+const DUPLICATE_DELAY: Duration = Duration::from_secs(2);
+
+/// Steam turns down the same inventory request twice within a few seconds, with an HTTP 500 that says so.
+fn is_duplicate(body: &str) -> bool {
+    body.contains("request is a duplicate")
+}
+
 /// Fetches every page of `/inventory/{steamId}/753/6`, merging `assets` (one entry per owned copy,
 /// including quantity for stackable items) and `descriptions` (one entry per distinct
 /// classid+instanceid "kind") - paginated via `start_assetid`/`more_items`/`last_assetid` exactly
 /// like `main`'s own loop, including its defensive fallback (keep paginating if the running asset
 /// count is still short of `total_inventory_count` even when `more_items` is missing/false).
-async fn fetch_inventory_pages(
+pub(super) async fn fetch_inventory_pages(
     client: &Client,
     steam_id: &str,
     cookie_value: &str,
 ) -> AppResult<(Vec<Value>, Vec<Value>)> {
+    // The Items and Gems tabs ask for the same thing, which Steam doesn't allow at the same time - see
+    // `is_duplicate`.
+    static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _turn = ONE_AT_A_TIME.lock().await;
+
     let mut all_assets = Vec::new();
     let mut all_descriptions = Vec::new();
     let mut start_assetid: Option<String> = None;
     let mut total_inventory_count = 0usize;
+    let mut duplicates = 0;
 
     loop {
         let mut inventory_url =
@@ -119,6 +135,11 @@ async fn fetch_inventory_pages(
             if is_family_view_blocked(status, &body) {
                 tracing::warn!(steam_id, "inventory: fetch blocked by Family View");
                 return Err(AppError::FamilyViewRestricted(steam_id.to_string()));
+            }
+            if is_duplicate(&body) && duplicates < MAX_DUPLICATES {
+                duplicates += 1;
+                tokio::time::sleep(DUPLICATE_DELAY).await;
+                continue;
             }
             let snippet: String = body.chars().take(300).collect();
             tracing::warn!(steam_id, %status, body = snippet, "inventory: fetch returned a non-success status");
@@ -164,7 +185,7 @@ async fn fetch_inventory_pages(
 }
 
 /// Maps `classid_instanceid` to every owned `(assetid, amount)` copy - `main`'s own key shape.
-fn asset_quantities(assets: &[Value]) -> HashMap<String, Vec<(String, u64)>> {
+pub(super) fn asset_quantities(assets: &[Value]) -> HashMap<String, Vec<(String, u64)>> {
     let mut asset_map: HashMap<String, Vec<(String, u64)>> = HashMap::new();
     for asset in assets {
         let (Some(classid), Some(instanceid), Some(assetid)) = (
@@ -202,7 +223,7 @@ fn tag_localized_name<'a>(item: &'a Value, category: &str) -> Option<&'a str> {
 
 /// Game/source name for one item - prefers the "Game" category tag, then falls back to stripping
 /// known suffixes from the `type`/`full_name` fields, mirroring `main`'s exact precedence.
-fn resolve_app_name(item: &Value, full_name: &str) -> String {
+pub(super) fn resolve_app_name(item: &Value, full_name: &str) -> String {
     if let Some(name) = tag_localized_name(item, "Game") {
         return name.to_string();
     }
@@ -224,7 +245,7 @@ fn resolve_app_name(item: &Value, full_name: &str) -> String {
 
 /// Steam's `item_class_N` tag (`item_class_2` = trading card, etc.) - `"unknown"` if absent,
 /// matching `main`'s fallback.
-fn resolve_item_type(item: &Value) -> String {
+pub(super) fn resolve_item_type(item: &Value) -> String {
     item.get("tags")
         .and_then(Value::as_array)
         .and_then(|tags| {

@@ -211,6 +211,14 @@ pub enum AppError {
     #[error("failed to fetch/parse badge crafting data: {0}")]
     BadgeScanFailed(String),
 
+    /// Something Steam didn't do with gems, or didn't answer.
+    #[error("gems: {0}")]
+    GemsFailed(String),
+
+    /// Items are already being turned into gems, or sacks exchanged, for this account.
+    #[error("gems are already being worked on for this account")]
+    GemsRunning,
+
     /// A badge craft run is already going for this account - two runs at once would both see the
     /// same cards as a complete set.
     #[error("a badge craft run is already in progress for this account")]
@@ -337,6 +345,8 @@ impl AppError {
             AppError::InventorySettingsIo(_) => "inventory_settings_io_failed".to_string(),
             AppError::BadgeScanFailed(_) => "badge_scan_failed".to_string(),
             AppError::BadgeCraftRunning => "badge_craft_running".to_string(),
+            AppError::GemsFailed(_) => "gems_failed".to_string(),
+            AppError::GemsRunning => "gems_running".to_string(),
             AppError::BadgeExclusionsIo(_) => "badge_exclusions_io_failed".to_string(),
             AppError::CardFarmingSettingsIo(_) => "card_farming_settings_io_failed".to_string(),
             AppError::IdlingSettingsIo(_) => "idling_settings_io_failed".to_string(),

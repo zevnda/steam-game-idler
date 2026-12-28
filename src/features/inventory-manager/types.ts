@@ -136,9 +136,58 @@ export interface BadgeCraftSummary {
   results: BadgeCraftResult[]
 }
 
-// Payload of the backend's `badge-scan-progress` / `badge-craft-progress` events.
-export interface BadgeProgressEvent {
-  steamId: string
+export interface RunProgress {
   done: number
   total: number
 }
+
+// Payload of the backend's `badge-scan-progress`, `badge-craft-progress` and `gem-run-progress` events.
+export interface RunProgressEvent extends RunProgress {
+  steamId: string
+}
+
+// Mirrors src-tauri/src/inventory/gems.rs.
+export interface GemItem {
+  id: string
+  name: string
+  appName: string
+  image: string
+  marketHashName: string
+  itemType: string
+  isMarketable: boolean
+  valueKey: { appId: number; itemType: number; foil: boolean }
+  // Identical copies
+  assetIds: string[]
+}
+
+export interface GemInventory {
+  items: GemItem[]
+  gems: number
+  sacks: number
+  // Can be less than `gems / 1000`, see the backend
+  packableSacks: number
+}
+
+export interface GemValueLookup {
+  values: (number | null)[]
+  isRateLimited: boolean
+}
+
+export interface TurnInRequest {
+  assetId: string
+  appId: number
+  gems: number
+}
+
+export interface TurnInResult {
+  assetId: string
+  outcome:
+    | { status: 'done'; gems: number }
+    | { status: 'failed'; message: string }
+    | { status: 'rateLimited' }
+    | { status: 'cancelled' }
+}
+
+export type GemExchange = 'pack' | 'unpack'
+
+export type InventoryTab = 'items' | 'badges' | 'gems'

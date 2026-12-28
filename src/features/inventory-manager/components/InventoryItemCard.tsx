@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { SiExpertsexchange } from 'react-icons/si'
 import { TbAward, TbChartLine, TbLock, TbLockOpen } from 'react-icons/tb'
 import { getCurrencyNumberFormatOptions, getCurrencyStep } from '../utils/currency'
+import { shortItemName } from '../utils/itemFilters'
+import { CARD_BODY_CLASSNAME } from './VirtualizedCardGrid'
 import { Button, Checkbox, cn, Spinner } from '@heroui/react'
 import Image from 'next/image'
 import { AppTooltip } from '@/shared/components/AppTooltip'
@@ -15,7 +17,7 @@ import { openExternalLink } from '@/shared/utils/links'
 // the same classes (InventoryManagerPage.tsx's filter map) so a chip always matches the filter
 // that would show it. Anything else (a class this list doesn't name) gets no chip rather than a
 // wrong one.
-const ITEM_TYPE_LABEL_KEYS: Record<string, TranslationKey> = {
+export const ITEM_TYPE_LABEL_KEYS: Record<string, TranslationKey> = {
   item_class_2: 'dashboard.inventoryManager.filter.cards',
   item_class_3: 'dashboard.inventoryManager.filter.backgrounds',
   item_class_4: 'dashboard.inventoryManager.filter.emoticons',
@@ -153,7 +155,7 @@ export const InventoryItemCard = ({
           </div>
         </div>
 
-        <div className={cn('flex items-center gap-3 px-3 pt-1 pb-3', isLocked && 'opacity-50')}>
+        <div className={cn(CARD_BODY_CLASSNAME, isLocked && 'opacity-50')}>
           <div className='flex size-24 shrink-0 items-center justify-center'>
             <Image
               alt={item.fullName}
@@ -169,7 +171,7 @@ export const InventoryItemCard = ({
               className='line-clamp-2 text-[13px] leading-snug font-semibold text-foreground'
               title={item.fullName}
             >
-              {item.fullName.replace('(Trading Card)', '').trim()}
+              {shortItemName(item.fullName)}
             </span>
             <AppTooltip.Root>
               <AppTooltip.Trigger>

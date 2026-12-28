@@ -4,9 +4,10 @@ import type {
   BadgeCraftResult,
   BadgeCraftSummary,
   BadgeKey,
-  BadgeProgressEvent,
   BadgeScanResult,
   CraftableBadge,
+  RunProgress,
+  RunProgressEvent,
   SteamCookies,
 } from '../types'
 import { listen } from '@tauri-apps/api/event'
@@ -36,11 +37,6 @@ interface UseBadgeCraftingOptions {
   resolvedSteamId: string | null
   // Crafting uses up cards and drops reward items, so the Items tab has to reload afterwards.
   onInventoryChanged: () => void
-}
-
-export interface BadgeProgress {
-  done: number
-  total: number
 }
 
 // Applies a finished run to the list on screen without a fresh scan: a crafted badge moves up by the
@@ -73,9 +69,9 @@ export const useBadgeCrafting = ({
   const [failedAppIds, setFailedAppIds] = useState<number[]>([])
   const [hasScanned, setHasScanned] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
-  const [scanProgress, setScanProgress] = useState<BadgeProgress | null>(null)
+  const [scanProgress, setScanProgress] = useState<RunProgress | null>(null)
   const [isCrafting, setIsCrafting] = useState(false)
-  const [craftProgress, setCraftProgress] = useState<BadgeProgress | null>(null)
+  const [craftProgress, setCraftProgress] = useState<RunProgress | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
   const [lastRun, setLastRun] = useState<BadgeCraftSummary | null>(null)
   const [exclusions, setExclusions] = useState<BadgeKey[]>([])
@@ -84,12 +80,12 @@ export const useBadgeCrafting = ({
 
   // Both events carry the account's SteamID64 - ignore another account's run.
   useEffect(() => {
-    const isOurs = (payload: BadgeProgressEvent) =>
+    const isOurs = (payload: RunProgressEvent) =>
       !steamIdRef.current || payload.steamId === steamIdRef.current
-    const unlistenScan = listen<BadgeProgressEvent>(BADGE_SCAN_PROGRESS_EVENT, ({ payload }) => {
+    const unlistenScan = listen<RunProgressEvent>(BADGE_SCAN_PROGRESS_EVENT, ({ payload }) => {
       if (isOurs(payload)) setScanProgress({ done: payload.done, total: payload.total })
     })
-    const unlistenCraft = listen<BadgeProgressEvent>(BADGE_CRAFT_PROGRESS_EVENT, ({ payload }) => {
+    const unlistenCraft = listen<RunProgressEvent>(BADGE_CRAFT_PROGRESS_EVENT, ({ payload }) => {
       if (isOurs(payload)) setCraftProgress({ done: payload.done, total: payload.total })
     })
     return () => {

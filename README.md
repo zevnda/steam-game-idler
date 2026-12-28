@@ -61,12 +61,13 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
   * **[Full stats editor](https://steamgameidler.com/docs/features/achievement-manager#edit-game-statistics)**: View and edit a game's numeric statistics, not just its achievements
   * **[Special flags handling](https://steamgameidler.com/docs/features/achievement-manager/special-flags)**: Clearly see which achievements or stats are Protected, IncrementOnly, or Hidden
   * **[Bulk management](https://steamgameidler.com/docs/features/achievement-manager#how-to-unlock-or-lock-steam-achievements)**: Set a mix of unlocks and locks across multiple achievements, then apply them all in one go
-* **[Inventory Manager](https://steamgameidler.com/docs/features/inventory-manager)**: Sell your inventory items on the Steam marketplace and craft badges
+* **[Inventory Manager](https://steamgameidler.com/docs/features/inventory-manager)**: Sell your inventory items on the Steam marketplace, craft badges and turn items into gems
   * **[Sell duplicates](https://steamgameidler.com/docs/features/inventory-manager)**: One click lists every duplicate item in your inventory, leaving one copy behind
   * **[Auto-pricing](https://steamgameidler.com/docs/features/inventory-manager/pricing-details)**: Automatically prices items from live highest buy or lowest sell order data, with min/max guardrails
   * **[Bulk-remove listings](https://steamgameidler.com/docs/features/inventory-manager#removing-listings)**: Cancel every active market listing in one go
   * **[Fee-aware pricing](https://steamgameidler.com/docs/features/inventory-manager/marketplace-fees)**: Listing prices automatically account for Steam's marketplace fees
   * **[Badge crafting](https://steamgameidler.com/docs/features/inventory-manager/badge-crafting)**: Craft badges from your complete card sets, one at a time or all at once
+  * **[Gems](https://steamgameidler.com/docs/features/inventory-manager/gems)**: Turn trading cards, backgrounds and emoticons you don't need into gems
 * **[Playtime Booster](https://steamgameidler.com/docs/features/playtime-booster)**: Increase a game's total playtime by idling it manually
 * **[Automatic Idler](https://steamgameidler.com/docs/features/auto-idle)**: Automatically idle chosen games when SGI is launched
   * **[Rotate games](https://steamgameidler.com/docs/settings/auto-idle#rotate-games)**: Swap in the next batch of queued games on a schedule, so queues over 32 games all get a turn

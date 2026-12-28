@@ -1,19 +1,39 @@
-import type { BadgeCraftRequest, CraftableBadge, InventoryItem, PriceData } from '../types'
+import type {
+  BadgeCraftRequest,
+  CraftableBadge,
+  GemItem,
+  InventoryItem,
+  InventoryTab,
+  PriceData,
+  TurnInRequest,
+} from '../types'
+import type { GemCandidate } from './gems/TurnIntoGemsModal'
 import type { FilterKey } from './InventoryFilterPanel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbHammer, TbRefresh } from 'react-icons/tb'
+import { TbDiamond, TbHammer, TbRefresh } from 'react-icons/tb'
 import { useBadgeCrafting } from '../hooks/useBadgeCrafting'
+import { useGemList } from '../hooks/useGemList'
+import { gemValueIdOf, useGems } from '../hooks/useGems'
 import { useInventory } from '../hooks/useInventory'
 import { useLockedItems } from '../hooks/useLockedItems'
-import { getCurrencyDecimalPlaces } from '../utils/currency'
+import { formatCurrency, getCurrencyDecimalPlaces } from '../utils/currency'
 import { errorMessageKey } from '../utils/errorMessageKey'
+import { matchesSearch, matchesType } from '../utils/itemFilters'
 import { CraftAllModal } from './badges/CraftAllModal'
 import { CraftBadgeDialog } from './badges/CraftBadgeDialog'
 import { InventoryBadgesTab } from './badges/InventoryBadgesTab'
+import { InventoryGemsTab } from './gems/InventoryGemsTab'
+import { TurnIntoGemsModal } from './gems/TurnIntoGemsModal'
 import { InventoryConnectPanel } from './InventoryConnectPanel'
 import { InventoryEmptyBanner } from './InventoryEmptyBanner'
-import { InventoryFilterPanel } from './InventoryFilterPanel'
+import {
+  GEM_FILTERS,
+  GEM_SORT_STYLES,
+  InventoryFilterPanel,
+  ITEM_FILTERS,
+  SORT_STYLES,
+} from './InventoryFilterPanel'
 import { InventoryItemGrid } from './InventoryItemGrid'
 import { InventoryPageHeader } from './InventoryPageHeader'
 import { InventorySkeleton } from './InventorySkeleton'
@@ -50,16 +70,6 @@ import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 // doesn't gate them. Mirrors `main`'s PriceData.tsx cooldown, which had the same scope.
 const PRICE_FETCH_COOLDOWN_MS = 5_000
 
-const TYPE_FILTER_TO_ITEM_TYPE: Partial<Record<FilterKey, string>> = {
-  cards: 'item_class_2',
-  backgrounds: 'item_class_3',
-  emoticons: 'item_class_4',
-  boosters: 'item_class_5',
-  sale: 'item_class_10',
-}
-
-type InventoryTab = 'items' | 'badges'
-
 // Steam Community inventory/market management - trading cards, backgrounds, emoticons, boosters,
 // and sale items (see src-tauri/src/inventory/mod.rs's doc comment for why this isn't card-
 // specific). Replaces the inventory-manager.tsx placeholder, the last one.
@@ -75,9 +85,10 @@ type InventoryTab = 'items' | 'badges'
 // (the same template every cookie-gated feature follows), applied here to a one-shot fetch instead
 // of a background farming cycle.
 //
-// Two tabs: Items (everything above) and Badges (crafting game badges from complete card sets - see
-// useBadgeCrafting and src-tauri/src/inventory/badges.rs). Both share the one connected session and
-// the toolbar; the Badges tab only scans Steam when it's first opened. The open tab resets to Items
+// Three tabs: Items (everything above), Badges (crafting game badges from complete card sets - see
+// useBadgeCrafting and src-tauri/src/inventory/badges.rs) and Gems (turning items into gems - see
+// useGems and gems.rs). They share the one connected session and
+// the toolbar; Badges and Gems only ask Steam when they're first opened. The open tab resets to Items
 // on every visit, since Items is what most people come here for.
 export const InventoryManagerPage = () => {
   const { t } = useTranslation()
@@ -103,6 +114,7 @@ export const InventoryManagerPage = () => {
     listItems,
     removeListings,
     reloadInventory,
+    forgetItems,
     resolvedSteamId,
     getSessionArgs,
     toastActionError,
@@ -114,12 +126,20 @@ export const InventoryManagerPage = () => {
     onInventoryChanged: reloadInventory,
   })
   const subscriptionTier = useSubscriptionStore(state => state.subscriptionTier)
+  const gems = useGems({
+    getSessionArgs,
+    toastActionError,
+    resolvedSteamId,
+    onTurnedIn: forgetItems,
+  })
   const canCraftAll = hasGamerAccess(subscriptionTier)
   const openProModalWithTier = useProModalStore(state => state.openWithTier)
   const [activeTab, setActiveTab] = useState<InventoryTab>('items')
   const [craftTarget, setCraftTarget] = useState<CraftableBadge | null>(null)
   const [isCraftAllOpen, setIsCraftAllOpen] = useState(false)
+  const [gemCandidates, setGemCandidates] = useState<GemCandidate[] | null>(null)
   const { isLocked, toggleLock } = useLockedItems()
+  const gemList = useGemList(gems, isLocked)
   const { isChecking, isAutoConnecting } = useAutoConnectSteamCookies(account, connect)
   const currency = settings?.currency ?? '1'
   const currencyDecimalPlaces = getCurrencyDecimalPlaces(currency)
@@ -160,12 +180,8 @@ export const InventoryManagerPage = () => {
   const filteredItems = useMemo(() => {
     let list = items
 
-    const query = searchQuery.trim().toLowerCase()
-    if (query) {
-      list = list.filter(
-        item =>
-          item.fullName.toLowerCase().includes(query) || item.appName.toLowerCase().includes(query),
-      )
+    if (searchQuery.trim()) {
+      list = list.filter(item => matchesSearch(searchQuery, item.fullName, item.appName))
     }
 
     if (!filterValues.has('locked')) {
@@ -181,19 +197,8 @@ export const InventoryManagerPage = () => {
       }
     }
 
-    const activeTypeFilters = (Object.keys(TYPE_FILTER_TO_ITEM_TYPE) as FilterKey[]).filter(key =>
-      filterValues.has(key),
-    )
-    const hasTypeFilter = activeTypeFilters.length > 0 || filterValues.has('foil')
-
     return list.filter(item => {
-      if (hasTypeFilter) {
-        const matchesType = activeTypeFilters.some(
-          key => item.itemType === TYPE_FILTER_TO_ITEM_TYPE[key],
-        )
-        const matchesFoil = filterValues.has('foil') && item.foil
-        if (!matchesType && !matchesFoil) return false
-      }
+      if (!matchesType(filterValues, item.itemType, item.foil)) return false
       if (filterValues.has('badge') && !(item.badgeLevel > 0)) return false
       if (filterValues.has('dupes') && !(dupeCounts[item.marketHashName] > 1)) return false
       if (filterValues.has('locked') && !isLocked(item.assetid)) return false
@@ -484,10 +489,16 @@ export const InventoryManagerPage = () => {
   // (which also needs the individual flags below for each button's own spinner) and the item grid
   // (whose per-card "list single" button has no per-action flag of its own to check). See
   // InventoryPageHeader.tsx's doc comment on why this must gate every action, not just its own.
-  // Crafting counts too: it uses up cards, so selling while a craft runs could list a card the
-  // craft is about to need (or the other way round).
+  // Crafting and gems count too: they use up items, so selling at the same time could list a card one
+  // of them is about to need (or the other way round).
   const isBusy =
-    isListing || isSellingAll || isSellingDupes || isRemovingListings || badgeCrafting.isCrafting
+    isListing ||
+    isSellingAll ||
+    isSellingDupes ||
+    isRemovingListings ||
+    badgeCrafting.isCrafting ||
+    gems.isRunning ||
+    gems.isExchanging
 
   const isShowingConnectPanel =
     !(isInitializing || isChecking || isAutoConnecting || isManualRefreshing) && !canAccessInventory
@@ -500,6 +511,59 @@ export const InventoryManagerPage = () => {
       scan()
     }
   }, [activeTab, canAccessInventory, hasScanned, isScanning, scan])
+
+  const { inventory: gemInventory, isLoading: isLoadingGems, load: loadGems } = gems
+  const hasTriedGems = useRef(false)
+  useEffect(() => {
+    if (activeTab !== 'gems') hasTriedGems.current = false
+    else if (canAccessInventory && !gemInventory && !isLoadingGems && !hasTriedGems.current) {
+      // Only tries once by itself, so an error doesn't turn into a loop
+      hasTriedGems.current = true
+      loadGems()
+    }
+  }, [activeTab, canAccessInventory, gemInventory, isLoadingGems, loadGems])
+
+  const { values: gemValues } = gems
+  // Never looked up for this, only shown when the Items tab already did
+  const knownPrices = useMemo(
+    () => new Map(items.map(item => [item.marketHashName, item.priceData?.lowestSellOrder])),
+    [items],
+  )
+  const gemPriceOf = useCallback(
+    (item: GemItem) => {
+      const price = item.isMarketable && knownPrices.get(item.marketHashName)
+      return price ? formatCurrency(price, currency) : null
+    },
+    [knownPrices, currency],
+  )
+  const toCandidate = (item: GemItem, limit?: number) => ({
+    id: item.id,
+    appId: item.valueKey.appId,
+    name: item.name,
+    appName: item.appName,
+    image: item.image,
+    gems: gemValues[gemValueIdOf(item)] ?? 0,
+    assetIds: gemList.unlockedCopies(item).slice(0, limit),
+  })
+
+  // Selecting is the start of turning in several at once, which is part of Gamer
+  const toggleGemItem = (item: GemItem) => {
+    if (!canCraftAll) {
+      openProModalWithTier('gamer')
+      return
+    }
+    gemList.toggleSelect(item)
+  }
+
+  const handleTurnIntoGems = (requests: TurnInRequest[]) => {
+    // Checked again here for the same reason as handleCraftAll
+    if (requests.length > 1 && !hasGamerAccess(useSubscriptionStore.getState().subscriptionTier)) {
+      openProModalWithTier('gamer')
+      return
+    }
+    gemList.clearSelection()
+    gems.turnIn(requests)
+  }
 
   // Re-checks the tier when the list is submitted, not only when the button rendered, so a
   // downgrade while the list was open can't still run a multi-badge craft.
@@ -537,36 +601,77 @@ export const InventoryManagerPage = () => {
           <div className={cn(isShowingConnectPanel && 'hidden')}>
             <InventoryPageHeader
               activeTab={activeTab}
-              badgeActions={
-                <>
-                  {/* A Gamer gate stays a real, pressable button styled to look disabled, opening the
+              tabActions={
+                activeTab === 'badges' ? (
+                  <>
+                    {/* A Gamer gate stays a real, pressable button styled to look disabled, opening the
                     upsell instead - see the "List dupes" button in InventoryPageHeader. */}
-                  <Button
-                    className={!canCraftAll ? 'opacity-50' : undefined}
-                    isDisabled={
-                      badgeCrafting.badges.length === 0 || isBusy || badgeCrafting.isScanning
-                    }
-                    isPending={badgeCrafting.isCrafting}
-                    variant='secondary'
-                    onPress={() =>
-                      canCraftAll ? setIsCraftAllOpen(true) : openProModalWithTier('gamer')
-                    }
-                  >
-                    <TbHammer fontSize={16} />
-                    {t('dashboard.inventoryManager.badges.craftAll')}
-                    {!canCraftAll && <TierBadge tier='gamer' />}
-                  </Button>
-                  <Button
-                    isIconOnly
-                    aria-label={t('common.actions.refresh')}
-                    isDisabled={isBusy}
-                    isPending={badgeCrafting.isScanning}
-                    variant='secondary'
-                    onPress={scan}
-                  >
-                    <TbRefresh fontSize={18} />
-                  </Button>
-                </>
+                    <Button
+                      className={!canCraftAll ? 'opacity-50' : undefined}
+                      isDisabled={
+                        badgeCrafting.badges.length === 0 || isBusy || badgeCrafting.isScanning
+                      }
+                      isPending={badgeCrafting.isCrafting}
+                      variant='secondary'
+                      onPress={() =>
+                        canCraftAll ? setIsCraftAllOpen(true) : openProModalWithTier('gamer')
+                      }
+                    >
+                      <TbHammer fontSize={16} />
+                      {t('dashboard.inventoryManager.badges.craftAll')}
+                      {!canCraftAll && <TierBadge tier='gamer' />}
+                    </Button>
+                    <Button
+                      isIconOnly
+                      aria-label={t('common.actions.refresh')}
+                      isDisabled={isBusy}
+                      isPending={badgeCrafting.isScanning}
+                      variant='secondary'
+                      onPress={scan}
+                    >
+                      <TbRefresh fontSize={18} />
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      className={!canCraftAll ? 'opacity-50' : undefined}
+                      isDisabled={gemList.selectableItems.length === 0 || isBusy}
+                      variant='secondary'
+                      onPress={() =>
+                        canCraftAll ? gemList.toggleSelectAll() : openProModalWithTier('gamer')
+                      }
+                    >
+                      {t('dashboard.achievements.selection.selectAll')}
+                    </Button>
+                    <Button
+                      className={!canCraftAll ? 'opacity-50' : undefined}
+                      isDisabled={(canCraftAll && gemList.selectedItems.length === 0) || isBusy}
+                      onPress={() =>
+                        canCraftAll
+                          ? setGemCandidates(gemList.selectedItems.map(item => toCandidate(item)))
+                          : openProModalWithTier('gamer')
+                      }
+                    >
+                      <TbDiamond fontSize={16} />
+                      {t('dashboard.inventoryManager.gems.turnIn')}
+                      {gemList.selectedItems.length > 0 && (
+                        <CountChip count={gemList.selectedItems.length} />
+                      )}
+                      {!canCraftAll && <TierBadge tier='gamer' />}
+                    </Button>
+                    <Button
+                      isIconOnly
+                      aria-label={t('common.actions.refresh')}
+                      isDisabled={isBusy}
+                      isPending={gems.isLoading}
+                      variant='secondary'
+                      onPress={() => gems.load()}
+                    >
+                      <TbRefresh fontSize={18} />
+                    </Button>
+                  </>
+                )
               }
               dupesCount={dupeCandidates.length}
               hasLoaded={canAccessInventory}
@@ -598,6 +703,11 @@ export const InventoryManagerPage = () => {
                       {badgeCrafting.hasScanned && (
                         <CountChip count={badgeCrafting.badges.length} />
                       )}
+                      <TabIndicator />
+                    </Tab>
+                    <Tab className='gap-2 whitespace-nowrap' id='gems'>
+                      {t('dashboard.inventoryManager.tabs.gems')}
+                      {gemInventory && <CountChip count={gemInventory.gems} />}
                       <TabIndicator />
                     </Tab>
                   </TabList>
@@ -646,10 +756,12 @@ export const InventoryManagerPage = () => {
                 ) : (
                   <div className='flex min-h-0 flex-1'>
                     <InventoryFilterPanel
+                      filterKeys={ITEM_FILTERS}
                       filterValues={filterValues}
                       isDisabled={items.length === 0}
                       searchQuery={searchQuery}
                       sortStyle={sortStyle}
+                      sortStyles={SORT_STYLES}
                       onFilterValuesChange={setFilterValues}
                       onSearchQueryChange={setSearchQuery}
                       onSortStyleChange={style => setSortPreference('inventory', style)}
@@ -694,6 +806,35 @@ export const InventoryManagerPage = () => {
                   onDismissLastRun={badgeCrafting.dismissLastRun}
                 />
               </GameListTabPanel>
+
+              <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='gems'>
+                <InventoryGemsTab
+                  availableOf={item => gemList.unlockedCopies(item).length}
+                  filterPanel={
+                    <InventoryFilterPanel
+                      filterKeys={GEM_FILTERS}
+                      filterValues={gemList.filterValues}
+                      isDisabled={isBusy}
+                      searchQuery={gemList.searchQuery}
+                      sortStyle={gemList.sortStyle}
+                      sortStyles={GEM_SORT_STYLES}
+                      onFilterValuesChange={gemList.setFilterValues}
+                      onSearchQueryChange={gemList.setSearchQuery}
+                      onSortStyleChange={gemList.setSortStyle}
+                    />
+                  }
+                  gems={gems}
+                  isBusy={isBusy}
+                  isFiltered={gemList.isFiltered}
+                  items={gemList.items}
+                  priceOf={gemPriceOf}
+                  selectedIds={gemList.selectedIds}
+                  onToggleSelect={toggleGemItem}
+                  onTurnIn={item =>
+                    setGemCandidates([toCandidate(item, canCraftAll ? undefined : 1)])
+                  }
+                />
+              </TabPanel>
             </>
           )}
         </TabsRoot>
@@ -711,6 +852,12 @@ export const InventoryManagerPage = () => {
           onConfirm={handleCraftAll}
           onExcludedChange={badgeCrafting.setExcluded}
           onOpenChange={setIsCraftAllOpen}
+        />
+
+        <TurnIntoGemsModal
+          candidates={gemCandidates}
+          onClose={() => setGemCandidates(null)}
+          onConfirm={handleTurnIntoGems}
         />
 
         <PriceOrderModal

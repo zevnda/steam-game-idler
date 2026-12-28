@@ -1,0 +1,76 @@
+---
+title: Gems
+description: Turn Steam trading cards, backgrounds and emoticons into gems in SGI's Inventory Manager, one at a time or many at once.
+keywords: ['steam gems', 'turn steam cards into gems', 'steam sack of gems', 'steam gem value']
+---
+
+import DocsCTA from '@/app/(marketing)/docs/_components/DocsCTA';
+import MockButton from '@/app/(marketing)/docs/_components/MockButton';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# How to Turn Steam Items Into Gems
+
+Steam lets you turn trading cards, profile backgrounds and emoticons into gems. You can use gems to make booster packs, or pack them into a Sack of Gems to sell.
+
+The **Gems** tab in the [Inventory Manager](/docs/features/inventory-manager) shows how many gems each of your items is worth, with the highest first, and turns them in for you. It's handy for items you can't sell on the Steam marketplace.
+
+<Callout type="warn">
+    Turning an item into gems uses it up, and **can't be undone**. Many items are worth more on the Steam marketplace than as gems, so check the price of anything valuable first.
+</Callout>
+
+<Callout type="info">
+    You must add your [Steam Credentials](/docs/steam-credentials) before you can use this feature.
+
+    Users using [Steam Sign-in](/docs/get-started/how-to-sign-in) with a [Gamer tier subscription](/pro) do not need to manually enter their Steam credentials.
+</Callout>
+
+## Turn in a single item
+
+<Steps>
+  <Step>
+    Click <MockButton type='inventory-manager' /> in the sidebar, then open the <MockButton type='gems-tab' /> tab. SGI looks up what your items are worth, which can take a while the first time if you have a lot of them
+  </Step>
+  <Step>
+    Click **Turn into gems** on the item. This turns in one copy. With the [Gamer tier](/pro), you can choose how many
+  </Step>
+  <Step>
+    Click **Turn into gems** to confirm
+  </Step>
+</Steps>
+
+## Turn in many items at once
+
+<Callout type="info">
+    Turning in several items at once is part of the [Gamer tier](/pro). One item at a time is free for everyone.
+</Callout>
+
+<Steps>
+  <Step>
+    Tick the items you want to turn in, or click **Select all** to tick everything that's showing. Ticked items stay ticked when you search for something else
+  </Step>
+  <Step>
+    Click <MockButton type='turn-into-gems' /> in the page's toolbar
+  </Step>
+  <Step>
+    Review the list. You can change how many copies of each item to turn in, and the total number of gems is shown at the bottom
+  </Step>
+  <Step>
+    Click **Turn into gems** to start. SGI turns the items in one after another and shows its progress. You can click **Stop** at any time to keep the rest
+  </Step>
+</Steps>
+
+Items you've locked in the Inventory Manager are never turned in, and only show up with the **Locked** filter.
+
+## Find items
+
+The panel on the left works like the one on the **Items** tab. You can:
+
+- **Search** by item or game name
+- **Sort** by gems, item name or game
+- **Filter** by type, foil and duplicates. **Can't be sold** shows only the items the Steam marketplace doesn't accept, and **Selected** shows what you've ticked so far
+
+## Pack and unpack gems
+
+A Sack of Gems holds 1,000 gems, and can be traded or sold. Click **Pack** at the top of the Gems tab to turn gems into sacks, or **Unpack** to turn sacks back into gems.
+
+<DocsCTA />

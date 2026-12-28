@@ -150,6 +150,12 @@ export const faqData = [
       '**Can SGI craft badges from my trading cards?**\n' +
       "> Yes. Once you own a full set of a game's trading cards, its badge appears on the **Badges** tab of the [Inventory Manager](/docs/features/inventory-manager/badge-crafting). Crafting one badge at a time is free; crafting several at once with **Craft all** is part of the [Gamer tier](/pro). Crafting uses up the cards and can't be undone.",
   },
+  {
+    question: 'Can SGI turn my items into gems?',
+    markdown:
+      '**Can SGI turn my items into gems?**\n' +
+      "> Yes. The **Gems** tab of the [Inventory Manager](/docs/features/inventory-manager/gems) shows how many gems each of your trading cards, backgrounds and emoticons is worth. Turning in one item at a time is free; turning in several at once is part of the [Gamer tier](/pro). It uses up the item and can't be undone.",
+  },
   { section: 'Idling games' },
   {
     question: 'Can I idle family shared games?',

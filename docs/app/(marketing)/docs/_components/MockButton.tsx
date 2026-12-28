@@ -10,6 +10,7 @@ import {
   TbCards,
   TbCopy,
   TbDeviceGamepad2,
+  TbDiamond,
   TbExternalLink,
   TbEye,
   TbEyeOff,
@@ -75,6 +76,8 @@ type ButtonType =
   | 'badges-tab'
   | 'craft-badge'
   | 'craft-all'
+  | 'gems-tab'
+  | 'turn-into-gems'
   | 'steam-sign-in'
   | 'local-sign-in'
   | 'qr-sign-in'
@@ -363,6 +366,18 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbHammer fontSize={16} className='inline' /> Craft all
+      </span>
+    )
+  } else if (type === 'gems-tab') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        Gems
+      </span>
+    )
+  } else if (type === 'turn-into-gems') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-white text-black text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbDiamond fontSize={16} className='inline' /> Turn into gems
       </span>
     )
   } else if (type === 'steam-sign-in') {

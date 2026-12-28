@@ -8,6 +8,9 @@ use crate::steam_community::{session, SteamCookies};
 
 use super::badge_exclusions::{self, BadgeKey};
 use super::badges::{self, BadgeCraftRequest, BadgeCraftSummary, BadgeScanResult};
+use super::gems::{
+    self, Exchange, GemInventory, TurnInRequest, TurnInResult, ValueLookup, ValueRequest,
+};
 use super::{
     cache, market, scraper, settings, InventoryItem, ListItemsResult, PriceData,
     RemoveListingsResult,
@@ -269,4 +272,89 @@ pub async fn set_badge_craft_excluded(
         "inventory: updated badge craft exclusion"
     );
     Ok(list)
+}
+
+/// What `account` can turn into gems, and the gems and sacks it has - see `gems::fetch`. `manual_cookies`
+/// behaves exactly like [`get_inventory`]'s.
+#[tauri::command]
+pub async fn get_gem_inventory(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+) -> AppResult<GemInventory> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    gems::fetch(&steam_id, &cookies).await
+}
+
+/// How many gems each kind of item is worth - see `gems::values`. Needs no account.
+#[tauri::command]
+pub async fn get_gem_values(
+    app_handle: AppHandle,
+    requests: Vec<ValueRequest>,
+) -> AppResult<ValueLookup> {
+    gems::values(&app_handle, requests).await
+}
+
+/// Turns each of `items` into gems, in order, which can't be undone - see `gems::turn_in`. Reports
+/// progress through `gems::GEM_RUN_PROGRESS_EVENT`.
+#[tauri::command]
+pub async fn turn_into_gems(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+    items: Vec<TurnInRequest>,
+) -> AppResult<Vec<TurnInResult>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    gems::turn_in(&app_handle, &steam_id, &cookies, items).await
+}
+
+/// Stops `account`'s running [`turn_into_gems`] after the item it's on.
+#[tauri::command]
+pub async fn cancel_turn_into_gems(
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+) -> AppResult<()> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    gems::cancel(&steam_id);
+    Ok(())
+}
+
+/// Packs gems into sacks, or opens sacks - see `gems::exchange`.
+#[tauri::command]
+pub async fn exchange_gems(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
+    exchange: Exchange,
+    sacks: u64,
+) -> AppResult<()> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let cookies = session::resolve(
+        &app_handle,
+        &agent_manager,
+        &account,
+        &steam_id,
+        manual_cookies,
+    )
+    .await?;
+    gems::exchange(&steam_id, &cookies, exchange, sacks).await
 }

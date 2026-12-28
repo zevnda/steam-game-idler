@@ -75,8 +75,8 @@ export default function FeaturesSection() {
                     // "Show more" there
                     phase === 'collapsed' && i === INITIAL_FEATURE_CARDS - 1
                       ? 'sm:max-lg:hidden'
-                      : f.isFullWidth
-                        ? 'sm:col-span-full'
+                      : f.isWide
+                        ? 'lg:col-span-2'
                         : ''
                   }`}
                 >
