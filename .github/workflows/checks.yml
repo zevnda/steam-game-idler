@@ -118,7 +118,10 @@ jobs:
               - 'src-tauri/capabilities/**'
               - 'src-tauri/tauri.conf.json'
               - 'src-tauri/Cargo.lock'
-              - 'src/features/plugins/**'
+              # The test opens a plugin's own window, so the rest of the interface makes no difference to it
+              - 'src/features/plugins/components/PluginFrame.tsx'
+              - 'src/features/plugins/components/PluginWindow.tsx'
+              - 'src/pages/plugin-window.tsx'
               - 'src/pages/_app.tsx'
               - 'scripts/plugin-isolation/**'
               - '.github/workflows/checks.yml'
