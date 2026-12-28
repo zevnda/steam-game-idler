@@ -72,7 +72,7 @@ pub(super) fn top_games(mut games: Vec<GameCounts>) -> Vec<GameCounts> {
     let measures: [fn(&Counts) -> u64; 5] = [
         |c| c.idle_secs,
         |c| c.cards,
-        |c| c.achievements,
+        |c| c.achievements.max(0).unsigned_abs(),
         |c| c.free_games,
         |c| c.badges,
     ];

@@ -555,6 +555,20 @@ export const CreditCardIcon = /* @__PURE__ */ createIcon('sgi-icon--credit-card 
   </>
 ))
 
+export const CrownIcon = /* @__PURE__ */ createIcon('sgi-icon--crown sgi-hop', () => (
+  <>
+    <path
+      d='M2.2 7.7c-.2-1.2 1.2-2 2.1-1.2l3.5 3 3-5.5a1.4 1.4 0 0 1 2.4 0l3 5.5 3.5-3c.9-.8 2.3 0 2.1 1.2l-1.5 8.8H3.7Z'
+      fillRule='evenodd'
+    />
+    <path
+      className='sgi-back'
+      d='M5.1 18.2h13.8a1.6 1.6 0 0 1 1.6 1.6v0.3a1.6 1.6 0 0 1 -1.6 1.6h-13.8a1.6 1.6 0 0 1 -1.6 -1.6v-0.3a1.6 1.6 0 0 1 1.6 -1.6Z'
+      fillRule='evenodd'
+    />
+  </>
+))
+
 export const DailyIcon = /* @__PURE__ */ createIcon('sgi-icon--daily', id => (
   <>
     <path
@@ -818,6 +832,32 @@ export const FlagIcon = /* @__PURE__ */ createIcon('sgi-icon--flag', () => (
     <path
       className='sgi-wave'
       d='M7.5 3.7c3.5-1.9 6 1.3 9.5.4 1-.3 2-.5 2.8-.6.7 0 1.2.4 1.2 1.1v8.1c0 .7-.5 1.3-1.2 1.5-4.3 1.4-7.3-2.2-12.3 0Z'
+      fillRule='evenodd'
+    />
+  </>
+))
+
+export const FlameIcon = /* @__PURE__ */ createIcon('sgi-icon--flame sgi-rumble', id => (
+  <>
+    <mask id={id}>
+      <path d='M-4-4h32v32h-32Z' fill='#fff' />
+      <g fill='#000' stroke='#000'>
+        <path
+          d='M12.3 11.6c.3 2.3 3.6 3.2 3.6 6.4a3.9 3.9 0 0 1-7.8 0c0-1.7.8-2.6 1.5-3.2.4 1 .9 1.3 1.4 1.3.9-1 .4-2.9 1.3-4.5Z'
+          strokeWidth='2.4'
+          strokeLinejoin='round'
+        />
+      </g>
+    </mask>
+    <g mask={`url(#${id})`}>
+      <path
+        className='sgi-back'
+        d='M12.7 1.6c-.7-.5-1.6.1-1.5.9.4 3.3-1.3 4.8-3.1 6.7-.5-.6-.8-1.2-.9-1.9-.2-.8-1.2-1.1-1.7-.4C4.2 8.6 3.3 10.9 3.3 13.4a8.7 8.7 0 0 0 17.4 0c0-5.5-4-8.9-8-11.8Z'
+        fillRule='evenodd'
+      />
+    </g>
+    <path
+      d='M12.3 11.6c.3 2.3 3.6 3.2 3.6 6.4a3.9 3.9 0 0 1-7.8 0c0-1.7.8-2.6 1.5-3.2.4 1 .9 1.3 1.4 1.3.9-1 .4-2.9 1.3-4.5Z'
       fillRule='evenodd'
     />
   </>

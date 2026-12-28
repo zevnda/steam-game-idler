@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react'
 import type { Metric, Period } from '../types'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useHistoryDetail, useHistoryTotals } from '../hooks/useStats'
 import { addCounts, METRICS } from '../utils/metrics'
@@ -26,13 +27,13 @@ import {
   TabListContainer,
   TabsRoot,
 } from '@heroui/react'
-import { useRouter } from 'next/router'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/shared/icons'
 import { useRecapStore } from '@/shared/stores/recapStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
+import { switchViewWithTransition } from '@/shared/utils/pageTransition'
 import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 
 // "month" and "year" in the user's language, from the system rather than our translations
@@ -41,9 +42,9 @@ const lengthName = (field: 'month' | 'year', language: string) =>
 
 // What SGI did for the account, by month or year. Everyone gets the totals. Each day, the top games and
 // what PRO did are part of Gamer, and aren't recorded without it.
-export const StatsPage = () => {
+// `tabs` switches back to the leaderboard, see LeaderboardPage.
+export const StatsPage = ({ tabs }: { tabs: ReactNode }) => {
   const { i18n } = useTranslation()
-  const router = useRouter()
   const account = useSessionStore(state => state.account)
   const isGamer = useSubscriptionStore(state => hasGamerAccess(state.subscriptionTier))
   const { totals } = useHistoryTotals()
@@ -54,10 +55,6 @@ export const StatsPage = () => {
   // Without Gamer only months are known, so it starts with the view that shows all of them
   const period = chosenPeriod ?? (isGamer ? now : { ...now, month: null })
   const detail = useHistoryDetail(period, totals, isGamer)
-
-  useEffect(() => {
-    if (!account) router.replace('/')
-  }, [account, router])
 
   if (!account) return null
 
@@ -86,14 +83,17 @@ export const StatsPage = () => {
         <PageToolbar
           start={
             <div className='flex flex-wrap items-center gap-3'>
+              {tabs}
               <TabsRoot
                 selectedKey={isYear ? 'year' : 'month'}
                 onSelectionChange={key =>
-                  setPeriod({
-                    year: period.year,
-                    // The latest month there can be anything for
-                    month: key === 'year' ? null : period.year === now.year ? now.month : 12,
-                  })
+                  switchViewWithTransition('tabs', () =>
+                    setPeriod({
+                      year: period.year,
+                      // The latest month there can be anything for
+                      month: key === 'year' ? null : period.year === now.year ? now.month : 12,
+                    }),
+                  )
                 }
               >
                 <TabListContainer>

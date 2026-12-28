@@ -20,7 +20,7 @@ import {
   IdlingIcon,
   InventoryIcon,
   SettingsIcon,
-  StatisticsIcon,
+  TrophyIcon,
 } from '@/shared/icons'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
@@ -122,8 +122,8 @@ const sections: SidebarSectionConfig[] = [
       },
       {
         href: '/dashboard/stats',
-        icon: StatisticsIcon,
-        labelKey: 'dashboard.achievements.tabs.statistics',
+        icon: TrophyIcon,
+        labelKey: 'dashboard.leaderboard.title',
       },
     ],
   },

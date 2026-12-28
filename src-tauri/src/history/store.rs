@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use chrono::NaiveDate;
 use serde::{de::DeserializeOwned, Serialize};
 
-use super::{achievements, Counts, Day, Pending, Today};
+use super::{achievements, board, counted, Counts, Day, Pending, Today};
 use crate::fs_utils::atomic_write_json;
 
 pub(super) const TOTALS_FILE: &str = "totals.json";
@@ -36,13 +36,35 @@ pub(super) fn today(dir: &Path) -> io::Result<Option<Today>> {
 }
 
 /// Returns whatever couldn't be written.
-pub(super) fn add(dir: &Path, pending: Pending) -> Pending {
+pub(super) fn add(dir: &Path, mut pending: Pending) -> Pending {
     let mut unwritten = Pending::default();
+
+    // First, because it adds to everything below.
+    let recorded = std::mem::take(&mut pending.runs);
+    let points = if recorded.is_empty() {
+        Some(Vec::new())
+    } else {
+        counted::apply(dir, &recorded)
+    };
+    match points {
+        Some(points) => {
+            points
+                .into_iter()
+                .for_each(|p| pending.count_achievement(p));
+            let runs: Vec<_> = recorded.iter().map(|r| r.run.clone()).collect();
+            let now_ms = chrono::Utc::now().timestamp_millis();
+            if !runs.is_empty() && !achievements::add(dir, &runs, now_ms) {
+                // They won't be counted a second time.
+                unwritten.runs = recorded;
+            }
+        }
+        None => unwritten.runs = recorded,
+    }
 
     if !pending.months.is_empty() {
         let result = update(&dir.join(TOTALS_FILE), |totals: &mut Totals| {
             for (month, counts) in &pending.months {
-                totals.entry(month.clone()).or_default().add(counts);
+                totals.entry(month.clone()).or_default().add_saved(counts);
             }
         });
         if !result {
@@ -60,7 +82,7 @@ pub(super) fn add(dir: &Path, pending: Pending) -> Pending {
     for (month, new_days) in by_month {
         let result = update(&days_file(dir, &month), |days: &mut Days| {
             for (date, day) in &new_days {
-                days.entry(*date).or_default().add(day);
+                days.entry(*date).or_default().add_saved(day);
             }
         });
         if !result {
@@ -77,10 +99,10 @@ pub(super) fn add(dir: &Path, pending: Pending) -> Pending {
         }
     }
 
-    if !pending.runs.is_empty()
-        && !achievements::add(dir, &pending.runs, chrono::Utc::now().timestamp_millis())
-    {
-        unwritten.runs = pending.runs;
+    let has_board = !pending.board_days.is_empty() || !pending.board_achievements.is_empty();
+    if has_board && !board::add(dir, &pending.board_days, &pending.board_achievements) {
+        unwritten.board_days = pending.board_days;
+        unwritten.board_achievements = pending.board_achievements;
     }
 
     unwritten
@@ -156,8 +178,7 @@ pub(super) mod tests {
         Pending {
             months: BTreeMap::from([(date[..7].to_string(), counts)]),
             days: BTreeMap::from([(date.parse().unwrap(), day)]),
-            runs: Vec::new(),
-            today: None,
+            ..Default::default()
         }
     }
 

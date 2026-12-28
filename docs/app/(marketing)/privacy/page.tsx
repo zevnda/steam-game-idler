@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> December 27,
+              <span className='text-text-primary font-semibold'>Last Updated:</span> December 29,
               2026
             </p>
             <p className='text-text-muted leading-relaxed'>
@@ -38,8 +38,9 @@ export default function PrivacyPolicy() {
             <p className='text-text-muted leading-relaxed mb-6'>
               Most of the following information is processed and stored locally on your device.
               However, some information may be transmitted to Steam&apos;s servers when interacting
-              with the Steam Web API, or to our servers when using PRO subscription features. This
-              data transmission is limited to facilitating the app&apos;s functionality.
+              with the Steam Web API, or to our servers when using PRO subscription features or
+              joining the leaderboard. This data transmission is limited to facilitating the
+              app&apos;s functionality.
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>
@@ -153,6 +154,23 @@ export default function PrivacyPolicy() {
               traced back to you, and these records are cleared after about 40 days. After that,
               only the overall totals remain.
             </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>
+              1.6 Leaderboard (Optional)
+            </h3>
+            <p className='text-text-muted leading-relaxed'>
+              If you join the leaderboard, we store your Steam ID, Steam name and picture, and how
+              much SGI did for that account each day, such as hours idled and cards farmed. Your
+              name, picture, scores and PRO tier are shown publicly to other SGI users. Steam
+              confirms the account is yours; we never receive your password. We may compare scores
+              with your public Steam profile to detect cheating. Totals without names may be shown
+              on our website.
+            </p>
+            <p className='text-text-muted leading-relaxed mt-4'>
+              If you have PRO, your license key and device fingerprint are sent along to check your
+              tier. The leaderboard doesn&apos;t store them. If you don&apos;t join, none of this is
+              sent.
+            </p>
           </section>
 
           <section>
@@ -205,18 +223,17 @@ export default function PrivacyPolicy() {
             <p className='text-text-muted leading-relaxed mb-6'>
               Most of your data is stored locally on your device in the application&apos;s data
               directory. We do not transmit your personal information to external servers except
-              when necessary to communicate with Steam&apos;s official APIs or to manage your PRO
-              subscription (if applicable).
+              when necessary to communicate with Steam&apos;s official APIs, to manage your PRO
+              subscription (if applicable), or to show you on the leaderboard if you join it.
             </p>
             <p className='text-text-muted leading-relaxed mb-6'>
               This includes a history of what SGI did for each of your accounts, such as hours
-              idled, cards farmed and achievements unlocked. It never leaves your device. Deleting
-              the application data when you uninstall SGI removes all of it.
+              idled, cards farmed and achievements unlocked. It stays on your device, except for the
+              daily totals of an account that joined the leaderboard (see section 1.6). Deleting the
+              application data when you uninstall SGI removes all of it from your device.
             </p>
 
-            <h3 className='text-base font-medium text-text-primary mb-3'>
-              3.2 Remote Storage (PRO Subscriptions Only)
-            </h3>
+            <h3 className='text-base font-medium text-text-primary mb-3'>3.2 Remote Storage</h3>
             <p className='text-text-muted leading-relaxed mb-4'>
               If you subscribe to Steam Game Idler PRO, the following information is stored in our
               secure database:
@@ -233,6 +250,10 @@ export default function PrivacyPolicy() {
               every 3 hours) re-checks your subscription with this service, sending your device
               fingerprint along with your Steam ID or license key. See section 4.5 for more detail.
             </p>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              If you join the leaderboard, what&apos;s described in section 1.6 is stored in a
+              separate database, hosted by Cloudflare.
+            </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>3.3 Data Retention</h3>
             <p className='text-text-muted leading-relaxed mb-6'>
@@ -246,6 +267,12 @@ export default function PrivacyPolicy() {
               <span className='text-text-primary font-medium'>Usage Counts:</span> Scrambled device
               records used for daily and monthly counts are cleared after about 40 days. The overall
               totals are kept indefinitely and contain no information about individual users.
+            </p>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              <span className='text-text-primary font-medium'>Leaderboard:</span> Kept for as long
+              as you&apos;re on it. Leaving deletes it from our database straight away, and backups
+              are gone within 30 days. If we remove an account for cheating, we keep its Steam ID to
+              stop it rejoining.
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>
@@ -533,7 +560,15 @@ export default function PrivacyPolicy() {
               request deletion. We will respond to your deletion request within 30 days.
             </p>
 
-            <h3 className='text-base font-medium text-text-primary mb-3'>6.4 Your Rights</h3>
+            <h3 className='text-base font-medium text-text-primary mb-3'>
+              6.4 Leaderboard Data Deletion
+            </h3>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              You can leave the leaderboard and delete your data from it at any time in the
+              application, on the Leaderboard page.
+            </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3'>6.5 Your Rights</h3>
             <p className='text-text-muted leading-relaxed mb-4'>
               Depending on your location, you may have the following rights regarding your data:
             </p>

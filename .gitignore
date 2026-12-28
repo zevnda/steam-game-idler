@@ -60,6 +60,7 @@ target
 # Local version-policy test file (see src/shared/utils/versionPolicy.ts) - never commit, the real
 # version-policy.json on main is live for every user.
 public/version-policy.dev.json
+public/leaderboard.dev.json
 
 # Local plugin list and files for testing the Browse tab (see src-tauri/src/plugins/catalog.rs).
 public/plugins.dev/

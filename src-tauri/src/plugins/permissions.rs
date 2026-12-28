@@ -183,12 +183,16 @@ fn host_matches(granted: &str, host: &str) -> bool {
 /// them, so no permission covers them.
 fn is_own_host(host: &str) -> bool {
     let host = host.trim_end_matches('.');
-    ["steamgameidler.com", "apibase.vercel.app"]
-        .iter()
-        .any(|own| {
-            host.strip_suffix(own)
-                .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
-        })
+    [
+        "steamgameidler.com",
+        "apibase.vercel.app",
+        "leaderboard.cdn-steamgameidler.com",
+    ]
+    .iter()
+    .any(|own| {
+        host.strip_suffix(own)
+            .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+    })
 }
 
 pub fn is_local_host(host: &str) -> bool {

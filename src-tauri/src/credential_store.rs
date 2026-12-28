@@ -150,6 +150,33 @@ pub fn delete_plugin_secret(key: &str) -> AppResult<()> {
     .map_err(|e| store_error("delete_plugin_secret", e))
 }
 
+/// What this computer proves itself with to the leaderboard's server, per account (see `leaderboard`). Whoever has one
+/// can change that account's scores.
+const LEADERBOARD_SERVICE_NAME: &str = "com.zevnda.steam-game-idler.leaderboard";
+
+pub fn save_leaderboard_key(steam_id: &str, key: &str) -> AppResult<()> {
+    with_entry(LEADERBOARD_SERVICE_NAME, steam_id, |entry| {
+        entry.set_password(key)
+    })
+    .map_err(|e| store_error("save_leaderboard_key", e))
+}
+
+pub fn load_leaderboard_key(steam_id: &str) -> AppResult<Option<String>> {
+    with_entry(LEADERBOARD_SERVICE_NAME, steam_id, |entry| {
+        missing_as_none(entry.get_password())
+    })
+    .map_err(|e| store_error("load_leaderboard_key", e))
+}
+
+/// A no-op (not an error) if there isn't one.
+pub fn delete_leaderboard_key(steam_id: &str) -> AppResult<()> {
+    with_entry(LEADERBOARD_SERVICE_NAME, steam_id, |entry| {
+        missing_as_none(entry.delete_credential())
+    })
+    .map(|_| ())
+    .map_err(|e| store_error("delete_leaderboard_key", e))
+}
+
 /// Namespaces the user-supplied Steam Web API key override - unrelated to the two credential
 /// kinds above, but stored the same OS-keyring way rather than in `settings.json`. The key is a
 /// bearer credential for the account's own Steam Web API rate limit (same reasoning as the

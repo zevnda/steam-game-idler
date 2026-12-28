@@ -143,7 +143,7 @@ games, badges and market listings. A feature that does something worth counting 
 (or `record_for`, without the SteamID) once Steam has confirmed it, with a new field on `Counts` if none
 fits. Idle time is counted centrally from the games really running, so a feature that idles has nothing
 to add. The `auto...` counts are for what PRO features did by themselves, shown under "What PRO did for you" on
-the Statistics page (`src/features/stats/`).
+**My statistics** (`src/features/stats/`), the second tab of the Leaderboard page.
 
 It also keeps 90 days of achievement changes, which is what Achievement history undoes. Anything that
 unlocks or locks achievements has to go through `history::record_achievements`, the way
@@ -151,6 +151,18 @@ unlocks or locks achievements has to go through `history::record_achievements`, 
 
 The files stay on the device, in `platform::history_dir`, outside the cache folder so that clearing the
 cache keeps them.
+
+## Leaderboard
+
+`src-tauri/src/leaderboard/` + `src/features/leaderboard/`, for accounts whose user joined (Steam Sign-in only). The server is a separate
+project. Rules that span files:
+
+- **Nothing about the user is sent before they join**, and never which games or achievements. Only `history::board::Scores` goes out.
+- What it counts comes from the history, so a new thing to rank starts as a field on `Counts`. Days are UTC there, and count from the moment
+  this computer got its key.
+- An achievement counts once, on the day it was first unlocked with SGI (`history/counted.rs`). Anything that changes achievements has to go
+  through `history::record_achievements`, or somebody could count the same one again and again.
+- The key per account is in the credential store. Whoever has it can change that account's scores, so it's never logged.
 
 ## Plugins
 

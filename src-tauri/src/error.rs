@@ -260,6 +260,18 @@ pub enum AppError {
     #[error("history io error: {0}")]
     HistoryIo(String),
 
+    /// The leaderboard's server, or Steam when joining, can't be reached or has trouble of its own.
+    #[error("leaderboard unavailable: {0}")]
+    LeaderboardUnavailable(String),
+
+    /// The leaderboard's server said no, with its reason.
+    #[error("leaderboard refused: {0}")]
+    LeaderboardRefused(String),
+
+    /// The project owner took this account off the leaderboard.
+    #[error("account was removed from the leaderboard")]
+    LeaderboardRemoved,
+
     #[error("failed to read/write saved Steam Community credentials: {0}")]
     SteamCredentialsStoreIo(String),
 
@@ -365,6 +377,10 @@ impl AppError {
             AppError::LogIo(_) => "log_io_failed".to_string(),
             AppError::CacheClearIo(_) => "cache_clear_failed".to_string(),
             AppError::HistoryIo(_) => "history_failed".to_string(),
+            AppError::LeaderboardUnavailable(_) | AppError::LeaderboardRefused(_) => {
+                "leaderboard_failed".to_string()
+            }
+            AppError::LeaderboardRemoved => "leaderboard_removed".to_string(),
             AppError::PerfectGamesIo(_) => "perfect_games_io_failed".to_string(),
             AppError::SteamCredentialsStoreIo(_) => "steam_credentials_store_io_failed".to_string(),
             AppError::ZoomFactorFailed(_) => "zoom_factor_failed".to_string(),

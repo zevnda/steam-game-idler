@@ -71,7 +71,7 @@ export const ProHighlights = ({ total, isLocked }: ProHighlightsProps) => {
     <section className='stats-pro flex min-w-0 flex-1 flex-col gap-4 rounded-3xl p-5 text-white'>
       <h3 className='flex items-center gap-2 text-base font-extrabold'>
         {t(isLocked ? 'dashboard.sidebar.goPro.title' : 'dashboard.stats.proTitle')}
-        <TierBadge tier='gamer' />
+        {isLocked && <TierBadge tier='gamer' />}
       </h3>
       <ul className='flex flex-1 flex-col justify-between gap-2.5'>
         {PRO_FEATURES.map(({ count, feature, what, Icon }) => {

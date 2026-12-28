@@ -10,7 +10,7 @@ interface RecapStore {
   close: () => void
 }
 
-// The yearly recap can be opened from its banner on any page as well as from the Statistics page. Kept
+// The yearly recap can be opened from its banner on any page as well as from My statistics. Kept
 // current by RecapHost.
 export const useRecapStore = create<RecapStore>(set => ({
   year: null,

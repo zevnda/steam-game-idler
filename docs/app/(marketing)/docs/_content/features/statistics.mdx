@@ -11,7 +11,7 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 
 # Statistics
 
-SGI counts what it does for each of your accounts. The **Statistics** page in the sidebar shows it by month or year, and turns each year into a [recap](#yearly-recap) you can share.
+SGI counts what it does for each of your accounts. Click **Leaderboard** in the sidebar, then **My statistics**, to see it by month or year. Each year also becomes a [recap](#yearly-recap) you can share.
 
 Statistics are free for everyone. The [Gamer](/docs/pro) tier adds more detail:
 
@@ -28,7 +28,7 @@ Statistics are free for everyone. The [Gamer](/docs/pro) tier adds more detail:
 
 - **Hours idled**, by any feature. Two games idling for an hour count as two hours, the way Steam counts playtime
 - **Trading cards** dropped while [Card Farming](/docs/features/card-farming)
-- **Achievements** unlocked by the [Achievement Unlocker](/docs/features/achievement-unlocker) and [Achievement Manager](/docs/features/achievement-manager). Locking or undoing them later doesn't lower the number
+- **Achievements** unlocked by the [Achievement Unlocker](/docs/features/achievement-unlocker) and [Achievement Manager](/docs/features/achievement-manager). Each one counts once, and locking or undoing it takes it off again. One you had unlocked without SGI doesn't count
 - **Free games** claimed
 - **Badges** crafted, one for each level
 - **Items listed** on the Steam Community Market, whether or not they sold
@@ -57,7 +57,7 @@ Each number has its own color. Click one, or an icon above the chart, to see it 
   <Step>
     Click <MockButton type='recap-view' /> on the banner at the bottom of the app
 
-    If you've closed the banner, click **Statistics** in the sidebar and open the recap from there
+    If you've closed the banner, click **Leaderboard** in the sidebar, then **My statistics**, and open the recap from there
   </Step>
 
   <Step>
@@ -73,6 +73,6 @@ The recap is there from 1 December to 15 January, as long as SGI did something f
 
 ## Where Your Statistics Are Kept
 
-Statistics are only kept on your device, separately for each account. They aren't sent anywhere, and don't move with you to another computer. [Clear Data](/docs/settings/debug#clear-data) doesn't delete them. To start over, close SGI and delete `totals.json`, `today.json` and the `days` folder from the account's folder inside `history`, which is where SGI keeps its [data](/docs/troubleshooting/settings-and-data#data-location).
+Statistics are kept on your device, separately for each account, and don't move with you to another computer. They aren't sent anywhere, unless you [join the leaderboard](/docs/features/leaderboard). Then your totals for each day are, but not which games they're from. [Clear Data](/docs/settings/debug#clear-data) doesn't delete them. To start over, close SGI and delete `totals.json`, `today.json`, `counted.json` and the `days` folder from the account's folder inside `history`, which is where SGI keeps its [data](/docs/troubleshooting/settings-and-data#data-location).
 
 <DocsCTA />
