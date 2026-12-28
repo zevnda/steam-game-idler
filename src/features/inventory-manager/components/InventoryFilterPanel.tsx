@@ -14,12 +14,15 @@ import {
   TbSparkles,
   TbSquareCheck,
   TbTag,
+  TbTagOff,
   TbX,
 } from 'react-icons/tb'
 import { cn, InputGroup, Typography } from '@heroui/react'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
 
 export type SortStyle = 'name-asc' | 'name-desc' | 'game-asc' | 'game-desc' | 'badge-desc'
+// The Gems tab's
+export type GemSortStyle = Exclude<SortStyle, 'badge-desc'> | 'gems-desc'
 
 export const SORT_STYLES: SortStyle[] = [
   'name-asc',
@@ -29,13 +32,22 @@ export const SORT_STYLES: SortStyle[] = [
   'badge-desc',
 ]
 
+export const GEM_SORT_STYLES: GemSortStyle[] = [
+  'gems-desc',
+  'name-asc',
+  'name-desc',
+  'game-asc',
+  'game-desc',
+]
+
 // 'name-asc'/'name-desc' reuse the shared common.sort keys instead of duplicating the string here.
-const SORT_STYLE_LABEL_KEYS: Record<SortStyle, TranslationKey> = {
+const SORT_STYLE_LABEL_KEYS: Record<SortStyle | GemSortStyle, TranslationKey> = {
   'name-asc': 'common.sort.nameAsc',
   'name-desc': 'common.sort.nameDesc',
   'game-asc': 'dashboard.inventoryManager.sort.game-asc',
   'game-desc': 'dashboard.inventoryManager.sort.game-desc',
   'badge-desc': 'dashboard.inventoryManager.sort.badge-desc',
+  'gems-desc': 'dashboard.inventoryManager.tabs.gems',
 }
 
 export type FilterKey =
@@ -47,15 +59,18 @@ export type FilterKey =
   | 'sale'
   | 'dupes'
   | 'badge'
+  | 'unsellable'
   | 'locked'
   | 'selected'
 
-interface InventoryFilterPanelProps {
+interface InventoryFilterPanelProps<Style extends SortStyle | GemSortStyle> {
+  sortStyles: Style[]
+  filterKeys: FilterKey[]
   isDisabled: boolean
   searchQuery: string
   onSearchQueryChange: (value: string) => void
-  sortStyle: SortStyle
-  onSortStyleChange: (style: SortStyle) => void
+  sortStyle: Style
+  onSortStyleChange: (style: Style) => void
   filterValues: Set<FilterKey>
   onFilterValuesChange: (next: Set<FilterKey>) => void
 }
@@ -66,6 +81,7 @@ interface FilterOption {
   icon: ComponentType<{ fontSize?: number; className?: string }>
 }
 
+// In the order they're listed
 const FILTER_OPTIONS: FilterOption[] = [
   { key: 'cards', labelKey: 'dashboard.inventoryManager.filter.cards', icon: TbCards },
   { key: 'foil', labelKey: 'dashboard.inventoryManager.filter.foil', icon: TbSparkles },
@@ -83,6 +99,11 @@ const FILTER_OPTIONS: FilterOption[] = [
   { key: 'sale', labelKey: 'dashboard.inventoryManager.filter.sale', icon: TbTag },
   { key: 'dupes', labelKey: 'dashboard.inventoryManager.filter.dupes', icon: TbCopy },
   { key: 'badge', labelKey: 'dashboard.inventoryManager.filter.badge', icon: TbAward },
+  {
+    key: 'unsellable',
+    labelKey: 'dashboard.inventoryManager.gems.cantBeSold',
+    icon: TbTagOff,
+  },
   { key: 'locked', labelKey: 'dashboard.inventoryManager.filter.locked', icon: TbLock },
   { key: 'selected', labelKey: 'dashboard.inventoryManager.filter.selected', icon: TbSquareCheck },
 ]
@@ -91,7 +112,30 @@ const FILTER_OPTIONS: FilterOption[] = [
 export const FILTER_PANEL_CLASSNAME =
   'inventory-filter-panel flex h-full w-56 shrink-0 flex-col gap-4 overflow-y-auto overflow-x-hidden border-r border-border pb-4 pl-6 pr-4 pt-[calc(var(--page-toolbar-height)+0.75rem)]'
 
-export const FILTER_OPTION_COUNT = FILTER_OPTIONS.length
+export const ITEM_FILTERS: FilterKey[] = [
+  'cards',
+  'foil',
+  'backgrounds',
+  'emoticons',
+  'boosters',
+  'sale',
+  'dupes',
+  'badge',
+  'locked',
+  'selected',
+]
+
+// Without what can't be turned into gems
+export const GEM_FILTERS: FilterKey[] = [
+  'cards',
+  'foil',
+  'backgrounds',
+  'emoticons',
+  'dupes',
+  'unsellable',
+  'locked',
+  'selected',
+]
 
 // Left rail: sort (single-select, `GameSortSelect` - the same dropdown every other list page's
 // sort control uses) and type/attribute filters (multi-select, vertically-stacked toggle rows -
@@ -100,7 +144,9 @@ export const FILTER_OPTION_COUNT = FILTER_OPTIONS.length
 // stays its own row-list shape rather than being forced into the same widget). Mirrors `main`'s
 // `FilterPanel` scope (sort + type/foil/dupes/badge/locked filters), restyled to this rewrite's
 // `Typography`/`cn` conventions.
-export const InventoryFilterPanel = ({
+export const InventoryFilterPanel = <Style extends SortStyle | GemSortStyle>({
+  sortStyles,
+  filterKeys,
   isDisabled,
   searchQuery,
   onSearchQueryChange,
@@ -108,8 +154,10 @@ export const InventoryFilterPanel = ({
   onSortStyleChange,
   filterValues,
   onFilterValuesChange,
-}: InventoryFilterPanelProps) => {
+}: InventoryFilterPanelProps<Style>) => {
   const { t } = useTranslation()
+  // Its own step, since `t` can't work out the type of a key looked up by a generic
+  const sortLabelKeyOf = (style: SortStyle | GemSortStyle) => SORT_STYLE_LABEL_KEYS[style]
 
   const toggleFilter = (key: FilterKey) => {
     const next = new Set(filterValues)
@@ -154,9 +202,9 @@ export const InventoryFilterPanel = ({
           ariaLabel={t('dashboard.inventoryManager.sort.label')}
           className='w-full'
           isDisabled={isDisabled}
-          options={SORT_STYLES.map(style => ({
+          options={sortStyles.map(style => ({
             id: style,
-            label: t(SORT_STYLE_LABEL_KEYS[style]),
+            label: t(sortLabelKeyOf(style)),
           }))}
           value={sortStyle}
           onChange={onSortStyleChange}
@@ -174,7 +222,7 @@ export const InventoryFilterPanel = ({
         >
           {t('dashboard.inventoryManager.filter.label')}
         </Typography>
-        {FILTER_OPTIONS.map(option => {
+        {FILTER_OPTIONS.filter(({ key }) => filterKeys.includes(key)).map(option => {
           const isActive = filterValues.has(option.key)
           const Icon = option.icon
           return (

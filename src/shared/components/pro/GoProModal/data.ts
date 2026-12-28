@@ -8,6 +8,7 @@ import {
   TbChartBar,
   TbClock,
   TbCurrencyDollar,
+  TbDiamond,
   TbGift,
   TbHammer,
   TbHeadset,
@@ -30,8 +31,8 @@ export const INITIAL_FEATURE_CARDS = 9
 // Every PRO feature needs a card here, most valuable to a customer first, since only the first
 // `INITIAL_FEATURE_CARDS` show until "Show more", with the customization features (themes, background,
 // fonts) together on one row at 3 columns. This is separate from the comparison table's order.
-// 18 cards fill whole rows at both 3 and 2 columns, and the last one has a row to itself (`isFullWidth`).
-// With one more or less, the row above it has a gap.
+// 20 cards fill whole rows at 2 columns, and at 3 too since the last one is two columns wide there
+// (`isWide`). With one more or less, the last row has a gap.
 export function getFeatureCards(t: TFunction) {
   return [
     {
@@ -101,6 +102,12 @@ export function getFeatureCards(t: TFunction) {
       learnMoreUrl: `${PRO_DOCS_URL}#craft-all-badges`,
     },
     {
+      title: t('proMode.tier.gamer.gems'),
+      description: t('proMode.cards.gems.description'),
+      imgBg: '/pro-modal/gems.svg',
+      learnMoreUrl: `${PRO_DOCS_URL}#gems-in-bulk`,
+    },
+    {
       title: t('proMode.cards.themes.title'),
       description: t('proMode.cards.themes.description'),
       imgBg: '/pro-modal/themes.svg',
@@ -145,7 +152,7 @@ export function getFeatureCards(t: TFunction) {
     {
       title: t('proMode.tier.gamer.stats'),
       description: t('proMode.cards.stats.description'),
-      isFullWidth: true,
+      isWide: true,
       imgBg: '/pro-modal/stats.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#statistics`,
     },
@@ -225,6 +232,7 @@ export function getComparisonRows(t: TFunction) {
       tier: 'gamer',
     },
     { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer, tier: 'gamer' },
+    { label: t('proMode.tier.gamer.gems'), icon: TbDiamond, tier: 'gamer' },
     { label: t('proMode.tier.gamer.stats'), icon: TbChartBar, tier: 'gamer' },
     {
       label: t('proMode.cards.customPresence.title'),

@@ -70,6 +70,9 @@ pub struct Counts {
     /// Listed on the market, whether or not they sold.
     #[serde(skip_serializing_if = "is_zero")]
     pub items_listed: u64,
+    /// Received for items turned in.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub gems: u64,
 
     // What PRO features did by themselves. Apart from the rotation these are part of the counts above.
     #[serde(skip_serializing_if = "is_zero")]
@@ -104,6 +107,7 @@ impl Counts {
             free_games,
             badges,
             items_listed,
+            gems,
             auto_cards,
             auto_achievements,
             auto_free_games,
@@ -116,6 +120,7 @@ impl Counts {
         self.free_games += free_games;
         self.badges += badges;
         self.items_listed += items_listed;
+        self.gems += gems;
         self.auto_cards += auto_cards;
         self.auto_achievements += auto_achievements;
         self.auto_free_games += auto_free_games;

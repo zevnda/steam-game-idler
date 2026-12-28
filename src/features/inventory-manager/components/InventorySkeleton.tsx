@@ -1,12 +1,14 @@
 import { useRef } from 'react'
-import { FILTER_OPTION_COUNT, FILTER_PANEL_CLASSNAME } from './InventoryFilterPanel'
+import { FILTER_PANEL_CLASSNAME, GEM_FILTERS, ITEM_FILTERS } from './InventoryFilterPanel'
 import {
+  CARD_BODY_CLASSNAME,
   CARD_TARGET_WIDTH,
   ESTIMATED_CARD_HEIGHT,
   GAP,
+  GEM_BAR_CLASSNAME,
   INVENTORY_GRID_PADDING_CLASSNAME,
   PADDING,
-} from './InventoryItemGrid'
+} from './VirtualizedCardGrid'
 import { cn, Skeleton } from '@heroui/react'
 import {
   GAME_GRID_SCROLLBAR_WIDTH,
@@ -20,8 +22,8 @@ const FILTER_LABEL_WIDTHS = ['w-24', 'w-10', 'w-24', 'w-20', 'w-24', 'w-14', 'w-
 // out like the real thing (InventoryFilterPanel, InventoryItemGrid, InventoryItemCard), so the page
 // keeps its shape when the real content swaps in. Where the real components' sizes live in
 // constants, they're imported rather than copied - keep the rest in step if a card's layout
-// changes.
-export const InventorySkeleton = () => (
+// changes. The Gems tab has other filters, and a bar with the gem balance above its cards.
+export const InventorySkeleton = ({ isGemsTab = false }: { isGemsTab?: boolean }) => (
   <div className='flex min-h-0 flex-1'>
     <div className={FILTER_PANEL_CLASSNAME}>
       {/* Search */}
@@ -39,7 +41,7 @@ export const InventorySkeleton = () => (
         <div className='flex h-4 items-center px-1'>
           <Skeleton className='h-2.5 w-12 rounded-full' />
         </div>
-        {Array.from({ length: FILTER_OPTION_COUNT }, (_, index) => (
+        {Array.from({ length: (isGemsTab ? GEM_FILTERS : ITEM_FILTERS).length }, (_, index) => (
           <div key={index} className='flex items-center gap-2.5 px-2.5 py-2'>
             <Skeleton className='size-4 shrink-0 rounded-md' />
             <div className='flex h-5 items-center'>
@@ -51,14 +53,23 @@ export const InventorySkeleton = () => (
         ))}
       </div>
     </div>
-    <ItemGridSkeleton />
+    {isGemsTab ? (
+      <div className='flex min-h-0 min-w-0 flex-1 flex-col'>
+        <div className={GEM_BAR_CLASSNAME}>
+          <Skeleton className='h-18.5 w-full rounded-2xl' />
+        </div>
+        <ItemGridSkeleton className='pt-1 pb-6' />
+      </div>
+    ) : (
+      <ItemGridSkeleton className={INVENTORY_GRID_PADDING_CLASSNAME} />
+    )}
   </div>
 )
 
 // Same column count and spacing as InventoryItemGrid. The real grid is react-window's, with each
 // column a card plus a trailing GAP, then a PADDING spacer and the scrollbar on the right - which
 // as CSS grid padding comes to PADDING + GAP + the scrollbar's width.
-const ItemGridSkeleton = () => {
+const ItemGridSkeleton = ({ className }: { className: string }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const { height, columnCount } = useResponsiveColumnCount(containerRef, {
     max: 10,
@@ -70,7 +81,7 @@ const ItemGridSkeleton = () => {
   return (
     <div ref={containerRef} className='min-h-0 flex-1 overflow-hidden'>
       <div
-        className={cn('grid', INVENTORY_GRID_PADDING_CLASSNAME)}
+        className={cn('grid', className)}
         style={{
           gap: GAP,
           gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
@@ -97,7 +108,7 @@ const ItemCardSkeleton = () => (
       <Skeleton className='ml-auto size-5 rounded-full' />
       <Skeleton className='size-5 rounded-full' />
     </div>
-    <div className='flex items-center gap-3 px-3 pt-1 pb-3'>
+    <div className={CARD_BODY_CLASSNAME}>
       <Skeleton className='size-24 shrink-0 rounded-xl' />
       <div className='flex min-w-0 flex-1 flex-col gap-2'>
         <Skeleton className='h-3.5 w-4/5 rounded-full' />

@@ -257,6 +257,13 @@ export const useInventory = () => {
     await connect(manualCookiesRef.current)
   }, [connect])
 
+  // Takes out items that are gone, such as ones turned into gems, without asking Steam for the whole
+  // inventory again
+  const forgetItems = useCallback((assetIds: string[]) => {
+    const gone = new Set(assetIds)
+    setItems(previous => previous.filter(item => !gone.has(item.assetid)))
+  }, [])
+
   const fetchItemPrice = useCallback(
     // `silent` skips the toast and rethrows the raw error instead - used by sellCandidates so it
     // can distinguish a rate-limit error (and stop the batch) from any other failure (and just
@@ -383,6 +390,7 @@ export const useInventory = () => {
     connect,
     refresh,
     reloadInventory,
+    forgetItems,
     refreshSettings,
     fetchItemPrice,
     listItems,

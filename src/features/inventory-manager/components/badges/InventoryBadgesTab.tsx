@@ -1,13 +1,13 @@
 import type { TranslationKey } from '@/i18n'
-import type { BadgeProgress } from '../../hooks/useBadgeCrafting'
-import type { BadgeCraftResult, BadgeCraftSummary, CraftableBadge } from '../../types'
+import type { BadgeCraftResult, BadgeCraftSummary, CraftableBadge, RunProgress } from '../../types'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbCards } from 'react-icons/tb'
 import { badgeKeyOf } from '../../hooks/useBadgeCrafting'
 import { InventoryPreview } from '../InventoryEmptyBanner'
+import { RunProgressPanel } from '../RunProgressPanel'
 import { BadgeCraftCard } from './BadgeCraftCard'
-import { Alert, Button, CloseButton, ProgressBar } from '@heroui/react'
+import { Alert, Button, CloseButton } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { PageBanner, PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { GameGridSkeleton } from '@/shared/components/GameGridSkeleton'
@@ -17,48 +17,6 @@ const SKIP_REASON_KEYS: Record<string, TranslationKey> = {
   nothingToCraft: 'dashboard.inventoryManager.badges.results.nothingToCraft',
   rateLimited: 'dashboard.inventoryManager.badges.results.rateLimited',
   cancelled: 'dashboard.inventoryManager.badges.results.cancelled',
-}
-
-interface ProgressPanelProps {
-  title: string
-  progress: BadgeProgress | null
-  action?: React.ReactNode
-}
-
-// The centred progress panel for a scan or a craft run, matching the achievement unlocker's scan
-// card. A scan's total isn't known until the badge pages are read, so it starts indeterminate.
-const ProgressPanel = ({ title, progress, action }: ProgressPanelProps) => {
-  const { t } = useTranslation()
-  return (
-    <div className='page-content'>
-      <div className='mx-auto flex max-w-xl flex-col items-center gap-5 rounded-2xl border border-border bg-surface px-8 py-14 text-center'>
-        <div className='flex flex-col gap-1.5'>
-          <h3 className='text-lg font-bold text-balance'>{title}</h3>
-          {progress && progress.total > 0 && (
-            <span className='text-sm tabular-nums text-muted'>
-              {t('dashboard.inventoryManager.badges.progress.count', {
-                done: progress.done,
-                total: progress.total,
-              })}
-            </span>
-          )}
-        </div>
-        <ProgressBar
-          aria-label={title}
-          className='w-full max-w-md'
-          isIndeterminate={!progress || progress.total === 0}
-          maxValue={Math.max(progress?.total ?? 1, 1)}
-          minValue={0}
-          value={progress?.done ?? 0}
-        >
-          <ProgressBar.Track>
-            <ProgressBar.Fill />
-          </ProgressBar.Track>
-        </ProgressBar>
-        {action}
-      </div>
-    </div>
-  )
 }
 
 interface RunResultsAlertProps {
@@ -105,9 +63,9 @@ interface InventoryBadgesTabProps {
   // Any inventory action running (listing, removing listings or crafting) - see InventoryManagerPage.
   isBusy: boolean
   isScanning: boolean
-  scanProgress: BadgeProgress | null
+  scanProgress: RunProgress | null
   isCrafting: boolean
-  craftProgress: BadgeProgress | null
+  craftProgress: RunProgress | null
   isCancelling: boolean
   lastRun: BadgeCraftSummary | null
   onCraft: (badge: CraftableBadge) => void
@@ -145,7 +103,7 @@ export const InventoryBadgesTab = ({
 
   if (isCrafting) {
     return (
-      <ProgressPanel
+      <RunProgressPanel
         action={
           <Button isPending={isCancelling} variant='secondary' onPress={onCancel}>
             {t('common.actions.stop')}
@@ -158,7 +116,7 @@ export const InventoryBadgesTab = ({
   }
   if (isScanning) {
     return (
-      <ProgressPanel
+      <RunProgressPanel
         progress={scanProgress}
         title={t('dashboard.inventoryManager.badges.progress.scanning')}
       />

@@ -18,15 +18,12 @@ export function FeatureCard({
 }) {
   return (
     <div
-      className={`pro-fade-in-up group relative min-h-87.5 overflow-hidden rounded-4xl bg-[#131313] ${className}`}
-      style={{
-        gridColumn: card.isFullWidth ? '1 / -1' : undefined,
-        animationDelay: `${index * 55}ms`,
-      }}
+      className={`pro-fade-in-up group relative min-h-87.5 overflow-hidden rounded-4xl bg-[#131313] ${card.isWide ? 'lg:col-span-2' : ''} ${className}`}
+      style={{ animationDelay: `${index * 55}ms` }}
     >
       {/* Drawn for a 300x350 card, with the top kept plain for the text. A wider card crops the
-          height, so take more off that plain top than off the artwork below it. The full-width
-          artwork keeps its subject on the right, so that side stays in view if it's narrowed. */}
+          height, so take more off that plain top than off the artwork below it. The wide
+          artwork keeps its subject on the right, so that side stays in view when it's narrower. */}
       <Image
         src={card.imgBg}
         alt=''

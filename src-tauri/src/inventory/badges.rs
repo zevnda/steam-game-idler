@@ -20,21 +20,21 @@
 //! The free/Pro split ("craft one" free, "craft all" Gamer) is frontend-only like every other gate
 //! in this app - a single craft is just this same command with one entry.
 
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, LazyLock, Mutex as StdMutex};
+use std::sync::LazyLock;
 use std::time::Duration;
 
 use regex::Regex;
 use scraper::{ElementRef, Html, Selector};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 use crate::error::{AppError, AppResult};
 use crate::history::{self, Counts};
 use crate::steam_community::session::is_session_revoked;
 use crate::steam_community::{badge_pages, cookie_header, steam_client, SteamCookies};
+
+use super::runs::{emit_progress, send_with_retry, NoAnswer, Runs, Sent};
 
 pub const BADGE_SCAN_PROGRESS_EVENT: &str = "badge-scan-progress";
 pub const BADGE_CRAFT_PROGRESS_EVENT: &str = "badge-craft-progress";
@@ -48,9 +48,6 @@ const SCAN_PAGE_DELAY: Duration = Duration::from_millis(1_500);
 /// Pause between one game's craft and the next game's re-check. Steam publishes no limit for this
 /// endpoint; ASFEnhance uses 0.8s, so this stays comfortably above that.
 const CRAFT_DELAY: Duration = Duration::from_secs(3);
-/// Retries for a rate-limited (429) or server-error (5xx) response, waiting 5s, 10s, 20s.
-const MAX_RETRIES: u32 = 3;
-const RETRY_BASE_DELAY_MS: u64 = 5_000;
 
 /// One card in a badge's set, as shown on its gamecards page.
 #[derive(Debug, Clone, Serialize)]
@@ -132,24 +129,7 @@ pub struct BadgeCraftSummary {
     pub results: Vec<BadgeCraftResult>,
 }
 
-/// Running craft runs, keyed by SteamID64 - lets [`cancel_craft`] reach a run in progress and stops
-/// a second run for the same account starting while one is going (two runs racing over the same
-/// cards would each see the set as complete).
-static ACTIVE_RUNS: LazyLock<StdMutex<HashMap<String, Arc<AtomicBool>>>> =
-    LazyLock::new(|| StdMutex::new(HashMap::new()));
-
-/// Removes the account's entry from [`ACTIVE_RUNS`] when the run ends, however it ends.
-struct ActiveRunGuard {
-    steam_id: String,
-}
-
-impl Drop for ActiveRunGuard {
-    fn drop(&mut self) {
-        if let Ok(mut runs) = ACTIVE_RUNS.lock() {
-            runs.remove(&self.steam_id);
-        }
-    }
-}
+static RUNS: LazyLock<Runs> = LazyLock::new(Runs::default);
 
 fn max_level(foil: bool) -> u32 {
     if foil {
@@ -357,13 +337,6 @@ async fn fetch_gamecards(
         .ok_or_else(|| AppError::BadgeScanFailed("not a gamecards page".to_string()))
 }
 
-fn emit_progress(app_handle: &AppHandle, event: &str, steam_id: &str, done: usize, total: usize) {
-    let _ = app_handle.emit(
-        event,
-        serde_json::json!({ "steamId": steam_id, "done": done, "total": total }),
-    );
-}
-
 /// Every badge the account can craft right now, with its cards and craftable level count.
 pub async fn scan_craftable_badges(
     app_handle: &AppHandle,
@@ -499,9 +472,9 @@ async fn send_craft(
         ("sessionid", cookies.sid.clone()),
     ];
 
-    let mut retry = 0;
-    loop {
-        let result = client
+    // A second craft can't happen by accident: without another full set, Steam turns it down.
+    let sent = send_with_retry("badge crafting", NoAnswer::Retry, || {
+        client
             .post(&url)
             .header("Cookie", &cookie_value)
             .header("Origin", "https://steamcommunity.com")
@@ -510,54 +483,29 @@ async fn send_craft(
                 gamecards_url(steam_id, request.app_id, request.foil),
             )
             .form(&form)
-            .send()
-            .await;
-
-        let retryable = match &result {
-            Err(_) => true,
-            Ok(response) => {
-                response.status().as_u16() == 429 || response.status().is_server_error()
-            }
-        };
-        if retryable {
-            if retry >= MAX_RETRIES {
-                return Ok(match result {
-                    Ok(response) if response.status().as_u16() == 429 => CraftAttempt::RateLimited,
-                    Ok(response) => CraftAttempt::Rejected(format!("HTTP {}", response.status())),
-                    Err(e) => CraftAttempt::Rejected(e.to_string()),
-                });
-            }
-            let wait = Duration::from_millis(RETRY_BASE_DELAY_MS * (1 << retry));
-            tracing::warn!(
-                steam_id,
-                app_id = request.app_id,
-                retry = retry + 1,
-                wait_secs = wait.as_secs(),
-                "badge crafting: craft request rate limited or failed, retrying"
-            );
-            retry += 1;
-            tokio::time::sleep(wait).await;
-            continue;
-        }
-
-        let response = result.expect("non-retryable result is always Ok");
-        if is_session_revoked(&response) {
-            return Err(AppError::SteamCommunitySessionExpired(steam_id.to_string()));
-        }
-        let status = response.status();
-        let body = response.text().await.unwrap_or_default();
-        let json: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
-        // Steam's own badges.js treats a reply carrying a `Badge` object as crafted; the `success`
-        // EResult (1 = OK) is what ASFEnhance checks. Require both.
-        let success = json["success"].as_i64();
-        if success == Some(1) && json.get("Badge").is_some_and(|badge| !badge.is_null()) {
-            return Ok(CraftAttempt::Crafted);
-        }
-        return Ok(CraftAttempt::Rejected(match success {
-            Some(code) => format!("Steam returned result {code}"),
-            None => format!("unexpected response (HTTP {status})"),
-        }));
+    })
+    .await;
+    let response = match sent {
+        Sent::Response(response) => response,
+        Sent::RateLimited => return Ok(CraftAttempt::RateLimited),
+        Sent::Failed(message) => return Ok(CraftAttempt::Rejected(message)),
+    };
+    if is_session_revoked(&response) {
+        return Err(AppError::SteamCommunitySessionExpired(steam_id.to_string()));
     }
+    let status = response.status();
+    let body = response.text().await.unwrap_or_default();
+    let json: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+    // Steam's own badges.js treats a reply carrying a `Badge` object as crafted; the `success`
+    // EResult (1 = OK) is what ASFEnhance checks. Require both.
+    let success = json["success"].as_i64();
+    if success == Some(1) && json.get("Badge").is_some_and(|badge| !badge.is_null()) {
+        return Ok(CraftAttempt::Crafted);
+    }
+    Ok(CraftAttempt::Rejected(match success {
+        Some(code) => format!("Steam returned result {code}"),
+        None => format!("unexpected response (HTTP {status})"),
+    }))
 }
 
 /// Crafts each requested badge in turn. Per-game problems become that game's result and the run
@@ -568,19 +516,7 @@ pub async fn craft_badges(
     cookies: &SteamCookies,
     requests: Vec<BadgeCraftRequest>,
 ) -> AppResult<BadgeCraftSummary> {
-    let cancel_flag = Arc::new(AtomicBool::new(false));
-    {
-        let mut runs = ACTIVE_RUNS
-            .lock()
-            .map_err(|_| AppError::BadgeCraftRunning)?;
-        if runs.contains_key(steam_id) {
-            return Err(AppError::BadgeCraftRunning);
-        }
-        runs.insert(steam_id.to_string(), cancel_flag.clone());
-    }
-    let _guard = ActiveRunGuard {
-        steam_id: steam_id.to_string(),
-    };
+    let run = RUNS.start(steam_id).ok_or(AppError::BadgeCraftRunning)?;
 
     let client = steam_client().map_err(|e| AppError::BadgeScanFailed(e.to_string()))?;
     let cookie_value = cookie_header(steam_id, cookies);
@@ -592,7 +528,7 @@ pub async fn craft_badges(
     emit_progress(app_handle, BADGE_CRAFT_PROGRESS_EVENT, steam_id, 0, total);
 
     for (index, request) in requests.into_iter().enumerate() {
-        if stop_reason.is_none() && cancel_flag.load(Ordering::Relaxed) {
+        if stop_reason.is_none() && run.is_stopped() {
             stop_reason = Some(BadgeCraftSkipReason::Cancelled);
         }
         if let Some(reason) = stop_reason {
@@ -722,11 +658,8 @@ pub async fn craft_badges(
 
 /// Asks the account's running craft run to stop before its next game. A no-op if none is running.
 pub fn cancel_craft(steam_id: &str) {
-    if let Ok(runs) = ACTIVE_RUNS.lock() {
-        if let Some(flag) = runs.get(steam_id) {
-            flag.store(true, Ordering::Relaxed);
-            tracing::info!(steam_id, "badge crafting: cancel requested");
-        }
+    if RUNS.stop(steam_id) {
+        tracing::info!(steam_id, "badge crafting: cancel requested");
     }
 }
 

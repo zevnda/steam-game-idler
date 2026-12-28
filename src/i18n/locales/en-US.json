@@ -273,6 +273,9 @@
       "craftAll": {
         "description": "Craft every badge you have a full card set for in one go."
       },
+      "gems": {
+        "description": "Turn lots of items into gems in one go."
+      },
       "importTimings": {
         "description": "Copy the unlock order and timings from any public Steam profile."
       },
@@ -305,6 +308,7 @@
         "freeGames": "Automatic Free Game Redemption",
         "sellDupes": "List Duplicate Inventory Items",
         "craftAll": "Craft All Badges At Once",
+        "gems": "Gems In Bulk",
         "stats": "Detailed Statistics",
         "importTimings": "Import Achievement Unlock Timings",
         "multipleUnlockerGames": "Unlock 32 Games At Once",
@@ -1069,7 +1073,8 @@
       },
       "tabs": {
         "items": "Items",
-        "badges": "Badges"
+        "badges": "Badges",
+        "gems": "Gems"
       },
       "badges": {
         "craftAll": "Craft all",
@@ -1106,6 +1111,20 @@
           "cancelled": "Stopped before crafting",
           "failed": "Steam didn't accept the craft"
         }
+      },
+      "gems": {
+        "turnIn": "Turn into gems",
+        "cantBeSold": "Can't be sold",
+        "sacks": "Sacks",
+        "pack": "Pack",
+        "unpack": "Unpack",
+        "sackSize": "A sack holds 1,000 gems.",
+        "warning": "This can't be undone.",
+        "running": "Turning items into gems…",
+        "received": "{{gems}} gems received",
+        "notTurnedIn_one": "{{count}} item wasn't turned into gems",
+        "notTurnedIn_other": "{{count}} items weren't turned into gems",
+        "empty": "Nothing to turn into gems"
       }
     },
     "stats": {

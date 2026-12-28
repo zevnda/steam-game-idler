@@ -215,6 +215,13 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Yes. Badges you have a full card set for appear on the Inventory Manager's Badges tab. Crafting one at a time is free; Craft all is part of the Gamer tier. Crafting uses up the cards and can't be undone.",
         href: `${DOCS_URL}/features/inventory-manager/badge-crafting`,
       },
+      {
+        id: 'gems',
+        question: 'Can SGI turn my items into gems?',
+        answer:
+          "Yes. The Inventory Manager's Gems tab shows how many gems each trading card, background and emoticon is worth. Turning in one at a time is free; several at once is part of the Gamer tier. It uses up the item and can't be undone.",
+        href: `${DOCS_URL}/features/inventory-manager/gems`,
+      },
     ],
   },
   {

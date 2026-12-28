@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { InventoryTab } from '../types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbRefresh, TbSettings } from 'react-icons/tb'
@@ -15,11 +16,11 @@ import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 const REMOVE_LISTING_DELAY_SECONDS = 1
 
 interface InventoryPageHeaderProps {
-  // The Items / Badges tab list, in the toolbar's title slot (each tab carries its own count).
+  // The tab list, in the toolbar's title slot (each tab carries its own count).
   tabs: ReactNode
-  activeTab: 'items' | 'badges'
-  // The Badges tab's own toolbar buttons, shown in place of the item actions while it's active.
-  badgeActions: ReactNode
+  activeTab: InventoryTab
+  // The other tabs' own toolbar buttons, shown in place of the item actions while one is active.
+  tabActions: ReactNode
   itemCount: number
   selectedCount: number
   dupesCount: number
@@ -49,18 +50,18 @@ interface InventoryPageHeaderProps {
   onRemoveListings: () => void
 }
 
-// This page's toolbar: the Items/Badges tabs (each with its own count), the Items tab's bulk actions
-// (list selected / list all / list dupes / remove listings) and refresh button - or, on the Badges
-// tab, the `badgeActions` the page passes in - and the settings-gear shortcut. Mirrors `main`'s
+// This page's toolbar: the Items/Badges/Gems tabs (each with its own count), the Items tab's bulk actions
+// (list selected / list all / list dupes / remove listings) and refresh button - or, on another
+// tab, the `tabActions` the page passes in - and the settings-gear shortcut. Mirrors `main`'s
 // PageHeader scope minus pagination (InventoryItemGrid is now virtualized - a single scrolling
 // view, no per-page split), with HeroUI v3's `AlertDialog` replacing `main`'s `CustomModal`-based
 // confirmations (same component Sidebar's sign-out confirm already established). "List dupes" is
-// this file's one gamer-tier gate ("Craft all" lives in the page's `badgeActions`) - enforced only
+// this file's one gamer-tier gate ("Craft all" lives in the page's `tabActions`) - enforced only
 // at the call site, no Rust-side check.
 export const InventoryPageHeader = ({
   tabs,
   activeTab,
-  badgeActions,
+  tabActions,
   itemCount,
   selectedCount,
   dupesCount,
@@ -92,7 +93,7 @@ export const InventoryPageHeader = ({
   return (
     <>
       <PageToolbar start={tabs}>
-        {hasLoaded && activeTab === 'badges' && badgeActions}
+        {hasLoaded && activeTab !== 'items' && tabActions}
 
         {hasLoaded && activeTab === 'items' && (
           <>

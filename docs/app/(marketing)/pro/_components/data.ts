@@ -7,6 +7,7 @@ import {
   TbChartBar,
   TbClock,
   TbCurrencyDollar,
+  TbDiamond,
   TbGift,
   TbHammer,
   TbHeadset,
@@ -30,8 +31,8 @@ export interface Feature {
   imgBg: string
   id: string
   cta?: { label: string; url: string }
-  // Has a row to itself among the feature cards
-  isFullWidth?: boolean
+  // Its feature card is two columns wide when there are three
+  isWide?: boolean
   // Overrides the tick/cross in the comparison table's tier columns with a literal value (e.g. an
   // account count) - for a feature both tiers get, but at a different quantity.
   casualValue?: string
@@ -187,6 +188,16 @@ export const allFeatures: Feature[] = [
     id: 'craft-all-badges',
   },
   {
+    icon: TbDiamond,
+    title: 'Gems In Bulk',
+    description: 'Turn lots of items into gems in one go.',
+    detail:
+      'Turning items into gems one at a time is free. With Gamer, select as many trading cards, backgrounds and emoticons as you like, see how many gems they add up to, and SGI turns them in one after another.',
+    tier: 'gamer',
+    imgBg: '/pro-modal/gems.svg',
+    id: 'gems-in-bulk',
+  },
+  {
     icon: TbPalette,
     title: 'Exclusive Themes',
     description:
@@ -270,7 +281,7 @@ export const allFeatures: Feature[] = [
       'Everyone can see their hours idled, trading cards, achievements, free games, badges and items listed for each month and year, and watch a yearly recap from December 2027. Gamer adds a chart of every day, your top games and everything PRO did for you by itself. It also adds more cards to the recap, such as your game of the year, your high scores and what type of idler you are.',
     tier: 'gamer',
     imgBg: '/pro-modal/stats.svg',
-    isFullWidth: true,
+    isWide: true,
     id: 'statistics',
   },
 ]
@@ -320,6 +331,7 @@ export const comparisonRows: ComparisonRow[] = [
   { label: 'Import Achievement Unlock Timings', icon: TbClock, tier: 'gamer' },
   { label: 'Perfect Game Keeper', icon: TbTrophy, tier: 'gamer' },
   { label: 'Craft All Badges At Once', icon: TbHammer, tier: 'gamer' },
+  { label: 'Gems In Bulk', icon: TbDiamond, tier: 'gamer' },
   { label: 'Detailed Statistics', icon: TbChartBar, tier: 'gamer' },
   { label: 'Custom Steam Status', icon: TbUserCircle, tier: 'gamer' },
 ]
@@ -347,6 +359,7 @@ const FEATURE_DETAILS_ORDER = [
   'import-achievement-unlock-timings',
   'perfect-game-keeper',
   'craft-all-badges',
+  'gems-in-bulk',
   'statistics',
   'custom-online-status',
 ]
