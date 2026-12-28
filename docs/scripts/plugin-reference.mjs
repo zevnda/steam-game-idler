@@ -154,7 +154,7 @@ function index() {
 title: Steam API
 seoTitle: 'Steam API Reference for Plugins - Steam Game Idler'
 description: Every Steam service a Steam Game Idler plugin can use, with its permission, methods, fields and responses.
-icon: TbApi
+icon: Connect
 ---
 
 {/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
@@ -203,7 +203,7 @@ Something newer than SGI isn't listed, but you can [still use it](/docs/plugins/
 const files = {
   'public/plugins/sgi.css': fs.readFileSync(path.join(app, 'js/kit.css'), 'utf8'),
   [`${PAGES_DIR}/index.mdx`]: index(),
-  [`${PAGES_DIR}/meta.json`]: `${JSON.stringify({ title: 'Steam API', icon: 'TbApi', pages: [...NAMES.map(slugOf)] }, null, 2)}\n`,
+  [`${PAGES_DIR}/meta.json`]: `${JSON.stringify({ title: 'Steam API', icon: 'Connect', pages: [...NAMES.map(slugOf)] }, null, 2)}\n`,
   ...Object.fromEntries(NAMES.map(name => [`${PAGES_DIR}/${slugOf(name)}.mdx`, page(name)])),
 }
 

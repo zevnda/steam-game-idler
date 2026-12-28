@@ -3468,6 +3468,12 @@ button[aria-label='Copy Link'] {
   border-color: transparent;
 }
 
+/* Firefox takes an icon moving on hover for the list shifting, and "corrects" the scroll position until it's back at the
+   top. This is the element that scrolls. */
+#nd-sidebar .base-ui-disable-scrollbar {
+  overflow-anchor: none;
+}
+
 /* items read as the nav bar's links: rounded, muted, white on a faint fill when current */
 :is(#nd-sidebar, #nd-sidebar-mobile) :is(a, button)[data-active] {
   border-radius: 999px;
