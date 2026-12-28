@@ -31,7 +31,6 @@
       "cardFarmingBlacklist": "Czarna lista farmienia kart",
       "lists": "Listy"
     },
-    "minutes": "min",
     "zeroUnlimitedHint": "0 = bez limitu",
     "errorBoundary": {
       "title": "Coś poszło nie tak",
@@ -249,36 +248,6 @@
         "multiAccount": "10 jednocześnie zalogowanych kont"
       }
     },
-    "faq": {
-      "subscriptionNotActivated": {
-        "q": "Zakup PRO, ale subskrypcja nie została aktywowana?",
-        "a": "Po dokonaniu płatności otrzymasz e-mail z kluczem licencyjnym. Otwórz aplikację, przejdź do Ustawienia → Subskrypcja, wklej klucz licencyjny w odpowiednim polu i kliknij Aktywuj. Jeśli problem nadal występuje, skontaktuj się z nami za pośrednictwem centrum pomocy w prawym górnym rogu aplikacji lub pod adresem contact@steamgameidler.com."
-      },
-      "transferDevice": {
-        "q": "Jak przenieść klucz licencyjny na nowe urządzenie?",
-        "a": "Klucz licencyjny może być aktywny tylko na jednym urządzeniu jednocześnie. Aby go przenieść, otwórz aplikację na nowym urządzeniu, przejdź do Ustawienia → Subskrypcja, wpisz klucz licencyjny i kliknij Aktywuj. Pojawi się prośba o potwierdzenie przeniesienia. Po potwierdzeniu nowe urządzenie zostanie aktywowane, a poprzednie utraci dostęp przy następnym uruchomieniu aplikacji. Jeśli aplikacja została ponownie zainstalowana na tym samym komputerze, przenoszenie nie jest potrzebne — urządzenie jest rozpoznawane na podstawie identyfikatora sprzętu."
-      },
-      "cancel": {
-        "q": "Jak anulować subskrypcję?",
-        "a": "Przejdź do Ustawienia → Subskrypcja → Zarządzaj subskrypcją i postępuj zgodnie z instrukcjami anulowania. Po anulowaniu zachowasz dostęp do korzyści PRO do końca bieżącego okresu rozliczeniowego."
-      },
-      "switchTier": {
-        "q": "Czy mogę zmienić plan?",
-        "a": "Tak. Anuluj obecną subskrypcję, a następnie ponownie wykup wybrany plan, korzystając ze standardowej procedury subskrypcji."
-      },
-      "invoices": {
-        "q": "Gdzie znajdę faktury i potwierdzenia płatności?",
-        "a": "Po wykupieniu subskrypcji otrzymasz potwierdzenie płatności e-mailem. Pełną historię płatności znajdziesz w Ustawienia → Subskrypcja → Zarządzaj subskrypcją."
-      },
-      "refund": {
-        "q": "Jaka jest polityka zwrotów?",
-        "a": "Subskrypcje PRO są traktowane jako darowizny i zasadniczo nie podlegają zwrotowi. Każdy wniosek o zwrot rozpatrujemy indywidualnie. Skontaktuj się z nami za pośrednictwem centrum pomocy w prawym górnym rogu aplikacji lub pod adresem contact@steamgameidler.com."
-      },
-      "chargeback": {
-        "q": "Co się stanie, jeśli zgłoszę obciążenie zwrotne (chargeback)?",
-        "a": "Nieuczciwe obciążenia zwrotne poważnie szkodzą temu niewielkiemu, niezależnemu projektowi. Zgłoszenie obciążenia zwrotnego bez wcześniejszego kontaktu z nami może skutkować trwałym odebraniem dostępu do aplikacji. Jeśli wystąpił błąd w płatności, chętnie pomożemy go jak najszybciej rozwiązać — skontaktuj się z nami za pośrednictwem centrum pomocy w prawym górnym rogu aplikacji lub pod adresem contact@steamgameidler.com."
-      }
-    },
     "modal": {
       "footer": "Podane ceny są wyrażone w USD i nie obejmują podatków ani opłat za przewalutowanie, które mogą zależeć od Twojej lokalizacji i metody płatności."
     },
@@ -298,8 +267,6 @@
       "usernamePlaceholder": "Wpisz nazwę użytkownika Steam",
       "passwordLabel": "Hasło",
       "passwordPlaceholder": "Wpisz hasło do Steam",
-      "usernameRequired": "Wpisz nazwę użytkownika Steam.",
-      "passwordRequired": "Wpisz hasło do Steam.",
       "guardCode": {
         "deviceTitle": "Sprawdź aplikację Steam Mobile",
         "deviceDescription": "Wpisz kod z aplikacji Steam Mobile.",
@@ -365,11 +332,7 @@
         "addAccount": {
           "trigger": "Dodaj kolejne konto",
           "capReachedMax": "Osiągnięto maksymalną liczbę kont, na które można jednocześnie zalogować się przez Steam.",
-          "added": "Dodano konto {{name}}",
-          "capReached_one": "Plan {{tier}} pozwala zalogować jednocześnie {{count}} konto przez Steam. Wyloguj się z jednego konta, aby dodać kolejne, lub przejdź na wyższy plan.",
-          "capReached_few": "Plan {{tier}} pozwala zalogować jednocześnie {{count}} konta przez Steam. Wyloguj się z jednego konta, aby dodać kolejne, lub przejdź na wyższy plan.",
-          "capReached_many": "Plan {{tier}} pozwala zalogować jednocześnie {{count}} kont przez Steam. Wyloguj się z jednego konta, aby dodać kolejne, lub przejdź na wyższy plan.",
-          "capReached_other": "Plan {{tier}} pozwala zalogować jednocześnie {{count}} kont przez Steam. Wyloguj się z jednego konta, aby dodać kolejne, lub przejdź na wyższy plan."
+          "added": "Dodano konto {{name}}"
         },
         "reauth": {
           "badge": "Zalogowano w innym miejscu",
@@ -408,8 +371,7 @@
       "errors": {
         "title": "Nie udało się wczytać gier",
         "webApiUnavailable": "Nie można teraz pobrać danych o czasie gry ze Steam.",
-        "cacheIoFailed": "Nie udało się odczytać ani zapisać pamięci podręcznej gier.",
-        "generic": "Coś poszło nie tak podczas wczytywania gier. Spróbuj ponownie. ({{code}})"
+        "cacheIoFailed": "Nie udało się odczytać ani zapisać pamięci podręcznej gier."
       },
       "privacyWarning": {
         "title": "Niektóre dane o grach mogą być niedostępne",
@@ -420,8 +382,7 @@
     },
     "playingElsewhere": {
       "title": "Wstrzymano podczas grania",
-      "description": "To konto gra obecnie w inną grę w ramach innej sesji Steam, dlatego nabijanie czasu gry i automatyzacja zostały wstrzymane. Wszystko wznowi się automatycznie około minuty po zakończeniu tamtej sesji gry.",
-      "descriptionWithGame": "To konto gra obecnie w {{game}} w ramach innej sesji Steam, dlatego nabijanie czasu gry i automatyzacja zostały wstrzymane. Wszystko wznowi się automatycznie około minuty po zakończeniu tamtej sesji gry."
+      "description": "To konto gra obecnie w inną grę w ramach innej sesji Steam, dlatego nabijanie czasu gry i automatyzacja zostały wstrzymane. Wszystko wznowi się automatycznie około minuty po zakończeniu tamtej sesji gry."
     },
     "idling": {
       "stopAll": "Zatrzymaj wszystko",
@@ -437,8 +398,7 @@
       },
       "errors": {
         "startFailed": "Nie udało się rozpocząć nabijania czasu gry w tej grze.",
-        "maxPlaytimeCapReached": "Ta gra osiągnęła już maksymalny limit czasu gry.",
-        "generic": "Coś poszło nie tak podczas aktualizowania zadań nabijania czasu gry. Spróbuj ponownie. ({{code}})"
+        "maxPlaytimeCapReached": "Ta gra osiągnęła już maksymalny limit czasu gry."
       }
     },
     "favorites": {
@@ -452,8 +412,7 @@
       },
       "errors": {
         "title": "Nie udało się zaktualizować listy ulubionych",
-        "cacheIoFailed": "Nie udało się odczytać ani zapisać pamięci podręcznej ulubionych.",
-        "generic": "Coś poszło nie tak podczas aktualizowania listy ulubionych. Spróbuj ponownie. ({{code}})"
+        "cacheIoFailed": "Nie udało się odczytać ani zapisać pamięci podręcznej ulubionych."
       }
     },
     "freeGames": {
@@ -473,8 +432,7 @@
         "scrapeFailed": "Nie można teraz sprawdzić darmowych gier na Steam.",
         "storeLoginFailed": "Nie udało się zalogować do Sklepu Steam. Spróbuj ponownie.",
         "storeLogoutFailed": "Nie udało się wylogować ze Sklepu Steam. Spróbuj ponownie.",
-        "claimFailed": "Nie udało się odebrać tej gry. Być może nie jest już darmowa albo już ją posiadasz.",
-        "generic": "Coś poszło nie tak podczas wczytywania darmowych gier. Spróbuj ponownie. ({{code}})"
+        "claimFailed": "Nie udało się odebrać tej gry. Być może nie jest już darmowa albo już ją posiadasz."
       },
       "notifications": {
         "title": "Dostępne darmowe gry!",
@@ -510,8 +468,7 @@
       "incrementOnlyTooltip": "Ta statystyka może tylko wzrastać — nigdy nie maleje.",
       "sets": {
         "baseGame": "Gra podstawowa",
-        "dlc": "DLC",
-        "notOwned": "Nieposiadane"
+        "dlc": "DLC"
       },
       "archived": {
         "badge": "Zarchiwizowano"
@@ -609,8 +566,7 @@
         "statNotFound": "Nie udało się znaleźć tej statystyki.",
         "protected": "Ta wartość jest ustawiana przez serwer gry i nie może zostać zmieniona.",
         "unsupportedGameCoordinator": "Ta gra nie obsługuje osiągnięć przy logowaniu przez Steam — użyj lokalnego klienta Steam.",
-        "unsupportedGameCoordinatorLinux": "Ta gra nie obsługuje osiągnięć przy logowaniu przez Steam.",
-        "generic": "Coś poszło nie tak podczas wczytywania osiągnięć. Spróbuj ponownie. ({{code}})"
+        "unsupportedGameCoordinatorLinux": "Ta gra nie obsługuje osiągnięć przy logowaniu przez Steam."
       },
       "pendingChanges_one": "{{count}} zmiana",
       "pendingChanges_few": "{{count}} zmiany",
@@ -689,8 +645,7 @@
         "sessionFailed": "Nie udało się zalogować do Społeczności Steam. Sprawdź pliki cookie i spróbuj ponownie.",
         "sessionExpired": "Sesja Społeczności Steam wygasła. Połącz się ponownie, aby kontynuować.",
         "scrapeFailed": "Nie można teraz sprawdzić dostępności kart na Steam.",
-        "familyViewRestricted": "Na Twoim koncie Steam jest włączony tryb Family View. Wyłącz go i spróbuj ponownie.",
-        "generic": "Coś poszło nie tak podczas aktualizowania farmienia kart. Spróbuj ponownie. ({{code}})"
+        "familyViewRestricted": "Na Twoim koncie Steam jest włączony tryb Family View. Wyłącz go i spróbuj ponownie."
       },
       "settings": {
         "hoursUntilFarmable": {
@@ -840,8 +795,7 @@
       },
       "errors": {
         "title": "Nie udało się zaktualizować automatycznego nabijania czasu gry",
-        "cacheIoFailed": "Nie udało się odczytać ani zapisać kolejki automatycznego nabijania czasu gry.",
-        "generic": "Coś poszło nie tak podczas aktualizowania automatycznego nabijania czasu gry. Spróbuj ponownie. ({{code}})"
+        "cacheIoFailed": "Nie udało się odczytać ani zapisać kolejki automatycznego nabijania czasu gry."
       }
     },
     "inventoryManager": {
@@ -858,12 +812,10 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "Wystawić {{count}} zaznaczonych przedmiotów?",
-          "description": "Każdy zaznaczony przedmiot zostanie wystawiony po wprowadzonej cenie. Szacowany czas: {{time}}. Pozostaw aplikację uruchomioną do zakończenia procesu."
+          "title": "Wystawić {{count}} zaznaczonych przedmiotów?"
         },
         "removeListings": {
-          "title": "Usunąć wszystkie aktywne oferty?",
-          "description": "Spowoduje to anulowanie wszystkich aktywnych ofert rynkowych tego konta. Szacowany czas: {{time}}. Pozostaw aplikację uruchomioną do zakończenia procesu."
+          "title": "Usunąć wszystkie aktywne oferty?"
         }
       },
       "filter": {
@@ -943,8 +895,7 @@
         "priceRateLimited": "Steam ogranicza obecnie liczbę zapytań o ceny. Spróbuj ponownie za chwilę.",
         "itemNotFound": "Nie można znaleźć tego przedmiotu w pamięci podręcznej ekwipunku.",
         "listingsFetchFailed": "Nie udało się odczytać aktywnych ofert rynkowych.",
-        "settingsIoFailed": "Nie udało się odczytać ani zapisać ustawień ekwipunku.",
-        "generic": "Coś poszło nie tak podczas aktualizowania ekwipunku. Spróbuj ponownie. ({{code}})"
+        "settingsIoFailed": "Nie udało się odczytać ani zapisać ustawień ekwipunku."
       }
     },
     "settings": {
@@ -1091,8 +1042,7 @@
           "saved": "Zaktualizowano czcionkę"
         },
         "errors": {
-          "backgroundInvalid": "Nie można użyć tego obrazu — sprawdź format i rozmiar pliku, a następnie spróbuj ponownie.",
-          "generic": "Coś poszło nie tak podczas aktualizowania ustawień personalizacji. Spróbuj ponownie. ({{code}})"
+          "backgroundInvalid": "Nie można użyć tego obrazu — sprawdź format i rozmiar pliku, a następnie spróbuj ponownie."
         }
       },
       "steamCredentials": {
@@ -1101,8 +1051,7 @@
         "agentModeNote": "Nie jest to wymagane. To konto loguje się przez Steam i automatycznie uzyskuje sesję Społeczności Steam.",
         "automaticDescription": "Automatycznie loguje się do Społeczności Steam i zapisuje tutaj pliki cookie.",
         "errors": {
-          "storeIoFailed": "Nie udało się odczytać ani zapisać zapisanych danych logowania Steam.",
-          "generic": "Coś poszło nie tak podczas aktualizowania danych logowania Steam. Spróbuj ponownie. ({{code}})"
+          "storeIoFailed": "Nie udało się odczytać ani zapisać zapisanych danych logowania Steam."
         }
       },
       "freeGames": {
@@ -1119,8 +1068,7 @@
           "sessionCleared": "Wylogowano ze Sklepu Steam"
         },
         "errors": {
-          "ioFailed": "Nie udało się odczytać ani zapisać ustawień darmowych gier tego konta.",
-          "generic": "Coś poszło nie tak podczas aktualizowania ustawień darmowych gier. Spróbuj ponownie. ({{code}})"
+          "ioFailed": "Nie udało się odczytać ani zapisać ustawień darmowych gier tego konta."
         }
       },
       "gameSettings": {
@@ -1147,9 +1095,6 @@
         "maxAchievementUnlocks": {
           "label": "Maksymalna liczba odblokowanych osiągnięć",
           "description": "Zatrzymaj narzędzie do odblokowywania osiągnięć w tej grze po odblokowaniu określonej liczby osiągnięć."
-        },
-        "errors": {
-          "generic": "Coś poszło nie tak podczas aktualizowania ustawień gier. Spróbuj ponownie. ({{code}})"
         }
       },
       "keybinds": {
@@ -1206,9 +1151,7 @@
         "lockAllAchievements": {
           "button": "Zablokuj wszystkie osiągnięcia we wszystkich aplikacjach",
           "confirmTitle": "Zablokować wszystkie osiągnięcia we wszystkich aplikacjach?",
-          "confirmDescription": "Spowoduje to zablokowanie wszystkich osiągnięć we wszystkich aplikacjach posiadanych przez to konto (grach, modach, narzędziach i nie tylko). Operacja może potrwać kilka minut, a w przypadku dużej biblioteki nawet kilka godzin. Nie można jej cofnąć.",
-          "success": "Zablokowano {{achievements}} osiągnięć w {{games}} aplikacjach",
-          "partial": "Zablokowano {{achievements}} osiągnięć w {{games}} aplikacjach. Nie udało się zaktualizować {{failed}} aplikacji — szczegóły znajdziesz w dzienniku."
+          "success": "Zablokowano {{achievements}} osiągnięć w {{games}} aplikacjach"
         },
         "allAchievementsRun": {
           "running": "Przetwarzanie biblioteki. Pozostaw aplikację otwartą do zakończenia operacji.",
@@ -1217,9 +1160,7 @@
         "unlockAllAchievements": {
           "button": "Odblokuj wszystkie osiągnięcia we wszystkich aplikacjach",
           "confirmTitle": "Odblokować wszystkie osiągnięcia we wszystkich aplikacjach?",
-          "confirmDescription": "Spowoduje to odblokowanie wszystkich osiągnięć we wszystkich aplikacjach posiadanych przez to konto (grach, modach, narzędziach i nie tylko). Operacja może potrwać kilka minut, a w przypadku dużej biblioteki nawet kilka godzin.",
-          "success": "Odblokowano {{achievements}} osiągnięć w {{games}} aplikacjach",
-          "partial": "Odblokowano {{achievements}} osiągnięć w {{games}} aplikacjach. Nie udało się zaktualizować {{failed}} aplikacji — szczegóły znajdziesz w dzienniku."
+          "success": "Odblokowano {{achievements}} osiągnięć w {{games}} aplikacjach"
         },
         "errors": {
           "logIoFailed": "Nie udało się odczytać ani zapisać pliku dziennika.",
@@ -1234,8 +1175,7 @@
       "errors": {
         "title": "Nie udało się wczytać ustawień",
         "ioFailed": "Nie udało się odczytać ani zapisać pliku ustawień.",
-        "apiKeyInvalid": "Steam odrzucił ten klucz API. Sprawdź go dokładnie i spróbuj ponownie.",
-        "generic": "Coś poszło nie tak podczas aktualizowania ustawień. Spróbuj ponownie. ({{code}})"
+        "apiKeyInvalid": "Steam odrzucił ten klucz API. Sprawdź go dokładnie i spróbuj ponownie."
       }
     }
   }
