@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::api::lock;
-use super::manifest::{is_new_enough, Icon, Translation};
+use super::manifest::{is_new_enough, Icon, ProTier, Translation};
 use super::package::{is_signed, Package, MAX_PACKAGE_BYTES};
 use super::permissions::{Permission, RiskLevel};
 use super::{PluginError, PluginResult};
@@ -55,6 +55,9 @@ pub struct Listed {
     /// Whether this version of the app is new enough for it. Worked out here, never read from the list.
     #[serde(skip_deserializing)]
     supported: bool,
+    /// The PRO plan it needs.
+    #[serde(default)]
+    pro: Option<ProTier>,
     #[serde(deserialize_with = "with_risk")]
     permissions: Vec<ListedPermission>,
     icon: Icon,
@@ -287,6 +290,26 @@ mod tests {
         plugin["supported"] = json!(true);
         let list = read_list(&file(json!([plugin])), |_, _| true).unwrap();
         assert!(!list[0].supported);
+    }
+
+    #[test]
+    fn a_plugin_for_an_unknown_plan_is_left_out() {
+        let with_pro = |id: &str, pro: Value| {
+            let mut plugin = listed(id, json!([]));
+            plugin["pro"] = pro;
+            plugin
+        };
+        let bytes = file(json!([
+            with_pro("free", json!(null)),
+            with_pro("casual", json!("casual")),
+            with_pro("later", json!("platinum")),
+        ]));
+        let list = read_list(&bytes, |_, _| true).unwrap();
+        let plans: Vec<_> = list
+            .iter()
+            .map(|listed| (&*listed.id, listed.pro))
+            .collect();
+        assert_eq!(plans, [("free", None), ("casual", Some(ProTier::Casual))]);
     }
 
     #[test]

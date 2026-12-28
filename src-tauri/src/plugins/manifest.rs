@@ -29,6 +29,9 @@ pub struct Manifest {
     pub min_app_version: Option<String>,
     #[serde(default)]
     pub scope: Scope,
+    /// The PRO plan it needs, for the project's own plugins that are part of one.
+    #[serde(default)]
+    pub pro: Option<ProTier>,
     pub icon: Icon,
     /// The background script.
     #[serde(default)]
@@ -78,6 +81,17 @@ pub enum Scope {
     #[default]
     Account,
     App,
+}
+
+/// The PRO plans, lowest first, so a higher one includes the ones before it.
+///
+/// A plan that isn't here makes the whole manifest invalid, so an app that doesn't know it refuses the
+/// plugin rather than running it for everyone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ProTier {
+    Casual,
+    Gamer,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -184,6 +198,12 @@ impl Manifest {
             }
             _ => Ok(()),
         }
+    }
+
+    /// Whether somebody with this plan may use it.
+    pub fn is_included_in(&self, tier: Option<ProTier>) -> bool {
+        // `None` is less than every plan.
+        tier >= self.pro
     }
 
     /// Every file the manifest points at. [`super::package`] checks they're really in the package.
@@ -396,8 +416,25 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn a_plan_includes_the_ones_below_it() {
+        let plugin = |pro: Value| parse_with("pro", pro).unwrap();
+        let [everyone, casual, gamer] = [json!(null), json!("casual"), json!("gamer")].map(plugin);
+        for (tier, included) in [
+            (None, [true, false, false]),
+            (Some(ProTier::Casual), [true, true, false]),
+            (Some(ProTier::Gamer), [true, true, true]),
+        ] {
+            let found = [&everyone, &casual, &gamer].map(|plugin| plugin.is_included_in(tier));
+            assert_eq!(found, included, "{tier:?}");
+        }
+    }
+
+    #[test]
     fn bad_fields_are_refused() {
         for (field, value) in [
+            // A plan this version doesn't know, so it can't tell who may use it.
+            ("pro", json!("platinum")),
+            ("pro", json!(true)),
             ("id", json!("../evil")),
             ("id", json!("Steam-Chat")),
             ("id", json!("a--b")),

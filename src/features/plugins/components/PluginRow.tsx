@@ -12,13 +12,16 @@ import {
   TbSettings,
   TbTrash,
 } from 'react-icons/tb'
+import { useIsPluginIncluded } from '../hooks/usePluginTier'
 import { sourceLinks } from '../utils/sourceLinks'
 import { PluginIcon } from './PluginIcon'
 import { PluginSettings } from './PluginSettings'
 import { AlertDialog, Button, Chip, Dropdown, Modal, toast, Typography } from '@heroui/react'
 import { useRouter } from 'next/router'
+import { TierBadge } from '@/shared/components/TierBadge'
 import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
 import { hasPluginSettings, pluginHref, pluginInstanceFor } from '@/shared/stores/pluginsStore'
+import { useProModalStore } from '@/shared/stores/proModalStore'
 import { invoke } from '@/shared/utils/invoke'
 import { openExternalLink } from '@/shared/utils/links'
 import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
@@ -53,6 +56,9 @@ export const PluginRow = ({
   const { manifest } = plugin
   const { source, isGitHub, issues } = sourceLinks(manifest.source)
   const instance = pluginInstanceFor(plugin, username)
+  // Kept with its settings after a plan ends, for when it's back.
+  const isIncluded = useIsPluginIncluded(manifest.pro)
+  const openProModalWithTier = useProModalStore(state => state.openWithTier)
 
   const run = async (command: string, args: object) => {
     try {
@@ -75,13 +81,15 @@ export const PluginRow = ({
 
   const detail = plugin.revoked
     ? t('dashboard.plugins.unavailableReason')
-    : plugin.folderProblem
-      ? plugin.folderProblem
-      : instance?.problem
-        ? t('dashboard.plugins.stopped', { reason: instance.problem })
-        : plugin.enabled && !instance
-          ? t('dashboard.plugins.notRunning')
-          : (instance?.status ?? manifest.description)
+    : !isIncluded
+      ? t('common.status.paused')
+      : plugin.folderProblem
+        ? plugin.folderProblem
+        : instance?.problem
+          ? t('dashboard.plugins.stopped', { reason: instance.problem })
+          : plugin.enabled && !instance
+            ? t('dashboard.plugins.notRunning')
+            : (instance?.status ?? manifest.description)
 
   return (
     <div className='flex items-center gap-4 rounded-2xl bg-surface p-4'>
@@ -95,6 +103,7 @@ export const PluginRow = ({
           <Typography color='muted' type='body-xs'>
             {manifest.version}
           </Typography>
+          {manifest.pro && <TierBadge tier={manifest.pro} />}
           {plugin.revoked && (
             <Chip color='danger' size='sm' variant='soft'>
               {t('dashboard.plugins.unavailable')}
@@ -119,7 +128,7 @@ export const PluginRow = ({
           {detail}
         </Typography>
       </div>
-      {update && (
+      {update && isIncluded && (
         <Button isPending={isUpdating} onPress={onUpdate}>
           {t('dashboard.plugins.updateTo', { version: update.version })}
         </Button>
@@ -191,6 +200,10 @@ export const PluginRow = ({
       {plugin.revoked ? (
         <Button variant='danger-soft' onPress={() => setRemoveOpen(true)}>
           {t('legacyInstall.remove')}
+        </Button>
+      ) : !isIncluded ? (
+        <Button onPress={() => openProModalWithTier(manifest.pro)}>
+          {t('dashboard.settings.subscription.status.upgrade')}
         </Button>
       ) : (
         <ToggleSwitch

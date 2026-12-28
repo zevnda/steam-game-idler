@@ -19,6 +19,7 @@ import { HarmfulPluginDialog } from '@/features/plugins/components/HarmfulPlugin
 import { PluginLinkPrompt } from '@/features/plugins/components/PluginLinkPrompt'
 import { usePluginFeatureStarts } from '@/features/plugins/hooks/usePluginFeatureStarts'
 import { usePluginsSync } from '@/features/plugins/hooks/usePluginsSync'
+import { usePluginTierSync } from '@/features/plugins/hooks/usePluginTier'
 import { SettingsModal } from '@/features/settings/components/SettingsModal'
 import { Banner } from '@/shared/components/Banner'
 import { CustomBackground } from '@/shared/components/CustomBackground'
@@ -56,6 +57,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   useIdlingSync()
   usePluginsSync()
   usePluginFeatureStarts()
+  usePluginTierSync()
   useGamesListSync()
   useAchievementProgressSync()
   useCardFarmingSync()

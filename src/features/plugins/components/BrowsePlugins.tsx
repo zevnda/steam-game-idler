@@ -10,6 +10,7 @@ import { OfficialBadge } from './OfficialBadge'
 import { PluginIcon } from './PluginIcon'
 import { PluginStatsLine } from './PluginStatsLine'
 import { Button, Spinner, Typography } from '@heroui/react'
+import { TierBadge } from '@/shared/components/TierBadge'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 import { useSortPreferencesStore } from '@/shared/stores/sortPreferencesStore'
 import { openExternalLink } from '@/shared/utils/links'
@@ -83,9 +84,12 @@ export const BrowsePlugins = ({ query, newIds, onDetails }: BrowsePluginsProps) 
                   </Typography>
                   {listed.official && <OfficialBadge />}
                 </div>
-                <Typography truncate color='muted' type='body-xs'>
-                  {t('dashboard.plugins.by', { author: listed.author })}
-                </Typography>
+                <div className='flex items-center gap-2'>
+                  <Typography truncate color='muted' type='body-xs'>
+                    {t('dashboard.plugins.by', { author: listed.author })}
+                  </Typography>
+                  {listed.pro && <TierBadge className='shrink-0' tier={listed.pro} />}
+                </div>
               </div>
             </div>
             <Typography className='line-clamp-3 flex-1' color='muted' type='body-sm'>

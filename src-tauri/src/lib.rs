@@ -318,6 +318,7 @@ pub fn run() {
             plugins::commands::remove_plugin,
             plugins::commands::set_plugin_enabled,
             plugins::commands::set_plugin_language,
+            plugins::commands::set_plugin_tier,
             plugins::commands::plugin_call,
             plugins::commands::plugin_ask,
             plugins::commands::plugin_feature_answer,

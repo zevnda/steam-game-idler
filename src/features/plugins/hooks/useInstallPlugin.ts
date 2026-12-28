@@ -1,10 +1,22 @@
+import type { ProTier } from '@/shared/utils/subscriptionAccess'
 import type { PluginInspection } from '../components/InstallPluginDialog'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { translateManifest } from '../utils/translateManifest'
+import { isPluginIncluded } from './usePluginTier'
 import { toast } from '@heroui/react'
+import { usePluginsStore } from '@/shared/stores/pluginsStore'
+import { useProModalStore } from '@/shared/stores/proModalStore'
+import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { invoke } from '@/shared/utils/invoke'
+
+// Shows the plans instead when a plugin needs one the user doesn't have. The backend refuses it too.
+const offerPlan = (pro: ProTier) => {
+  if (isPluginIncluded(pro, useSubscriptionStore.getState().subscriptionTier)) return false
+  useProModalStore.getState().openWithTier(pro)
+  return true
+}
 
 // The ways to get a plugin, up to the point where the user is asked to allow it. Pass
 // `inspection` to InstallPluginDialog, which does the rest.
@@ -19,6 +31,7 @@ export const useInstallPlugin = () => {
       const path = await getPath()
       if (!path) return
       const result = await invoke<Omit<PluginInspection, 'path'>>('inspect_plugin', { path })
+      if (offerPlan(result.manifest.pro)) return
       setInspection({
         ...result,
         manifest: translateManifest(result.manifest, i18n.language),
@@ -36,6 +49,8 @@ export const useInstallPlugin = () => {
   const installFolder = () => inspect(() => open({ directory: true }))
 
   const installListed = async (pluginId: string) => {
+    const listed = usePluginsStore.getState().list?.find(({ id }) => id === pluginId)
+    if (offerPlan(listed?.pro ?? null)) return
     setDownloading(pluginId)
     await inspect(() => invoke<string>('download_plugin', { pluginId }))
     setDownloading(null)

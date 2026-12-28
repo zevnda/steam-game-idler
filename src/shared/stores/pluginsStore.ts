@@ -1,3 +1,4 @@
+import type { ProTier } from '@/shared/utils/subscriptionAccess'
 import { create } from 'zustand'
 import { compareVersions, parseVersion } from '@/shared/utils/versionPolicy'
 
@@ -40,6 +41,8 @@ export interface PluginManifest {
   description: string
   source: string | null
   scope: 'account' | 'app'
+  // The PRO plan it needs, null for one that's for everyone.
+  pro: ProTier
   icon: { symbol: string; color: string } | { image: string }
   background: string | null
   pages: PluginPage[]
@@ -92,6 +95,7 @@ export interface ListedPlugin {
   minAppVersion: string | null
   // Whether this version of the app is new enough for it.
   supported: boolean
+  pro: ProTier
   permissions: Pick<PluginPermission, 'permission' | 'risk'>[]
   icon: PluginManifest['icon']
   iconUrl: string

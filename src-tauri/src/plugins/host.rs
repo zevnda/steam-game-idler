@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::api::{self, add_message, lock, Account, Instance, UiState, PLUGIN_EVENT};
-use super::manifest::{Manifest, Scope};
+use super::manifest::{Manifest, ProTier, Scope};
 use super::messages::{Layout, Types};
 use super::package::Package;
 use super::permissions::{Grants, Permission, RiskLevel};
@@ -85,6 +85,8 @@ pub struct PluginHost {
     /// The ones Steam dropped, until it's back.
     dropped: Mutex<HashSet<String>>,
     revoked: Mutex<Vec<Revoked>>,
+    /// The user's PRO plan, as last confirmed by the app's page - see [`PluginHost::set_tier`].
+    tier: Mutex<Option<ProTier>>,
     /// The app's language, once known - see [`PluginHost::set_language`].
     language: Mutex<Option<String>>,
 }
@@ -237,6 +239,26 @@ impl PluginHost {
                 runtime.event("language-changed", json!(language));
             }
         }
+    }
+
+    /// The app's page checks the subscription, and says what it found when it starts and whenever that
+    /// changes. Until then only plugins for everyone run. Losing a plan stops its plugins straight
+    /// away, but they stay installed with everything they saved, and carry on once it's back.
+    ///
+    /// LICENSE NOTICE (Elastic License 2.0): together with [`Manifest::is_included_in`] this is part of
+    /// the license key functionality, which the license forbids changing, disabling or circumventing.
+    pub fn set_tier(&self, app: &AppHandle, tier: Option<ProTier>) {
+        if std::mem::replace(&mut *lock(&self.tier), tier) == tier {
+            return;
+        }
+        let excluded: Vec<String> = lock(&self.installed)
+            .iter()
+            .filter(|(_, plugin)| !plugin.package.manifest.is_included_in(tier))
+            .map(|(id, _)| id.clone())
+            .collect();
+        tracing::info!(?tier, ?excluded, "plugins: PRO plan changed");
+        self.stop_where(|(running, _)| excluded.contains(running));
+        self.start_missing(app);
     }
 
     fn language(&self) -> String {
@@ -458,6 +480,9 @@ impl PluginHost {
         if self.revoked(&id, &package.manifest.version).is_some() {
             return Err(PluginError::Revoked);
         }
+        if !package.manifest.is_included_in(*lock(&self.tier)) {
+            return Err(PluginError::NeedsPro);
+        }
 
         let path = package_path(app, &id)?;
         let staged = path.with_extension("new");
@@ -616,8 +641,10 @@ impl PluginHost {
                 account.as_ref().map(|account| account.username.clone()),
             );
             // Checked while holding `running`, so one turned off just now is either skipped here or
-            // stopped by `refresh_revoked` straight after.
-            if running.contains_key(&key) || self.revoked(&id, &package.manifest.version).is_some()
+            // stopped by `refresh_revoked` straight after. The same goes for `set_tier`.
+            if running.contains_key(&key)
+                || self.revoked(&id, &package.manifest.version).is_some()
+                || !package.manifest.is_included_in(*lock(&self.tier))
             {
                 continue;
             }

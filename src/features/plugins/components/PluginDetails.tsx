@@ -12,6 +12,7 @@ import { PluginScreenshots } from './PluginScreenshots'
 import { PluginStatsLine } from './PluginStatsLine'
 import { Button, Typography } from '@heroui/react'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
+import { TierBadge } from '@/shared/components/TierBadge'
 import { openExternalLink } from '@/shared/utils/links'
 
 // The header is tinted with the icon's colours, which the usual grey button can disappear into.
@@ -82,6 +83,7 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
                   {listed.name}
                 </h2>
                 {listed.official && <OfficialBadge className='bg-background/65' />}
+                {listed.pro && <TierBadge tier={listed.pro} />}
               </div>
               <Typography color='muted' type='body-sm'>
                 {t('dashboard.plugins.by', { author: listed.author })}

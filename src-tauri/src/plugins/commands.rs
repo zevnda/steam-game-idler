@@ -11,6 +11,7 @@ use super::catalog::{Catalog, Listed};
 use super::features::FeatureStarts;
 use super::folder;
 use super::host::{info, Inspection, PluginHost, PluginInfo};
+use super::manifest::ProTier;
 use super::permissions::Permission;
 use super::windows;
 use super::{PluginError, PluginResult};
@@ -98,6 +99,12 @@ pub fn set_plugin_enabled(
 #[tauri::command]
 pub fn set_plugin_language(app_handle: AppHandle, host: State<'_, PluginHost>, language: String) {
     host.set_language(&app_handle, &language);
+}
+
+/// The user's PRO plan, for plugins that are part of one. Null for no plan.
+#[tauri::command]
+pub fn set_plugin_tier(app_handle: AppHandle, host: State<'_, PluginHost>, tier: Option<ProTier>) {
+    host.set_tier(&app_handle, tier);
 }
 
 /// `info` is the app's own question, for what a new page starts with. Opening a window is only for

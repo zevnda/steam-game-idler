@@ -53,6 +53,8 @@ pub enum PluginError {
     Revoked,
     #[error("needs_newer_app: this plugin needs SGI {0} or newer")]
     NeedsNewerApp(String),
+    #[error("needs_pro: this plugin is part of a PRO plan")]
+    NeedsPro,
     #[error("not_running: this plugin isn't running for this account")]
     NotRunning,
     /// The code SteamUtility or Steam answered with.
