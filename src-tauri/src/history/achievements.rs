@@ -1,8 +1,7 @@
 //! Every achievement SGI unlocked or locked in the last [`KEEP_DAYS`] days, for everyone, so that it can be
 //! undone. Kept in `achievements.json` beside the account's totals.
 //!
-//! Undoing isn't recorded as a change of its own: it marks the original one as undone. The totals don't go
-//! back down either. They say what SGI did, and it did do it.
+//! Undoing isn't recorded as a change of its own: it marks the original one as undone.
 
 use std::collections::HashSet;
 use std::io;
@@ -121,15 +120,31 @@ pub(super) fn list(dir: &Path) -> io::Result<Vec<Run>> {
     Ok(runs)
 }
 
-pub(super) fn mark_undone(dir: &Path, run_id: &str, achievement_ids: &[String]) {
-    let achievement_ids: HashSet<_> = achievement_ids.iter().collect();
+/// Returns what undoing it did: locking what the run unlocked, or the other way around.
+pub(super) fn mark_undone(
+    dir: &Path,
+    run_id: &str,
+    achievement_ids: &[String],
+    now_ms: i64,
+) -> Option<Run> {
+    let mut undoing = None;
+    let undone: HashSet<_> = achievement_ids.iter().collect();
     store::update(&dir.join(FILE), |runs: &mut Vec<Run>| {
         for run in runs.iter_mut().filter(|run| run.id == run_id) {
             for change in &mut run.changes {
-                change.undone |= achievement_ids.contains(&change.id);
+                change.undone |= undone.contains(&change.id);
             }
+            let ids = achievement_ids.to_vec();
+            undoing = Some(Run::new(
+                Origin::Manager,
+                run.app_id,
+                !run.unlocked,
+                ids,
+                now_ms,
+            ));
         }
     });
+    undoing
 }
 
 #[cfg(test)]
@@ -190,7 +205,8 @@ mod tests {
         );
         let locked = run(Origin::Manager, 400, false, "a", NOW + 1);
         assert!(add(&dir.0, &[unlocked.clone(), locked.clone()], NOW));
-        mark_undone(&dir.0, &unlocked.id, &["a".to_string()]);
+        let undoing = mark_undone(&dir.0, &unlocked.id, &["a".to_string()], NOW + 2);
+        assert_eq!(undoing.map(|run| run.unlocked), Some(false));
 
         let runs = list(&dir.0).unwrap();
         assert_eq!(runs[0], locked, "only the run that was undone is marked");

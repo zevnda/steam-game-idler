@@ -52,7 +52,8 @@ pub fn steam_session_client(cookie_header: &str) -> reqwest::Result<Client> {
         .build()
 }
 
-fn steam_session_client_builder(cookie_header: &str) -> ClientBuilder {
+/// [`steam_session_client`], for a caller that needs something else of it too.
+pub(crate) fn steam_session_client_builder(cookie_header: &str) -> ClientBuilder {
     let jar = Arc::new(reqwest::cookie::Jar::default());
     let community_url =
         reqwest::Url::parse("https://steamcommunity.com/").expect("static URL is always valid");

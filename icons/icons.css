@@ -26,6 +26,17 @@
   transform-origin: center;
 }
 
+/* Where these hang from. Not only on hover: an icon that's drawn at an angle would jump when it changes. */
+.sgi-icon.sgi-ring,
+.sgi-icon .sgi-ring:not([transform]) {
+  transform-origin: 50% 0%;
+}
+
+.sgi-icon.sgi-swing,
+.sgi-icon .sgi-swing:not([transform]) {
+  transform-origin: 20% 90%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sgi-tilt,
   .sgi-nudge,
@@ -78,13 +89,11 @@
 
     &.sgi-ring,
     & .sgi-ring {
-      transform-origin: 50% 0%;
       animation: sgi-rumble 0.6s ease-in-out;
     }
 
     &.sgi-swing,
     & .sgi-swing {
-      transform-origin: 20% 90%;
       animation: sgi-swing 0.5s ease-in-out;
     }
 

@@ -10,7 +10,7 @@ interface RecapPromoProps {
   total: HistoryCounts
 }
 
-// Opens the yearly recap from the Statistics page.
+// Opens the yearly recap from My statistics.
 export const RecapPromo = ({ year, total }: RecapPromoProps) => {
   const { t } = useTranslation()
   const openRecap = useRecapStore(state => state.open)

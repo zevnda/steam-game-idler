@@ -16,6 +16,7 @@ import { useFreeGamesWatcher } from '@/features/free-games/hooks/useFreeGamesWat
 import { useAchievementProgressSync } from '@/features/games-list/hooks/useAchievementProgressSync'
 import { useGamesListSync } from '@/features/games-list/hooks/useGamesListSync'
 import { useIdlingSync } from '@/features/idling/hooks/useIdlingSync'
+import { useLeaderboardLicense } from '@/features/leaderboard/hooks/useLeaderboardLicense'
 import { HarmfulPluginDialog } from '@/features/plugins/components/HarmfulPluginDialog'
 import { PluginLinkPrompt } from '@/features/plugins/components/PluginLinkPrompt'
 import { usePluginFeatureStarts } from '@/features/plugins/hooks/usePluginFeatureStarts'
@@ -62,6 +63,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   usePluginsSync()
   usePluginFeatureStarts()
   usePluginTierSync()
+  useLeaderboardLicense()
   useGamesListSync()
   useAchievementProgressSync()
   useCardFarmingSync()

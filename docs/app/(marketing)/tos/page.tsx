@@ -19,7 +19,7 @@ export default function TermsOfService() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> December 27,
+              <span className='text-text-primary font-semibold'>Last Updated:</span> December 29,
               2026
             </p>
             <p className='text-text-muted leading-relaxed'>
@@ -198,6 +198,14 @@ export default function TermsOfService() {
                 already installed
               </li>
             </ul>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>5.4 Leaderboard</h3>
+            <p className='text-text-muted leading-relaxed'>
+              Joining the leaderboard is optional and shows your Steam name, picture and scores to
+              other SGI users. It is for fun and has no prizes. Only submit scores that SGI
+              recorded. We may reset scores, remove accounts, or change or close the leaderboard at
+              any time.
+            </p>
           </section>
 
           <section>

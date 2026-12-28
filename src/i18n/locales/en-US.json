@@ -1556,6 +1556,30 @@
     "ads": {
       "label": "Ad",
       "remove": "Remove ads"
+    },
+    "leaderboard": {
+      "title": "Leaderboard",
+      "myStats": "My statistics",
+      "allTime": "All time",
+      "streak": "Day streak",
+      "nextRace": "New race {{when}}",
+      "final": "Final results, {{month}}",
+      "everyone": "All of us together",
+      "empty": "Nobody's here yet. Be the first!",
+      "welcome": "Welcome to the leaderboard",
+      "welcomeText": "See how you compare with everyone else using SGI. New race every month.",
+      "join": "Join the leaderboard",
+      "decline": "No thanks, just looking",
+      "legal": "By joining, you agree that your Steam name, picture and SGI statistics are shown publicly on the leaderboard, as described in our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>. You can leave any time.",
+      "settingText": "Compete with other SGI users. Your scores count from the day you join.",
+      "agentOnly": "Joining needs Steam Sign-in.",
+      "nothingYet": "Nothing to show here yet.",
+      "delay": "New scores can take a few hours to show up.",
+      "next": "{{amount}} more to reach #{{place}}",
+      "first": "You're in the lead",
+      "leave": "Leave and delete my scores",
+      "leaveText": "Your statistics on this device stay. If you come back, you start from zero.",
+      "removed": "This account can't join the leaderboard. Ask us on Discord if that's a mistake."
     }
   }
 }

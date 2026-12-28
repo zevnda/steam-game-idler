@@ -203,7 +203,7 @@ pub(crate) fn generate_session_id() -> String {
 /// connection - see `AgentManager::get_web_session`/`Daemon/Bot/AuthFlow.cs::GetWebSessionAsync`.
 /// No webview, no login prompt, ever: the whole point of this path for gamer-tier agent-mode
 /// accounts.
-async fn derive_from_agent_session(
+pub(crate) async fn derive_from_agent_session(
     agent_manager: &AgentManager,
     username: &str,
 ) -> AppResult<SteamCookies> {

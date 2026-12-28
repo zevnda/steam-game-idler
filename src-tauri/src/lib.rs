@@ -23,6 +23,7 @@ mod hidden_games;
 mod history;
 mod idling;
 mod inventory;
+mod leaderboard;
 mod legacy_install;
 mod legacy_migration;
 mod local_steam;
@@ -122,6 +123,7 @@ pub fn run() {
         .manage(achievements::library_run::LibraryRunRegistry::new())
         .manage(local_steam::commands::SteamStatusMonitor::new())
         .manage(history::History::default())
+        .manage(leaderboard::Leaderboard::default())
         .manage(tray::TrayStrings::default())
         .manage(plugins::host::PluginHost::default())
         .manage(plugins::activity::Activity::default())
@@ -153,6 +155,7 @@ pub fn run() {
             }
             tauri::async_runtime::spawn(max_playtime::enforcement::run(app.handle().clone()));
             tauri::async_runtime::spawn(history::watch(app.handle().clone()));
+            tauri::async_runtime::spawn(leaderboard::sender::watch(app.handle().clone()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -258,6 +261,11 @@ pub fn run() {
             history::commands::get_history_detail,
             history::commands::save_recap,
             history::commands::copy_recap,
+            leaderboard::commands::get_leaderboards,
+            leaderboard::commands::get_leaderboard_membership,
+            leaderboard::commands::join_leaderboard,
+            leaderboard::commands::leave_leaderboard,
+            leaderboard::commands::set_leaderboard_license,
             perfect_games::commands::get_perfect_games,
             perfect_games::commands::check_perfect_games,
             subscription::get_device_fingerprint,

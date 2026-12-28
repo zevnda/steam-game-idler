@@ -9,17 +9,21 @@
 //!
 //! Today's totals are kept for everyone too, for the accounts overview, and start over every day.
 //!
-//! It also remembers which achievements SGI changed, so that can be undone: see [`achievements`].
+//! It also remembers which achievements SGI changed, so that can be undone: see [`achievements`]. Which of them
+//! count is worked out in [`counted`].
 //!
 //! The files are kept in `platform::history_dir`, beside the cache folder rather than in it, so clearing
-//! the app's data doesn't take a year of history with it. Nothing here leaves the device.
+//! the app's data doesn't take a year of history with it. Nothing here leaves the device, except for the days in
+//! [`board`], which only exist for an account that joined the leaderboard.
 //!
 //! **Counts wait in memory and are added to the files every few minutes** ([`FLUSH_EVERY`]), when
 //! SteamUtility is shut down for an update, and when the app closes. A write that fails keeps its counts
 //! for the next one, so a locked or full disk only delays them.
 
 mod achievements;
+mod board;
 pub mod commands;
+mod counted;
 mod stats;
 mod store;
 
@@ -28,7 +32,7 @@ use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use chrono::NaiveDate;
+use chrono::{DateTime, Local, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
@@ -42,6 +46,8 @@ use crate::plugins::manifest::ProTier;
 use crate::steam_agent::AgentManager;
 
 pub use achievements::{Origin, Run};
+pub use board::{Board, Scores};
+use counted::Point;
 
 /// How often the running games are looked at. Each look credits the time since the last one to every game
 /// running right now, so a game started or stopped in between is rounded, which evens out.
@@ -60,8 +66,9 @@ pub struct Counts {
     pub idle_secs: u64,
     #[serde(skip_serializing_if = "is_zero")]
     pub cards: u64,
+    /// Unlocked by SGI and still unlocked, see [`counted`]. Signed because locking one takes it off.
     #[serde(skip_serializing_if = "is_zero")]
-    pub achievements: u64,
+    pub achievements: i64,
     #[serde(skip_serializing_if = "is_zero")]
     pub free_games: u64,
     /// Badge levels, so crafting a badge from 0 to 5 is five.
@@ -95,8 +102,8 @@ pub struct Counts {
     pub auto_boosters: u64,
 }
 
-fn is_zero(value: &u64) -> bool {
-    *value == 0
+fn is_zero<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }
 
 impl Counts {
@@ -137,6 +144,13 @@ impl Counts {
         self.games_rotated += games_rotated;
         self.auto_boosters += auto_boosters;
     }
+
+    /// [`add`](Self::add) for what's in a file, where there can't be less than none. Achievements counted by a version
+    /// that didn't take them off again could otherwise get there.
+    fn add_saved(&mut self, other: &Self) {
+        self.add(other);
+        self.achievements = self.achievements.max(0);
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -154,6 +168,21 @@ impl Day {
             self.games.entry(*app_id).or_default().add(counts);
         }
     }
+
+    fn add_saved(&mut self, other: &Self) {
+        self.total.add_saved(&other.total);
+        for (app_id, counts) in &other.games {
+            self.games.entry(*app_id).or_default().add_saved(counts);
+        }
+    }
+}
+
+/// Achievements that were changed. What they're worth is worked out when they're saved.
+#[derive(Debug, Clone)]
+struct Recorded {
+    run: Run,
+    /// See [`Pending::count`].
+    detailed: bool,
 }
 
 /// Counts that aren't in an account's files yet.
@@ -162,8 +191,11 @@ struct Pending {
     /// Keyed `2026-12`.
     months: BTreeMap<String, Counts>,
     days: BTreeMap<NaiveDate, Day>,
-    runs: Vec<Run>,
+    runs: Vec<Recorded>,
     today: Option<Today>,
+    /// For [`board`]: by UTC day, and achievements by the moment they belong to, as 1 or -1.
+    board_days: BTreeMap<NaiveDate, Counts>,
+    board_achievements: Vec<(i64, i64)>,
 }
 
 /// The totals of the last day anything was counted.
@@ -178,7 +210,7 @@ impl Today {
     fn merge(earlier: Option<Self>, later: Self) -> Self {
         match earlier {
             Some(mut today) if today.date == later.date => {
-                today.counts.add(&later.counts);
+                today.counts.add_saved(&later.counts);
                 today
             }
             Some(today) if today.date > later.date => today,
@@ -188,6 +220,42 @@ impl Today {
 }
 
 impl Pending {
+    /// Counts something for a day here, by the user's own clock. `detailed` is whether they get the detail.
+    fn count(&mut self, app_id: Option<u32>, counts: Counts, date: NaiveDate, detailed: bool) {
+        self.months
+            .entry(date.format("%Y-%m").to_string())
+            .or_default()
+            .add(&counts);
+        let today = Today { date, counts };
+        self.today = Some(match self.today.take() {
+            Some(mut earlier) if earlier.date == date => {
+                earlier.counts.add(&counts);
+                earlier
+            }
+            earlier => Today::merge(earlier, today),
+        });
+        if detailed {
+            let day = self.days.entry(date).or_default();
+            day.total.add(&counts);
+            if let Some(app_id) = app_id {
+                day.games.entry(app_id).or_default().add(&counts);
+            }
+        }
+    }
+
+    fn count_achievement(&mut self, point: Point) {
+        let Some(at) = DateTime::<Utc>::from_timestamp_millis(point.at_ms) else {
+            return;
+        };
+        let counts = Counts {
+            achievements: point.change,
+            ..Default::default()
+        };
+        let date = at.with_timezone(&Local).date_naive();
+        self.count(Some(point.app_id), counts, date, point.detailed);
+        self.board_achievements.push((point.at_ms, point.change));
+    }
+
     fn add(&mut self, other: Self) {
         for (month, counts) in other.months {
             self.months.entry(month).or_default().add(&counts);
@@ -196,6 +264,10 @@ impl Pending {
             self.days.entry(date).or_default().add(&day);
         }
         self.runs.extend(other.runs);
+        for (date, counts) in other.board_days {
+            self.board_days.entry(date).or_default().add(&counts);
+        }
+        self.board_achievements.extend(other.board_achievements);
         if let Some(today) = other.today {
             self.today = Some(Today::merge(self.today.take(), today));
         }
@@ -206,6 +278,8 @@ impl Pending {
             && self.days.is_empty()
             && self.runs.is_empty()
             && self.today.is_none()
+            && self.board_days.is_empty()
+            && self.board_achievements.is_empty()
     }
 }
 
@@ -222,6 +296,11 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// LICENSE NOTICE (Elastic License 2.0): see [`History::add`].
+fn has_detail(tier: Option<ProTier>) -> bool {
+    tier >= Some(ProTier::Gamer)
+}
+
 impl History {
     /// LICENSE NOTICE (Elastic License 2.0): the detail is part of a PRO plan, so this is part of the
     /// license key functionality, which the license forbids changing, disabling or circumventing.
@@ -230,7 +309,7 @@ impl History {
         steam_id: &str,
         app_id: Option<u32>,
         counts: Counts,
-        date: NaiveDate,
+        now: DateTime<Local>,
         tier: Option<ProTier>,
     ) {
         if counts.is_empty() {
@@ -238,19 +317,35 @@ impl History {
         }
         let mut pending = lock(&self.pending);
         let pending = pending.entry(steam_id.to_string()).or_default();
+        pending.count(app_id, counts, now.date_naive(), has_detail(tier));
         pending
-            .months
-            .entry(date.format("%Y-%m").to_string())
+            .board_days
+            .entry(now.with_timezone(&Utc).date_naive())
             .or_default()
             .add(&counts);
-        let today = Today { date, counts };
-        pending.today = Some(Today::merge(pending.today.take(), today));
-        if tier >= Some(ProTier::Gamer) {
-            let day = pending.days.entry(date).or_default();
-            day.total.add(&counts);
-            if let Some(app_id) = app_id {
-                day.games.entry(app_id).or_default().add(&counts);
-            }
+    }
+
+    fn undo(
+        &self,
+        dir: &Path,
+        steam_id: &str,
+        run_id: &str,
+        achievement_ids: &[String],
+        detailed: bool,
+        now_ms: i64,
+    ) {
+        // The change itself has to be counted before undoing it.
+        self.flush(dir);
+        let _flushing = lock(&self.flushing);
+        let dir = dir.join(steam_id);
+        let Some(run) = achievements::mark_undone(&dir, run_id, achievement_ids, now_ms) else {
+            return;
+        };
+        let points = counted::apply(&dir, &[Recorded { run, detailed }]).unwrap_or_default();
+        let mut pending = lock(&self.pending);
+        let pending = pending.entry(steam_id.to_string()).or_default();
+        for point in points {
+            pending.count_achievement(point);
         }
     }
 
@@ -275,7 +370,7 @@ pub fn record(app: &AppHandle, steam_id: &str, app_id: Option<u32>, counts: Coun
         steam_id,
         app_id,
         counts,
-        chrono::Local::now().date_naive(),
+        Local::now(),
         app.state::<PluginHost>().tier(),
     );
 }
@@ -295,7 +390,7 @@ pub async fn record_for(
     }
 }
 
-/// Remembers achievements SGI has just changed, and counts them if they were unlocked.
+/// Remembers achievements SGI has just changed. They're counted when that's saved, see [`counted`].
 pub async fn record_achievements(
     app: &AppHandle,
     account: &GamesAccount,
@@ -314,20 +409,14 @@ pub async fn record_achievements(
             return;
         }
     };
-    if unlocked {
-        let counts = Counts {
-            achievements: achievement_ids.len() as u64,
-            ..Default::default()
-        };
-        record(app, &steam_id, Some(app_id), counts);
-    }
-    let now_ms = chrono::Utc::now().timestamp_millis();
+    let now_ms = Utc::now().timestamp_millis();
     let run = Run::new(origin, app_id, unlocked, achievement_ids, now_ms);
+    let detailed = has_detail(app.state::<PluginHost>().tier());
     lock(&app.state::<History>().pending)
         .entry(steam_id)
         .or_default()
         .runs
-        .push(run);
+        .push(Recorded { run, detailed });
 }
 
 /// The account's achievement changes, newest first. Blocks on the disk.
@@ -346,7 +435,7 @@ pub fn today(app: &AppHandle, steam_id: &str) -> AppResult<Counts> {
     let _flushing = lock(&history.flushing);
     let today = store::today(&platform::history_dir(app)?.join(steam_id))
         .map_err(|e| AppError::HistoryIo(e.to_string()))?;
-    let now = chrono::Local::now().date_naive();
+    let now = Local::now().date_naive();
     Ok(today
         .filter(|today| today.date == now)
         .map(|today| today.counts)
@@ -382,17 +471,67 @@ fn days(
     Ok(days)
 }
 
+/// The account's days for the leaderboard, or `None` if it hasn't joined on this computer. Blocks on the disk.
+pub fn board(app: &AppHandle, steam_id: &str) -> AppResult<Option<Board>> {
+    flush(app);
+    on_board(app, steam_id, board::read)
+}
+
+/// Every account that joined the leaderboard on this computer. Blocks on the disk.
+pub fn accounts_on_board(app: &AppHandle) -> AppResult<Vec<String>> {
+    board::accounts(&platform::history_dir(app)?).map_err(|e| AppError::HistoryIo(e.to_string()))
+}
+
+/// Starts counting for the leaderboard, from zero. Blocks on the disk.
+pub fn start_board(app: &AppHandle, steam_id: &str, id: String) -> AppResult<()> {
+    // What's waiting is from before joining.
+    flush(app);
+    on_board(app, steam_id, |dir| {
+        board::start(dir, id, Utc::now().timestamp_millis())
+    })
+}
+
 /// Blocks on the disk.
+pub fn end_board(app: &AppHandle, steam_id: &str) -> AppResult<()> {
+    on_board(app, steam_id, board::end)
+}
+
+/// Remembers what the leaderboard server has. Blocks on the disk.
+pub fn mark_board_sent(
+    app: &AppHandle,
+    steam_id: &str,
+    sent: &BTreeMap<NaiveDate, Scores>,
+) -> AppResult<()> {
+    // If it can't be saved it's sent again, which changes nothing.
+    on_board(app, steam_id, |dir| {
+        board::mark_sent(dir, sent);
+        Ok(())
+    })
+}
+
+fn on_board<T>(
+    app: &AppHandle,
+    steam_id: &str,
+    work: impl FnOnce(&Path) -> std::io::Result<T>,
+) -> AppResult<T> {
+    let history = app.state::<History>();
+    let _flushing = lock(&history.flushing);
+    work(&platform::history_dir(app)?.join(steam_id))
+        .map_err(|e| AppError::HistoryIo(e.to_string()))
+}
+
+/// Also counts what undoing it changed. Blocks on the disk.
 pub fn mark_undone(
     app: &AppHandle,
     steam_id: &str,
     run_id: &str,
     achievement_ids: &[String],
 ) -> AppResult<()> {
-    let history = app.state::<History>();
-    let _flushing = lock(&history.flushing);
-    let dir = platform::history_dir(app)?.join(steam_id);
-    achievements::mark_undone(&dir, run_id, achievement_ids);
+    let detailed = has_detail(app.state::<PluginHost>().tier());
+    let dir = platform::history_dir(app)?;
+    let now_ms = Utc::now().timestamp_millis();
+    app.state::<History>()
+        .undo(&dir, steam_id, run_id, achievement_ids, detailed, now_ms);
     Ok(())
 }
 
@@ -456,6 +595,12 @@ mod tests {
         text.parse().unwrap()
     }
 
+    /// Noon, by the user's own clock.
+    fn noon(day: &str) -> DateTime<Local> {
+        let noon = date(day).and_hms_opt(12, 0, 0).unwrap();
+        noon.and_local_timezone(Local).earliest().unwrap()
+    }
+
     fn cards(cards: u64) -> Counts {
         Counts {
             cards,
@@ -471,7 +616,7 @@ mod tests {
             (Some(ProTier::Gamer), 1),
         ] {
             let history = History::default();
-            history.add(ACCOUNT, Some(440), cards(1), date("2026-12-28"), tier);
+            history.add(ACCOUNT, Some(440), cards(1), noon("2026-12-28"), tier);
             let pending = lock(&history.pending);
             assert_eq!(pending[ACCOUNT].months["2026-12"], cards(1), "{tier:?}");
             assert_eq!(pending[ACCOUNT].days.len(), days, "{tier:?}");
@@ -488,7 +633,7 @@ mod tests {
             ("2026-12-28", 3, 5),
             ("2026-12-29", 1, 1),
         ] {
-            history.add(ACCOUNT, Some(440), cards(count), date(day), None);
+            history.add(ACCOUNT, Some(440), cards(count), noon(day), None);
             history.flush(&dir.0);
             let today = store::today(&account).unwrap().unwrap();
             assert_eq!((today.date, today.counts), (date(day), cards(expected)));
@@ -498,7 +643,7 @@ mod tests {
     #[test]
     fn nothing_happening_is_not_saved() {
         let history = History::default();
-        history.add(ACCOUNT, None, Counts::default(), date("2026-12-28"), None);
+        history.add(ACCOUNT, None, Counts::default(), noon("2026-12-28"), None);
         assert!(lock(&history.pending).is_empty());
     }
 
@@ -511,7 +656,7 @@ mod tests {
 
         let history = History::default();
         let gamer = Some(ProTier::Gamer);
-        history.add(ACCOUNT, Some(440), cards(2), date("2026-12-28"), gamer);
+        history.add(ACCOUNT, Some(440), cards(2), noon("2026-12-28"), gamer);
         history.flush(&dir.0);
         {
             let pending = lock(&history.pending);
@@ -520,11 +665,86 @@ mod tests {
         }
 
         std::fs::remove_dir(account.join(store::TOTALS_FILE)).unwrap();
-        history.add(ACCOUNT, Some(440), cards(3), date("2026-12-28"), gamer);
+        history.add(ACCOUNT, Some(440), cards(3), noon("2026-12-28"), gamer);
         history.flush(&dir.0);
         assert!(lock(&history.pending).is_empty());
         assert_eq!(store::totals(&account).unwrap()["2026-12"], cards(5));
         let days = store::days(&account, "2026-12").unwrap();
         assert_eq!(days[&date("2026-12-28")].games[&440], cards(5));
+    }
+
+    fn achievements(history: &History, unlocked: bool, ids: &[&str], day: &str) -> String {
+        let ids = ids.iter().map(ToString::to_string).collect();
+        let run = Run::new(
+            Origin::Manager,
+            440,
+            unlocked,
+            ids,
+            noon(day).timestamp_millis(),
+        );
+        let id = run.id.clone();
+        lock(&history.pending)
+            .entry(ACCOUNT.into())
+            .or_default()
+            .runs
+            .push(Recorded {
+                run,
+                detailed: true,
+            });
+        id
+    }
+
+    #[test]
+    fn achievements_locked_again_come_off_the_month_they_were_counted_in() {
+        let dir = store::tests::TempDir::new("history-achievements");
+        let account = dir.0.join(ACCOUNT);
+        let history = History::default();
+        let totals = || {
+            let totals = store::totals(&account).unwrap();
+            ["2026-12", "2027-01"].map(|m| totals.get(m).map_or(0, |c| c.achievements))
+        };
+
+        let run_id = achievements(&history, true, &["a", "b", "c"], "2026-12-30");
+        // Both before anything is saved.
+        achievements(&history, false, &["a"], "2026-12-30");
+        history.flush(&dir.0);
+        assert_eq!(totals(), [2, 0]);
+
+        achievements(&history, false, &["b"], "2027-01-02");
+        achievements(&history, true, &["a", "b", "d"], "2027-01-03");
+        history.flush(&dir.0);
+        assert_eq!(totals(), [3, 1]);
+        let december = store::days(&account, "2026-12").unwrap();
+        let day = &december[&date("2026-12-30")];
+        assert_eq!(
+            (day.total.achievements, day.games[&440].achievements),
+            (3, 3)
+        );
+
+        let ids = ["a".to_string(), "c".to_string()];
+        let now_ms = noon("2027-01-04").timestamp_millis();
+        history.undo(&dir.0, ACCOUNT, &run_id, &ids, true, now_ms);
+        history.flush(&dir.0);
+        assert_eq!(totals(), [1, 1], "undoing takes them off too");
+    }
+
+    #[test]
+    fn the_leaderboard_only_gets_what_happened_after_joining() {
+        let dir = store::tests::TempDir::new("history-board");
+        let account = dir.0.join(ACCOUNT);
+        let history = History::default();
+        history.add(ACCOUNT, Some(440), cards(5), noon("2026-12-28"), None);
+        achievements(&history, true, &["old"], "2026-12-28");
+        history.flush(&dir.0);
+
+        let joined = noon("2026-12-29").timestamp_millis();
+        board::start(&account, "me".into(), joined).unwrap();
+        history.add(ACCOUNT, Some(440), cards(2), noon("2026-12-30"), None);
+        achievements(&history, false, &["old"], "2026-12-30");
+        achievements(&history, true, &["old", "new"], "2026-12-30");
+        history.flush(&dir.0);
+        let unsent = board::read(&account).unwrap().unwrap().unsent();
+        let scores: Vec<_> = unsent.values().map(|s| (s.cards, s.achievements)).collect();
+        assert_eq!(scores, [(2, 1)]);
     }
 }

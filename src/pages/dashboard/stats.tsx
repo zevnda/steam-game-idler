@@ -1,5 +1,5 @@
-import { StatsPage } from '@/features/stats/components/StatsPage'
+import { LeaderboardPage } from '@/features/leaderboard/components/LeaderboardPage'
 
-const DashboardStatsPage = () => <StatsPage />
+const DashboardStatsPage = () => <LeaderboardPage />
 
 export default DashboardStatsPage
