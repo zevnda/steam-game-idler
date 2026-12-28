@@ -57,8 +57,13 @@ export const BrowsePlugins = ({ query, newIds, onDetails }: BrowsePluginsProps) 
     i18n.language,
   )
   const isNew = ({ id }: ListedPlugin) => newIds.includes(id)
-  // New ones come first however the rest is sorted.
-  const ordered = [...shown.filter(isNew), ...shown.filter(listed => !isNew(listed))]
+  const isInstalled = ({ id }: ListedPlugin) => installed.some(({ manifest }) => manifest.id === id)
+  // New ones come first and installed ones last, however the rest is sorted. Unless it's by installed.
+  const groupOf = (listed: ListedPlugin) => {
+    if (isInstalled(listed)) return sortStyle === 'installed' ? 0 : 3
+    return isNew(listed) ? 1 : 2
+  }
+  const ordered = [...shown].sort((a, b) => groupOf(a) - groupOf(b))
   return (
     <div className='page-content flex flex-1 flex-col gap-5 overflow-y-auto'>
       {shown.length === 0 && (
@@ -97,7 +102,7 @@ export const BrowsePlugins = ({ query, newIds, onDetails }: BrowsePluginsProps) 
             </Typography>
             <PluginStatsLine pluginId={listed.id} />
             <div className='flex flex-wrap items-center gap-2'>
-              {installed.some(({ manifest }) => manifest.id === listed.id) && (
+              {isInstalled(listed) && (
                 <span className='flex items-center gap-1.5 text-sm text-muted'>
                   <CheckIcon className='text-success' fontSize={16} />
                   {t('dashboard.plugins.installed')}
