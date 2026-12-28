@@ -7,6 +7,8 @@
 //!   written for anyone else, so there's nothing to find in the files. A plan that ends keeps the detail
 //!   it already has.
 //!
+//! Today's totals are kept for everyone too, for the accounts overview, and start over every day.
+//!
 //! It also remembers which achievements SGI changed, so that can be undone: see [`achievements`].
 //!
 //! The files are kept in `platform::history_dir`, beside the cache folder rather than in it, so clearing
@@ -17,6 +19,7 @@
 //! for the next one, so a locked or full disk only delays them.
 
 mod achievements;
+pub mod commands;
 mod store;
 
 use std::collections::{BTreeMap, HashMap};
@@ -120,6 +123,28 @@ struct Pending {
     months: BTreeMap<String, Counts>,
     days: BTreeMap<NaiveDate, Day>,
     runs: Vec<Run>,
+    today: Option<Today>,
+}
+
+/// The totals of the last day anything was counted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Today {
+    date: NaiveDate,
+    counts: Counts,
+}
+
+impl Today {
+    /// Adds up two for the same day, and otherwise keeps the later one.
+    fn merge(earlier: Option<Self>, later: Self) -> Self {
+        match earlier {
+            Some(mut today) if today.date == later.date => {
+                today.counts.add(&later.counts);
+                today
+            }
+            Some(today) if today.date > later.date => today,
+            _ => later,
+        }
+    }
 }
 
 impl Pending {
@@ -131,10 +156,16 @@ impl Pending {
             self.days.entry(date).or_default().add(&day);
         }
         self.runs.extend(other.runs);
+        if let Some(today) = other.today {
+            self.today = Some(Today::merge(self.today.take(), today));
+        }
     }
 
     fn is_empty(&self) -> bool {
-        self.months.is_empty() && self.days.is_empty() && self.runs.is_empty()
+        self.months.is_empty()
+            && self.days.is_empty()
+            && self.runs.is_empty()
+            && self.today.is_none()
     }
 }
 
@@ -172,6 +203,8 @@ impl History {
             .entry(date.format("%Y-%m").to_string())
             .or_default()
             .add(&counts);
+        let today = Today { date, counts };
+        pending.today = Some(Today::merge(pending.today.take(), today));
         if tier >= Some(ProTier::Gamer) {
             let day = pending.days.entry(date).or_default();
             day.total.add(&counts);
@@ -264,6 +297,20 @@ pub fn achievement_runs(app: &AppHandle, steam_id: &str) -> AppResult<Vec<Run>> 
     let _flushing = lock(&history.flushing);
     achievements::list(&platform::history_dir(app)?.join(steam_id))
         .map_err(|e| AppError::HistoryIo(e.to_string()))
+}
+
+/// What was counted for the account since midnight. Blocks on the disk.
+pub fn today(app: &AppHandle, steam_id: &str) -> AppResult<Counts> {
+    flush(app);
+    let history = app.state::<History>();
+    let _flushing = lock(&history.flushing);
+    let today = store::today(&platform::history_dir(app)?.join(steam_id))
+        .map_err(|e| AppError::HistoryIo(e.to_string()))?;
+    let now = chrono::Local::now().date_naive();
+    Ok(today
+        .filter(|today| today.date == now)
+        .map(|today| today.counts)
+        .unwrap_or_default())
 }
 
 /// Blocks on the disk.
@@ -359,6 +406,23 @@ mod tests {
             let pending = lock(&history.pending);
             assert_eq!(pending[ACCOUNT].months["2026-12"], cards(1), "{tier:?}");
             assert_eq!(pending[ACCOUNT].days.len(), days, "{tier:?}");
+        }
+    }
+
+    #[test]
+    fn today_starts_over_the_next_day() {
+        let dir = store::tests::TempDir::new("history-today");
+        let history = History::default();
+        let account = dir.0.join(ACCOUNT);
+        for (day, count, expected) in [
+            ("2026-12-28", 2, 2),
+            ("2026-12-28", 3, 5),
+            ("2026-12-29", 1, 1),
+        ] {
+            history.add(ACCOUNT, Some(440), cards(count), date(day), None);
+            history.flush(&dir.0);
+            let today = store::today(&account).unwrap().unwrap();
+            assert_eq!((today.date, today.counts), (date(day), cards(expected)));
         }
     }
 

@@ -427,7 +427,8 @@
             "explainer": "This can happen after you change your Steam password or sign out of all devices.",
             "signInAgain": "Sign in again"
           }
-        }
+        },
+        "startAll": "Start all"
       }
     },
     "games": {

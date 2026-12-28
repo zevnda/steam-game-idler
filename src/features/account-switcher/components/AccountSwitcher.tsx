@@ -5,10 +5,12 @@ import { useTranslation } from 'react-i18next'
 import {
   TbAlertTriangle,
   TbChevronDown,
+  TbLayoutGrid,
   TbLogout,
   TbPlayerPauseFilled,
   TbPlus,
 } from 'react-icons/tb'
+import { AccountsOverviewModal } from './AccountsOverviewModal'
 import { AlertDialog, Avatar, Button, cn, Popover, Spinner, toast } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { AppTooltip } from '@/shared/components/AppTooltip'
@@ -213,6 +215,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
   const { t } = useTranslation()
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
+  const [isOverviewOpen, setIsOverviewOpen] = useState(false)
   const [pendingSignOut, setPendingSignOut] = useState<PendingSignOut | null>(null)
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [switchingKey, setSwitchingKey] = useState<AccountKey | null>(null)
@@ -237,7 +240,8 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
   const activeDisplayName = activeSummary?.personaName || identifierFor(activeAccount)
   const activeInitial = activeDisplayName.trim().charAt(0).toUpperCase() || '?'
 
-  // Switching accounts always lands on the games page, regardless of which page triggered the
+  // Switching accounts always lands on the games page (unless the accounts overview asks for
+  // another), regardless of which page triggered the
   // switch - a page scoped to the previous account (e.g. card farming mid-run) has no meaning for
   // the newly active one. The toast is the only switch feedback beyond the triggering row's own
   // `isSwitching` spinner - a fullscreen loader would be too blocking for what's usually just a
@@ -248,8 +252,11 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
   // account that can't do anything CLI-mode-dependent. A toast fires unconditionally, and
   // `setShowSteamWarning(true)` additionally raises the app's persistent Steam-down modal (dev-gated
   // by its own `is_dev` check). Fails toward blocking if the check itself errors.
-  const handleSwitch = async (key: AccountKey) => {
-    if (key === activeAccountKey) return
+  const handleSwitch = async (key: AccountKey, path = '/dashboard') => {
+    if (key === activeAccountKey) {
+      if (path !== '/dashboard') void navigateWithPageTransition(router, path)
+      return
+    }
     const target = accounts[key]
     if (target.mode === 'local') {
       const steamIsRunning = await invoke<boolean>('is_steam_running').catch(error => {
@@ -264,7 +271,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
     }
     // The switch and the redirect share one crossfade, so the old account's page fades into the new
     // account's Games page instead of jumping (see pageTransition.ts).
-    void navigateWithPageTransition(router, '/dashboard', () => {
+    void navigateWithPageTransition(router, path, () => {
       switchAccount(key)
       // A query is scoped to the previous account's data (owned games, achievements, cards) -
       // stale once the active account changes, same reasoning as the page redirect above.
@@ -389,6 +396,19 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
               />
             ))}
             <div className='my-1 border-t border-border' />
+            {Object.keys(accounts).length > 1 && (
+              <button
+                className='flex w-full items-center gap-2 rounded-full px-2 py-1.5 text-left text-xs font-medium text-muted outline-none transition-colors hover:bg-surface-hover cursor-pointer'
+                type='button'
+                onClick={() => {
+                  setIsOpen(false)
+                  setIsOverviewOpen(true)
+                }}
+              >
+                <TbLayoutGrid fontSize={14} />
+                {t('common.tabs.overview')}
+              </button>
+            )}
             <button
               className='flex w-full items-center gap-2 rounded-full px-2 py-1.5 text-left text-xs font-medium text-muted outline-none transition-colors hover:bg-surface-hover cursor-pointer'
               type='button'
@@ -403,6 +423,13 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
           </Popover.Dialog>
         </Popover.Content>
       </Popover.Root>
+
+      <AccountsOverviewModal
+        isOpen={isOverviewOpen}
+        onOpenChange={setIsOverviewOpen}
+        onReauth={openReauth}
+        onSwitch={handleSwitch}
+      />
 
       <AlertDialog
         isOpen={pendingSignOut !== null}

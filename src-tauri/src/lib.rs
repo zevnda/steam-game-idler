@@ -253,6 +253,7 @@ pub fn run() {
             achievements::commands::reset_all_stats,
             achievements::commands::get_achievement_history,
             achievements::commands::undo_achievement_changes,
+            history::commands::get_history_today,
             perfect_games::commands::get_perfect_games,
             perfect_games::commands::check_perfect_games,
             subscription::get_device_fingerprint,

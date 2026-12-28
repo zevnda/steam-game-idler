@@ -18,6 +18,7 @@ import {
   TbHeart,
   TbHistory,
   TbHourglassLow,
+  TbLayoutGrid,
   TbLock,
   TbLockOpen,
   TbLogout2,
@@ -80,6 +81,8 @@ type ButtonType =
   | 'continue'
   | 'account-switcher'
   | 'add-account'
+  | 'accounts-overview'
+  | 'start-all'
   | 'sign-out'
   | 'manage-subscription'
   | 'upgrade'
@@ -395,6 +398,18 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbPlus fontSize={16} className='inline' /> Add another account
+      </span>
+    )
+  } else if (type === 'accounts-overview') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbLayoutGrid fontSize={16} className='inline' /> Overview
+      </span>
+    )
+  } else if (type === 'start-all') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbPlayerPlayFilled fontSize={16} className='inline' /> Start all
       </span>
     )
   } else if (type === 'blacklist') {
