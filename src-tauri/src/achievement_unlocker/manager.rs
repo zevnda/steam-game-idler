@@ -44,6 +44,7 @@ use crate::games::commands::GamesAccount;
 use crate::hidden_games;
 use crate::history::Origin;
 use crate::idling::{self, IdleTarget, IdlingManager};
+use crate::perfect_games;
 use crate::steam_agent::{self, AgentManager};
 use crate::steam_utility_exe;
 
@@ -1358,6 +1359,7 @@ async fn unlock_game(
             .await
             {
                 Ok(_) => {
+                    perfect_games::record_unlock(app_handle, steam_id, app_id).await;
                     succeeded = true;
                     break;
                 }
@@ -1642,6 +1644,7 @@ fn maybe_start_next_task<'a>(
                     agent_manager,
                     card_farming_manager,
                     account.clone(),
+                    None,
                     None,
                 )
                 .await

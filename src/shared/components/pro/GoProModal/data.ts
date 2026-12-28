@@ -5,6 +5,7 @@ import {
   TbAd,
   TbAward,
   TbCards,
+  TbChartBar,
   TbClock,
   TbCurrencyDollar,
   TbGift,
@@ -29,135 +30,124 @@ export const INITIAL_FEATURE_CARDS = 9
 // Every PRO feature needs a card here, most valuable to a customer first, since only the first
 // `INITIAL_FEATURE_CARDS` show until "Show more", with the customization features (themes, background,
 // fonts) together on one row at 3 columns. This is separate from the comparison table's order.
-// The 18 cards fill the final row at both 3 and 2 columns. With one more or less, make the last card
-// double width (`colSpan`) or the row has a gap.
+// 18 cards fill whole rows at both 3 and 2 columns, and the last one has a row to itself (`isFullWidth`).
+// With one more or less, the row above it has a gap.
 export function getFeatureCards(t: TFunction) {
   return [
     {
       title: t('proMode.cards.multiAccount.title'),
       description: t('proMode.cards.multiAccount.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/multi-account.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#multi-account-support`,
     },
     {
       title: t('proMode.cards.multipleUnlockerGames.title'),
       description: t('proMode.cards.multipleUnlockerGames.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/achievements.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#unlock-achievements-for-multiple-games`,
     },
     {
       title: t('proMode.cards.freeGames.title'),
       description: t('proMode.cards.freeGames.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/free-games.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#free-game-redemption`,
     },
     {
       title: t('proMode.cards.autoFarmCards.title'),
       description: t('proMode.cards.autoFarmCards.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/trading-card-monitor.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#automatic-card-farming`,
     },
     {
       title: t('proMode.cards.sellDupes.title'),
       description: t('proMode.cards.sellDupes.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/duplicates.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#sell-duplicate-items`,
     },
     {
       title: t('proMode.cards.adFree.title'),
       description: t('proMode.cards.adFree.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/ad-free.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#ad-free-experience`,
     },
     {
       title: t('proMode.cards.credentials.title'),
       description: t('proMode.cards.credentials.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/steam-credentials.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#automatic-steam-credentials-retrieval`,
     },
     {
       title: t('proMode.tier.gamer.autoIdleRotation'),
       description: t('proMode.cards.autoIdleRotation.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/auto-idle-rotation.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#auto-idle-rotation`,
     },
     {
       title: t('dashboard.achievementUnlocker.settings.perfectGames.title'),
       description: t('proMode.cards.perfectGames.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/perfect-games.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#perfect-game-keeper`,
     },
     {
       title: t('proMode.tier.gamer.importTimings'),
       description: t('proMode.cards.importTimings.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/import-timings.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#import-achievement-unlock-timings`,
     },
     {
       title: t('proMode.tier.gamer.craftAll'),
       description: t('proMode.cards.craftAll.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/craft-all.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#craft-all-badges`,
     },
     {
-      title: t('proMode.cards.gamesList.title'),
-      description: t('proMode.cards.gamesList.description'),
-      colSpan: 1,
-      imgBg: '/pro-modal/games-list.svg',
-      learnMoreUrl: `${PRO_DOCS_URL}#automatic-games-list-updates`,
-    },
-    {
       title: t('proMode.cards.themes.title'),
       description: t('proMode.cards.themes.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/themes.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#exclusive-themes`,
     },
     {
       title: t('proMode.cards.customBackground.title'),
       description: t('proMode.cards.customBackground.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/custom-background.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#custom-background-image`,
     },
     {
       title: t('proMode.cards.customFont.title'),
       description: t('proMode.cards.customFont.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/custom-fonts.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#custom-fonts`,
     },
     {
+      title: t('proMode.cards.gamesList.title'),
+      description: t('proMode.cards.gamesList.description'),
+      imgBg: '/pro-modal/games-list.svg',
+      learnMoreUrl: `${PRO_DOCS_URL}#automatic-games-list-updates`,
+    },
+    {
       title: t('proMode.cards.liveSupport.title'),
       description: t('proMode.cards.liveSupport.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/live-support.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#real-time-live-support`,
     },
     {
       title: t('proMode.tier.casual.discordRole'),
       description: t('proMode.cards.discordRole.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/discord-role.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#unique-discord-chat-role`,
     },
     {
       title: t('proMode.cards.customPresence.title'),
       description: t('dashboard.settings.general.customIdleStatus.description'),
-      colSpan: 1,
       imgBg: '/pro-modal/custom-status.svg',
       learnMoreUrl: `${PRO_DOCS_URL}#custom-online-status`,
+    },
+    {
+      title: t('proMode.tier.gamer.stats'),
+      description: t('proMode.cards.stats.description'),
+      isFullWidth: true,
+      imgBg: '/pro-modal/stats.svg',
+      learnMoreUrl: `${PRO_DOCS_URL}#statistics`,
     },
   ] satisfies CardDef[]
 }
@@ -235,6 +225,7 @@ export function getComparisonRows(t: TFunction) {
       tier: 'gamer',
     },
     { label: t('proMode.tier.gamer.craftAll'), icon: TbHammer, tier: 'gamer' },
+    { label: t('proMode.tier.gamer.stats'), icon: TbChartBar, tier: 'gamer' },
     {
       label: t('proMode.cards.customPresence.title'),
       icon: TbUserCircle,

@@ -872,6 +872,7 @@ impl AgentManager {
         app_handle: &AppHandle,
         username: &str,
         app_id: u32,
+        automatic: bool,
     ) -> AppResult<crate::free_games::FreeGameClaimOutcome> {
         use crate::free_games::{store_claim, FreeGameClaimCorrection};
 
@@ -908,6 +909,7 @@ impl AgentManager {
         let correction = FreeGameClaimCorrection::Agent {
             username: username.to_string(),
             app_id,
+            automatic,
         };
 
         store_claim::claim_via_direct_post(

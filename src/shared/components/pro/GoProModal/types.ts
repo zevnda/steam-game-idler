@@ -7,7 +7,8 @@ export interface CardDef {
   title: string
   description: string
   learnMoreUrl: string
-  colSpan: 1 | 2
+  // Has a row to itself
+  isFullWidth?: boolean
   imgBg: string
 }
 

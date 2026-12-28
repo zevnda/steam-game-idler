@@ -414,9 +414,10 @@ fn select_phase(
     }
 }
 
-fn record_drops(app_handle: &AppHandle, steam_id: &str, app_id: u32, cards: u32) {
+fn record_drops(app_handle: &AppHandle, steam_id: &str, app_id: u32, cards: u32, automatic: bool) {
     let counts = Counts {
         cards: cards.into(),
+        auto_cards: if automatic { cards.into() } else { 0 },
         ..Default::default()
     };
     history::record(app_handle, steam_id, Some(app_id), counts);
@@ -646,6 +647,8 @@ impl CardFarmingManager {
         steam_id: String,
         account: GamesAccount,
         cookies: SteamCookies,
+        // Started by the Trading Card Monitor rather than by the user
+        automatic: bool,
     ) -> AppResult<FarmingState> {
         {
             let sessions = self.sessions.lock().await;
@@ -674,6 +677,7 @@ impl CardFarmingManager {
             stopped.clone(),
             excluded_app_ids.clone(),
             wake.clone(),
+            automatic,
         ));
 
         let snapshot = state.lock().await.clone();
@@ -795,6 +799,7 @@ async fn run_cycle(
     stopped: Arc<AtomicBool>,
     excluded_app_ids: Arc<Mutex<HashSet<u32>>>,
     wake: Arc<Notify>,
+    automatic: bool,
 ) {
     // Session-scoped, survives across outer-loop iterations - see `FarmingProgress::active_since`'s
     // doc comment for why entries persist only while a game stays continuously selected as a
@@ -922,7 +927,13 @@ async fn run_cycle(
                 let last_known = progress.get(&completed.app_id).map_or(0, |p| p.remaining);
                 if matches!(completed.reason, CompletedFarmReason::DropsExhausted) {
                     final_drops += last_known;
-                    record_drops(&app_handle, &steam_id, completed.app_id, last_known);
+                    record_drops(
+                        &app_handle,
+                        &steam_id,
+                        completed.app_id,
+                        last_known,
+                        automatic,
+                    );
                 }
             }
             let mut s = state.lock().await;
@@ -981,7 +992,7 @@ async fn run_cycle(
                 );
                 let dropped = entry.remaining - game.remaining;
                 dropped_this_pass += dropped;
-                record_drops(&app_handle, &steam_id, game.app_id, dropped);
+                record_drops(&app_handle, &steam_id, game.app_id, dropped, automatic);
             }
             entry.remaining = game.remaining;
             entry.playtime_hours = game.playtime_hours;

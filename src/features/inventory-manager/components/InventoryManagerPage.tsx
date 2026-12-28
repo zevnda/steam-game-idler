@@ -395,7 +395,7 @@ export const InventoryManagerPage = () => {
   // this doesn't need its own per-item client-side delay loop the way `main`'s sequential version
   // did).
   const sellCandidates = useCallback(
-    async (candidates: InventoryItem[]) => {
+    async (candidates: InventoryItem[], dupes = false) => {
       if (!settings) return
       const pairs: [string, string][] = []
       const listedIds: string[] = []
@@ -447,7 +447,7 @@ export const InventoryManagerPage = () => {
         toast.warning(t('dashboard.inventoryManager.toasts.noneEligible'))
         return
       }
-      await listItems(pairs, settings.sellDelay)
+      await listItems(pairs, settings.sellDelay, dupes)
       setPriceDrafts(prev => {
         const next = { ...prev }
         for (const id of listedIds) delete next[id]
@@ -474,7 +474,7 @@ export const InventoryManagerPage = () => {
   const handleSellDupes = useCallback(async () => {
     setIsSellingDupes(true)
     try {
-      await sellCandidates(dupeCandidates)
+      await sellCandidates(dupeCandidates, true)
     } finally {
       setIsSellingDupes(false)
     }

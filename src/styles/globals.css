@@ -1266,3 +1266,186 @@ main:has(.page-toolbar)
 .splash-scene.force-reduced-motion .splash-logo * {
   animation: none !important;
 }
+
+/* The Statistics page (features/stats). `--metric` and `--metric-to` are the colour of whatever is being
+   counted and the one it fades into, set by `metricColors`. Everything is mixed with the theme's own
+   surfaces, so it works on every theme. */
+.stats-tile {
+  border: 1px solid color-mix(in oklab, var(--metric) 34%, transparent);
+  background:
+    radial-gradient(
+      120% 130% at 100% 0%,
+      color-mix(in oklab, var(--metric-to) 30%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in oklab, var(--metric) 34%, var(--surface)),
+      color-mix(in oklab, var(--metric) 12%, var(--surface))
+    );
+}
+
+.stats-tile--selected {
+  border-color: var(--metric-to);
+  box-shadow:
+    0 0 0 1px var(--metric-to),
+    0 10px 34px -10px var(--metric);
+}
+
+.stats-chip {
+  background: linear-gradient(135deg, var(--metric-to), var(--metric) 70%);
+}
+
+.stats-chip--glow {
+  box-shadow: 0 8px 30px -6px var(--metric);
+}
+
+.stats-number {
+  background: linear-gradient(
+    95deg,
+    var(--foreground) 25%,
+    color-mix(in oklab, var(--metric-to) 80%, var(--foreground))
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+.stats-hero,
+.stats-panel {
+  border: 1px solid color-mix(in oklab, var(--metric) 30%, var(--border));
+}
+
+.stats-hero {
+  background:
+    radial-gradient(
+      70% 90% at 0% 0%,
+      color-mix(in oklab, var(--metric) 40%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      60% 90% at 100% 100%,
+      color-mix(in oklab, var(--metric-to) 20%, transparent),
+      transparent 75%
+    ),
+    var(--surface);
+}
+
+.stats-panel {
+  background:
+    radial-gradient(
+      90% 60% at 100% 0%,
+      color-mix(in oklab, var(--metric) 24%, transparent),
+      transparent 75%
+    ),
+    var(--surface);
+}
+
+@keyframes stats-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.stats-bar {
+  transform-origin: bottom;
+  background: linear-gradient(var(--metric-to), var(--metric) 75%);
+  animation: stats-bar-grow 550ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+
+.stats-bar--best {
+  box-shadow: 0 0 22px color-mix(in oklab, var(--metric-to) 65%, transparent);
+}
+
+.stats-meter {
+  background: linear-gradient(90deg, var(--metric), var(--metric-to));
+}
+
+/* The Gamer tier's purple to pink, always dark so that its white text stays readable */
+.stats-pro {
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgb(255 80 190 / 0.55), transparent 70%),
+    radial-gradient(80% 70% at 0% 100%, rgb(70 90 255 / 0.4), transparent 70%),
+    linear-gradient(150deg, #3b1475, #6b1a80);
+}
+
+/* Behind whatever opens the yearly recap: RecapPromo.tsx and the banner */
+.recap-night {
+  background:
+    radial-gradient(90% 50% at 50% 34%, rgb(255 90 200 / 0.55), transparent 75%),
+    radial-gradient(90% 60% at 0% 100%, rgb(30 190 255 / 0.4), transparent 70%),
+    linear-gradient(165deg, #1c0b5e, #4a1391 55%, #120538);
+}
+
+/* RecapFan.tsx. `--fan-width` is one card's width, set by whatever it's in, and everything else follows
+   from it. */
+.recap-fan {
+  position: absolute;
+  inset: 0;
+}
+
+.recap-fan-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: var(--fan-width, 5.75rem);
+  aspect-ratio: 9 / 16;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgb(255 255 255 / 0.28);
+  border-radius: calc(var(--fan-width, 5.75rem) * 0.16);
+  font-size: calc(var(--fan-width, 5.75rem) * 0.21);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  box-shadow: 0 16px 34px -10px rgb(0 0 0 / 0.75);
+  transition: transform 350ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.recap-fan-card--left {
+  background: radial-gradient(circle at 50% 50%, #ffe14d 32%, #8b5cf6 33%);
+  color: #ff3d81;
+  transform: translate(-50%, -50%) translateX(calc(-1 * var(--fan-width, 5.75rem) * 0.85))
+    rotate(-13deg) scale(0.9);
+}
+
+.recap-fan-card--right {
+  background: linear-gradient(160deg, #ff4d6d, #ff8a3c 55%, #ffc93c);
+  transform: translate(-50%, -50%) translateX(calc(var(--fan-width, 5.75rem) * 0.85)) rotate(13deg)
+    scale(0.9);
+}
+
+.recap-fan-card--middle {
+  font-size: calc(var(--fan-width, 5.75rem) * 0.33);
+  background: linear-gradient(#120638, #5a1277 35%, #f0387a 66%, #ffb45c 74%, #2a0a52 75%);
+  transform: translate(-50%, -50%);
+}
+
+.group:hover .recap-fan .recap-fan-card--left {
+  transform: translate(-50%, -50%) translateX(calc(-1 * var(--fan-width, 5.75rem) * 0.92))
+    rotate(-18deg) scale(0.92);
+}
+
+.group:hover .recap-fan .recap-fan-card--right {
+  transform: translate(-50%, -50%) translateX(calc(var(--fan-width, 5.75rem) * 0.92)) rotate(18deg)
+    scale(0.92);
+}
+
+.group:hover .recap-fan .recap-fan-card--middle {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* The light a recap card throws on the window around it (RecapStory.tsx) */
+.recap-glow {
+  opacity: 0.55;
+  mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.9), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-bar {
+    animation: none;
+  }
+
+  .recap-fan-card {
+    transition: none;
+  }
+}

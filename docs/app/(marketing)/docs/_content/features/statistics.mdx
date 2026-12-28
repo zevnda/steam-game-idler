@@ -1,0 +1,78 @@
+---
+title: Statistics
+description: See how many hours SGI idled and what it farmed, unlocked and claimed for you, and get a yearly recap to share.
+icon: TbChartBar
+---
+
+import DocsCTA from '@/app/(marketing)/docs/_components/DocsCTA';
+import MockButton from '@/app/(marketing)/docs/_components/MockButton';
+import { No, Yes } from '@/app/(marketing)/docs/_components/TierMarks';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# Statistics
+
+SGI counts what it does for each of your accounts. The **Statistics** page in the sidebar shows it by month or year, and turns each year into a [recap](#yearly-recap) you can share.
+
+Statistics are free for everyone. The [Gamer](/docs/pro) tier adds more detail:
+
+| | Free and Casual | Gamer
+|---|:---:|:---:|
+| Totals for each month and year | <Yes /> | <Yes /> |
+| Chart of each month in a year | <Yes /> | <Yes /> |
+| Chart of each day in a month | <No /> | <Yes /> |
+| Top games | <No /> | <Yes /> |
+| What PRO did for you | <No /> | <Yes /> |
+| [Yearly recap](#yearly-recap) | Shorter | Full |
+
+## What's Counted
+
+- **Hours idled**, by any feature. Two games idling for an hour count as two hours, the way Steam counts playtime
+- **Trading cards** dropped while [Card Farming](/docs/features/card-farming)
+- **Achievements** unlocked by the [Achievement Unlocker](/docs/features/achievement-unlocker) and [Achievement Manager](/docs/features/achievement-manager). Locking or undoing them later doesn't lower the number
+- **Free games** claimed
+- **Badges** crafted, one for each level
+- **Items listed** on the Steam Community Market, whether or not they sold
+
+Only what SGI itself did counts, starting from version 6.7.0. Time you played yourself isn't included.
+
+## Reading the Page
+
+Choose **Month** or **Year** at the top, and use the arrows to go back in time. Each number shows how it compares with the month or year before.
+
+Each number has its own color. Click one, or an icon above the chart, to see it in the chart and under **Top games**. Point at a bar to see its exact amount. In the year view, click a month to open it.
+
+**What PRO did for you** shows what PRO features did by themselves: free games claimed automatically, cards from the Trading Card Monitor, games brought in by **Rotate games**, achievements from **Perfect Game Keeper**, and duplicates listed.
+
+<Callout type='info'>
+  The totals for each month are counted for everyone. The detail for each day and game is only counted while you have the Gamer tier, so it starts on the day you subscribe
+</Callout>
+
+## Yearly Recap
+
+<Callout type='info'>
+  The first recap is for 2027, and arrives on 1 December 2027. SGI is already counting for it
+</Callout>
+
+<Steps>
+  <Step>
+    Click <MockButton type='recap-view' /> on the banner at the bottom of the app
+
+    If you've closed the banner, click **Statistics** in the sidebar and open the recap from there
+  </Step>
+
+  <Step>
+    Click <MockButton type='content' content='Save' /> to save the picture, or <MockButton type='content' content='Copy' /> to paste it somewhere
+  </Step>
+</Steps>
+
+The recap is a story of animated cards that play one after another. Everyone sees their hours, cards, achievements, brightest month and the year's receipt. With the [Gamer](/docs/pro) tier there are up to 12 cards, with your game of the year, your high scores, every day SGI was on, each month's most idled game and what type of idler you are. A card is left out if there's nothing to show on it.
+
+Click the right or left side of a card to skip ahead or go back, or use the arrow keys. **Save** and **Copy** use the card you're looking at, so you can share the ones you like.
+
+The recap is there from 1 December to 15 January, as long as SGI did something for your account that year. A banner tells you once when it's ready. In January it's still about the year that just ended. Your Steam name and avatar aren't on any of the pictures. The cards are only in English.
+
+## Where Your Statistics Are Kept
+
+Statistics are only kept on your device, separately for each account. They aren't sent anywhere, and don't move with you to another computer. [Clear Data](/docs/settings/debug#clear-data) doesn't delete them. To start over, close SGI and delete `totals.json`, `today.json` and the `days` folder from the account's folder inside `history`, which is where SGI keeps its [data](/docs/troubleshooting/settings-and-data#data-location).
+
+<DocsCTA />

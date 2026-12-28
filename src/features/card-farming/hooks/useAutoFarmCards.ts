@@ -55,7 +55,11 @@ export const useAutoFarmCards = () => {
         })
         if (!settings.autoFarmCards) return
 
-        const state = await invoke<FarmingState>('start_farming', { account, manualCookies })
+        const state = await invoke<FarmingState>('start_farming', {
+          account,
+          manualCookies,
+          automatic: true,
+        })
         useCardFarmingStore.getState().updateState(getAccountKey(account), state)
         logFrontendInfo('useAutoFarmCards', 'auto-started card farming')
       } catch (error) {

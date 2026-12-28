@@ -20,6 +20,7 @@
 
 mod achievements;
 pub mod commands;
+mod stats;
 mod store;
 
 use std::collections::{BTreeMap, HashMap};
@@ -69,6 +70,20 @@ pub struct Counts {
     /// Listed on the market, whether or not they sold.
     #[serde(skip_serializing_if = "is_zero")]
     pub items_listed: u64,
+
+    // What PRO features did by themselves. Apart from the rotation these are part of the counts above.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub auto_cards: u64,
+    /// By Perfect Game Keeper.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub auto_achievements: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub auto_free_games: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub dupes_listed: u64,
+    /// Games the Automatic Idler's rotation brought in.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub games_rotated: u64,
 }
 
 fn is_zero(value: &u64) -> bool {
@@ -89,6 +104,11 @@ impl Counts {
             free_games,
             badges,
             items_listed,
+            auto_cards,
+            auto_achievements,
+            auto_free_games,
+            dupes_listed,
+            games_rotated,
         } = other;
         self.idle_secs += idle_secs;
         self.cards += cards;
@@ -96,6 +116,11 @@ impl Counts {
         self.free_games += free_games;
         self.badges += badges;
         self.items_listed += items_listed;
+        self.auto_cards += auto_cards;
+        self.auto_achievements += auto_achievements;
+        self.auto_free_games += auto_free_games;
+        self.dupes_listed += dupes_listed;
+        self.games_rotated += games_rotated;
     }
 }
 
@@ -311,6 +336,35 @@ pub fn today(app: &AppHandle, steam_id: &str) -> AppResult<Counts> {
         .filter(|today| today.date == now)
         .map(|today| today.counts)
         .unwrap_or_default())
+}
+
+/// Every month's totals, keyed `2026-12`. Blocks on the disk.
+pub fn totals(app: &AppHandle, steam_id: &str) -> AppResult<BTreeMap<String, Counts>> {
+    flush(app);
+    let history = app.state::<History>();
+    let _flushing = lock(&history.flushing);
+    store::totals(&platform::history_dir(app)?.join(steam_id))
+        .map_err(|e| AppError::HistoryIo(e.to_string()))
+}
+
+/// Each day of a month, or of a whole year. Blocks on the disk.
+fn days(
+    app: &AppHandle,
+    steam_id: &str,
+    year: i32,
+    month: Option<u32>,
+) -> AppResult<BTreeMap<NaiveDate, Day>> {
+    flush(app);
+    let history = app.state::<History>();
+    let _flushing = lock(&history.flushing);
+    let dir = platform::history_dir(app)?.join(steam_id);
+    let mut days = BTreeMap::new();
+    for month in month.map_or(1..=12, |month| month..=month) {
+        let of_month = store::days(&dir, &format!("{year:04}-{month:02}"))
+            .map_err(|e| AppError::HistoryIo(e.to_string()))?;
+        days.extend(of_month);
+    }
+    Ok(days)
 }
 
 /// Blocks on the disk.

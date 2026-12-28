@@ -26,7 +26,9 @@ pub async fn claim_free_game(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
     app_id: u32,
+    automatic: Option<bool>,
 ) -> AppResult<FreeGameClaimOutcome> {
+    let automatic = automatic.unwrap_or_default();
     // Cloned before the match consumes `account` by value - kept only so the log lines below can
     // identify which account a claim outcome belongs to (there was previously no account
     // identifier in this log line at all, which made a background account's claim indistinguishable
@@ -35,11 +37,11 @@ pub async fn claim_free_game(
     let outcome = match account {
         GamesAccount::Agent { username } => {
             agent_manager
-                .claim_free_game(&app_handle, &username, app_id)
+                .claim_free_game(&app_handle, &username, app_id, automatic)
                 .await
         }
         GamesAccount::Local { steam_id } => {
-            local_steam::free_game_claim::claim(&app_handle, &steam_id, app_id).await
+            local_steam::free_game_claim::claim(&app_handle, &steam_id, app_id, automatic).await
         }
     };
     // Both modes' claim methods already log their own step-by-step detail (session
@@ -49,7 +51,7 @@ pub async fn claim_free_game(
         Ok(result) => {
             tracing::info!(account = ?account_for_log, app_id, outcome = ?result, "free games: claim resolved");
             if matches!(result, FreeGameClaimOutcome::Granted) {
-                super::record_claim(&app_handle, &account_for_log, app_id).await;
+                super::record_claim(&app_handle, &account_for_log, app_id, automatic).await;
             }
         }
         Err(e) => {

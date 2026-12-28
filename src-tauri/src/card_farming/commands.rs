@@ -72,6 +72,7 @@ pub async fn start_farming(
     card_farming_manager: State<'_, CardFarmingManager>,
     account: GamesAccount,
     manual_cookies: Option<SteamCookies>,
+    automatic: Option<bool>,
 ) -> AppResult<FarmingState> {
     if matches!(account, GamesAccount::Local { .. }) {
         require_steam_running()?;
@@ -87,7 +88,13 @@ pub async fn start_farming(
     )
     .await?;
     card_farming_manager
-        .start(&app_handle, steam_id, account, cookies)
+        .start(
+            &app_handle,
+            steam_id,
+            account,
+            cookies,
+            automatic.unwrap_or_default(),
+        )
         .await
 }
 

@@ -4,6 +4,7 @@ import {
   TbAd,
   TbAward,
   TbCards,
+  TbChartBar,
   TbClock,
   TbCurrencyDollar,
   TbGift,
@@ -59,6 +60,7 @@ export default function TierCardsSection({ priceData }: TierCardsSectionProps) {
     { title: 'Import Achievement Unlock Timings', icon: TbClock },
     { title: 'Perfect Game Keeper', icon: TbTrophy },
     { title: 'Craft All Badges At Once', icon: TbHammer },
+    { title: 'Detailed Statistics', icon: TbChartBar },
     { title: 'Custom Steam Status', icon: TbUserCircle },
   ]
 

@@ -1,6 +1,7 @@
 import type { AutoIdleEntry } from '@/features/auto-idle/types'
+import type { HistoryCounts } from '@/features/stats/types'
 import type { AccountKey } from '@/shared/stores/sessionStore'
-import type { AccountActivity, HistoryCounts } from '../types'
+import type { AccountActivity } from '../types'
 import { useCallback, useEffect, useState } from 'react'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { invoke } from '@/shared/utils/invoke'

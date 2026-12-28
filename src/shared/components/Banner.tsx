@@ -2,11 +2,19 @@ import type { TranslationKey } from '@/i18n'
 import type { ActiveBanner, PromoColor } from '@/shared/hooks/useBanners'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbAlertTriangle, TbCircleCheck, TbInfoCircle, TbX } from 'react-icons/tb'
+import {
+  TbAlertTriangle,
+  TbCircleCheck,
+  TbInfoCircle,
+  TbPlayerPlayFilled,
+  TbX,
+} from 'react-icons/tb'
 import { Button } from '@heroui/react'
 import Image from 'next/image'
+import { RecapFan } from '@/features/stats/components/RecapFan'
 import { CDN_BASE_URL } from '@/shared/constants'
 import { useBanners } from '@/shared/hooks/useBanners'
+import { useRecapStore } from '@/shared/stores/recapStore'
 import { openExternalLink } from '@/shared/utils/links'
 
 // A system banner carries translation keys instead of rendered strings (see `useBanners.ts`) -
@@ -14,7 +22,7 @@ import { openExternalLink } from '@/shared/utils/links'
 // starfield/shimmer/float visuals) is a deliberate pixel-for-pixel port of `main`'s Banner.tsx.
 type DisplayBanner = ActiveBanner & { messageKey?: TranslationKey; ctaLabelKey?: TranslationKey }
 
-type AlertVariant = Exclude<ActiveBanner['variant'], 'promo'>
+type AlertVariant = Exclude<ActiveBanner['variant'], 'promo' | 'recap'>
 
 interface VariantStyle {
   wrapperClassName: string
@@ -307,6 +315,67 @@ function AlertBanner({
   )
 }
 
+// Opens the yearly recap right where the user is.
+const RecapBanner = ({
+  year,
+  isExiting,
+  onDismiss,
+}: {
+  year: number
+  isExiting: boolean
+  onDismiss: () => void
+}) => {
+  const { t } = useTranslation()
+  const isRecapOpen = useRecapStore(state => state.isOpen)
+  const openRecap = useRecapStore(state => state.open)
+
+  // Done its job once the recap is open, wherever it was opened from
+  useEffect(() => {
+    if (isRecapOpen) onDismiss()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRecapOpen])
+
+  return (
+    <div
+      className={`recap-night group fixed right-0 bottom-0 left-0 z-50 overflow-hidden text-white ${
+        isExiting ? 'banner-promo-exit' : 'banner-promo-enter'
+      }`}
+    >
+      <PromoStarfield />
+      <div className='relative flex min-h-28 items-center justify-between gap-6 px-8 py-5'>
+        <div className='flex items-center gap-8'>
+          <div
+            className='relative h-18 w-32 shrink-0'
+            style={{ '--fan-width': '2.75rem' } as React.CSSProperties}
+          >
+            <RecapFan year={year} />
+          </div>
+          <span className='text-xl font-black tracking-tight'>
+            {t('dashboard.stats.recap.ready', { year })}
+          </span>
+        </div>
+        <div className='flex shrink-0 items-center gap-3'>
+          <Button
+            className='bg-white px-6 font-bold text-purple-700 shadow-lg transition-transform duration-150 hover:scale-105'
+            onPress={openRecap}
+          >
+            <TbPlayerPlayFilled fontSize={16} />
+            {t('dashboard.plugins.view')}
+          </Button>
+          <button
+            aria-label={t('common.actions.close')}
+            className='flex cursor-pointer items-center justify-center rounded-full p-1 duration-150 hover:bg-white/10'
+            type='button'
+            onClick={onDismiss}
+          >
+            <TbX className='text-white/70 hover:text-white' fontSize={20} />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Bottom-of-screen system/promo banner (see `useBanners.ts`) - a past-due-subscription alert or
 // the remote `banner.json` promo, never both at once. No framer-motion `AnimatePresence` (dropped
 // project-wide): dismissal instead flips local `isExiting` state, which swaps in
@@ -344,6 +413,17 @@ export const Banner = () => {
     ctaLabel,
     isExiting,
     onDismiss: handleDismiss,
+  }
+
+  if (banner.variant === 'recap' && banner.year !== undefined) {
+    return (
+      <RecapBanner
+        key={banner.id}
+        isExiting={isExiting}
+        year={banner.year}
+        onDismiss={handleDismiss}
+      />
+    )
   }
 
   return banner.variant === 'promo' ? (

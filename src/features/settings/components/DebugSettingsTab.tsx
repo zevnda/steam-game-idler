@@ -321,7 +321,8 @@ export const DebugSettingsTab = ({
                 </AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
-                {t('dashboard.settings.debug.clearData.confirmDescription')}
+                {t('dashboard.settings.debug.clearData.confirmDescription')}{' '}
+                {t('dashboard.settings.debug.clearData.kept')}
               </AlertDialog.Body>
               <AlertDialog.Footer>
                 <Button isDisabled={isClearingData} variant='secondary' onPress={closeDialog}>

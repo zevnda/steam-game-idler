@@ -208,6 +208,11 @@ export default function PrivacyPolicy() {
               when necessary to communicate with Steam&apos;s official APIs or to manage your PRO
               subscription (if applicable).
             </p>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              This includes a history of what SGI did for each of your accounts, such as hours
+              idled, cards farmed and achievements unlocked. It never leaves your device. Deleting
+              the application data when you uninstall SGI removes all of it.
+            </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>
               3.2 Remote Storage (PRO Subscriptions Only)

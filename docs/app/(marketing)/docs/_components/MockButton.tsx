@@ -83,6 +83,7 @@ type ButtonType =
   | 'add-account'
   | 'accounts-overview'
   | 'start-all'
+  | 'recap-view'
   | 'sign-out'
   | 'manage-subscription'
   | 'upgrade'
@@ -404,6 +405,12 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbLayoutGrid fontSize={16} className='inline' /> Overview
+      </span>
+    )
+  } else if (type === 'recap-view') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbPlayerPlayFilled fontSize={16} className='inline' /> View
       </span>
     )
   } else if (type === 'start-all') {

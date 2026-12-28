@@ -2,6 +2,7 @@ import type { TranslationKey } from '@/i18n'
 import type { SubscriptionDetails } from '@/shared/stores/subscriptionStore'
 import { useEffect, useState } from 'react'
 import { PAYPAL_BILLING_URL, STRIPE_BILLING_URL } from '@/shared/constants'
+import { useRecapStore } from '@/shared/stores/recapStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { logFrontendWarn } from '@/shared/utils/frontendLogging'
 import { fetchRemoteJson } from '@/shared/utils/remoteFile'
@@ -28,9 +29,10 @@ export interface RemoteBannerDef {
   enabled: boolean
 }
 
+// `recap` is the app's own and can't be used by `banner.json`
 export interface ActiveBanner {
   id: string
-  variant: BannerVariant
+  variant: BannerVariant | 'recap'
   title?: string
   message: string
   ctaLabel?: string
@@ -38,6 +40,8 @@ export interface ActiveBanner {
   asset?: string
   color?: PromoColor
   dismissal: BannerDismissal
+  // Only for `recap`
+  year?: number
 }
 
 interface SystemBannerDef {
@@ -84,11 +88,13 @@ function getPermanentlyDismissedBanners() {
 }
 
 // Resolves the one bottom-of-screen banner to show, if any: a past-due-subscription alert takes
-// priority over the remote promo banner (both share the same slot - only one banner shows at a
-// time, matching `main`). `t()` is applied by the caller (`Banner.tsx`) since this hook only
+// priority, then the yearly recap's (once a year, while there's one to watch, until it's opened or
+// dismissed), then the remote promo banner. They share the same slot - only one banner shows at a
+// time, matching `main`. `t()` is applied by the caller (`Banner.tsx`) since this hook only
 // returns translation keys for system banners, not rendered strings.
 export function useBanners() {
   const subscriptionDetails = useSubscriptionStore(state => state.subscriptionDetails)
+  const recapYear = useRecapStore(state => state.year)
   const [remoteBanner, setRemoteBanner] = useState<RemoteBannerDef | null>(null)
   const [sessionDismissed, setSessionDismissed] = useState<Set<string>>(new Set())
   // Starts empty and is populated from an effect, not the `useState` initializer - `localStorage`
@@ -123,6 +129,18 @@ export function useBanners() {
       ? remoteBanner
       : null
 
+  const recapBannerId = `recap-${recapYear}`
+  const eligibleRecapBanner =
+    recapYear !== null && !permanentlyDismissed.includes(recapBannerId)
+      ? ({
+          id: recapBannerId,
+          variant: 'recap',
+          message: '',
+          year: recapYear,
+          dismissal: 'permanent',
+        } satisfies ActiveBanner)
+      : null
+
   const activeBanner:
     (ActiveBanner & { messageKey?: TranslationKey; ctaLabelKey?: TranslationKey }) | null = ready
     ? eligibleSystemBanner
@@ -138,7 +156,7 @@ export function useBanners() {
               : STRIPE_BILLING_URL,
           dismissal: eligibleSystemBanner.dismissal,
         }
-      : eligibleRemoteBanner
+      : (eligibleRecapBanner ?? eligibleRemoteBanner)
     : null
 
   const dismiss = (banner: ActiveBanner) => {
