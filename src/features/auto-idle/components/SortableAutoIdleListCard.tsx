@@ -7,7 +7,9 @@ interface SortableAutoIdleListCardProps {
   game: AutoIdleEntry
   isDragging: boolean
   isPending: boolean
+  isRotating: boolean
   onToggleEnabled: () => void
+  onTogglePinned: () => void
   onRemove: () => void
 }
 
@@ -15,7 +17,9 @@ export const SortableAutoIdleListCard = ({
   game,
   isDragging,
   isPending,
+  isRotating,
   onToggleEnabled,
+  onTogglePinned,
   onRemove,
 }: SortableAutoIdleListCardProps) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
@@ -33,8 +37,10 @@ export const SortableAutoIdleListCard = ({
       <AutoIdleListCard
         game={game}
         isPending={isPending}
+        isRotating={isRotating}
         onRemove={onRemove}
         onToggleEnabled={onToggleEnabled}
+        onTogglePinned={onTogglePinned}
       />
     </div>
   )

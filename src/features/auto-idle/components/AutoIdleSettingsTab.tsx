@@ -6,6 +6,7 @@ import { errorMessageKey } from '../utils/errorMessageKey'
 import { Alert, Button, ListBox, Select, Skeleton, toast } from '@heroui/react'
 import { SettingsRow } from '@/shared/components/SettingsRow'
 import { TierBadge } from '@/shared/components/TierBadge'
+import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
@@ -31,7 +32,8 @@ const NEVER_KEY: TranslationKey = 'dashboard.autoIdle.settings.rotation.never'
 // The Automatic Idler category of the (app-wide) SettingsModal - same draft-plus-auto-save shape as
 // InventorySettingsTab.tsx (every field commits on change, reverting with a toast on failure).
 //
-// "Rotate games" is Gamer-tier, gated like CustomizationSettingsTab.tsx's font picker: the Select
+// Everything here is Gamer-tier. "Rotate games" is gated like CustomizationSettingsTab.tsx's font
+// picker: the Select
 // stays a real, usable control (never `isDisabled`), and picking anything but "Never" without the
 // tier opens the upsell instead of saving, while `selectedKey` stays bound to the saved value.
 // `useAutoIdleRotationProGuard` resets a saved interval to "Never" on a downgrade.
@@ -97,7 +99,7 @@ export const AutoIdleSettingsTab = ({
   if (isLoading || !draft) {
     return (
       <div className='flex flex-col gap-4'>
-        {Array.from({ length: 1 }, (_, index) => (
+        {Array.from({ length: 2 }, (_, index) => (
           <Skeleton key={index} className='h-10 w-full rounded-lg' />
         ))}
       </div>
@@ -113,7 +115,6 @@ export const AutoIdleSettingsTab = ({
     <div className='flex flex-col gap-4'>
       <SettingsRow
         description={t('dashboard.autoIdle.settings.rotation.description')}
-        showDivider={false}
         title={
           <span className='flex items-center gap-2'>
             {t('dashboard.autoIdle.settings.rotation.title')}
@@ -150,6 +151,33 @@ export const AutoIdleSettingsTab = ({
             </ListBox>
           </Select.Popover>
         </Select.Root>
+      </SettingsRow>
+
+      {/* Greyed out while rotation is off. Without the tier that's only a look: the switch stays
+          pressable, so it can open the upsell. */}
+      <SettingsRow
+        description={t('dashboard.autoIdle.settings.leastPlayedFirst.description')}
+        showDivider={false}
+        title={
+          <span className='flex items-center gap-2'>
+            {t('dashboard.autoIdle.settings.leastPlayedFirst.title')}
+            {!canRotate && <TierBadge tier='gamer' />}
+          </span>
+        }
+      >
+        <div className={canRotate ? undefined : 'opacity-(--disabled-opacity)'}>
+          <ToggleSwitch
+            isDisabled={canRotate && draft.rotationIntervalMinutes === 0}
+            isSelected={draft.leastPlayedFirst}
+            onChange={leastPlayedFirst => {
+              if (!canRotate) {
+                openProModalWithTier('gamer')
+                return
+              }
+              commit({ ...draft, leastPlayedFirst })
+            }}
+          />
+        </div>
       </SettingsRow>
     </div>
   )

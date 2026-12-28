@@ -15,6 +15,13 @@
 //! claims the first batch from the top of the queue and nothing moves,
 //! exactly as auto-idle behaved before rotation existed.
 //!
+//! **Pinned games** are in every batch, and the rest rotate through the slots that are left.
+//!
+//! **Least played first** (`least_played_first`) replaces the cursor: each batch is the eligible games
+//! with the least playtime right then, in queue order when it's equal, so playtime evens out across the
+//! queue. The owned-games cache only updates now and then, so the run adds up what its own batches idled
+//! on top of it ([`estimate_playtime`]) - otherwise it would pick the same games every time.
+//!
 //! **Which games are eligible.** Enabled entries only, minus two kinds of games that reached a cap:
 //! - Max playtime: removed from the queue for good ([`drop_over_cap_games`] on every start and
 //!   rotation, [`remove_after_max_playtime`] when `max_playtime::enforcement` stops one mid-run).
@@ -36,7 +43,7 @@
 //! sleeping rotation loop finds out it's stale when it wakes.
 
 use std::collections::{HashMap, HashSet};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
@@ -70,6 +77,10 @@ struct AccountRun {
     finished: HashSet<u32>,
     /// Where the next rotation's batch starts. `None` when every eligible game fit in one batch.
     next_start: Option<u32>,
+    /// Minutes, as of when the running batch started - see [`estimate_playtime`]. Kept between runs.
+    playtime: HashMap<u32, u64>,
+    /// `None` while auto-idle isn't running.
+    batch_started: Option<Instant>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -137,6 +148,7 @@ impl AutoIdleRuntime {
             run.generation += 1;
             run.finished.clear();
             run.next_start = None;
+            run.batch_started = None;
         }
     }
 
@@ -149,6 +161,7 @@ impl AutoIdleRuntime {
             run.generation += 1;
             run.finished.clear();
             run.next_start = None;
+            run.batch_started = None;
         }
     }
 
@@ -163,7 +176,7 @@ impl AutoIdleRuntime {
 
     /// Applies a settings change to a running account: restarts the rotation loop so a new
     /// interval counts from now, or retires it when rotation was turned off.
-    /// needs nothing here - the next batch reads it.
+    /// `least_played_first` needs nothing here - the next batch reads it.
     pub async fn settings_changed(
         &self,
         app_handle: &AppHandle,
@@ -256,6 +269,15 @@ impl AutoIdleRuntime {
             .app_ids_claimed_by_others(&steam_id, OWNER_AUTO_IDLE)
             .await;
 
+        let previous: HashSet<u32> = claims
+            .owner_claim(&agent_manager, account, OWNER_AUTO_IDLE)
+            .await?
+            .into_iter()
+            .map(|t| t.app_id)
+            .collect();
+        let cached_playtime = owned_playtime(app_handle, &steam_id);
+        let is_least_played_first = rotation_interval.is_some() && settings.least_played_first;
+
         let (plan, start, generation, has_eligible) = {
             let mut runs = self.runs.lock().await;
             let run = runs.entry(steam_id.clone()).or_default();
@@ -270,7 +292,15 @@ impl AutoIdleRuntime {
                 Trigger::Rotate => run.generation,
             };
 
+            let idled_minutes = run
+                .batch_started
+                .map_or(0, |started| started.elapsed().as_secs() / 60);
+            run.playtime =
+                estimate_playtime(&run.playtime, &cached_playtime, &previous, idled_minutes);
+            run.batch_started = Some(Instant::now());
+
             let start = match (trigger, rotation_interval) {
+                _ if is_least_played_first => None,
                 (_, None) => None,
                 (Trigger::Start, Some(_)) => persisted_start,
                 // Nothing left to rotate to (everything fit last time): rebuild from the same
@@ -278,17 +308,23 @@ impl AutoIdleRuntime {
                 (Trigger::Rotate, Some(_)) => run.next_start.or(persisted_start),
             };
 
-            let candidates: Vec<Candidate> = entries
+            let mut candidates: Vec<Candidate> = entries
                 .iter()
                 .cloned()
                 .map(|entry| Candidate {
                     eligible: entry.enabled && !run.finished.contains(&entry.app_id),
+                    pinned: entry.pinned && rotation_interval.is_some(),
                     target: IdleTarget {
                         app_id: entry.app_id,
                         name: entry.name,
                     },
                 })
                 .collect();
+            if is_least_played_first {
+                // Stable, so games with the same playtime stay in queue order.
+                candidates
+                    .sort_by_key(|c| run.playtime.get(&c.target.app_id).copied().unwrap_or(0));
+            }
             let plan = plan_batch(&candidates, start, &others);
 
             run.next_start = plan.next_start;
@@ -301,22 +337,17 @@ impl AutoIdleRuntime {
             let has_eligible = !plan.batch.is_empty() || plan.next_start.is_some();
             if trigger == Trigger::Start && !has_eligible {
                 run.active = false;
+                run.batch_started = None;
             }
             (plan, start, generation, has_eligible)
         };
 
-        if rotation_interval.is_some() {
+        if rotation_interval.is_some() && !is_least_played_first {
             // Persist where the batch now running started, not where the next one will: a restart
             // resumes this batch instead of skipping games that barely got to idle.
             settings::set_rotation_cursor(app_handle, &steam_id, start).await?;
         }
 
-        let previous: HashSet<u32> = claims
-            .owner_claim(&agent_manager, account, OWNER_AUTO_IDLE)
-            .await?
-            .into_iter()
-            .map(|t| t.app_id)
-            .collect();
         let next: HashSet<u32> = plan.batch.iter().map(|t| t.app_id).collect();
         if trigger == Trigger::Rotate && previous == next {
             return Ok(None);
@@ -329,6 +360,7 @@ impl AutoIdleRuntime {
             queued = entries.len(),
             free_slots = MAX_CONCURRENT_GAMES.saturating_sub(others.len()),
             rotating = rotation_interval.is_some() && plan.next_start.is_some(),
+            least_played_first = is_least_played_first,
             "auto-idle: batch claimed"
         );
 
@@ -543,6 +575,8 @@ struct Candidate {
     target: IdleTarget,
     /// Enabled and not finished for this run (over-cap games are already gone from the queue).
     eligible: bool,
+    /// In every batch, whatever the start is.
+    pinned: bool,
 }
 
 #[derive(Debug)]
@@ -552,7 +586,28 @@ struct BatchPlan {
     next_start: Option<u32>,
 }
 
-/// Picks the next batch - see this module's doc comment. Walks `candidates` from `start` (or from
+/// Every game's playtime in minutes: what the cache says, or what it was when the last batch started plus
+/// the time that batch idled it, whichever is more. The cache catches up with that time by itself, so
+/// adding the two would count it twice.
+fn estimate_playtime(
+    known: &HashMap<u32, u64>,
+    cached: &HashMap<u32, u64>,
+    idled: &HashSet<u32>,
+    idled_minutes: u64,
+) -> HashMap<u32, u64> {
+    let mut playtime = known.clone();
+    for app_id in idled {
+        let before = known.get(app_id).or(cached.get(app_id)).unwrap_or(&0);
+        playtime.insert(*app_id, before + idled_minutes);
+    }
+    for (app_id, minutes) in cached {
+        let estimate = playtime.entry(*app_id).or_default();
+        *estimate = (*estimate).max(*minutes);
+    }
+    playtime
+}
+
+/// Picks the next batch - see this module's doc comment. Pinned games first, then walks `candidates` from `start` (or from
 /// the top when `start` is `None` or no longer queued), wrapping around once, and takes eligible
 /// games until the free slots are used up. A game another feature already claims is included
 /// without costing a slot (it's idling either way), so a batch never comes up short because of
@@ -567,8 +622,11 @@ fn plan_batch(candidates: &[Candidate], start: Option<u32>, others: &HashSet<u32
     let mut batch = Vec::new();
     let mut used_slots = 0;
     let mut next_start = None;
-    for offset in 0..len {
-        let candidate = &candidates[(start_index + offset) % len];
+    let pinned = candidates.iter().filter(|candidate| candidate.pinned);
+    let rotating = (0..len)
+        .map(|offset| &candidates[(start_index + offset) % len])
+        .filter(|candidate| !candidate.pinned);
+    for candidate in pinned.chain(rotating) {
         if !candidate.eligible {
             continue;
         }
@@ -598,6 +656,7 @@ mod tests {
                     name: app_id.to_string(),
                 },
                 eligible: true,
+                pinned: false,
             })
             .collect()
     }
@@ -670,6 +729,50 @@ mod tests {
         let plan = plan_batch(&candidates(5), None, &others);
         assert!(plan.batch.is_empty());
         assert_eq!(plan.next_start, Some(1));
+    }
+
+    #[test]
+    fn pinned_games_stay_while_the_rest_rotate() {
+        let mut all = candidates(50);
+        all[39].pinned = true;
+        let first = plan_batch(&all, None, &HashSet::new());
+        let expected: Vec<u32> = std::iter::once(40).chain(1..=31).collect();
+        assert_eq!(ids(&first), expected);
+        assert_eq!(first.next_start, Some(32));
+
+        let second = plan_batch(&all, first.next_start, &HashSet::new());
+        let expected: Vec<u32> = std::iter::once(40)
+            .chain(32..=39)
+            .chain(41..=50)
+            .chain(1..=13)
+            .collect();
+        assert_eq!(ids(&second), expected);
+    }
+
+    #[test]
+    fn a_pinned_game_that_cannot_idle_gives_up_its_slot() {
+        let mut all = candidates(40);
+        all[35].pinned = true;
+        all[35].eligible = false;
+        let plan = plan_batch(&all, None, &HashSet::new());
+        assert_eq!(ids(&plan), (1..=32).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn estimated_playtime_adds_the_last_batch_until_the_cache_catches_up() {
+        let start = estimate_playtime(
+            &HashMap::new(),
+            &[(1, 100), (2, 50)].into(),
+            &HashSet::new(),
+            0,
+        );
+        let stale_cache = [(1, 100), (2, 50)].into();
+        let after = estimate_playtime(&start, &stale_cache, &[2, 3].into(), 60);
+        assert_eq!(after, [(1, 100), (2, 110), (3, 60)].into());
+
+        let fresh_cache = [(1, 100), (2, 111), (3, 60)].into();
+        let later = estimate_playtime(&after, &fresh_cache, &HashSet::new(), 60);
+        assert_eq!(later, [(1, 100), (2, 111), (3, 60)].into());
     }
 
     #[test]

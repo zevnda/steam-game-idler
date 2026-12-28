@@ -147,7 +147,7 @@ export const allFeatures: Feature[] = [
     title: 'Rotate Automatic Idler Games',
     description: "Work through an Automatic Idler queue bigger than Steam's 32-game limit.",
     detail:
-      'Steam idles at most 32 games at a time. Queue as many games as you like in the Automatic Idler, pick an interval, and SGI swaps in the next batch each time it passes, so every game in the queue gets its turn.',
+      'Steam idles at most 32 games at a time. Queue as many games as you like in the Automatic Idler, pick an interval, and SGI swaps in the next batch each time it passes, so every game in the queue gets its turn. It can also pick your least played games first, and you can pin games that should never rotate out.',
     tier: 'gamer',
     imgBg: '/pro-modal/auto-idle-rotation.svg',
     id: 'auto-idle-rotation',

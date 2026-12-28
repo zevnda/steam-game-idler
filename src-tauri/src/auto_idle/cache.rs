@@ -162,18 +162,18 @@ pub async fn set_order(
     hidden_games::cache::visible(app_handle, steam_id, games, |g| g.app_id).await
 }
 
-/// Flips one entry's `enabled` flag - a no-op (not an error) if `app_id` isn't queued. Returns the
-/// resulting full list.
-pub async fn set_enabled(
+/// Changes one entry's `enabled` or `pinned` flag - a no-op (not an error) if `app_id` isn't queued.
+/// Returns the resulting full list.
+pub async fn update(
     app_handle: &AppHandle,
     steam_id: &str,
     app_id: u32,
-    enabled: bool,
+    change: impl FnOnce(&mut AutoIdleEntry),
 ) -> AppResult<Vec<AutoIdleEntry>> {
     let _guard = WRITE_LOCK.lock().await;
     let mut games = read_unlocked(app_handle, steam_id)?;
     if let Some(game) = games.iter_mut().find(|g| g.app_id == app_id) {
-        game.enabled = enabled;
+        change(game);
         write_unlocked(app_handle, steam_id, &games)?;
     }
     hidden_games::cache::visible(app_handle, steam_id, games, |g| g.app_id).await

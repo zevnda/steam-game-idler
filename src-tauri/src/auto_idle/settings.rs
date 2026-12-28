@@ -40,6 +40,10 @@ pub struct AutoIdleSettings {
     /// rotation loop re-reads it on every pass, so a downgrade stops rotating at the next pass.
     #[serde(default)]
     pub rotation_interval_minutes: u32,
+    /// Each rotation idles the games with the least playtime, instead of going through the queue in
+    /// order. Means nothing while rotation is off. Gamer-tier, gated and reset the same way.
+    #[serde(default)]
+    pub least_played_first: bool,
 }
 
 impl AutoIdleSettings {
@@ -155,6 +159,7 @@ mod tests {
     fn rotation_interval_zero_means_off() {
         let settings = AutoIdleSettings {
             rotation_interval_minutes: 0,
+            ..Default::default()
         };
         assert_eq!(settings.rotation_interval(), None);
     }
@@ -163,6 +168,7 @@ mod tests {
     fn rotation_interval_below_minimum_is_raised() {
         let settings = AutoIdleSettings {
             rotation_interval_minutes: 5,
+            ..Default::default()
         };
         assert_eq!(
             settings.rotation_interval(),

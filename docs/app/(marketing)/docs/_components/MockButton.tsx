@@ -21,6 +21,7 @@ import {
   TbLock,
   TbLockOpen,
   TbLogout2,
+  TbPin,
   TbPlayerPlay,
   TbPlayerPlayFilled,
   TbPlayerStopFilled,
@@ -54,6 +55,7 @@ type ButtonType =
   | 'save-alt'
   | 'save-changes'
   | 'context-add'
+  | 'pin'
   | 'context-cog'
   | 'your-games'
   | 'inventory-manager'
@@ -223,6 +225,12 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbUpload fontSize={16} className='inline' /> Save Changes
+      </span>
+    )
+  } else if (type === 'pin') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted w-6 h-6 rounded-full shadow-sm select-none'>
+        <TbPin fontSize={14} className='inline' />
       </span>
     )
   } else if (type === 'context-add') {

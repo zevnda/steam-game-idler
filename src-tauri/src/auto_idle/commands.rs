@@ -65,7 +65,26 @@ pub async fn set_auto_idle_enabled(
     enabled: bool,
 ) -> AppResult<Vec<AutoIdleEntry>> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
-    cache::set_enabled(&app_handle, &steam_id, app_id, enabled).await
+    cache::update(&app_handle, &steam_id, app_id, |game| {
+        game.enabled = enabled
+    })
+    .await
+}
+
+/// Pins a game so it keeps idling while the rest rotate, or unpins it. A running rotation picks it up
+/// at its next pass, like every other change to the queue.
+#[tauri::command]
+pub async fn set_auto_idle_pinned(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    app_id: u32,
+    pinned: bool,
+) -> AppResult<Vec<AutoIdleEntry>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let list = cache::update(&app_handle, &steam_id, app_id, |game| game.pinned = pinned).await?;
+    tracing::info!(steam_id, app_id, pinned, "auto-idle: changed pinned game");
+    Ok(list)
 }
 
 /// Bulk-adds games to the end of the queue - backs the "Add all" button. Games already at or
@@ -168,6 +187,7 @@ pub async fn set_auto_idle_settings(
     tracing::info!(
         steam_id,
         rotation_interval_minutes = saved.rotation_interval_minutes,
+        least_played_first = saved.least_played_first,
         "auto-idle: settings saved"
     );
     runtime

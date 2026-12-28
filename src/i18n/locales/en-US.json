@@ -925,8 +925,13 @@
           "minutes_other": "{{count}} minutes",
           "hours_one": "{{count}} hour",
           "hours_other": "{{count}} hours"
+        },
+        "leastPlayedFirst": {
+          "title": "Least played first",
+          "description": "Always idle the games with the fewest hours."
         }
-      }
+      },
+      "neverRotateOut": "Never rotate out"
     },
     "inventoryManager": {
       "fetchPrice": "Get market price",
