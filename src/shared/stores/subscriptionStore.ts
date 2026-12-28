@@ -15,10 +15,13 @@ export interface SubscriptionDetails {
   paymentProvider: string | null
 }
 
-interface CachedSubscription {
+export interface CachedSubscription {
   isSubscribed: boolean
   subscriptionTier: ProTier
   subscriptionDetails: SubscriptionDetails | null
+  // When the licensing API last confirmed this (Unix ms) - see `keepLastPlan`. Missing from caches
+  // saved by versions before it existed.
+  confirmedAt?: number
 }
 
 interface SubscriptionStore {
@@ -48,17 +51,10 @@ export const useSubscriptionStore = create<SubscriptionStore>(set => ({
   subscriptionDetails: null,
   hydrated: false,
   hydrate: () => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        set({ ...(JSON.parse(raw) as CachedSubscription), hydrated: true })
-      } else {
-        set({ hydrated: true })
-      }
-    } catch (error) {
-      console.error('Error in (subscriptionStore.hydrate) reading localStorage:', error)
-      set({ hydrated: true })
-    }
+    const cached = readSubscriptionCache()
+    if (!cached) return set({ hydrated: true })
+    const { isSubscribed, subscriptionTier, subscriptionDetails } = cached
+    set({ isSubscribed, subscriptionTier, subscriptionDetails, hydrated: true })
   },
 }))
 
@@ -75,6 +71,16 @@ export function persistSubscriptionCache(snapshot: CachedSubscription) {
   }
 }
 
+export function readSubscriptionCache() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as CachedSubscription) : null
+  } catch (error) {
+    console.error('Error in (readSubscriptionCache):', error)
+    return null
+  }
+}
+
 // Reads the last confirmed tier straight from localStorage, bypassing the store entirely - used by
 // `useSessionBootstrap`, which runs (and gates all rendering, including DashboardShell) before this
 // store's own `hydrate()` ever gets a chance to run (that's only wired up via
@@ -82,13 +88,5 @@ export function persistSubscriptionCache(snapshot: CachedSubscription) {
 // let the live check correct it later" reasoning as `hydrate()` - just callable earlier than a React
 // mount effect on the store itself.
 export function peekCachedSubscriptionTier() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      return (JSON.parse(raw) as Partial<CachedSubscription>).subscriptionTier ?? null
-    }
-  } catch (error) {
-    console.error('Error in (peekCachedSubscriptionTier) reading localStorage:', error)
-  }
-  return null
+  return readSubscriptionCache()?.subscriptionTier ?? null
 }
