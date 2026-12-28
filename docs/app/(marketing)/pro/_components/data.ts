@@ -275,10 +275,9 @@ export const allFeatures: Feature[] = [
   {
     icon: StatisticsIcon,
     title: 'Detailed Statistics',
-    description:
-      'See every day, your top games and what PRO did for you, plus a longer recap each December.',
+    description: 'See every day, your top games and what PRO did for you.',
     detail:
-      'Everyone can see their hours idled, trading cards, achievements, free games, badges and items listed for each month and year, and watch a yearly recap from December 2027. Gamer adds a chart of every day, your top games and everything PRO did for you by itself. It also adds more cards to the recap, such as your game of the year, your high scores and what type of idler you are.',
+      'Everyone can see their hours idled, trading cards, achievements, free games, badges and items listed for each month and year. Gamer adds a chart of every day, your top games and everything PRO did for you by itself.',
     tier: 'gamer',
     imgBg: '/pro-modal/stats.svg',
     isWide: true,
