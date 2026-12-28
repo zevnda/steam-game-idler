@@ -79,7 +79,8 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm icons --check
 
-  # Decides whether the slow `rust` job needs to run at all - most PRs never touch src-tauri/.
+  # Decides which of the slow jobs need to run at all - most PRs never touch src-tauri/, and most that do can't
+  # break only a Mac. On main everything runs that the change could touch, so what a PR skipped is still checked.
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -89,8 +90,19 @@ jobs:
     outputs:
       rust: ${{ steps.filter.outputs.rust }}
       plugins: ${{ steps.filter.outputs.plugins }}
+      plugins_own: ${{ steps.filter.outputs.plugins_own }}
+      # Empty on main, and if the script fails. Only a clear 'false' skips anything.
+      mac_rust: ${{ steps.mac.outputs.rust }}
+      mac_lib: ${{ steps.mac.outputs.lib }}
     steps:
+      # A PR is checked out as its merge into main, so the commit before it is main itself.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: mac
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: node scripts/needs-mac-checks.mjs HEAD^1 >> "$GITHUB_OUTPUT"
       - id: filter
         uses: dorny/paths-filter@v3
         with:
@@ -99,10 +111,10 @@ jobs:
             rust:
               - 'src-tauri/**'
               - '.github/workflows/checks.yml'
-            plugins:
+              - 'scripts/needs-mac-checks.mjs'
+            plugins_own: &plugins_own
               - 'src-tauri/src/plugins/**'
               - 'src-tauri/src/frame_guard.js'
-              - 'src-tauri/src/lib.rs'
               - 'src-tauri/capabilities/**'
               - 'src-tauri/tauri.conf.json'
               - 'src-tauri/Cargo.lock'
@@ -110,6 +122,10 @@ jobs:
               - 'src/pages/_app.tsx'
               - 'scripts/plugin-isolation/**'
               - '.github/workflows/checks.yml'
+              - 'scripts/needs-mac-checks.mjs'
+            plugins:
+              - *plugins_own
+              - 'src-tauri/src/lib.rs'
 
   rust:
     # Skipped via job-level `if:` rather than a workflow-level `paths:` filter on purpose: GitHub
@@ -176,7 +192,7 @@ jobs:
   # the Ubuntu job above, so without this a macOS-only break would first surface in a release run.
   rust-macos:
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.rust == 'true' && needs.changes.outputs.mac_rust != 'false'
     # Intel, because GitHub often has no free Apple Silicon Mac and cancels the job. Nothing in the
     # macOS code depends on the CPU, and release.yml builds the real Apple Silicon app.
     runs-on: macos-15-intel
@@ -268,8 +284,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The same runners as the jobs above (see `rust-macos` for why Intel).
-        os: [ubuntu-22.04, macos-15-intel]
+        # The same runners as the jobs above (see `rust-macos` for why Intel). Nearly every feature adds its
+        # commands to lib.rs, and a PR that does no more than that is only tried on Linux.
+        os: >-
+          ${{ fromJSON(needs.changes.outputs.plugins_own != 'true' && needs.changes.outputs.mac_lib == 'false'
+          && '["ubuntu-22.04"]' || '["ubuntu-22.04", "macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
