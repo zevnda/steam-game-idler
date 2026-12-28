@@ -105,7 +105,7 @@ export function getFeatureCards(t: TFunction) {
       title: t('proMode.tier.gamer.gems'),
       description: t('proMode.cards.gems.description'),
       imgBg: '/pro-modal/gems.svg',
-      learnMoreUrl: `${PRO_DOCS_URL}#gems-in-bulk`,
+      learnMoreUrl: `${PRO_DOCS_URL}#gems-and-booster-packs`,
     },
     {
       title: t('proMode.cards.themes.title'),

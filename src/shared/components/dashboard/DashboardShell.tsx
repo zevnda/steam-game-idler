@@ -34,6 +34,7 @@ import { useAntiAwayStatus } from '@/shared/hooks/useAntiAwayStatus'
 import { useAutoIdleRotationProGuard } from '@/shared/hooks/useAutoIdleRotationProGuard'
 import { useAutoUpdateGamesListStatus } from '@/shared/hooks/useAutoUpdateGamesListStatus'
 import { useCheckSubscription } from '@/shared/hooks/useCheckSubscription'
+import { useDailyBoosterPacks } from '@/shared/hooks/useDailyBoosterPacks'
 import { useDashboardShortcuts } from '@/shared/hooks/useDashboardShortcuts'
 import { useDisableTooltipsSync } from '@/shared/hooks/useDisableTooltipsSync'
 import { useGlobalSearchShortcut } from '@/shared/hooks/useGlobalSearchShortcut'
@@ -83,6 +84,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   useAutoUpdateGamesListStatus()
   useFreeGamesWatcher()
   usePerfectGamesWatcher()
+  useDailyBoosterPacks()
   useFreeGameClaimCorrections()
   useDisableTooltipsSync()
   useSteamMonitor()

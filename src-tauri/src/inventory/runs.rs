@@ -1,12 +1,17 @@
-//! What badge crafting and turning items into gems have in common: they work through a list of items one
-//! request at a time, can be stopped in between, and have to back off when Steam asks for it.
+//! What crafting badges, turning items into gems, and making or opening booster packs have in common: they
+//! work through a list one request at a time, can be stopped in between, and have to back off when Steam
+//! asks for it.
 
 use std::collections::HashMap;
+use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use serde::Serialize;
 use tauri::{AppHandle, Emitter};
+
+use crate::error::AppResult;
 
 /// Retries for a rate-limited (429) or server-error (5xx) response, waiting 5s, 10s, 20s.
 const MAX_RETRIES: u32 = 3;
@@ -128,9 +133,148 @@ pub(super) async fn send_with_retry(
     }
 }
 
+/// How one of a run's requests ended.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "status"
+)]
+pub enum Outcome<Done> {
+    Done(Done),
+    Failed { message: String },
+    RateLimited,
+    Cancelled,
+}
+
+impl<Done> Outcome<Done> {
+    pub fn failed(message: impl ToString) -> Self {
+        Self::Failed {
+            message: message.to_string(),
+        }
+    }
+}
+
+/// Works through `requests` with `send`. After a rate limit or a stop, the rest is reported as such
+/// without being sent.
+pub(super) async fn work_through<Request: Clone, Done: Clone + PartialEq, Sending>(
+    requests: Vec<Request>,
+    run: &Run<'_>,
+    delay: Duration,
+    send: impl Fn(Request) -> Sending,
+    on_progress: impl Fn(usize),
+) -> AppResult<Vec<(Request, Outcome<Done>)>>
+where
+    Sending: Future<Output = AppResult<Outcome<Done>>>,
+{
+    let mut results = Vec::with_capacity(requests.len());
+    let mut ended: Option<Outcome<Done>> = None;
+    for (index, request) in requests.into_iter().enumerate() {
+        if ended.is_none() && index > 0 {
+            tokio::time::sleep(delay).await;
+        }
+        if ended.is_none() && run.is_stopped() {
+            ended = Some(Outcome::Cancelled);
+        }
+        let outcome = match &ended {
+            Some(outcome) => outcome.clone(),
+            None => match send(request.clone()).await {
+                Ok(outcome) => outcome,
+                // What was already done can't be undone, so that has to be told rather than lost in an
+                // error.
+                Err(e) if results.is_empty() => return Err(e),
+                Err(e) => {
+                    let failed = Outcome::failed(e);
+                    ended = Some(failed.clone());
+                    failed
+                }
+            },
+        };
+        if outcome == Outcome::RateLimited {
+            ended = Some(Outcome::RateLimited);
+        }
+        results.push((request, outcome));
+        on_progress(index + 1);
+    }
+    Ok(results)
+}
+
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+    use std::future::ready;
+
+    use crate::error::AppError;
+
     use super::*;
+
+    /// Runs three requests with these replies, and returns the outcomes with how many were really sent.
+    async fn run_with(replies: Vec<AppResult<Outcome<()>>>) -> (Vec<Outcome<()>>, usize) {
+        let runs = Runs::default();
+        let run = runs.start("1").unwrap();
+        let sent = RefCell::new(0);
+        let replies = RefCell::new(replies.into_iter());
+        let send = |_| {
+            *sent.borrow_mut() += 1;
+            ready(replies.borrow_mut().next().expect("no more requests"))
+        };
+        let results = work_through(vec![1, 2, 3], &run, Duration::ZERO, send, |_| {})
+            .await
+            .unwrap();
+        let sent = *sent.borrow();
+        (
+            results.into_iter().map(|(_, outcome)| outcome).collect(),
+            sent,
+        )
+    }
+
+    #[tokio::test]
+    async fn one_refusal_doesnt_end_the_run() {
+        let (done, failed) = (Outcome::Done(()), Outcome::failed("No"));
+        let replies = [done.clone(), failed, done];
+        let (outcomes, sent) = run_with(replies.iter().cloned().map(Ok).collect()).await;
+        assert_eq!(outcomes, replies);
+        assert_eq!(sent, 3);
+    }
+
+    #[tokio::test]
+    async fn a_rate_limit_ends_the_run() {
+        let replies = vec![Ok(Outcome::Done(())), Ok(Outcome::RateLimited)];
+        let (outcomes, sent) = run_with(replies).await;
+        assert_eq!(
+            outcomes,
+            [
+                Outcome::Done(()),
+                Outcome::RateLimited,
+                Outcome::RateLimited
+            ]
+        );
+        assert_eq!(sent, 2);
+    }
+
+    #[tokio::test]
+    async fn signing_out_halfway_keeps_what_was_done() {
+        let error = AppError::SteamCommunitySessionExpired("1".to_string());
+        let (outcomes, sent) = run_with(vec![Ok(Outcome::Done(())), Err(error)]).await;
+        assert_eq!(outcomes[0], Outcome::Done(()));
+        assert!(matches!(outcomes[2], Outcome::Failed { .. }));
+        assert_eq!(sent, 2);
+    }
+
+    #[tokio::test]
+    async fn stopping_leaves_the_rest_alone() {
+        let runs = Runs::default();
+        let run = runs.start("1").unwrap();
+        let send = |_| {
+            runs.stop("1");
+            ready(Ok(Outcome::Done(())))
+        };
+        let results = work_through(vec![1, 2, 3], &run, Duration::ZERO, send, |_| {})
+            .await
+            .unwrap();
+        let cancelled = results.iter().filter(|(_, o)| *o == Outcome::Cancelled);
+        assert_eq!(cancelled.count(), 2);
+    }
 
     #[test]
     fn one_run_per_account_at_a_time() {

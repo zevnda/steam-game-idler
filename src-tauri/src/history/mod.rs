@@ -73,6 +73,9 @@ pub struct Counts {
     /// Received for items turned in.
     #[serde(skip_serializing_if = "is_zero")]
     pub gems: u64,
+    /// Booster packs made.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub boosters: u64,
 
     // What PRO features did by themselves. Apart from the rotation these are part of the counts above.
     #[serde(skip_serializing_if = "is_zero")]
@@ -87,6 +90,9 @@ pub struct Counts {
     /// Games the Automatic Idler's rotation brought in.
     #[serde(skip_serializing_if = "is_zero")]
     pub games_rotated: u64,
+    /// Booster packs from the daily list.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub auto_boosters: u64,
 }
 
 fn is_zero(value: &u64) -> bool {
@@ -108,11 +114,13 @@ impl Counts {
             badges,
             items_listed,
             gems,
+            boosters,
             auto_cards,
             auto_achievements,
             auto_free_games,
             dupes_listed,
             games_rotated,
+            auto_boosters,
         } = other;
         self.idle_secs += idle_secs;
         self.cards += cards;
@@ -121,11 +129,13 @@ impl Counts {
         self.badges += badges;
         self.items_listed += items_listed;
         self.gems += gems;
+        self.boosters += boosters;
         self.auto_cards += auto_cards;
         self.auto_achievements += auto_achievements;
         self.auto_free_games += auto_free_games;
         self.dupes_listed += dupes_listed;
         self.games_rotated += games_rotated;
+        self.auto_boosters += auto_boosters;
     }
 }
 

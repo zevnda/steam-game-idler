@@ -10,19 +10,17 @@ import { InputField } from '@/shared/components/InputField'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
-// Roughly how long one takes: the pause in gems.rs plus Steam's answer
-const SECONDS_PER_ITEM = 1.5
 // A row's own height plus the space under it
 const ROW_HEIGHT = 74
 
-// A kind of item that's about to be turned in
+// A kind of item that's about to be turned in, or a game to make a pack for
 export interface GemCandidate {
   id: string
   appId: number
   name: string
   appName: string
   image: string
-  // What one is worth
+  // What one is worth, or costs
   gems: number
   // The copies that may be used, so without locked ones
   assetIds: string[]
@@ -80,16 +78,28 @@ const CandidateRow = ({
   )
 }
 
-interface TurnIntoGemsModalProps {
+interface GemReviewModalProps {
+  // Also what the button says
+  title: string
+  secondsPerItem: number
+  // The gems there are to spend, for something that costs them
+  budget?: number
   // `null` while it's closed
   candidates: GemCandidate[] | null
   onClose: () => void
   onConfirm: (requests: TurnInRequest[]) => void
 }
 
-// Always asked, for one item as well as many, since it can't be undone: everything that's about to go,
-// how many of each, and the gems it adds up to.
-export const TurnIntoGemsModal = ({ candidates, onClose, onConfirm }: TurnIntoGemsModalProps) => {
+// Always asked before turning items into gems or making packs from them, for one as well as many, since it
+// can't be undone: everything it's about, how many of each, and the gems it adds up to.
+export const GemReviewModal = ({
+  title,
+  secondsPerItem,
+  budget,
+  candidates,
+  onClose,
+  onConfirm,
+}: GemReviewModalProps) => {
   const { t } = useTranslation()
   // By candidate id. All copies unless it's changed.
   const [amounts, setAmounts] = useState<Record<string, number>>({})
@@ -105,6 +115,7 @@ export const TurnIntoGemsModal = ({ candidates, onClose, onConfirm }: TurnIntoGe
     })),
   )
   const total = requests.reduce((sum, { gems }) => sum + gems, 0)
+  const isOverBudget = budget !== undefined && total > budget
 
   return (
     <Modal isOpen={candidates !== null} onOpenChange={open => !open && onClose()}>
@@ -113,13 +124,13 @@ export const TurnIntoGemsModal = ({ candidates, onClose, onConfirm }: TurnIntoGe
         <Modal.Container scroll='inside' size='lg'>
           <Modal.Dialog>
             <Modal.Header className='flex-col items-start gap-1'>
-              <Modal.Heading>{t('dashboard.inventoryManager.gems.turnIn')}</Modal.Heading>
+              <Modal.Heading>{title}</Modal.Heading>
               <p className='text-sm text-muted'>
                 {t('dashboard.inventoryManager.gems.warning')}
                 {requests.length > 1 && ' '}
                 {requests.length > 1 &&
                   t('dashboard.inventoryManager.confirm.duration', {
-                    time: formatDuration(requests.length * SECONDS_PER_ITEM),
+                    time: formatDuration(requests.length * secondsPerItem),
                   })}
               </p>
               <Modal.CloseTrigger />
@@ -148,20 +159,25 @@ export const TurnIntoGemsModal = ({ candidates, onClose, onConfirm }: TurnIntoGe
               <span className='flex items-center gap-1.5 text-lg font-bold tabular-nums'>
                 <TbDiamond aria-hidden className='text-accent' fontSize={19} />
                 {total.toLocaleString()}
+                {isOverBudget && (
+                  <span className='text-sm font-semibold text-danger'>
+                    {t('dashboard.inventoryManager.boosters.notEnough')}
+                  </span>
+                )}
               </span>
               <div className='flex gap-2'>
                 <Button variant='secondary' onPress={onClose}>
                   {t('common.actions.cancel')}
                 </Button>
                 <Button
-                  isDisabled={requests.length === 0}
+                  isDisabled={requests.length === 0 || isOverBudget}
                   variant='danger'
                   onPress={() => {
                     onConfirm(requests)
                     onClose()
                   }}
                 >
-                  {t('dashboard.inventoryManager.gems.turnIn')}
+                  {title}
                 </Button>
               </div>
             </Modal.Footer>

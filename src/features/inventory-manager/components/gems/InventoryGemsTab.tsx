@@ -113,7 +113,7 @@ export const InventoryGemsTab = ({
       />
     )
   }
-  if (gems.isLoading || !inventory) return <InventorySkeleton isGemsTab />
+  if (gems.isLoading || !inventory) return <InventorySkeleton tab='gems' />
 
   const top = (
     <>

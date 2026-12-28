@@ -48,8 +48,9 @@ export const PageToolbar = ({
   </div>
 )
 
+// See-through, so it stands out on whatever it's on: a tab, a button or the page
 export const CountChip = ({ count }: { count: number }) => (
-  <span className='inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-surface-secondary px-1.5 text-xs font-semibold tabular-nums text-muted'>
+  <span className='inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted/20 px-1.5 text-xs font-semibold tabular-nums text-muted'>
     {count.toLocaleString()}
   </span>
 )

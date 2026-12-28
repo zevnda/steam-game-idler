@@ -6,7 +6,9 @@ import {
   TbArrowsSort,
   TbAward,
   TbBan,
+  TbBox,
   TbBuildingStore,
+  TbCalendarRepeat,
   TbCards,
   TbCopy,
   TbDeviceGamepad2,
@@ -78,6 +80,9 @@ type ButtonType =
   | 'craft-all'
   | 'gems-tab'
   | 'turn-into-gems'
+  | 'boosters-tab'
+  | 'make-pack'
+  | 'daily-packs'
   | 'steam-sign-in'
   | 'local-sign-in'
   | 'qr-sign-in'
@@ -378,6 +383,24 @@ export default function MockButton({ type, content }: MockButtonProps) {
     return (
       <span className='inline-flex align-middle items-center justify-center bg-white text-black text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
         <TbDiamond fontSize={16} className='inline' /> Turn into gems
+      </span>
+    )
+  } else if (type === 'boosters-tab') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        Booster packs
+      </span>
+    )
+  } else if (type === 'make-pack') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-white text-black text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbBox fontSize={16} className='inline' /> Make pack
+      </span>
+    )
+  } else if (type === 'daily-packs') {
+    return (
+      <span className='inline-flex align-middle items-center justify-center bg-fd-muted text-[12px] font-semibold px-2 rounded-full shadow-sm select-none gap-1'>
+        <TbCalendarRepeat fontSize={16} className='inline' /> Daily packs
       </span>
     )
   } else if (type === 'steam-sign-in') {

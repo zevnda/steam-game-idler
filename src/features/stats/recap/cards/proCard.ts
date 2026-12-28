@@ -20,7 +20,10 @@ const DONE_BY_PRO: { count: keyof HistoryCounts; what: (count: number) => string
   { count: 'gamesRotated', what: count => `${plural(count, 'game')} rotated` },
   { count: 'autoAchievements', what: count => `new ${plural(count, 'achievement')} caught` },
   { count: 'dupesListed', what: count => `${plural(count, 'duplicate')} listed` },
+  { count: 'autoBoosters', what: count => `booster ${plural(count, 'pack')} made` },
 ]
+// As many as fit
+const MAX_ROWS = 5
 const AURORAS = [
   { y: 520, color: '80 255 190', speed: 0.5, phase: 0 },
   { y: 640, color: '120 130 255', speed: 0.36, phase: 2 },
@@ -73,9 +76,9 @@ export const proCard: RecapCard = {
       })
     })
 
-    const done = DONE_BY_PRO.filter(({ count }) => (total[count] ?? 0) > 0)
+    const done = DONE_BY_PRO.filter(({ count }) => (total[count] ?? 0) > 0).slice(0, MAX_ROWS)
     const rowHeight = 196
-    const top = 640 + ((DONE_BY_PRO.length - done.length) * (rowHeight + 24)) / 2
+    const top = 640 + ((MAX_ROWS - done.length) * (rowHeight + 24)) / 2
     done.forEach(({ count, what }, index) => {
       const value = total[count] ?? 0
       const start = 0.8 + index * 0.3

@@ -219,6 +219,14 @@ pub enum AppError {
     #[error("gems are already being worked on for this account")]
     GemsRunning,
 
+    /// Something Steam didn't do with booster packs, or didn't answer, or the daily list couldn't be saved.
+    #[error("booster packs: {0}")]
+    BoostersFailed(String),
+
+    /// Booster packs are already being made or opened for this account.
+    #[error("booster packs are already being worked on for this account")]
+    BoostersRunning,
+
     /// A badge craft run is already going for this account - two runs at once would both see the
     /// same cards as a complete set.
     #[error("a badge craft run is already in progress for this account")]
@@ -347,6 +355,8 @@ impl AppError {
             AppError::BadgeCraftRunning => "badge_craft_running".to_string(),
             AppError::GemsFailed(_) => "gems_failed".to_string(),
             AppError::GemsRunning => "gems_running".to_string(),
+            AppError::BoostersFailed(_) => "boosters_failed".to_string(),
+            AppError::BoostersRunning => "boosters_running".to_string(),
             AppError::BadgeExclusionsIo(_) => "badge_exclusions_io_failed".to_string(),
             AppError::CardFarmingSettingsIo(_) => "card_farming_settings_io_failed".to_string(),
             AppError::IdlingSettingsIo(_) => "idling_settings_io_failed".to_string(),

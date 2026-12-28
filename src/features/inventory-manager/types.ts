@@ -181,13 +181,61 @@ export interface TurnInRequest {
 
 export interface TurnInResult {
   assetId: string
-  outcome:
-    | { status: 'done'; gems: number }
-    | { status: 'failed'; message: string }
-    | { status: 'rateLimited' }
-    | { status: 'cancelled' }
+  outcome: RunOutcome<{ gems: number }>
 }
 
 export type GemExchange = 'pack' | 'unpack'
 
-export type InventoryTab = 'items' | 'badges' | 'gems'
+export interface BoosterGame {
+  appId: number
+  name: string
+  // In gems
+  price: number
+  // `false` once today's pack is made
+  isAvailable: boolean
+  availableAtMs: number | null
+}
+
+export interface BoosterGames {
+  games: BoosterGame[]
+  gems: number
+}
+
+export interface BoosterPacks {
+  id: string
+  appId: number
+  name: string
+  isMarketable: boolean
+  assetIds: string[]
+}
+
+// How one thing in a run ended, with `Done` for one that worked
+type RunOutcome<Done> =
+  | ({ status: 'done' } & Done)
+  | { status: 'failed'; message: string }
+  | { status: 'rateLimited' }
+  | { status: 'cancelled' }
+
+export interface MakePackResult {
+  appId: number
+  outcome: RunOutcome<{ gems: number }>
+}
+
+export interface OpenedCard {
+  name: string
+  image: string
+  foil: boolean
+}
+
+export interface OpenPackResult {
+  assetId: string
+  outcome: RunOutcome<{ cards: OpenedCard[] }>
+}
+
+// The games to make a pack for every day
+export interface BoosterList {
+  games: { appId: number; name: string }[]
+  keepGems: number
+}
+
+export type InventoryTab = 'items' | 'badges' | 'gems' | 'boosters'

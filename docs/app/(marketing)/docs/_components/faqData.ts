@@ -156,6 +156,12 @@ export const faqData = [
       '**Can SGI turn my items into gems?**\n' +
       "> Yes. The **Gems** tab of the [Inventory Manager](/docs/features/inventory-manager/gems) shows how many gems each of your trading cards, backgrounds and emoticons is worth. Turning in one item at a time is free; turning in several at once is part of the [Gamer tier](/pro). It uses up the item and can't be undone.",
   },
+  {
+    question: 'Can SGI make booster packs?',
+    markdown:
+      '**Can SGI make booster packs?**\n' +
+      '> Yes. The **Booster packs** tab of the [Inventory Manager](/docs/features/inventory-manager/booster-packs) lists every game you can make a pack for and what it costs in gems, and opens the packs you own. One at a time is free. Making or opening several at once, and having packs made every day, is part of the [Gamer tier](/pro). Steam allows one pack per game per day.',
+  },
   { section: 'Idling games' },
   {
     question: 'Can I idle family shared games?',

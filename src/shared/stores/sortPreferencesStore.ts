@@ -1,6 +1,7 @@
 import type { AchievementSortStyle } from '@/features/achievement-manager/utils/sortAchievements'
 import type { CardFarmingSortStyle } from '@/features/card-farming/utils/sortGamesWithDrops'
 import type {
+  BoosterSortStyle,
   GemSortStyle,
   SortStyle as InventorySortStyle,
 } from '@/features/inventory-manager/components/InventoryFilterPanel'
@@ -19,6 +20,7 @@ interface SortPreferences {
   achievements: AchievementSortStyle
   inventory: InventorySortStyle
   gems: GemSortStyle
+  boosters: BoosterSortStyle
   plugins: PluginSortStyle
 }
 
@@ -31,6 +33,7 @@ const DEFAULT_SORT_PREFERENCES: SortPreferences = {
   achievements: 'percent',
   inventory: 'name-asc',
   gems: 'gems-desc',
+  boosters: 'playtimeDesc',
   plugins: 'nameAsc',
 }
 
@@ -48,6 +51,7 @@ const preferencesOf = (state: SortPreferencesStore) => {
     achievements,
     inventory,
     gems,
+    boosters,
     plugins,
   } = state
   return {
@@ -59,6 +63,7 @@ const preferencesOf = (state: SortPreferencesStore) => {
     achievements,
     inventory,
     gems,
+    boosters,
     plugins,
   }
 }
@@ -74,7 +79,7 @@ interface SortPreferencesStore extends SortPreferences {
 
 // One shared store for every sort dropdown's selected style (games list, favorites,
 // achievement-unlocker, auto-idle, card farming, achievement manager, inventory manager, plugins) - a
-// single localStorage blob rather than nine near-identical stores, since all of them are
+// single localStorage blob rather than ten near-identical stores, since all of them are
 // read/written the same way and none of them are tied to a specific Steam account (a sort
 // preference is a personal UI taste that should apply the same way regardless of which signed-in
 // account is active, matching `sidebarStore`'s own reasoning).

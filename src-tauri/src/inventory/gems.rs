@@ -18,7 +18,6 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
-use std::future::Future;
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::Duration;
@@ -35,7 +34,7 @@ use crate::platform;
 use crate::steam_community::session::is_session_revoked;
 use crate::steam_community::{cookie_header, steam_client, SteamCookies};
 
-use super::runs::{emit_progress, send_with_retry, NoAnswer, Run, Runs, Sent};
+use super::runs::{emit_progress, send_with_retry, work_through, NoAnswer, Outcome, Runs, Sent};
 use super::scraper;
 
 pub const GEM_RUN_PROGRESS_EVENT: &str = "gem-run-progress";
@@ -127,7 +126,7 @@ fn parse_gem_link(description: &Value) -> Option<ValueKey> {
         })
 }
 
-fn text<'a>(description: &'a Value, key: &str) -> &'a str {
+pub(super) fn text<'a>(description: &'a Value, key: &str) -> &'a str {
     description.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
@@ -271,7 +270,7 @@ fn save_values(path: &PathBuf, found: SavedValues, now: i64) {
 }
 
 /// Steam writes these numbers as text in some replies.
-fn number(value: &Value) -> Option<u64> {
+pub(super) fn number(value: &Value) -> Option<u64> {
     value
         .as_u64()
         .or_else(|| value.as_str()?.trim().parse().ok())
@@ -337,18 +336,13 @@ pub struct TurnInRequest {
     pub gems: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase",
-    tag = "status"
-)]
-pub enum TurnInOutcome {
-    Done { gems: u64 },
-    Failed { message: String },
-    RateLimited,
-    Cancelled,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Received {
+    pub gems: u64,
 }
+
+pub type TurnInOutcome = Outcome<Received>;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -368,65 +362,16 @@ fn parse_turn_in(status: u16, body: &str, expected: u32) -> TurnInOutcome {
                 .find(|(name, _)| name.trim() == "goo_value_received")
                 .and_then(|(_, value)| number(value))
         });
-        return TurnInOutcome::Done {
+        return Outcome::Done(Received {
             gems: received.unwrap_or_else(|| expected.into()),
-        };
+        });
     }
     let message = match (json["message"].as_str(), number(&json["success"])) {
         (Some(message), _) => message.to_string(),
         (None, Some(code)) => format!("Steam returned result {code}"),
         (None, None) => format!("unexpected response (HTTP {status})"),
     };
-    TurnInOutcome::Failed { message }
-}
-
-/// Works through `requests` with `send`. After a rate limit or a stop, the rest is reported as such
-/// without being sent.
-async fn work_through<Sending>(
-    requests: Vec<TurnInRequest>,
-    run: &Run<'_>,
-    delay: Duration,
-    send: impl Fn(TurnInRequest) -> Sending,
-    on_progress: impl Fn(usize),
-) -> AppResult<Vec<TurnInResult>>
-where
-    Sending: Future<Output = AppResult<TurnInOutcome>>,
-{
-    let mut results: Vec<TurnInResult> = Vec::with_capacity(requests.len());
-    let mut ended: Option<TurnInOutcome> = None;
-    for (index, request) in requests.into_iter().enumerate() {
-        if ended.is_none() && index > 0 {
-            tokio::time::sleep(delay).await;
-        }
-        if ended.is_none() && run.is_stopped() {
-            ended = Some(TurnInOutcome::Cancelled);
-        }
-        let outcome = match &ended {
-            Some(outcome) => outcome.clone(),
-            None => match send(request.clone()).await {
-                Ok(outcome) => outcome,
-                // What was already turned in is gone, so that has to be told rather than lost in an error.
-                Err(e) if results.is_empty() => return Err(e),
-                Err(e) => {
-                    ended = Some(TurnInOutcome::Failed {
-                        message: e.to_string(),
-                    });
-                    TurnInOutcome::Failed {
-                        message: e.to_string(),
-                    }
-                }
-            },
-        };
-        if outcome == TurnInOutcome::RateLimited {
-            ended = Some(TurnInOutcome::RateLimited);
-        }
-        results.push(TurnInResult {
-            asset_id: request.asset_id,
-            outcome,
-        });
-        on_progress(index + 1);
-    }
-    Ok(results)
+    Outcome::Failed { message }
 }
 
 pub async fn turn_in(
@@ -466,12 +411,12 @@ pub async fn turn_in(
                 let body = response.text().await.unwrap_or_default();
                 parse_turn_in(status, &body, request.gems)
             }
-            Sent::RateLimited => TurnInOutcome::RateLimited,
-            Sent::Failed(message) => TurnInOutcome::Failed { message },
+            Sent::RateLimited => Outcome::RateLimited,
+            Sent::Failed(message) => Outcome::Failed { message },
         };
         let (app_id, asset_id) = (request.app_id, &request.asset_id);
         match &outcome {
-            TurnInOutcome::Done { gems } => {
+            Outcome::Done(Received { gems }) => {
                 tracing::info!(steam_id, app_id, asset_id, gems, "gems: item turned in");
                 let counts = Counts {
                     gems: *gems,
@@ -488,10 +433,16 @@ pub async fn turn_in(
     let results = work_through(requests, &run, TURN_IN_DELAY, send, |done| {
         emit_progress(app_handle, GEM_RUN_PROGRESS_EVENT, steam_id, done, total)
     })
-    .await?;
+    .await?
+    .into_iter()
+    .map(|(request, outcome)| TurnInResult {
+        asset_id: request.asset_id,
+        outcome,
+    })
+    .collect::<Vec<_>>();
     let turned_in = results
         .iter()
-        .filter(|result| matches!(result.outcome, TurnInOutcome::Done { .. }))
+        .filter(|result| matches!(result.outcome, Outcome::Done(_)))
         .count();
     tracing::info!(
         steam_id,
@@ -616,9 +567,6 @@ pub async fn exchange(
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
-    use std::future::ready;
-
     use serde_json::json;
 
     use super::*;
@@ -688,7 +636,7 @@ mod tests {
 
     #[test]
     fn only_steams_yes_counts() {
-        let done = |gems| TurnInOutcome::Done { gems };
+        let done = |gems| Outcome::Done(Received { gems });
         for (body, expected) in [
             (r#"{"success":1,"goo_value_received":"17"}"#, done(17)),
             (r#"{"success":1,"goo_value_received ":" 17"}"#, done(17)),
@@ -704,85 +652,8 @@ mod tests {
             "",
         ] {
             let outcome = parse_turn_in(200, body, 3);
-            assert!(matches!(outcome, TurnInOutcome::Failed { .. }), "{body}");
+            assert!(matches!(outcome, Outcome::Failed { .. }), "{body}");
         }
-    }
-
-    fn requests(count: usize) -> Vec<TurnInRequest> {
-        (0..count)
-            .map(|index| TurnInRequest {
-                asset_id: index.to_string(),
-                app_id: 440,
-                gems: 1,
-            })
-            .collect()
-    }
-
-    /// Runs three items with these replies, and returns the outcomes with how many were really sent.
-    async fn run_with(replies: Vec<AppResult<TurnInOutcome>>) -> (Vec<TurnInOutcome>, usize) {
-        let runs = Runs::default();
-        let run = runs.start("1").unwrap();
-        let sent = RefCell::new(0);
-        let replies = RefCell::new(replies.into_iter());
-        let send = |_| {
-            *sent.borrow_mut() += 1;
-            ready(replies.borrow_mut().next().expect("no more requests"))
-        };
-        let results = work_through(requests(3), &run, Duration::ZERO, send, |_| {})
-            .await
-            .unwrap();
-        let sent = *sent.borrow();
-        (results.into_iter().map(|r| r.outcome).collect(), sent)
-    }
-
-    fn failed() -> TurnInOutcome {
-        TurnInOutcome::Failed {
-            message: "No".to_string(),
-        }
-    }
-
-    #[tokio::test]
-    async fn one_refused_item_doesnt_end_the_run() {
-        let done = TurnInOutcome::Done { gems: 1 };
-        let (outcomes, sent) =
-            run_with(vec![Ok(done.clone()), Ok(failed()), Ok(done.clone())]).await;
-        assert_eq!(outcomes, [done.clone(), failed(), done]);
-        assert_eq!(sent, 3);
-    }
-
-    #[tokio::test]
-    async fn a_rate_limit_ends_the_run() {
-        let done = TurnInOutcome::Done { gems: 1 };
-        let (outcomes, sent) =
-            run_with(vec![Ok(done.clone()), Ok(TurnInOutcome::RateLimited)]).await;
-        let limited = TurnInOutcome::RateLimited;
-        assert_eq!(outcomes, [done, limited.clone(), limited]);
-        assert_eq!(sent, 2);
-    }
-
-    #[tokio::test]
-    async fn signing_out_halfway_keeps_what_was_done() {
-        let done = TurnInOutcome::Done { gems: 1 };
-        let error = AppError::SteamCommunitySessionExpired("1".to_string());
-        let (outcomes, sent) = run_with(vec![Ok(done.clone()), Err(error)]).await;
-        assert_eq!(outcomes[0], done);
-        assert!(matches!(outcomes[2], TurnInOutcome::Failed { .. }));
-        assert_eq!(sent, 2);
-    }
-
-    #[tokio::test]
-    async fn stopping_leaves_the_rest_alone() {
-        let runs = Runs::default();
-        let run = runs.start("1").unwrap();
-        let send = |_| {
-            runs.stop("1");
-            ready(Ok(TurnInOutcome::Done { gems: 1 }))
-        };
-        let results = work_through(requests(3), &run, Duration::ZERO, send, |_| {})
-            .await
-            .unwrap();
-        let cancelled = |r: &&TurnInResult| r.outcome == TurnInOutcome::Cancelled;
-        assert_eq!(results.iter().filter(cancelled).count(), 2);
     }
 
     #[test]

@@ -2,7 +2,7 @@ import type { TranslationKey } from '@/i18n'
 import type { IconType } from 'react-icons'
 import type { HistoryCounts } from '../types'
 import { useTranslation } from 'react-i18next'
-import { TbCards, TbCurrencyDollar, TbGift, TbRefresh, TbTrophy } from 'react-icons/tb'
+import { TbBox, TbCards, TbCurrencyDollar, TbGift, TbRefresh, TbTrophy } from 'react-icons/tb'
 import { UpgradeButton } from './UpgradeButton'
 import { cn } from '@heroui/react'
 import { TierBadge } from '@/shared/components/TierBadge'
@@ -42,6 +42,12 @@ const PRO_FEATURES: {
     feature: 'proMode.cards.sellDupes.title',
     what: 'dashboard.stats.itemsListed',
     Icon: TbCurrencyDollar,
+  },
+  {
+    count: 'autoBoosters',
+    feature: 'dashboard.inventoryManager.boosters.daily',
+    what: 'dashboard.inventoryManager.filter.boosters',
+    Icon: TbBox,
   },
 ]
 

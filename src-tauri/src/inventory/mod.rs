@@ -21,8 +21,9 @@
 //! `badge_exclusions` for the "Craft all" review list's remembered unticked badges) shares the same
 //! session resolution - see `badges`' module doc comment.
 //!
-//! Gems (`gems`) turns items into gems and packs them into sacks. It and `badges` share how a run works
-//! through a list (`runs`).
+//! Gems (`gems`) turns items into gems and packs them into sacks. Booster packs (`boosters`) are made from
+//! gems and opened, by hand or from a list that's worked through every day (`booster_list`). These and
+//! `badges` share how a run works through a list (`runs`).
 //!
 //! [`InventoryItem`] is a real typed struct with the usual `#[serde(rename_all = "camelCase")]`
 //! rather than an ad hoc untyped JSON blob, so the frontend consumes `fullName`/`marketHashName`/
@@ -30,6 +31,8 @@
 
 pub mod badge_exclusions;
 pub mod badges;
+pub mod booster_list;
+pub mod boosters;
 pub mod cache;
 pub mod commands;
 pub mod gems;
