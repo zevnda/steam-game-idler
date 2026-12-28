@@ -351,6 +351,20 @@ export const BulbIcon = /* @__PURE__ */ createIcon('sgi-icon--bulb sgi-hop', () 
   </>
 ))
 
+export const CalendarIcon = /* @__PURE__ */ createIcon('sgi-icon--calendar sgi-hop', () => (
+  <>
+    <path
+      d='M7 1.8c.8 0 1.4.6 1.4 1.4V4h7.2v-.8a1.4 1.4 0 0 1 2.8 0V4h.1A3.5 3.5 0 0 1 22 7.5V9H2V7.5A3.5 3.5 0 0 1 5.5 4h.1v-.8c0-.8.6-1.4 1.4-1.4Z'
+      fillRule='evenodd'
+    />
+    <path
+      className='sgi-back'
+      d='M2 10.7h20v7.8a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 2 18.5ZM6.2 14a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM10.7 14a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM15.2 14a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM6.2 18.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM10.7 18.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM15.2 18.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0Z'
+      fillRule='evenodd'
+    />
+  </>
+))
+
 export const CalendarXIcon = /* @__PURE__ */ createIcon('sgi-icon--calendar-x sgi-hop', id => (
   <>
     <path
@@ -851,6 +865,46 @@ export const EmojiIcon = /* @__PURE__ */ createIcon('sgi-icon--emoji sgi-rumble'
   </>
 ))
 
+export const EmojiPlusIcon = /* @__PURE__ */ createIcon('sgi-icon--emoji-plus sgi-rumble', id => (
+  <>
+    <mask id={id}>
+      <path d='M-4-4h32v32h-32Z' fill='#fff' />
+      <g fill='#000' stroke='#000'>
+        <path
+          d='M7 10.2a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0-2.9 0ZM13.1 10.2a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0-2.9 0Z'
+          strokeWidth='0'
+        />
+        <path
+          d='M7.6 14.4c.9 1.5 2.2 2.2 3.9 2.2 1.1 0 2-.3 2.8-.9'
+          fill='none'
+          strokeWidth='2.1'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+        <path
+          d='M18.8 14.8v7M15.3 18.3h7'
+          fill='none'
+          strokeWidth='5.6'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+      </g>
+    </mask>
+    <g mask={`url(#${id})`}>
+      <path d='M1.8 12a9.7 9.7 0 1 0 19.4 0a9.7 9.7 0 1 0 -19.4 0Z' fillRule='evenodd' />
+    </g>
+    <path
+      className='sgi-back'
+      d='M18.8 15v6.6M15.5 18.3h6.6'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.5'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </>
+))
+
 export const ErrorIcon = /* @__PURE__ */ createIcon('sgi-icon--error sgi-hop', id => (
   <>
     <mask id={id}>
@@ -1000,6 +1054,20 @@ export const FavoritesIcon = /* @__PURE__ */ createIcon('sgi-icon--favorites', i
         transform='translate(-.4 3.3) scale(.86)'
       />
     </g>
+  </>
+))
+
+export const FilterIcon = /* @__PURE__ */ createIcon('sgi-icon--filter sgi-hop', () => (
+  <>
+    <path
+      d='M4.2 2.8h15.6c1.7 0 2.5 2 1.4 3.2L19.6 8H4.4L2.8 6C1.7 4.8 2.5 2.8 4.2 2.8Z'
+      fillRule='evenodd'
+    />
+    <path
+      className='sgi-back'
+      d='M5.9 9.7h12.2l-3.4 3.9c-.3.4-.5.8-.5 1.3v3.5c0 .5-.2 1-.6 1.300l-2.200 1.700c-.7.500-1.600 0-1.600-.800v-5.700c0-.500-.200-.900-.500-1.300Z'
+      fillRule='evenodd'
+    />
   </>
 ))
 
@@ -1236,6 +1304,24 @@ export const HistoryIcon = /* @__PURE__ */ createIcon('sgi-icon--history', () =>
   </>
 ))
 
+export const HomeIcon = /* @__PURE__ */ createIcon('sgi-icon--home sgi-hop', () => (
+  <>
+    <path
+      className='sgi-back'
+      d='M4.3 12.8 12 6l7.7 6.8v6a3 3 0 0 1-3 3h-2.2v-4.2a1.5 1.5 0 0 0-1.5-1.5h-2a1.5 1.5 0 0 0-1.5 1.5v4.2H7.3a3 3 0 0 1-3-3Z'
+      fillRule='evenodd'
+    />
+    <path
+      d='M2.6 11 10.9 3.6a1.7 1.7 0 0 1 2.2 0L21.4 11'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.8'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </>
+))
+
 export const IdlingIcon = /* @__PURE__ */ createIcon('sgi-icon--idling', () => (
   <>
     <path
@@ -1435,6 +1521,28 @@ export const LinesIcon = /* @__PURE__ */ createIcon('sgi-icon--lines', () => (
       fill='none'
       stroke='currentColor'
       strokeWidth='2.9'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </>
+))
+
+export const LinkIcon = /* @__PURE__ */ createIcon('sgi-icon--link sgi-tilt', () => (
+  <>
+    <path
+      className='sgi-back'
+      d='M12.6 7.2l1.6-1.6a4.3 4.3 0 0 1 6.1 6.1l-3 3a4.3 4.3 0 0 1-3.6 1.2'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.7'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+    <path
+      d='M11.4 16.8l-1.6 1.6a4.3 4.3 0 0 1-6.1-6.1l3-3a4.3 4.3 0 0 1 3.6-1.2M9.3 14.7l5.4-5.4'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.7'
       strokeLinecap='round'
       strokeLinejoin='round'
     />
@@ -1688,6 +1796,25 @@ export const PencilIcon = /* @__PURE__ */ createIcon('sgi-icon--pencil sgi-rumbl
       className='sgi-back'
       d='M15.5 3.4l.9-.9a2.7 2.7 0 0 1 3.8 0l1.3 1.3a2.7 2.7 0 0 1 0 3.8l-.9.9Z'
       fillRule='evenodd'
+    />
+  </>
+))
+
+export const PhoneIcon = /* @__PURE__ */ createIcon('sgi-icon--phone sgi-rumble', () => (
+  <>
+    <path
+      className='sgi-back'
+      d='M8.5 1.8h7A3.2 3.2 0 0 1 18.7 5v11.3H5.3V5a3.2 3.2 0 0 1 3.2-3.2Z'
+      fillRule='evenodd'
+    />
+    <path d='M5.3 17.8h13.4V19a3.2 3.2 0 0 1-3.2 3.2h-7A3.2 3.2 0 0 1 5.3 19Z' fillRule='evenodd' />
+    <path
+      d='M10.6 5.1h2.8'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
     />
   </>
 ))
@@ -2055,6 +2182,20 @@ export const SendIcon = /* @__PURE__ */ createIcon('sgi-icon--send', () => (
   </>
 ))
 
+export const ServerIcon = /* @__PURE__ */ createIcon('sgi-icon--server sgi-hop', () => (
+  <>
+    <path
+      d='M5.2 2.6h13.6a3 3 0 0 1 3 3v2.6a3 3 0 0 1-3 3H5.2a3 3 0 0 1-3-3v-2.6a3 3 0 0 1 3-3ZM6.8 5.5a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 0 0 0-2.8Z'
+      fillRule='evenodd'
+    />
+    <path
+      className='sgi-back'
+      d='M5.2 12.8h13.6a3 3 0 0 1 3 3v2.6a3 3 0 0 1-3 3H5.2a3 3 0 0 1-3-3v-2.6a3 3 0 0 1 3-3ZM6.8 15.700000000000001a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 0 0 0-2.8Z'
+      fillRule='evenodd'
+    />
+  </>
+))
+
 export const SettingsIcon = /* @__PURE__ */ createIcon('sgi-icon--settings', () => (
   <>
     <g className='sgi-spin'>
@@ -2160,6 +2301,28 @@ export const ShieldIcon = /* @__PURE__ */ createIcon('sgi-icon--shield sgi-hop',
   </>
 ))
 
+export const ShuffleIcon = /* @__PURE__ */ createIcon('sgi-icon--shuffle', () => (
+  <>
+    <path
+      className='sgi-back'
+      d='M2.8 17.5h2.4c1.9 0 3.2-.9 4.2-2.4M14 8.7c1-1.4 2.3-2.2 4-2.2h2.7M18 3.3l3.2 3.2L18 9.7'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.7'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+    <path
+      d='M2.8 6.5h2.4c5.8 0 5.6 11 12.8 11h2.7M18 14.3l3.2 3.2-3.2 3.2'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.7'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </>
+))
+
 export const SidebarIcon = /* @__PURE__ */ createIcon('sgi-icon--sidebar sgi-hop', () => (
   <>
     <path
@@ -2227,6 +2390,17 @@ export const SignOutIcon = /* @__PURE__ */ createIcon('sgi-icon--sign-out', () =
       />
     </g>
   </>
+))
+
+export const SlashIcon = /* @__PURE__ */ createIcon('sgi-icon--slash', () => (
+  <path
+    d='M15.8 4 8.2 20'
+    fill='none'
+    stroke='currentColor'
+    strokeWidth='3.2'
+    strokeLinecap='round'
+    strokeLinejoin='round'
+  />
 ))
 
 export const SlidersIcon = /* @__PURE__ */ createIcon('sgi-icon--sliders', () => (
@@ -2716,6 +2890,42 @@ export const UserCheckIcon = /* @__PURE__ */ createIcon('sgi-icon--user-check sg
     <path
       className='sgi-back'
       d='M16.5 10.5 18.7 12.7 22.5 8.5'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.5'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </>
+))
+
+export const UserMinusIcon = /* @__PURE__ */ createIcon('sgi-icon--user-minus sgi-hop', () => (
+  <>
+    <path
+      d='M4.8 7.5a4.7 4.7 0 1 0 9.4 0a4.7 4.7 0 1 0 -9.4 0ZM9.5 13.7c4.5 0 7.7 2.5 7.9 6.3 0 1-.7 1.7-1.6 1.7H3.2c-.9 0-1.6-.7-1.6-1.7.2-3.8 3.4-6.3 7.9-6.3Z'
+      fillRule='evenodd'
+    />
+    <path
+      className='sgi-back'
+      d='M16.1 10.9h6.4'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.5'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </>
+))
+
+export const UserPlusIcon = /* @__PURE__ */ createIcon('sgi-icon--user-plus sgi-hop', () => (
+  <>
+    <path
+      d='M4.8 7.5a4.7 4.7 0 1 0 9.4 0a4.7 4.7 0 1 0 -9.4 0ZM9.5 13.7c4.5 0 7.7 2.5 7.9 6.3 0 1-.7 1.7-1.6 1.7H3.2c-.9 0-1.6-.7-1.6-1.7.2-3.8 3.4-6.3 7.9-6.3Z'
+      fillRule='evenodd'
+    />
+    <path
+      className='sgi-back'
+      d='M19.3 7.7v6.4M16.1 10.9h6.4'
       fill='none'
       stroke='currentColor'
       strokeWidth='2.5'

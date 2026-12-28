@@ -201,7 +201,9 @@ Something newer than SGI isn't listed, but you can [still use it](/docs/plugins/
 }
 
 const files = {
-  'public/plugins/sgi.css': fs.readFileSync(path.join(app, 'js/kit.css'), 'utf8'),
+  'public/plugins/sgi.css': ['kit.css', 'icons.css']
+    .map(file => fs.readFileSync(path.join(app, 'js', file), 'utf8'))
+    .join('\n'),
   [`${PAGES_DIR}/index.mdx`]: index(),
   [`${PAGES_DIR}/meta.json`]: `${JSON.stringify({ title: 'Steam API', icon: 'Connect', pages: [...NAMES.map(slugOf)] }, null, 2)}\n`,
   ...Object.fromEntries(NAMES.map(name => [`${PAGES_DIR}/${slugOf(name)}.mdx`, page(name)])),

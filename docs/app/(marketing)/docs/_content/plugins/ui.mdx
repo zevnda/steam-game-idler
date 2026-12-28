@@ -5,6 +5,7 @@ icon: Brush
 ---
 
 import KitPreview from '@/app/(marketing)/docs/_components/KitPreview';
+import PluginIcons from '@/app/(marketing)/docs/_components/PluginIcons';
 
 # UI & Theming
 
@@ -33,6 +34,20 @@ A label on the left and its control on the right, like SGI's own settings.
 ## Buttons
 
 <KitPreview isCentered example='buttons' />
+
+## Icons
+
+All of SGI's icons are in `sgi.css` too. Use an empty `<i>` with `sgi-icon-` and the name as its class. An icon takes the size and color of the text around it, and moves a little when the button or link it's in is hovered.
+
+<KitPreview isCentered example='icons' />
+
+Click one to copy it:
+
+<PluginIcons />
+
+A button with only an icon needs an `aria-label`.
+
+To stop an icon moving, add the class `sgi-still` to it. Add it to your `<body>` to stop them all. Users who turned off animations on their computer never see them move.
 
 ## Text Fields
 

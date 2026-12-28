@@ -3849,6 +3849,77 @@ button[aria-label='Copy Link'] {
   outline: 2px solid var(--color-accent, #3b9eff);
   outline-offset: 2px;
 }
+
+/* the UI page's icons (PluginIcons.tsx), in the same card as the examples */
+.plugin-icons {
+  margin-block: 24px;
+  padding: 8px;
+  border-radius: 22px;
+  background: #18181b;
+}
+.plugin-icons__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #0b0c0e;
+  color: #a1a1aa;
+}
+.plugin-icons__search:focus-within {
+  outline: 2px solid var(--color-accent, #3b9eff);
+}
+.plugin-icons__search input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+}
+.plugin-icons__grid {
+  display: grid;
+  max-height: 440px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 2px;
+  margin-top: 8px;
+  overflow-y: auto;
+  /* see #nd-sidebar .base-ui-disable-scrollbar */
+  overflow-anchor: none;
+}
+.plugin-icons__grid button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 4px 12px;
+  border-radius: 12px;
+  color: #e4e4e7;
+  cursor: pointer;
+}
+.plugin-icons__grid button:hover {
+  background: #2c2c30;
+}
+.plugin-icons__grid button:focus-visible {
+  outline: 2px solid var(--color-accent, #3b9eff);
+  outline-offset: -2px;
+}
+.plugin-icons__grid button > span {
+  max-width: 100%;
+  color: #a1a1aa;
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.plugin-icons__none {
+  padding: 24px;
+  color: #a1a1aa;
+  font-size: 14px;
+  text-align: center;
+}
+
 #nd-page .kit-preview figure.shiki {
   margin: 0;
   border: 0;

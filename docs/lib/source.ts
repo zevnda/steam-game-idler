@@ -1,5 +1,7 @@
 import type { InferPageType } from 'fumadocs-core/source'
+import { KIT_EXAMPLES } from '../app/(marketing)/docs/_components/kitExamples'
 import { docsIconsPlugin } from './docsIcons'
+import { PLUGIN_ICONS } from './pluginIcons'
 import { loader } from 'fumadocs-core/source'
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema'
 import { defineCollections, defineDocs } from 'fumadocs-mdx/macro'
@@ -104,5 +106,14 @@ export function getPageImage(page: InferPageType<typeof source>) {
 export async function getLLMText(page: InferPageType<typeof source>) {
   const processed = await page.data.getText('processed')
 
-  return `${processed}`
+  // The plugin UI page's examples and icons are drawn by components, which say nothing as text.
+  return processed
+    .replace(/<KitPreview [^>]*example="(\w+)"[^>]*\/>/g, (tag, example: string) => {
+      const code = Object.entries(KIT_EXAMPLES).find(([name]) => name === example)?.[1]
+      return code ? `\`\`\`html\n${code}\n\`\`\`` : tag
+    })
+    .replace(
+      'Click one to copy it:\n\n<PluginIcons />',
+      `Names: ${Object.keys(PLUGIN_ICONS).join(', ')}`,
+    )
 }

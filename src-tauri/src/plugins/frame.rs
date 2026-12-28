@@ -23,7 +23,11 @@ pub const SCHEME: &str = "sgi-plugin";
 const SDK: &str = include_str!("js/sdk.js");
 const PAGE: &str = include_str!("js/page.js");
 const OUTER: &str = include_str!("js/frame.html");
-const KIT: &str = include_str!("js/kit.css");
+const KIT: &str = concat!(
+    include_str!("js/kit.css"),
+    "\n",
+    include_str!("js/icons.css")
+);
 
 /// Where plugin pages are served from. Windows only has http(s) addresses for custom protocols.
 #[cfg(windows)]
