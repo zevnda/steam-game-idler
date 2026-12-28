@@ -15,11 +15,11 @@ import {
   TbSettings,
 } from 'react-icons/tb'
 import { SidebarItem } from './SidebarItem'
+import { SidebarPlugins } from './SidebarPlugins'
 import { cn } from '@heroui/react'
 import { AccountSwitcher } from '@/features/account-switcher/components/AccountSwitcher'
 import { useFreeGames } from '@/features/free-games/hooks/useFreeGames'
 import { AppTooltip } from '@/shared/components/AppTooltip'
-import { AdSlot } from '@/shared/components/pro/AdSlot'
 import { GoPro } from '@/shared/components/pro/GoPro'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
@@ -199,13 +199,8 @@ export const Sidebar = () => {
             ))}
           </div>
         ))}
+        <SidebarPlugins collapsed={collapsed} />
       </div>
-
-      {process.env.NODE_ENV === 'production' && (
-        <div className='flex shrink-0 items-center justify-center overflow-hidden px-2 mb-5'>
-          <AdSlot />
-        </div>
-      )}
 
       <GoPro collapsed={collapsed} />
 

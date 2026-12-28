@@ -1,0 +1,90 @@
+---
+title: Plugins
+description: Add new features to Steam Game Idler with plugins. Learn how to install, update and remove them, and what their permissions mean.
+icon: TbPuzzle
+---
+
+import DocsCTA from '@/app/(marketing)/docs/_components/DocsCTA';
+import MockButton from '@/app/(marketing)/docs/_components/MockButton';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# Plugins
+
+Plugins add completely new features to SGI, such as chatting with your Steam friends or managing trade offers. Some are made by SGI, and others by the community.
+
+<Callout type='info'>
+  Plugins need [Steam Sign-in](/docs/get-started/how-to-sign-in#steam-sign-in). They don't work with Local Sign-in.
+</Callout>
+
+## Installing a Plugin
+
+<Steps>
+  <Step>
+    Click <MockButton type='content' content='Plugins' /> in the sidebar, then open the <MockButton type='content' content='Browse' /> tab. **New** in the sidebar means plugins were added since you last looked, and they're at the start of the list
+  </Step>
+
+  <Step>
+    Click <MockButton type='content' content='View' /> to see a plugin's screenshots, rating, permissions and source code
+  </Step>
+
+  <Step>
+    Click <MockButton type='content' content='Install' />. SGI shows you everything the plugin will be able to do
+  </Step>
+
+  <Step>
+    If you're happy with that, click <MockButton type='content' content='Allow and install' />
+  </Step>
+</Steps>
+
+Use the menu at the top to sort plugins by name, installs, rating or date.
+
+Looking for one that was only just released? Click the refresh button at the top of the page. It can take a few minutes to show up.
+
+A plugin with its own pages shows up under **Plugins** in the sidebar. One without pages works in the background.
+
+## Managing Your Plugins
+
+Everything you've installed is in the <MockButton type='content' content='Installed' /> tab. From there you can:
+
+* **Turn a plugin off** with its switch. It keeps its settings and data
+* **Change its settings** with its settings button, if it has any
+* **Update it** by clicking <MockButton type='content' content='Update to 1.2.0' />. SGI checks for updates by itself, and shows how many there are next to **Plugins** in the sidebar
+* **Change the order** by dragging the dots on the left. The sidebar follows it
+* **Report a problem** from its **...** menu. This opens the issues page of whoever made it, who can help you better than we can
+* **Remove it** from its **...** menu, or use <MockButton type='content' content='Remove all' />. This also deletes its settings and data
+
+Want a shorter sidebar? Click the arrow next to **Plugins** to hide the ones under it.
+
+If an update needs new permissions, SGI asks you about those first.
+
+## Rating a Plugin
+
+You can rate a plugin you've installed from 1 to 5 stars on its page. Changed your mind? Just rate it again.
+
+## Are Plugins Safe?
+
+Every version of every plugin in the **Browse** tab is reviewed before it's published, and SGI only installs plugins that have been through that. Plugins never see your Steam password or sign-in details, and can only do what you allowed.
+
+A review can still miss something, so you install plugins at your own risk. Check who made it and what it asks for before you install it.
+
+| Color | What it means |
+|---|---|
+| **Gray** | Can't do much harm, such as showing notifications |
+| **Orange** | Could cost you items or money, or act in your name, such as answering trade offers |
+| **Red** | Could cost you your account. You have to tick an extra box to allow it |
+
+### Report a Harmful Plugin
+
+Think a plugin is doing something it shouldn't? Turn it off, then [report it to us](https://github.com/zevnda/steam-game-idler-plugins/issues/new/choose), not only to whoever made it. If others could use the problem to harm people, [report it privately](https://github.com/zevnda/steam-game-idler-plugins/security/policy) instead.
+
+## A Plugin Says "Unavailable"
+
+SGI turned that plugin off because of a problem with it. It can't run any more, and you can remove it. If the developer fixes the problem, you'll be able to update it instead.
+
+If the plugin did something harmful on purpose, SGI also shows you what it was able to do, so you know what to check on your account.
+
+## Making Your Own
+
+Have an idea for a feature? See how to [build it as a plugin](/docs/plugins).
+
+<DocsCTA />

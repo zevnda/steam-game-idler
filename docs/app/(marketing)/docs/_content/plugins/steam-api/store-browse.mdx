@@ -1,0 +1,566 @@
+---
+title: Store Browse
+description: "Store pages: prices, descriptions, tags and reviews."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Store Browse
+
+Store pages: prices, descriptions, tags and reviews.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:StoreBrowse` | ⚪ Normal | [StoreBrowse](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_storebrowse.steamclient.proto) |
+
+```js
+const { message } = await sgi.steam.call('StoreBrowse.GetItems#1', {
+  ids: [{ appid: 440 }],
+  context: { language: 'english', country_code: 'US' },
+  data_request: { include_basic_info: true },
+})
+console.log(message.store_items[0].name)
+```
+
+## GetDLCForApps
+
+A list of games' DLC.
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetDLCForApps#1', {
+  context: {
+    language: string,
+    elanguage: number,
+    country_code: string,
+    steam_realm: number,
+  },
+  store_page_filter: {
+    sale_filter: {
+      sale_tagid: number,
+      creator_clan_account_id: number,
+    },
+    content_hub_filter: {
+      hub_type: string,
+      hub_category: string,
+      hub_tagid: number,
+      discount_filter: number,
+      optin: { /* ... */ },
+    },
+    store_filters: [{
+      filter_json: string,
+      cache_key: string,
+    }],
+  },
+  appids: [{
+    appid: number,
+    packageid: number,
+    bundleid: number,
+    tagid: number,
+    creatorid: number,
+    hubcategoryid: number,
+  }],
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  dlc_data: [{
+    appid: number,
+    parentappid: number,
+    release_date: number,
+    coming_soon: boolean,
+    price: string, // 64-bit number, as text
+    discount: number,
+    free: boolean,
+  }],
+  playtime: [{
+    appid: number,
+    playtime: number,
+    last_played: number,
+  }],
+}
+```
+
+## GetItems
+
+Store details for a list of games. Choose what to include with `data_request`.
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetItems#1', {
+  ids: [{
+    appid: number,
+    packageid: number,
+    bundleid: number,
+    tagid: number,
+    creatorid: number,
+    hubcategoryid: number,
+  }],
+  context: {
+    language: string,
+    elanguage: number,
+    country_code: string,
+    steam_realm: number,
+  },
+  data_request: {
+    include_assets: boolean,
+    include_release: boolean,
+    include_platforms: boolean,
+    include_all_purchase_options: boolean,
+    include_screenshots: boolean,
+    include_trailers: boolean,
+    include_ratings: boolean,
+    include_tag_count: number,
+    include_reviews: boolean,
+    include_basic_info: boolean,
+    include_supported_languages: boolean,
+    include_full_description: boolean,
+    include_included_items: boolean,
+    included_item_data_request: { /* ... */ },
+    include_assets_without_overrides: boolean,
+    apply_user_filters: boolean,
+    include_links: boolean,
+  },
+})
+
+// reply.message
+{
+  store_items: [{
+    item_type: number,
+    id: number,
+    success: number,
+    visible: boolean,
+    unvailable_for_country_restriction: boolean,
+    name: string,
+    store_url_path: string,
+    appid: number,
+    type: number,
+    included_types: number[],
+    included_appids: number[],
+    is_free: boolean,
+    is_early_access: boolean,
+    related_items: {
+      parent_appid: number,
+      demo_appid: number[],
+      standalone_demo_appid: number[],
+    },
+    included_items: {
+      included_apps: [{ /* ... */ }],
+      included_packages: [{ /* ... */ }],
+    },
+    content_descriptorids: number[],
+    tagids: number[],
+    categories: {
+      supported_player_categoryids: number[],
+      feature_categoryids: number[],
+      controller_categoryids: number[],
+    },
+    reviews: {
+      summary_filtered: { /* ... */ },
+      summary_unfiltered: { /* ... */ },
+      summary_language_specific: { /* ... */ },
+    },
+    basic_info: {
+      short_description: string,
+      publishers: [{ /* ... */ }],
+      developers: [{ /* ... */ }],
+      franchises: [{ /* ... */ }],
+      capsule_headline: string,
+    },
+    tags: [{
+      tagid: number,
+      weight: number,
+    }],
+    assets: {
+      asset_url_format: string,
+      main_capsule: string,
+      small_capsule: string,
+      header: string,
+      package_header: string,
+      page_background: string,
+      hero_capsule: string,
+      hero_capsule_2x: string,
+      library_capsule: string,
+      library_capsule_2x: string,
+      library_hero: string,
+      library_hero_2x: string,
+      community_icon: string,
+      clan_avatar: string,
+      page_background_path: string,
+      raw_page_background: string,
+    },
+    release: {
+      steam_release_date: number,
+      original_release_date: number,
+      original_steam_release_date: number,
+      is_coming_soon: boolean,
+      is_preload: boolean,
+      custom_release_date_message: string,
+      is_abridged_release_date: boolean,
+      coming_soon_display: string,
+      is_early_access: boolean,
+      mac_release_date: number,
+      linux_release_date: number,
+      limited_launch_active: boolean,
+    },
+    platforms: {
+      windows: boolean,
+      mac: boolean,
+      steamos_linux: boolean,
+      vr_support: { /* ... */ },
+      steam_deck_compat_category: number,
+      steam_os_compat_category: number,
+    },
+    game_rating: {
+      type: string,
+      rating: string,
+      descriptors: string[],
+      interactive_elements: string,
+      required_age: number,
+      use_age_gate: boolean,
+      image_url: string,
+      image_target: string,
+    },
+    is_coming_soon: boolean,
+    best_purchase_option: {
+      packageid: number,
+      bundleid: number,
+      purchase_option_name: string,
+      final_price_in_cents: string, // 64-bit number, as text
+      original_price_in_cents: string, // 64-bit number, as text
+      formatted_final_price: string,
+      formatted_original_price: string,
+      discount_pct: number,
+      bundle_discount_pct: number,
+      is_free_to_keep: boolean,
+      price_before_bundle_discount: string, // 64-bit number, as text
+      formatted_price_before_bundle_discount: string,
+      active_discounts: [{ /* ... */ }],
+      user_can_purchase_as_gift: boolean,
+      is_commercial_license: boolean,
+      should_suppress_discount_pct: boolean,
+      hide_discount_pct_for_compliance: boolean,
+      included_game_count: number,
+      lowest_recent_price_in_cents: string, // 64-bit number, as text
+      requires_shipping: boolean,
+      recurrence_info: { /* ... */ },
+      free_to_keep_ends: number,
+      must_purchase_as_set: boolean,
+    },
+    purchase_options: [{
+      packageid: number,
+      bundleid: number,
+      purchase_option_name: string,
+      final_price_in_cents: string, // 64-bit number, as text
+      original_price_in_cents: string, // 64-bit number, as text
+      formatted_final_price: string,
+      formatted_original_price: string,
+      discount_pct: number,
+      bundle_discount_pct: number,
+      is_free_to_keep: boolean,
+      price_before_bundle_discount: string, // 64-bit number, as text
+      formatted_price_before_bundle_discount: string,
+      active_discounts: [{ /* ... */ }],
+      user_can_purchase_as_gift: boolean,
+      is_commercial_license: boolean,
+      should_suppress_discount_pct: boolean,
+      hide_discount_pct_for_compliance: boolean,
+      included_game_count: number,
+      lowest_recent_price_in_cents: string, // 64-bit number, as text
+      requires_shipping: boolean,
+      recurrence_info: { /* ... */ },
+      free_to_keep_ends: number,
+      must_purchase_as_set: boolean,
+    }],
+    accessories: [{
+      packageid: number,
+      bundleid: number,
+      purchase_option_name: string,
+      final_price_in_cents: string, // 64-bit number, as text
+      original_price_in_cents: string, // 64-bit number, as text
+      formatted_final_price: string,
+      formatted_original_price: string,
+      discount_pct: number,
+      bundle_discount_pct: number,
+      is_free_to_keep: boolean,
+      price_before_bundle_discount: string, // 64-bit number, as text
+      formatted_price_before_bundle_discount: string,
+      active_discounts: [{ /* ... */ }],
+      user_can_purchase_as_gift: boolean,
+      is_commercial_license: boolean,
+      should_suppress_discount_pct: boolean,
+      hide_discount_pct_for_compliance: boolean,
+      included_game_count: number,
+      lowest_recent_price_in_cents: string, // 64-bit number, as text
+      requires_shipping: boolean,
+      recurrence_info: { /* ... */ },
+      free_to_keep_ends: number,
+      must_purchase_as_set: boolean,
+    }],
+    self_purchase_option: {
+      packageid: number,
+      bundleid: number,
+      purchase_option_name: string,
+      final_price_in_cents: string, // 64-bit number, as text
+      original_price_in_cents: string, // 64-bit number, as text
+      formatted_final_price: string,
+      formatted_original_price: string,
+      discount_pct: number,
+      bundle_discount_pct: number,
+      is_free_to_keep: boolean,
+      price_before_bundle_discount: string, // 64-bit number, as text
+      formatted_price_before_bundle_discount: string,
+      active_discounts: [{ /* ... */ }],
+      user_can_purchase_as_gift: boolean,
+      is_commercial_license: boolean,
+      should_suppress_discount_pct: boolean,
+      hide_discount_pct_for_compliance: boolean,
+      included_game_count: number,
+      lowest_recent_price_in_cents: string, // 64-bit number, as text
+      requires_shipping: boolean,
+      recurrence_info: { /* ... */ },
+      free_to_keep_ends: number,
+      must_purchase_as_set: boolean,
+    },
+    invalid_purchase_options: [{
+      packageid: number,
+      bundleid: number,
+      purchase_option_name: string,
+      final_price_in_cents: string, // 64-bit number, as text
+      original_price_in_cents: string, // 64-bit number, as text
+      formatted_final_price: string,
+      formatted_original_price: string,
+      discount_pct: number,
+      bundle_discount_pct: number,
+      is_free_to_keep: boolean,
+      price_before_bundle_discount: string, // 64-bit number, as text
+      formatted_price_before_bundle_discount: string,
+      active_discounts: [{ /* ... */ }],
+      user_can_purchase_as_gift: boolean,
+      is_commercial_license: boolean,
+      should_suppress_discount_pct: boolean,
+      hide_discount_pct_for_compliance: boolean,
+      included_game_count: number,
+      lowest_recent_price_in_cents: string, // 64-bit number, as text
+      requires_shipping: boolean,
+      recurrence_info: { /* ... */ },
+      free_to_keep_ends: number,
+      must_purchase_as_set: boolean,
+    }],
+    screenshots: {
+      all_ages_screenshots: [{ /* ... */ }],
+      mature_content_screenshots: [{ /* ... */ }],
+    },
+    trailers: {
+      highlights: [{ /* ... */ }],
+      other_trailers: [{ /* ... */ }],
+    },
+    supported_languages: [{
+      elanguage: number,
+      supported: boolean,
+      full_audio: boolean,
+      subtitles: boolean,
+      eadditionallanguage: number,
+    }],
+    store_url_path_override: string,
+    free_weekend: {
+      start_time: number,
+      end_time: number,
+      text: string,
+    },
+    unlisted: boolean,
+    game_count: number,
+    internal_name: string,
+    full_description: string,
+    is_free_temporarily: boolean,
+    assets_without_overrides: {
+      asset_url_format: string,
+      main_capsule: string,
+      small_capsule: string,
+      header: string,
+      package_header: string,
+      page_background: string,
+      hero_capsule: string,
+      hero_capsule_2x: string,
+      library_capsule: string,
+      library_capsule_2x: string,
+      library_hero: string,
+      library_hero_2x: string,
+      community_icon: string,
+      clan_avatar: string,
+      page_background_path: string,
+      raw_page_background: string,
+    },
+    user_filter_failure: {
+      filter_failure: number,
+      already_owned: boolean,
+      on_wishlist: boolean,
+      ignored: boolean,
+      not_in_users_language: boolean,
+      not_on_users_platform: boolean,
+      demo_for_owned_game: boolean,
+      dlc_for_unowned_game: boolean,
+      nonpreferred_product_type: boolean,
+      excluded_tagids: number[],
+      excluded_content_descriptorids: number[],
+    },
+    links: [{
+      link_type: number,
+      url: string,
+      text: string,
+    }],
+  }],
+}
+```
+
+## GetPriceStops
+
+The prices the store's price filter uses.
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetPriceStops#1', {
+  country_code: string,
+  currency_code: string,
+})
+
+// reply.message
+{
+  price_stops: [{
+    formatted_amount: string,
+    amount_in_cents: string, // 64-bit number, as text
+  }],
+  currency_code: string,
+}
+```
+
+## GetStoreCategories
+
+The store's categories, like Single-player.
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetStoreCategories#1', {
+  language: string,
+  elanguage: number,
+})
+
+// reply.message
+{
+  categories: [{
+    categoryid: number,
+    type: number,
+    internal_name: string,
+    display_name: string,
+    image_url: string,
+    show_in_search: boolean,
+    computed: boolean,
+    edit_url: string,
+    edit_sort_order: number,
+  }],
+}
+```
+
+## GetContentHubConfig
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetContentHubConfig#1', {
+  context: {
+    language: string,
+    elanguage: number,
+    country_code: string,
+    steam_realm: number,
+  },
+  excluded_content_descriptorids: number[],
+})
+
+// reply.message
+{
+  hubconfigs: [{
+    hubcategoryid: number,
+    type: string,
+    handle: string,
+    display_name: string,
+    url_path: string,
+    replaces_tags: number[],
+    must_have_tags: number[],
+    any_one_of_tags: number[],
+    must_not_have_tags: number[],
+  }],
+}
+```
+
+## GetDLCForAppsSolr
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetDLCForAppsSolr#1', {
+  context: {
+    language: string,
+    elanguage: number,
+    country_code: string,
+    steam_realm: number,
+  },
+  appids: number[],
+  flavor: string,
+  count: number,
+  store_page_filter: {
+    sale_filter: {
+      sale_tagid: number,
+      creator_clan_account_id: number,
+    },
+    content_hub_filter: {
+      hub_type: string,
+      hub_category: string,
+      hub_tagid: number,
+      discount_filter: number,
+      optin: { /* ... */ },
+    },
+    store_filters: [{
+      filter_json: string,
+      cache_key: string,
+    }],
+  },
+})
+
+// reply.message
+{
+  dlc_lists: [{
+    parent_appid: number,
+    dlc_appids: number[],
+  }],
+}
+```
+
+## GetHardwareItems
+
+```ts
+const reply = await sgi.steam.call('StoreBrowse.GetHardwareItems#1', {
+  packageid: number[],
+  context: {
+    language: string,
+    elanguage: number,
+    country_code: string,
+    steam_realm: number,
+  },
+})
+
+// reply.message
+{
+  details: [{
+    packageid: number,
+    inventory_available: boolean,
+    high_pending_orders: boolean,
+    account_restricted_from_purchasing: boolean,
+    requires_reservation: boolean,
+    rtime_estimated_notification: number,
+    notificaton_token: string,
+    reservation_state: number,
+    expired: boolean,
+    time_expires: number,
+    time_reserved: number,
+    allow_quantity_purchase: boolean,
+    max_quantity_per_purchase: number,
+    allow_purchase_in_country: boolean,
+    estimated_delivery_soonest_business_days: number,
+    estimated_delivery_latest_business_days: number,
+  }],
+}
+```

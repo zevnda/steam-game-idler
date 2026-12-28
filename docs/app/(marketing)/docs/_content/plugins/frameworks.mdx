@@ -1,0 +1,120 @@
+---
+title: Using a Framework
+description: Build Steam Game Idler plugins with React, Vue, TypeScript, Tailwind and shadcn, and see which frameworks don't work.
+icon: TbStack2
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# Using a Framework
+
+A plugin's pages are normal web pages, so you can build them with the tools you already use. SGI only needs the finished files.
+
+## What Works
+
+| Tool | Works | Notes |
+|---|---|---|
+| **React** | Yes | Use the [React starter project](https://github.com/zevnda/steam-game-idler-plugins/tree/main/starters/react) |
+| **Vue** | Yes | Use the [Vue starter project](https://github.com/zevnda/steam-game-idler-plugins/tree/main/starters/vue) |
+| **TypeScript** | Yes | Included in the React and Vue starter projects, with types for everything `sgi` can do |
+| **Tailwind** | Yes | Included in the React and Vue starter projects, using the colors of the user's theme |
+| **shadcn/ui** | Yes | [Add components](#shadcn) to the React starter project |
+| **Svelte, Solid, Preact, Lit** | Should | They build to normal files with Vite, like React and Vue, but we haven't tried them |
+| **Next.js** | Partly | Not recommended. See [below](#what-doesnt-work) |
+
+## Set It Up
+
+<Steps>
+  <Step>
+    ### Copy a starter project
+
+    ```bash
+    git clone https://github.com/zevnda/steam-game-idler-plugins.git
+    ```
+
+    Copy `starters/react` or `starters/vue` to your own folder
+  </Step>
+
+  <Step>
+    ### Start it
+
+    ```bash
+    npm install
+    npm run dev
+    ```
+
+    This builds your plugin into `dist`, and again each time you save
+  </Step>
+
+  <Step>
+    ### Load it
+
+    Leave that running. In a [development build of SGI](/docs/plugins/quick-start#what-you-need) (`pnpm td`), open **Plugins > Installed**, click **Load from folder** and pick the `dist` folder. SGI reloads your plugin after every build
+  </Step>
+</Steps>
+
+`manifest.json` is in the `public` folder, because Vite copies everything in there to `dist`. Your icon goes there too.
+
+When you submit your plugin, we run `npm run build` and use what's in `dist`. Commit your `package-lock.json` or `pnpm-lock.yaml`, and leave `dist` out of your repository.
+
+## Tailwind
+
+The starter projects give Tailwind the user's theme, so these follow it by themselves:
+
+```html
+<div class="rounded-xl bg-card text-foreground">
+  <p class="text-muted-foreground">Smaller gray text</p>
+  <button class="bg-brand text-brand-foreground">In the user's accent color</button>
+</div>
+```
+
+They're defined at the top of `src/style.css`. Add your own there.
+
+## shadcn
+
+In the React starter project, add any component with its own command:
+
+```bash
+npx shadcn@latest add dialog select tooltip
+```
+
+```tsx
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+```
+
+The colors are already set up. shadcn uses the name `accent` for something you're hovering over, so the user's accent color is called `brand` instead.
+
+## npm Packages in a Background Script
+
+The background script can [import your own files](/docs/plugins/background-scripts#splitting-it-into-files) without a build. To use a package from npm, it has to be built in. The starter projects do that for you, so this works in `src/background.ts`:
+
+```ts
+import { format } from 'date-fns'
+```
+
+Without a framework, [esbuild](https://esbuild.github.io/) does it in one command:
+
+```bash
+npx esbuild src/background.js --bundle --format=esm --outfile=dist/background.js
+```
+
+Packages that need Node.js or a web page [won't work](/docs/plugins/background-scripts#whats-available) there.
+
+## Setting Up Your Own
+
+If you'd rather not use a starter project, your build has to:
+
+* **Use relative paths.** In Vite, set `base: './'`
+* **Give the background script a fixed name**, because your manifest points to it. The starter projects' `vite.config.ts` shows how
+* **Put everything inside the plugin.** Pages can't load scripts or styles from other sites
+
+## What Doesn't Work
+
+Plugins have no server and aren't at the top of a website, so anything that relies on either has problems:
+
+* **Next.js** only works as a [static export](https://nextjs.org/docs/app/guides/static-exports) with `assetPrefix: './'`, and only one page at a time. The page itself runs, but links to another Next.js page go blank. React with Vite gives you the same thing without the trouble
+* **Nuxt, SvelteKit, Remix and Astro** are made for websites too. Use Vue, Svelte or React by themselves instead
+* **Anything that runs on a server**, such as Express, server components, server actions and API routes. Do that work in your [background script](/docs/plugins/background-scripts)
+* **Electron and Tauri APIs.** Use [`sgi`](/docs/plugins) instead
+* **Routers that change the address**, such as React Router's `BrowserRouter`. Use `MemoryRouter`, or Vue Router's `createMemoryHistory`
+* **Libraries that save to `localStorage` or cookies.** Give them [`sgi.storage`](/docs/plugins/settings-and-storage#storage) instead, if they allow it

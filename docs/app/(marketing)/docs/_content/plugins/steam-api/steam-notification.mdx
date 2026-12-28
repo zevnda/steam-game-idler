@@ -1,0 +1,61 @@
+---
+title: Steam Notification
+description: "The notifications behind Steam's bell icon."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Steam Notification
+
+The notifications behind Steam's bell icon.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:SteamNotification` | ⚪ Normal | [SteamNotification](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_notifications.steamclient.proto) |
+
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['SteamNotificationClient.NotificationsReceived#1'] })
+```
+
+### NotificationsReceived
+
+A new notification arrived.
+
+```ts
+// 'SteamNotificationClient.NotificationsReceived#1'
+{
+  notifications: [{
+    notification_id: string, // 64-bit number, as text
+    notification_targets: number,
+    notification_type: number,
+    body_data: string,
+    read: boolean,
+    timestamp: number,
+    hidden: boolean,
+    expiry: number,
+    viewed: number,
+  }],
+  pending_gift_count: number,
+  pending_friend_count: number,
+  pending_family_invite_count: number,
+}
+```
+
+### PreferencesUpdated
+
+```ts
+// 'SteamNotificationClient.PreferencesUpdated#1'
+{
+  preferences: [{
+    notification_type: number,
+    notification_targets: number,
+  }],
+}
+```

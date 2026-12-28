@@ -378,6 +378,18 @@ async fn handle_line(
         }
         IpcLine::Event { name, mut payload } => {
             let key = account_key.lock().unwrap().clone();
+            // What plugins asked to hear from Steam. Handled apart from every other event: there can
+            // be a lot of them, they may hold private messages, and nothing else wants them, so they
+            // go neither to the log nor to the app's own page.
+            if matches!(
+                name.as_str(),
+                "steam_message" | "steam_notification" | "steam_gc_message"
+            ) {
+                app_handle
+                    .state::<crate::plugins::host::PluginHost>()
+                    .steam_event(&key, &name, serde_json::json!(payload));
+                return;
+            }
             // `idle_state` is the daemon echoing back every idle announce - card farming's
             // restart-cycle alone sends dozens per pass, each already logged once as
             // `idling: claim updated`, so at info it buried everything else in a user's log.
@@ -468,6 +480,15 @@ async fn handle_line(
 
                 if should_update_steam_id(resolved, reconnecting) {
                     *steam_id.lock().unwrap() = resolved.map(|s| s.to_string());
+                    let plugins = app_handle.state::<crate::plugins::host::PluginHost>();
+                    match resolved {
+                        Some(steam_id) => plugins.account_online(app_handle, &key, steam_id),
+                        None => plugins.account_offline(&key),
+                    }
+                } else {
+                    app_handle
+                        .state::<crate::plugins::host::PluginHost>()
+                        .account_dropped(&key);
                 }
             }
 
@@ -498,6 +519,7 @@ async fn handle_line(
                     };
                     *current
                 };
+                crate::plugins::activity::changed(app_handle, &key);
                 // Forwarded to the frontend with the Rust-stamped start time added - see
                 // `PlayingSession::since_ms`.
                 payload.insert("sinceMs".to_string(), serde_json::json!(session.since_ms));

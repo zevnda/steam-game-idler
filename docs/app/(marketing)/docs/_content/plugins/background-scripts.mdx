@@ -1,0 +1,113 @@
+---
+title: Background Scripts
+description: How a Steam Game Idler plugin keeps working in the background, talks to its pages, and shows its status in the app.
+icon: TbTerminal2
+---
+
+# Background Scripts
+
+A background script runs from when the account signs in until it signs out, even while SGI is minimized to the tray. Set it in your manifest:
+
+```json title="manifest.json"
+"background": "background.js"
+```
+
+```js title="background.js"
+async function check() {
+  const response = await sgi.fetch('https://api.example.com/status')
+  const { message } = await response.json()
+  await sgi.ui.setStatus(message)
+}
+
+setInterval(check, 15 * 60 * 1000)
+await check()
+```
+
+The script starts again whenever SGI does, so save anything you want to keep with [`sgi.storage`](/docs/plugins/settings-and-storage#storage).
+
+## Splitting It into Files
+
+You don't have to put everything in one file. Import your own files as you would on a website, with the ending included:
+
+```js title="background.js"
+import { findOffers } from './trades/offers.js'
+import { reply } from './chat.js'
+```
+
+There's no build step for this. To use packages from npm, you need to [bundle them](/docs/plugins/frameworks#npm-packages-in-a-background-script).
+
+## About `sgi`
+
+| Property | Description |
+|---|---|
+| `sgi.id`, `sgi.version` | Your plugin's id and version |
+| `sgi.appVersion` | The version of SGI |
+| `sgi.platform` | `windows`, `linux` or `macos` |
+| `sgi.language` | SGI's language, such as `en-US` or `de-DE`. See [Translations](/docs/plugins/translations) |
+| `sgi.account` | `{ steamId }`, or `null` for a plugin with the `app` [scope](/docs/plugins/manifest#scope) |
+
+## Talking to Your Pages
+
+Answer questions from your pages with `sgi.ui.handle`:
+
+```js title="background.js"
+sgi.ui.handle('get-friends', async ({ online }) => {
+  return friends.filter(friend => !online || friend.online)
+})
+```
+
+```js title="ui/page.js"
+const friends = await sgi.background.call('get-friends', { online: true })
+```
+
+If the handler throws, the page's call fails with the same message.
+
+To tell your pages about something as it happens, use `sgi.ui.send`:
+
+```js title="background.js"
+await sgi.ui.send('new-message', { from: 'Juno', text: 'Hi!' })
+```
+
+```js title="ui/page.js"
+sgi.on('new-message', ({ from, text }) => show(from, text))
+```
+
+Nothing happens if no page is open, so save what matters. Only send plain data, the kind that works in JSON.
+
+## Showing What It's Doing
+
+| Call | Where it shows |
+|---|---|
+| `sgi.ui.setStatus('3 new offers')` | Under your plugin's name in the **Installed** tab. Up to 120 characters |
+| `sgi.ui.setBadge(3)` | A number next to your plugin in the sidebar. `0` hides it |
+| `sgi.ui.setRunning(true)` | A dot next to your plugin in the sidebar |
+
+## Events
+
+`sgi.on(event, listener)` returns a function that stops listening.
+
+| Event | When |
+|---|---|
+| `settings-changed` | The user changed a [setting](/docs/plugins/settings-and-storage#settings). You get all of the settings |
+| `language-changed` | The user picked another language in SGI. You get the new one |
+| `idle-changed` | [What's idling](/docs/plugins/idling#when-something-changes) changed. You get the same as from `sgi.idle.get()` |
+| `features-changed` | [SGI's own features](/docs/plugins/sgi-features#when-something-changes) changed. You get the same as from `sgi.features.get()`. Needs the `features` permission |
+| `steam-disconnected`, `steam-connected` | [Steam's connection](/docs/plugins/steam#when-the-connection-drops) dropped or came back |
+| `idle-stopped` | The user stopped your plugin's games on the [Idling page](/docs/plugins/idling) |
+| `steam-notification`, `steam-message`, `steam-game-message` | [Steam sent something](/docs/plugins/steam#hearing-from-steam) you're listening for |
+
+## What's Available
+
+The script runs in its own small JavaScript engine, not a browser or Node.js.
+
+* **Works:** modern JavaScript, `await` at the top level, timers, `fetch`, `WebSocket`, `URL`, `URLSearchParams`, `Headers`, `TextEncoder`, `TextDecoder`, `atob`, `btoa`, `crypto.randomUUID()`, `crypto.getRandomValues()` and `structuredClone` for plain data
+* **Doesn't work:** importing from npm or a web address, anything from Node.js, `document`, `Intl` and WebAssembly
+
+Most npm packages work once they're [bundled into your script](/docs/plugins/frameworks#npm-packages-in-a-background-script), unless they need something from the second list. For those, run them in a page instead.
+
+## Limits
+
+* **256 MB of memory**
+* **10 seconds** of work without a pause. Waiting for something with `await` doesn't count
+
+SGI stops a script that goes over either one, and shows the user why. SGI and other plugins keep running.

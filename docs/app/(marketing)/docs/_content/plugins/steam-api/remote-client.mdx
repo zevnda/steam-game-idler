@@ -1,0 +1,341 @@
+---
+title: Remote Client
+description: "Remote Play and Remote Play Together."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Remote Client
+
+Remote Play and Remote Play Together.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:RemoteClient` | 🟠 Risky | [RemoteClient](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_remoteclient_service.steamclient.proto) |
+
+## AllocateRelayServer
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.AllocateRelayServer#1', {
+  cellid: number,
+  credentials: string,
+})
+
+// reply.message
+{
+  relay_server: string,
+}
+```
+
+## AllocateSDR
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.AllocateSDR#1', {
+  appid: number,
+})
+
+// reply.message
+{}
+```
+
+## CreateRemotePlayTogetherInvitation
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.CreateRemotePlayTogetherInvitation#1', {
+  appid: number,
+  launch_parameters: string,
+})
+
+// reply.message
+{
+  invitation_code: string,
+}
+```
+
+## DeleteRemotePlayTogetherInvitation
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.DeleteRemotePlayTogetherInvitation#1', {
+  invitation_code: string,
+})
+
+// reply.message
+{}
+```
+
+## GetPairingInfo
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.GetPairingInfo#1', {
+  pin: number,
+})
+
+// reply.message
+{
+  session_id: string, // 64-bit number, as text
+  device_id: string, // 64-bit number, as text
+  request: string, // base64
+}
+```
+
+## GetRecentClients
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.GetRecentClients#1')
+
+// reply.message
+{
+  clients: [{
+    remote_client_id: string, // 64-bit number, as text
+    device_details: {
+      device_friendly_name: string,
+      os_type: number,
+      gaming_device_type: number,
+    },
+    last_seen: string, // 64-bit number, as text
+    city: string,
+    state: string,
+    country: string,
+    is_online: boolean,
+  }],
+}
+```
+
+## MarkTaskComplete
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.MarkTaskComplete#1', {
+  remote_client_id: string, // 64-bit number, as text
+  task_id: string, // 64-bit number, as text
+  content_id: string,
+})
+
+// reply.message
+{}
+```
+
+## NotifyOnline
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('RemoteClient.NotifyOnline#1', {
+  steamid: string, // 64-bit number, as text
+  remote_client_id: string, // 64-bit number, as text
+  device_details: {
+    device_friendly_name: string,
+    os_type: number,
+    gaming_device_type: number,
+  },
+}, { awaitReply: false })
+```
+
+## NotifyReplyPacket
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('RemoteClient.NotifyReplyPacket#1', {
+  session_id: string, // 64-bit number, as text
+  payload: string, // base64
+}, { awaitReply: false })
+```
+
+## SendRemotePlaySessionStarted
+
+```ts
+const reply = await sgi.steam.call('RemoteClient.SendRemotePlaySessionStarted#1', {
+  host_account_id: number,
+  client_account_id: number,
+  appid: number,
+  device_form_factor: number,
+  remote_play_together: boolean,
+  guest_session: boolean,
+})
+
+// reply.message
+{
+  record_id: string, // 64-bit number, as text
+}
+```
+
+## SendRemotePlaySessionStopped
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('RemoteClient.SendRemotePlaySessionStopped#1', {
+  record_id: string, // 64-bit number, as text
+  used_x264: boolean,
+  used_h264: boolean,
+  used_hevc: boolean,
+}, { awaitReply: false })
+```
+
+## SendRemotePlayTogetherPacket
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('RemoteClient.SendRemotePlayTogetherPacket#1', {
+  steamid: string, // 64-bit number, as text
+  group_updated: {
+    host_steamid: string, // 64-bit number, as text
+    host_clientid: string, // 64-bit number, as text
+    players_obsolete: string[], // 64-bit number, as text
+    host_gameid: string, // 64-bit number, as text
+    controller_slots_obsolete: [{
+      slotid: number,
+      steamid: string, // 64-bit number, as text
+    }],
+    has_new_players: boolean,
+    player_slots: [{
+      steamid: string, // 64-bit number, as text
+      guestid: number,
+      avatar_hash: string, // base64
+      keyboard_enabled: boolean,
+      mouse_enabled: boolean,
+      controller_enabled: boolean,
+    }],
+    controller_slots: [{
+      slotid: number,
+      player: { /* ... */ },
+      controller_type: number,
+    }],
+  },
+}, { awaitReply: false })
+```
+
+## SendSteamBroadcastPacket
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('RemoteClient.SendSteamBroadcastPacket#1', {
+  steamid: string, // 64-bit number, as text
+  clientid: string, // 64-bit number, as text
+  payload: string, // base64
+}, { awaitReply: false })
+```
+
+## SendSteamToSteamPacket
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('RemoteClient.SendSteamToSteamPacket#1', {
+  steamid: string, // 64-bit number, as text
+  src_clientid: string, // 64-bit number, as text
+  dst_clientid: string, // 64-bit number, as text
+  secretid: number,
+  encrypted_payload: string, // base64
+}, { awaitReply: false })
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegisterStatusUpdate#1'] })
+```
+
+### NotifyRegisterStatusUpdate
+
+```ts
+// 'RemoteClientSteamClient.NotifyRegisterStatusUpdate#1'
+{
+  session_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  device_id: string, // 64-bit number, as text
+}
+```
+
+### NotifyRemotePacket
+
+```ts
+// 'RemoteClientSteamClient.NotifyRemotePacket#1'
+{
+  session_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  payload: string, // base64
+}
+```
+
+### NotifyRemotePlayTogetherPacket
+
+```ts
+// 'RemoteClientSteamClient.NotifyRemotePlayTogetherPacket#1'
+{
+  steamid: string, // 64-bit number, as text
+  group_updated: {
+    host_steamid: string, // 64-bit number, as text
+    host_clientid: string, // 64-bit number, as text
+    players_obsolete: string[], // 64-bit number, as text
+    host_gameid: string, // 64-bit number, as text
+    controller_slots_obsolete: [{
+      slotid: number,
+      steamid: string, // 64-bit number, as text
+    }],
+    has_new_players: boolean,
+    player_slots: [{
+      steamid: string, // 64-bit number, as text
+      guestid: number,
+      avatar_hash: string, // base64
+      keyboard_enabled: boolean,
+      mouse_enabled: boolean,
+      controller_enabled: boolean,
+    }],
+    controller_slots: [{
+      slotid: number,
+      player: { /* ... */ },
+      controller_type: number,
+    }],
+  },
+}
+```
+
+### NotifySteamBroadcastPacket
+
+```ts
+// 'RemoteClientSteamClient.NotifySteamBroadcastPacket#1'
+{
+  steamid: string, // 64-bit number, as text
+  clientid: string, // 64-bit number, as text
+  payload: string, // base64
+}
+```
+
+### NotifySteamToSteamPacket
+
+```ts
+// 'RemoteClientSteamClient.NotifySteamToSteamPacket#1'
+{
+  steamid: string, // 64-bit number, as text
+  src_clientid: string, // 64-bit number, as text
+  dst_clientid: string, // 64-bit number, as text
+  secretid: number,
+  encrypted_payload: string, // base64
+}
+```
+
+### NotifyTaskList
+
+```ts
+// 'RemoteClientSteamClient.NotifyTaskList#1'
+{
+  remote_client_id: string, // 64-bit number, as text
+  tasklist: [{
+    type: number,
+    task_id: string, // 64-bit number, as text
+    url: string,
+    file_id: string, // 64-bit number, as text
+  }],
+}
+```
+
+### NotifyUnregisterStatusUpdate
+
+```ts
+// 'RemoteClientSteamClient.NotifyUnregisterStatusUpdate#1'
+{
+  session_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+}
+```

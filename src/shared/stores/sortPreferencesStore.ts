@@ -1,6 +1,7 @@
 import type { AchievementSortStyle } from '@/features/achievement-manager/utils/sortAchievements'
 import type { CardFarmingSortStyle } from '@/features/card-farming/utils/sortGamesWithDrops'
 import type { SortStyle as InventorySortStyle } from '@/features/inventory-manager/components/InventoryFilterPanel'
+import type { PluginSortStyle } from '@/features/plugins/utils/sortPlugins'
 import type { OwnedGameSortStyle } from '@/shared/utils/sortOwnedGames'
 import { create } from 'zustand'
 
@@ -14,6 +15,7 @@ interface SortPreferences {
   cardFarming: CardFarmingSortStyle
   achievements: AchievementSortStyle
   inventory: InventorySortStyle
+  plugins: PluginSortStyle
 }
 
 const DEFAULT_SORT_PREFERENCES: SortPreferences = {
@@ -24,6 +26,7 @@ const DEFAULT_SORT_PREFERENCES: SortPreferences = {
   cardFarming: 'dropsDesc',
   achievements: 'percent',
   inventory: 'name-asc',
+  plugins: 'nameAsc',
 }
 
 const persist = (preferences: SortPreferences) => {
@@ -31,9 +34,26 @@ const persist = (preferences: SortPreferences) => {
 }
 
 const preferencesOf = (state: SortPreferencesStore) => {
-  const { games, favorites, achievementUnlocker, autoIdle, cardFarming, achievements, inventory } =
-    state
-  return { games, favorites, achievementUnlocker, autoIdle, cardFarming, achievements, inventory }
+  const {
+    games,
+    favorites,
+    achievementUnlocker,
+    autoIdle,
+    cardFarming,
+    achievements,
+    inventory,
+    plugins,
+  } = state
+  return {
+    games,
+    favorites,
+    achievementUnlocker,
+    autoIdle,
+    cardFarming,
+    achievements,
+    inventory,
+    plugins,
+  }
 }
 
 interface SortPreferencesStore extends SortPreferences {
@@ -46,8 +66,8 @@ interface SortPreferencesStore extends SortPreferences {
 }
 
 // One shared store for every sort dropdown's selected style (games list, favorites,
-// achievement-unlocker, auto-idle, card farming, achievement manager, inventory manager) - a
-// single localStorage blob rather than seven near-identical stores, since all of them are
+// achievement-unlocker, auto-idle, card farming, achievement manager, inventory manager, plugins) - a
+// single localStorage blob rather than eight near-identical stores, since all of them are
 // read/written the same way and none of them are tied to a specific Steam account (a sort
 // preference is a personal UI taste that should apply the same way regardless of which signed-in
 // account is active, matching `sidebarStore`'s own reasoning).

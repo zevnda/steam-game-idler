@@ -25,7 +25,13 @@ export function groupIdlingGames(appIds: number[], claimsByOwner: Record<string,
   const remaining = new Set(appIds)
   const groups: IdlingGroup[] = []
 
-  for (const owner of OWNER_PRECEDENCE) {
+  // Plugins sit just ahead of auto-idle, the same place they have in claims.rs's OWNER_PRIORITY.
+  const plugins = Object.keys(claimsByOwner)
+    .filter((owner): owner is `plugin:${string}` => owner.startsWith('plugin:'))
+    .sort()
+  const owners = [...OWNER_PRECEDENCE.slice(0, -1), ...plugins, ...OWNER_PRECEDENCE.slice(-1)]
+
+  for (const owner of owners) {
     const claimed = (claimsByOwner[owner] ?? []).filter(appId => remaining.has(appId))
     if (claimed.length === 0) continue
     for (const appId of claimed) remaining.delete(appId)

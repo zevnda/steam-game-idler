@@ -21,4 +21,6 @@ case "$branch" in
 esac
 
 # pnpm exec, not npx: runs the locked local install directly, without npx's package resolution
-pnpm exec lint-staged
+# --max-arg-length: lint-staged splits long file lists at 8191 characters on Windows, but doesn't count
+# the quoting added afterwards, so a big commit failed with "The command line is too long"
+pnpm exec lint-staged --max-arg-length=4000

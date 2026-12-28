@@ -1,0 +1,92 @@
+---
+title: Video
+description: "Steam videos and where the user stopped watching."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Video
+
+Steam videos and where the user stopped watching.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Video` | ⚪ Normal | [Video](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_video.steamclient.proto) |
+| `steam:Video:write`, to change things | 🟠 Risky | |
+
+## ClientGetVideoURL
+
+```ts
+const reply = await sgi.steam.call('Video.ClientGetVideoURL#1', {
+  video_id: string, // 64-bit number, as text
+  client_cellid: number,
+})
+
+// reply.message
+{
+  video_id: string, // 64-bit number, as text
+  video_url: string,
+}
+```
+
+## GetVideoBookmarks
+
+```ts
+const reply = await sgi.steam.call('Video.GetVideoBookmarks#1', {
+  appids: number[],
+  updated_since: number,
+})
+
+// reply.message
+{
+  bookmarks: [{
+    app_id: number,
+    playback_position_in_seconds: number,
+    video_track_id: string, // 64-bit number, as text
+    audio_track_id: string, // 64-bit number, as text
+    timedtext_track_id: string, // 64-bit number, as text
+    last_modified: number,
+    hide_from_watch_history: boolean,
+    hide_from_library: boolean,
+  }],
+}
+```
+
+## SetVideoBookmark
+
+Needs `steam:Video:write`.
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Video.SetVideoBookmark#1', {
+  bookmarks: [{
+    app_id: number,
+    playback_position_in_seconds: number,
+    video_track_id: string, // 64-bit number, as text
+    audio_track_id: string, // 64-bit number, as text
+    timedtext_track_id: string, // 64-bit number, as text
+    last_modified: number,
+    hide_from_watch_history: boolean,
+    hide_from_library: boolean,
+  }],
+}, { awaitReply: false })
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['VideoClient.NotifyUnlockedH264#1'] })
+```
+
+### NotifyUnlockedH264
+
+```ts
+// 'VideoClient.NotifyUnlockedH264#1'
+{
+  encryption_key: string, // base64
+}
+```

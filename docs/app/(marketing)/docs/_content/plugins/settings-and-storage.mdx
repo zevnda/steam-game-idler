@@ -1,0 +1,90 @@
+---
+title: Settings & Storage
+description: Add settings to your Steam Game Idler plugin without building a page, and save data and secrets between restarts.
+icon: TbDatabase
+---
+
+# Settings & Storage
+
+Everything here is saved separately for each Steam account, and other plugins can't see it. It's deleted when the user removes your plugin.
+
+## Settings
+
+List your settings in the manifest and SGI draws them for you:
+
+```json title="manifest.json"
+"settings": [
+  {
+    "key": "notify",
+    "title": "Notifications",
+    "description": "Shows a notification for each new offer.",
+    "type": "switch",
+    "default": true
+  },
+  {
+    "key": "minutes",
+    "title": "Check for new offers",
+    "type": "select",
+    "default": "5",
+    "options": [
+      { "value": "1", "label": "Every minute" },
+      { "value": "5", "label": "Every 5 minutes" }
+    ]
+  }
+]
+```
+
+| Type | Value | Extra fields |
+|---|---|---|
+| `switch` | `true` or `false` | |
+| `text` | Text | |
+| `number` | A number | `min` and `max`, both optional |
+| `select` | One of the options' values, as text | `options`, a list of `value` and `label` |
+
+Every setting needs a `key`, `title`, `type` and `default`. `description` is optional.
+
+Users open them with the settings button in the **Installed** tab. If your plugin has pages, they're also in a **Settings** tab at the top.
+
+Read them from anywhere in your plugin:
+
+```js
+const { notify, minutes } = await sgi.settings.all()
+
+sgi.on('settings-changed', settings => {
+  console.log(settings.minutes)
+})
+```
+
+`sgi.settings.get(key)` reads one, and `sgi.settings.set(key, value)` changes one.
+
+### Your Own Settings Page
+
+If you need something SGI can't draw, use `"settingsPage": "ui/settings.html"` instead of `settings`. It opens from the same places. Save with `sgi.settings.set`, which then takes any key and value.
+
+## Storage
+
+For everything else your plugin needs to remember:
+
+```js
+await sgi.storage.set('seen', ['a', 'b'])
+const seen = await sgi.storage.get('seen', []) // [] if nothing is saved yet
+```
+
+| Call | What it does |
+|---|---|
+| `sgi.storage.get(key, fallback)` | Reads a value |
+| `sgi.storage.set(key, value)` | Saves anything that works in JSON |
+| `sgi.storage.remove(key)` | Deletes a value |
+| `sgi.storage.keys(prefix)` | Lists the saved keys, or only those starting with `prefix` |
+
+There's room for 10 MB per account. Keys can be up to 200 characters.
+
+## Secrets
+
+Save tokens and API keys in the system's secure storage rather than in `sgi.storage`, which is a normal file. This needs the `secrets` permission.
+
+```js
+await sgi.secrets.set('token', token)
+const token = await sgi.secrets.get('token') // null if it isn't saved
+await sgi.secrets.remove('token')
+```

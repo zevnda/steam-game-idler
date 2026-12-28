@@ -3747,6 +3747,101 @@ button[aria-label='Copy Link'] {
   background: var(--docs-surface);
 }
 
+/* the UI page's examples (KitPreview.tsx): one card, with the preview set into it and its code below */
+.kit-preview {
+  /* lighter than other cards, so the preview's own dark background stands out from it */
+  --kit-card: #18181b;
+  margin-block: 24px;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--kit-card);
+}
+.kit-preview__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.kit-preview__theme {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-content: center;
+  border-radius: 99px;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 17px;
+  cursor: pointer;
+}
+.kit-preview__theme:hover {
+  background: rgb(127 127 127 / 0.18);
+  color: #fff;
+}
+.kit-preview__theme[data-theme='Light'] {
+  color: rgb(0 0 0 / 0.55);
+}
+.kit-preview__theme[data-theme='Light']:hover {
+  color: #000;
+}
+.kit-preview__code {
+  position: relative;
+}
+.kit-preview__code[data-folded='true'] {
+  max-height: 128px;
+  overflow: hidden;
+}
+/* fades the code out under the button */
+.kit-preview__code[data-folded='true']::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 15%, var(--kit-card) 88%);
+  content: '';
+  pointer-events: none;
+}
+/* a long line can't be scrolled to while it's folded */
+.kit-preview__code[data-folded='true'] figure.shiki * {
+  overflow: hidden;
+}
+.kit-preview__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px auto 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #2c2c30;
+  color: #d0d0d2;
+  font-size: 13px;
+  cursor: pointer;
+}
+.kit-preview__toggle:hover {
+  background: #38383d;
+  color: #fff;
+}
+.kit-preview__toggle[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.kit-preview__code[data-folded='true'] .kit-preview__toggle {
+  position: absolute;
+  z-index: 1;
+  bottom: 14px;
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+}
+.kit-preview :is(.kit-preview__theme, .kit-preview__toggle):focus-visible {
+  outline: 2px solid var(--color-accent, #3b9eff);
+  outline-offset: 2px;
+}
+#nd-page .kit-preview figure.shiki {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
 #nd-page [style*='--callout-color'] {
   border-color: transparent;
   border-radius: 16px;

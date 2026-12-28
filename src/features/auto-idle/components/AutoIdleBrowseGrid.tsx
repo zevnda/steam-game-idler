@@ -17,6 +17,7 @@ export const AutoIdleBrowseGrid = ({
 }: AutoIdleBrowseGridProps) => {
   return (
     <VirtualizedGameGrid
+      hasAd
       games={games}
       renderCard={game => (
         <AutoIdleGameCard

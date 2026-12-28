@@ -1,0 +1,1672 @@
+---
+title: Chat Room
+description: "Group chats: messages, members, roles and invites."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Chat Room
+
+Group chats: messages, members, roles and invites.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:ChatRoom` | 🟠 Risky | [ChatRoom](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_chat.steamclient.proto) |
+
+## AckChatMessage
+
+Marks a group chat as read.
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('ChatRoom.AckChatMessage#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  timestamp: number,
+}, { awaitReply: false })
+```
+
+## CreateInviteLink
+
+Makes a link to join a group chat.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.CreateInviteLink#1', {
+  chat_group_id: string, // 64-bit number, as text
+  seconds_valid: number,
+  chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  invite_code: string,
+  seconds_valid: number,
+}
+```
+
+## GetMessageHistory
+
+Older messages in a group chat.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetMessageHistory#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  last_time: number,
+  last_ordinal: number,
+  start_time: number,
+  start_ordinal: number,
+  max_count: number,
+})
+
+// reply.message
+{
+  messages: [{
+    sender: number,
+    server_timestamp: number,
+    message: string,
+    ordinal: number,
+    server_message: {
+      message: number,
+      string_param: string,
+      accountid_param: number,
+    },
+    deleted: boolean,
+    reactions: [{
+      reaction_type: number,
+      reaction: string,
+      num_reactors: number,
+      has_user_reacted: boolean,
+    }],
+  }],
+  more_available: boolean,
+}
+```
+
+## GetMyChatRoomGroups
+
+The user's group chats.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetMyChatRoomGroups#1')
+
+// reply.message
+{
+  chat_room_groups: [{
+    user_chat_group_state: {
+      chat_group_id: string, // 64-bit number, as text
+      time_joined: number,
+      user_chat_room_state: [{ /* ... */ }],
+      desktop_notification_level: number,
+      mobile_notification_level: number,
+      time_last_group_ack: number,
+      unread_indicator_muted: boolean,
+      direct_messages_allowed: boolean,
+    },
+    group_summary: {
+      chat_group_id: string, // 64-bit number, as text
+      chat_group_name: string,
+      active_member_count: number,
+      active_voice_member_count: number,
+      default_chat_id: string, // 64-bit number, as text
+      chat_rooms: [{ /* ... */ }],
+      clanid: number,
+      chat_group_tagline: string,
+      accountid_owner: number,
+      top_members: number[],
+      chat_group_avatar_sha: string, // base64
+      rank: number,
+      default_role_id: string, // 64-bit number, as text
+      role_ids: string[], // 64-bit number, as text
+      role_actions: [{ /* ... */ }],
+      watching_broadcast_accountid: number,
+      appid: number,
+      party_beacons: [{ /* ... */ }],
+      watching_broadcast_channel_id: string, // 64-bit number, as text
+      active_minigame_id: string, // 64-bit number, as text
+      avatar_ugc_url: string,
+      disabled: boolean,
+    },
+  }],
+}
+```
+
+## InviteFriendToChatRoomGroup
+
+Invites a friend to a group chat.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.InviteFriendToChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  skip_friendsui_check: boolean,
+})
+
+// reply.message
+{}
+```
+
+## JoinChatRoomGroup
+
+Joins a group chat.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.JoinChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  invite_code: string,
+  chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  state: {
+    header_state: {
+      chat_group_id: string, // 64-bit number, as text
+      chat_name: string,
+      clanid: number,
+      accountid_owner: number,
+      tagline: string,
+      avatar_sha: string, // base64
+      default_role_id: string, // 64-bit number, as text
+      roles: [{ /* ... */ }],
+      role_actions: [{ /* ... */ }],
+      watching_broadcast_accountid: number,
+      appid: number,
+      party_beacons: [{ /* ... */ }],
+      watching_broadcast_channel_id: string, // 64-bit number, as text
+      active_minigame_id: string, // 64-bit number, as text
+      avatar_ugc_url: string,
+      disabled: boolean,
+    },
+    members: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    kicked: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+  },
+  user_chat_state: {
+    chat_group_id: string, // 64-bit number, as text
+    time_joined: number,
+    user_chat_room_state: [{
+      chat_id: string, // 64-bit number, as text
+      time_joined: number,
+      time_last_ack: number,
+      desktop_notification_level: number,
+      mobile_notification_level: number,
+      time_last_mention: number,
+      unread_indicator_muted: boolean,
+      time_first_unread: number,
+    }],
+    desktop_notification_level: number,
+    mobile_notification_level: number,
+    time_last_group_ack: number,
+    unread_indicator_muted: boolean,
+    direct_messages_allowed: boolean,
+  },
+  join_chat_id: string, // 64-bit number, as text
+  time_expire: number,
+}
+```
+
+## LeaveChatRoomGroup
+
+Leaves a group chat.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.LeaveChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SendChatMessage
+
+Sends a message to a group chat.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SendChatMessage#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  message: string,
+  echo_to_sender: boolean,
+})
+
+// reply.message
+{
+  modified_message: string,
+  server_timestamp: number,
+  ordinal: number,
+  message_without_bb_code: string,
+}
+```
+
+## UpdateMessageReaction
+
+Adds or removes a reaction.
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.UpdateMessageReaction#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  server_timestamp: number,
+  ordinal: number,
+  reaction_type: number,
+  reaction: string,
+  is_add: boolean,
+})
+
+// reply.message
+{
+  num_reactors: number,
+}
+```
+
+## AddRoleToUser
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.AddRoleToUser#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## CreateChatRoom
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.CreateChatRoom#1', {
+  chat_group_id: string, // 64-bit number, as text
+  name: string,
+  allow_voice: boolean,
+})
+
+// reply.message
+{
+  chat_room: {
+    chat_id: string, // 64-bit number, as text
+    chat_name: string,
+    voice_allowed: boolean,
+    members_in_voice: number[],
+    time_last_message: number,
+    sort_order: number,
+    last_message: string,
+    accountid_last_message: number,
+  },
+}
+```
+
+## CreateChatRoomGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.CreateChatRoomGroup#1', {
+  steamid_partner: string, // 64-bit number, as text
+  steamid_invited: string, // 64-bit number, as text
+  name: string,
+  steamid_invitees: string[], // 64-bit number, as text
+  watching_broadcast_accountid: number,
+  watching_broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  chat_group_id: string, // 64-bit number, as text
+  state: {
+    header_state: {
+      chat_group_id: string, // 64-bit number, as text
+      chat_name: string,
+      clanid: number,
+      accountid_owner: number,
+      tagline: string,
+      avatar_sha: string, // base64
+      default_role_id: string, // 64-bit number, as text
+      roles: [{ /* ... */ }],
+      role_actions: [{ /* ... */ }],
+      watching_broadcast_accountid: number,
+      appid: number,
+      party_beacons: [{ /* ... */ }],
+      watching_broadcast_channel_id: string, // 64-bit number, as text
+      active_minigame_id: string, // 64-bit number, as text
+      avatar_ugc_url: string,
+      disabled: boolean,
+    },
+    members: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    kicked: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+  },
+  user_chat_state: {
+    chat_group_id: string, // 64-bit number, as text
+    time_joined: number,
+    user_chat_room_state: [{
+      chat_id: string, // 64-bit number, as text
+      time_joined: number,
+      time_last_ack: number,
+      desktop_notification_level: number,
+      mobile_notification_level: number,
+      time_last_mention: number,
+      unread_indicator_muted: boolean,
+      time_first_unread: number,
+    }],
+    desktop_notification_level: number,
+    mobile_notification_level: number,
+    time_last_group_ack: number,
+    unread_indicator_muted: boolean,
+    direct_messages_allowed: boolean,
+  },
+}
+```
+
+## CreateRole
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.CreateRole#1', {
+  chat_group_id: string, // 64-bit number, as text
+  name: string,
+})
+
+// reply.message
+{
+  actions: {
+    role_id: string, // 64-bit number, as text
+    can_create_rename_delete_channel: boolean,
+    can_kick: boolean,
+    can_ban: boolean,
+    can_invite: boolean,
+    can_change_tagline_avatar_name: boolean,
+    can_chat: boolean,
+    can_view_history: boolean,
+    can_change_group_roles: boolean,
+    can_change_user_roles: boolean,
+    can_mention_all: boolean,
+    can_set_watching_broadcast: boolean,
+  },
+}
+```
+
+## DeleteChatMessages
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.DeleteChatMessages#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  messages: [{
+    server_timestamp: number,
+    ordinal: number,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## DeleteChatRoom
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.DeleteChatRoom#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## DeleteInviteLink
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.DeleteInviteLink#1', {
+  chat_group_id: string, // 64-bit number, as text
+  invite_code: string,
+})
+
+// reply.message
+{}
+```
+
+## DeleteRole
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.DeleteRole#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## DeleteRoleFromUser
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.DeleteRoleFromUser#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## EndMiniGameForChatRoomGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.EndMiniGameForChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  minigame_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## GetBanList
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetBanList#1', {
+  chat_group_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  bans: [{
+    accountid: number,
+    accountid_actor: number,
+    time_banned: number,
+    ban_reason: string,
+  }],
+}
+```
+
+## GetChatRoomGroupState
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetChatRoomGroupState#1', {
+  chat_group_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  state: {
+    header_state: {
+      chat_group_id: string, // 64-bit number, as text
+      chat_name: string,
+      clanid: number,
+      accountid_owner: number,
+      tagline: string,
+      avatar_sha: string, // base64
+      default_role_id: string, // 64-bit number, as text
+      roles: [{ /* ... */ }],
+      role_actions: [{ /* ... */ }],
+      watching_broadcast_accountid: number,
+      appid: number,
+      party_beacons: [{ /* ... */ }],
+      watching_broadcast_channel_id: string, // 64-bit number, as text
+      active_minigame_id: string, // 64-bit number, as text
+      avatar_ugc_url: string,
+      disabled: boolean,
+    },
+    members: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    kicked: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+  },
+}
+```
+
+## GetInviteInfo
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetInviteInfo#1', {
+  steamid_invitee: string, // 64-bit number, as text
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  invite_code: string,
+})
+
+// reply.message
+{
+  group_summary: {
+    chat_group_id: string, // 64-bit number, as text
+    chat_group_name: string,
+    active_member_count: number,
+    active_voice_member_count: number,
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    clanid: number,
+    chat_group_tagline: string,
+    accountid_owner: number,
+    top_members: number[],
+    chat_group_avatar_sha: string, // base64
+    rank: number,
+    default_role_id: string, // 64-bit number, as text
+    role_ids: string[], // 64-bit number, as text
+    role_actions: [{
+      role_id: string, // 64-bit number, as text
+      can_create_rename_delete_channel: boolean,
+      can_kick: boolean,
+      can_ban: boolean,
+      can_invite: boolean,
+      can_change_tagline_avatar_name: boolean,
+      can_chat: boolean,
+      can_view_history: boolean,
+      can_change_group_roles: boolean,
+      can_change_user_roles: boolean,
+      can_mention_all: boolean,
+      can_set_watching_broadcast: boolean,
+    }],
+    watching_broadcast_accountid: number,
+    appid: number,
+    party_beacons: [{
+      app_id: number,
+      steamid_owner: string, // 64-bit number, as text
+      beacon_id: string, // 64-bit number, as text
+      game_metadata: string,
+    }],
+    watching_broadcast_channel_id: string, // 64-bit number, as text
+    active_minigame_id: string, // 64-bit number, as text
+    avatar_ugc_url: string,
+    disabled: boolean,
+  },
+  time_kick_expire: number,
+  banned: boolean,
+}
+```
+
+## GetInviteLinkInfo
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetInviteLinkInfo#1', {
+  invite_code: string,
+})
+
+// reply.message
+{
+  steamid_sender: string, // 64-bit number, as text
+  time_expires: number,
+  chat_id: string, // 64-bit number, as text
+  group_summary: {
+    chat_group_id: string, // 64-bit number, as text
+    chat_group_name: string,
+    active_member_count: number,
+    active_voice_member_count: number,
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    clanid: number,
+    chat_group_tagline: string,
+    accountid_owner: number,
+    top_members: number[],
+    chat_group_avatar_sha: string, // base64
+    rank: number,
+    default_role_id: string, // 64-bit number, as text
+    role_ids: string[], // 64-bit number, as text
+    role_actions: [{
+      role_id: string, // 64-bit number, as text
+      can_create_rename_delete_channel: boolean,
+      can_kick: boolean,
+      can_ban: boolean,
+      can_invite: boolean,
+      can_change_tagline_avatar_name: boolean,
+      can_chat: boolean,
+      can_view_history: boolean,
+      can_change_group_roles: boolean,
+      can_change_user_roles: boolean,
+      can_mention_all: boolean,
+      can_set_watching_broadcast: boolean,
+    }],
+    watching_broadcast_accountid: number,
+    appid: number,
+    party_beacons: [{
+      app_id: number,
+      steamid_owner: string, // 64-bit number, as text
+      beacon_id: string, // 64-bit number, as text
+      game_metadata: string,
+    }],
+    watching_broadcast_channel_id: string, // 64-bit number, as text
+    active_minigame_id: string, // 64-bit number, as text
+    avatar_ugc_url: string,
+    disabled: boolean,
+  },
+  user_chat_group_state: {
+    chat_group_id: string, // 64-bit number, as text
+    time_joined: number,
+    user_chat_room_state: [{
+      chat_id: string, // 64-bit number, as text
+      time_joined: number,
+      time_last_ack: number,
+      desktop_notification_level: number,
+      mobile_notification_level: number,
+      time_last_mention: number,
+      unread_indicator_muted: boolean,
+      time_first_unread: number,
+    }],
+    desktop_notification_level: number,
+    mobile_notification_level: number,
+    time_last_group_ack: number,
+    unread_indicator_muted: boolean,
+    direct_messages_allowed: boolean,
+  },
+  time_kick_expire: number,
+  banned: boolean,
+}
+```
+
+## GetInviteLinksForGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetInviteLinksForGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  invite_links: [{
+    invite_code: string,
+    steamid_creator: string, // 64-bit number, as text
+    time_expires: number,
+    chat_id: string, // 64-bit number, as text
+  }],
+}
+```
+
+## GetInviteList
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetInviteList#1', {
+  chat_group_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  invites: [{
+    accountid: number,
+    accountid_actor: number,
+    time_invited: number,
+  }],
+}
+```
+
+## GetMessageReactionReactors
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetMessageReactionReactors#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  server_timestamp: number,
+  ordinal: number,
+  reaction_type: number,
+  reaction: string,
+  limit: number,
+})
+
+// reply.message
+{
+  reactors: number[],
+}
+```
+
+## GetRoleActions
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetRoleActions#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  actions: [{
+    role_id: string, // 64-bit number, as text
+    can_create_rename_delete_channel: boolean,
+    can_kick: boolean,
+    can_ban: boolean,
+    can_invite: boolean,
+    can_change_tagline_avatar_name: boolean,
+    can_chat: boolean,
+    can_view_history: boolean,
+    can_change_group_roles: boolean,
+    can_change_user_roles: boolean,
+    can_mention_all: boolean,
+    can_set_watching_broadcast: boolean,
+  }],
+}
+```
+
+## GetRoles
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetRoles#1', {
+  chat_group_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  roles: [{
+    role_id: string, // 64-bit number, as text
+    name: string,
+    ordinal: number,
+  }],
+}
+```
+
+## GetRolesForUser
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.GetRolesForUser#1', {
+  chat_group_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  role_ids: string[], // 64-bit number, as text
+}
+```
+
+## JoinMiniGameForChatRoomGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.JoinMiniGameForChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  minigame_id: string, // 64-bit number, as text
+}
+```
+
+## JoinVoiceChat
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.JoinVoiceChat#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  voice_chatid: string, // 64-bit number, as text
+}
+```
+
+## KickUserFromGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.KickUserFromGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  expiration: number,
+})
+
+// reply.message
+{}
+```
+
+## LeaveVoiceChat
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.LeaveVoiceChat#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## MuteUserInGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.MuteUserInGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  expiration: number,
+})
+
+// reply.message
+{}
+```
+
+## RenameChatRoom
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.RenameChatRoom#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  name: string,
+})
+
+// reply.message
+{}
+```
+
+## RenameChatRoomGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.RenameChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  name: string,
+})
+
+// reply.message
+{
+  name: string,
+}
+```
+
+## RenameRole
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.RenameRole#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+  name: string,
+})
+
+// reply.message
+{}
+```
+
+## ReorderChatRoom
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.ReorderChatRoom#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  move_after_chat_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ReorderRole
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.ReorderRole#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+  ordinal: number,
+})
+
+// reply.message
+{}
+```
+
+## ReplaceRoleActions
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.ReplaceRoleActions#1', {
+  chat_group_id: string, // 64-bit number, as text
+  role_id: string, // 64-bit number, as text
+  actions: {
+    role_id: string, // 64-bit number, as text
+    can_create_rename_delete_channel: boolean,
+    can_kick: boolean,
+    can_ban: boolean,
+    can_invite: boolean,
+    can_change_tagline_avatar_name: boolean,
+    can_chat: boolean,
+    can_view_history: boolean,
+    can_change_group_roles: boolean,
+    can_change_user_roles: boolean,
+    can_mention_all: boolean,
+    can_set_watching_broadcast: boolean,
+  },
+})
+
+// reply.message
+{}
+```
+
+## ReportMessage
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.ReportMessage#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  steamid_from: string, // 64-bit number, as text
+  timestamp: number,
+  ordinal: number,
+  report_reason: number,
+  report_text: string,
+  language: string,
+  subject_type: number,
+})
+
+// reply.message
+{}
+```
+
+## ResolveReport
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.ResolveReport#1', {
+  subject_group_id: string, // 64-bit number, as text
+  subject_id: string, // 64-bit number, as text
+  resolution: number,
+  reason: number,
+  subject_type: number,
+  chat_group_id: string, // 64-bit number, as text
+  kick_expiration_time: number,
+  skip_lock: boolean,
+})
+
+// reply.message
+{}
+```
+
+## RevokeInviteToGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.RevokeInviteToGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SaveChatRoomGroup
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SaveChatRoomGroup#1', {
+  chat_group_id: string, // 64-bit number, as text
+  name: string,
+})
+
+// reply.message
+{}
+```
+
+## SearchMembers
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SearchMembers#1', {
+  chat_group_id: string, // 64-bit number, as text
+  search_id: string, // 64-bit number, as text
+  search_text: string,
+  max_results: number,
+})
+
+// reply.message
+{
+  matching_members: [{
+    accountid: number,
+    persona: {
+      friendid: string, // 64-bit number, as text
+      persona_state: number,
+      game_played_app_id: number,
+      game_server_ip: number,
+      game_server_port: number,
+      persona_state_flags: number,
+      online_session_instances: number,
+      persona_set_by_user: boolean,
+      player_name: string,
+      query_port: number,
+      steamid_source: string, // 64-bit number, as text
+      avatar_hash: string, // base64
+      last_logoff: number,
+      last_logon: number,
+      last_seen_online: number,
+      clan_rank: number,
+      game_name: string,
+      gameid: string, // 64-bit number, as text
+      game_data_blob: string, // base64
+      clan_data: { /* ... */ },
+      clan_tag: string,
+      rich_presence: [{ /* ... */ }],
+      broadcast_id: string, // 64-bit number, as text
+      game_lobby_id: string, // 64-bit number, as text
+      watching_broadcast_accountid: number,
+      watching_broadcast_appid: number,
+      watching_broadcast_viewers: number,
+      watching_broadcast_title: string,
+      is_community_banned: boolean,
+      player_name_pending_review: boolean,
+      avatar_pending_review: boolean,
+      on_steam_deck: boolean,
+      other_game_data: [{ /* ... */ }],
+      gaming_device_type: number,
+    },
+  }],
+  status_flags: number,
+}
+```
+
+## SetAppChatRoomGroupForceActive
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetAppChatRoomGroupForceActive#1', {
+  chat_group_id: string, // 64-bit number, as text
+  requesting_app_id: number,
+})
+
+// reply.message
+{
+  result: number,
+  accounts_in_channel: number[],
+}
+```
+
+## SetAppChatRoomGroupStopForceActive
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('ChatRoom.SetAppChatRoomGroupStopForceActive#1', {
+  chat_group_id: string, // 64-bit number, as text
+  requesting_app_id: number,
+}, { awaitReply: false })
+```
+
+## SetChatRoomGroupAvatar
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupAvatar#1', {
+  chat_group_id: string, // 64-bit number, as text
+  avatar_sha: string, // base64
+})
+
+// reply.message
+{}
+```
+
+## SetChatRoomGroupTagline
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupTagline#1', {
+  chat_group_id: string, // 64-bit number, as text
+  tagline: string,
+})
+
+// reply.message
+{}
+```
+
+## SetChatRoomGroupWatchingBroadcast
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupWatchingBroadcast#1', {
+  chat_group_id: string, // 64-bit number, as text
+  watching_broadcast_accountid: number,
+  watching_broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetSessionActiveChatRoomGroups
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetSessionActiveChatRoomGroups#1', {
+  chat_group_ids: string[], // 64-bit number, as text
+  chat_groups_data_requested: string[], // 64-bit number, as text
+  virtualize_members_threshold: number,
+})
+
+// reply.message
+{
+  chat_states: [{
+    header_state: {
+      chat_group_id: string, // 64-bit number, as text
+      chat_name: string,
+      clanid: number,
+      accountid_owner: number,
+      tagline: string,
+      avatar_sha: string, // base64
+      default_role_id: string, // 64-bit number, as text
+      roles: [{ /* ... */ }],
+      role_actions: [{ /* ... */ }],
+      watching_broadcast_accountid: number,
+      appid: number,
+      party_beacons: [{ /* ... */ }],
+      watching_broadcast_channel_id: string, // 64-bit number, as text
+      active_minigame_id: string, // 64-bit number, as text
+      avatar_ugc_url: string,
+      disabled: boolean,
+    },
+    members: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    kicked: [{
+      accountid: number,
+      state: number,
+      rank: number,
+      time_kick_expire: number,
+      role_ids: string[], // 64-bit number, as text
+    }],
+  }],
+  virtualize_members_chat_group_ids: string[], // 64-bit number, as text
+}
+```
+
+## SetUserBanState
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetUserBanState#1', {
+  chat_group_id: string, // 64-bit number, as text
+  steamid: string, // 64-bit number, as text
+  ban_state: boolean,
+})
+
+// reply.message
+{}
+```
+
+## SetUserChatGroupPreferences
+
+```ts
+const reply = await sgi.steam.call('ChatRoom.SetUserChatGroupPreferences#1', {
+  chat_group_id: string, // 64-bit number, as text
+  chat_group_preferences: {
+    desktop_notification_level: number,
+    mobile_notification_level: number,
+    unread_indicator_muted: boolean,
+    direct_messages_allowed: boolean,
+  },
+  chat_room_preferences: [{
+    chat_id: string, // 64-bit number, as text
+    desktop_notification_level: number,
+    mobile_notification_level: number,
+    unread_indicator_muted: boolean,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## UpdateMemberListView
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('ChatRoom.UpdateMemberListView#1', {
+  chat_group_id: string, // 64-bit number, as text
+  view_id: string, // 64-bit number, as text
+  start: number,
+  end: number,
+  client_changenumber: number,
+  delete_view: boolean,
+  persona_subscribe_accountids: number[],
+  persona_unsubscribe_accountids: number[],
+}, { awaitReply: false })
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['ChatRoomClient.NotifyIncomingChatMessage#1'] })
+```
+
+### NotifyIncomingChatMessage
+
+Someone sent a message in a group chat.
+
+```ts
+// 'ChatRoomClient.NotifyIncomingChatMessage#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  steamid_sender: string, // 64-bit number, as text
+  message: string,
+  timestamp: number,
+  mentions: {
+    mention_all: boolean,
+    mention_here: boolean,
+    mention_accountids: number[],
+  },
+  ordinal: number,
+  server_message: {
+    message: number,
+    string_param: string,
+    accountid_param: number,
+  },
+  message_no_bbcode: string,
+  chat_name: string,
+  notification_key: string,
+}
+```
+
+### NotifyAckChatMessageEcho
+
+```ts
+// 'ChatRoomClient.NotifyAckChatMessageEcho#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  timestamp: number,
+}
+```
+
+### NotifyChatGroupUserStateChanged
+
+```ts
+// 'ChatRoomClient.NotifyChatGroupUserStateChanged#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  user_chat_group_state: {
+    chat_group_id: string, // 64-bit number, as text
+    time_joined: number,
+    user_chat_room_state: [{
+      chat_id: string, // 64-bit number, as text
+      time_joined: number,
+      time_last_ack: number,
+      desktop_notification_level: number,
+      mobile_notification_level: number,
+      time_last_mention: number,
+      unread_indicator_muted: boolean,
+      time_first_unread: number,
+    }],
+    desktop_notification_level: number,
+    mobile_notification_level: number,
+    time_last_group_ack: number,
+    unread_indicator_muted: boolean,
+    direct_messages_allowed: boolean,
+  },
+  group_summary: {
+    chat_group_id: string, // 64-bit number, as text
+    chat_group_name: string,
+    active_member_count: number,
+    active_voice_member_count: number,
+    default_chat_id: string, // 64-bit number, as text
+    chat_rooms: [{
+      chat_id: string, // 64-bit number, as text
+      chat_name: string,
+      voice_allowed: boolean,
+      members_in_voice: number[],
+      time_last_message: number,
+      sort_order: number,
+      last_message: string,
+      accountid_last_message: number,
+    }],
+    clanid: number,
+    chat_group_tagline: string,
+    accountid_owner: number,
+    top_members: number[],
+    chat_group_avatar_sha: string, // base64
+    rank: number,
+    default_role_id: string, // 64-bit number, as text
+    role_ids: string[], // 64-bit number, as text
+    role_actions: [{
+      role_id: string, // 64-bit number, as text
+      can_create_rename_delete_channel: boolean,
+      can_kick: boolean,
+      can_ban: boolean,
+      can_invite: boolean,
+      can_change_tagline_avatar_name: boolean,
+      can_chat: boolean,
+      can_view_history: boolean,
+      can_change_group_roles: boolean,
+      can_change_user_roles: boolean,
+      can_mention_all: boolean,
+      can_set_watching_broadcast: boolean,
+    }],
+    watching_broadcast_accountid: number,
+    appid: number,
+    party_beacons: [{
+      app_id: number,
+      steamid_owner: string, // 64-bit number, as text
+      beacon_id: string, // 64-bit number, as text
+      game_metadata: string,
+    }],
+    watching_broadcast_channel_id: string, // 64-bit number, as text
+    active_minigame_id: string, // 64-bit number, as text
+    avatar_ugc_url: string,
+    disabled: boolean,
+  },
+  user_action: number,
+}
+```
+
+### NotifyChatMessageModified
+
+```ts
+// 'ChatRoomClient.NotifyChatMessageModified#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  messages: [{
+    server_timestamp: number,
+    ordinal: number,
+    deleted: boolean,
+  }],
+}
+```
+
+### NotifyChatRoomDisconnect
+
+```ts
+// 'ChatRoomClient.NotifyChatRoomDisconnect#1'
+{
+  chat_group_ids: string[], // 64-bit number, as text
+}
+```
+
+### NotifyChatRoomGroupRoomsChange
+
+```ts
+// 'ChatRoomClient.NotifyChatRoomGroupRoomsChange#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  default_chat_id: string, // 64-bit number, as text
+  chat_rooms: [{
+    chat_id: string, // 64-bit number, as text
+    chat_name: string,
+    voice_allowed: boolean,
+    members_in_voice: number[],
+    time_last_message: number,
+    sort_order: number,
+    last_message: string,
+    accountid_last_message: number,
+  }],
+}
+```
+
+### NotifyChatRoomHeaderStateChange
+
+```ts
+// 'ChatRoomClient.NotifyChatRoomHeaderStateChange#1'
+{
+  header_state: {
+    chat_group_id: string, // 64-bit number, as text
+    chat_name: string,
+    clanid: number,
+    accountid_owner: number,
+    tagline: string,
+    avatar_sha: string, // base64
+    default_role_id: string, // 64-bit number, as text
+    roles: [{
+      role_id: string, // 64-bit number, as text
+      name: string,
+      ordinal: number,
+    }],
+    role_actions: [{
+      role_id: string, // 64-bit number, as text
+      can_create_rename_delete_channel: boolean,
+      can_kick: boolean,
+      can_ban: boolean,
+      can_invite: boolean,
+      can_change_tagline_avatar_name: boolean,
+      can_chat: boolean,
+      can_view_history: boolean,
+      can_change_group_roles: boolean,
+      can_change_user_roles: boolean,
+      can_mention_all: boolean,
+      can_set_watching_broadcast: boolean,
+    }],
+    watching_broadcast_accountid: number,
+    appid: number,
+    party_beacons: [{
+      app_id: number,
+      steamid_owner: string, // 64-bit number, as text
+      beacon_id: string, // 64-bit number, as text
+      game_metadata: string,
+    }],
+    watching_broadcast_channel_id: string, // 64-bit number, as text
+    active_minigame_id: string, // 64-bit number, as text
+    avatar_ugc_url: string,
+    disabled: boolean,
+  },
+}
+```
+
+### NotifyMemberListViewUpdated
+
+```ts
+// 'ChatRoomClient.NotifyMemberListViewUpdated#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  view_id: string, // 64-bit number, as text
+  view: {
+    start: number,
+    end: number,
+    total_count: number,
+    client_changenumber: number,
+    server_changenumber: number,
+  },
+  members: [{
+    rank: number,
+    accountid: number,
+    persona: {
+      friendid: string, // 64-bit number, as text
+      persona_state: number,
+      game_played_app_id: number,
+      game_server_ip: number,
+      game_server_port: number,
+      persona_state_flags: number,
+      online_session_instances: number,
+      persona_set_by_user: boolean,
+      player_name: string,
+      query_port: number,
+      steamid_source: string, // 64-bit number, as text
+      avatar_hash: string, // base64
+      last_logoff: number,
+      last_logon: number,
+      last_seen_online: number,
+      clan_rank: number,
+      game_name: string,
+      gameid: string, // 64-bit number, as text
+      game_data_blob: string, // base64
+      clan_data: { /* ... */ },
+      clan_tag: string,
+      rich_presence: [{ /* ... */ }],
+      broadcast_id: string, // 64-bit number, as text
+      game_lobby_id: string, // 64-bit number, as text
+      watching_broadcast_accountid: number,
+      watching_broadcast_appid: number,
+      watching_broadcast_viewers: number,
+      watching_broadcast_title: string,
+      is_community_banned: boolean,
+      player_name_pending_review: boolean,
+      avatar_pending_review: boolean,
+      on_steam_deck: boolean,
+      other_game_data: [{ /* ... */ }],
+      gaming_device_type: number,
+    },
+  }],
+  status_flags: number,
+  member_summary: {
+    ingame: number,
+    online: number,
+    offline: number,
+  },
+  subscribed_personas: [{
+    friendid: string, // 64-bit number, as text
+    persona_state: number,
+    game_played_app_id: number,
+    game_server_ip: number,
+    game_server_port: number,
+    persona_state_flags: number,
+    online_session_instances: number,
+    persona_set_by_user: boolean,
+    player_name: string,
+    query_port: number,
+    steamid_source: string, // 64-bit number, as text
+    avatar_hash: string, // base64
+    last_logoff: number,
+    last_logon: number,
+    last_seen_online: number,
+    clan_rank: number,
+    game_name: string,
+    gameid: string, // 64-bit number, as text
+    game_data_blob: string, // base64
+    clan_data: {
+      ogg_app_id: number,
+      chat_group_id: string, // 64-bit number, as text
+    },
+    clan_tag: string,
+    rich_presence: [{
+      key: string,
+      value: string,
+    }],
+    broadcast_id: string, // 64-bit number, as text
+    game_lobby_id: string, // 64-bit number, as text
+    watching_broadcast_accountid: number,
+    watching_broadcast_appid: number,
+    watching_broadcast_viewers: number,
+    watching_broadcast_title: string,
+    is_community_banned: boolean,
+    player_name_pending_review: boolean,
+    avatar_pending_review: boolean,
+    on_steam_deck: boolean,
+    other_game_data: [{
+      gameid: string, // 64-bit number, as text
+      rich_presence: [{ /* ... */ }],
+    }],
+    gaming_device_type: number,
+  }],
+}
+```
+
+### NotifyMemberStateChange
+
+```ts
+// 'ChatRoomClient.NotifyMemberStateChange#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  member: {
+    accountid: number,
+    state: number,
+    rank: number,
+    time_kick_expire: number,
+    role_ids: string[], // 64-bit number, as text
+  },
+  change: number,
+}
+```
+
+### NotifyMessageReaction
+
+```ts
+// 'ChatRoomClient.NotifyMessageReaction#1'
+{
+  chat_group_id: string, // 64-bit number, as text
+  chat_id: string, // 64-bit number, as text
+  server_timestamp: number,
+  ordinal: number,
+  reactor: string, // 64-bit number, as text
+  reaction_type: number,
+  reaction: string,
+  is_add: boolean,
+}
+```
+
+### NotifyShouldRejoinChatRoomVoiceChat
+
+```ts
+// 'ChatRoomClient.NotifyShouldRejoinChatRoomVoiceChat#1'
+{
+  chat_id: string, // 64-bit number, as text
+  chat_group_id: string, // 64-bit number, as text
+}
+```

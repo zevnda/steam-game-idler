@@ -1,13 +1,12 @@
-import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TbClipboard, TbCopy } from 'react-icons/tb'
 import { CONTEXT_MENU_ATTR } from '@/shared/components/ContextMenu'
 import { useContextMenuStore } from '@/shared/stores/contextMenuStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { buildGameCardMenu } from '@/shared/utils/buildGameCardMenu'
 import { findGameCardTarget } from '@/shared/utils/gameCardContext'
 import { invoke } from '@/shared/utils/invoke'
+import { openTextMenu } from '@/shared/utils/openTextMenu'
 
 // Mounted once at the app root (`_app.tsx`), same root-level reasoning as `useZoomControls` -
 // refreshing during pre-dashboard sign-in isn't safe either (a mid-flow reload of the local-sign-in
@@ -80,13 +79,13 @@ export function useContextMenu() {
       if (event.target instanceof Element && event.target.closest(`[${CONTEXT_MENU_ATTR}]`)) return
 
       const { x, y } = menuPosition(event)
-      const openMenu = useContextMenuStore.getState().open
 
       const gameCardTarget = findGameCardTarget(event.target)
       const account = useSessionStore.getState().account
       if (gameCardTarget && account) {
         try {
-          openMenu(x, y, await buildGameCardMenu({ ...gameCardTarget, account, t }))
+          const entries = await buildGameCardMenu({ ...gameCardTarget, account, t })
+          useContextMenuStore.getState().open(x, y, entries)
         } catch (error) {
           console.error('Error in (buildGameCardMenu):', error)
         }
@@ -101,28 +100,12 @@ export function useContextMenu() {
           ? activeElement
           : null
 
-      openMenu(x, y, [
-        {
-          kind: 'item',
-          id: 'copy',
-          label: t('common.actions.copy'),
-          icon: TbCopy,
-          isDisabled: !selectedText,
-          onAction: () =>
-            writeText(selectedText).catch(error => console.error('Error in (writeText):', error)),
-        },
-        {
-          kind: 'item',
-          id: 'paste',
-          label: t('common.actions.paste'),
-          icon: TbClipboard,
-          isDisabled: !pasteTarget,
-          onAction: async () => {
-            if (!pasteTarget) return
-            try {
-              const text = await readText()
-              if (!text) return
-
+      openTextMenu(t, {
+        x,
+        y,
+        selectedText,
+        onPaste: pasteTarget
+          ? text => {
               const start = pasteTarget.selectionStart ?? pasteTarget.value.length
               const end = pasteTarget.selectionEnd ?? pasteTarget.value.length
               const newValue =
@@ -141,12 +124,9 @@ export function useContextMenu() {
               pasteTarget.focus()
               pasteTarget.selectionStart = pasteTarget.selectionEnd = start + text.length
               pasteTarget.dispatchEvent(new Event('input', { bubbles: true }))
-            } catch (error) {
-              console.error('Error in (readText):', error)
             }
-          },
-        },
-      ])
+          : undefined,
+      })
     },
     [t],
   )

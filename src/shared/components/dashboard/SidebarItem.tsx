@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@heroui/react'
 import Link from 'next/link'
@@ -26,6 +26,15 @@ interface SidebarItemProps {
   // Driven by Sidebar.tsx's `goldWhenClaimable` (free games only) - just the icon goes gold, the
   // label/active-state styling is untouched, so this doesn't compete with `isActive`/`running`.
   iconHighlighted?: boolean
+  // Overrides the route check, for pages that share one route and differ by query (plugins).
+  active?: boolean
+  // Shown while expanded, indented under the item above it.
+  nested?: boolean
+  // At the row's end, in place of the running dot.
+  badge?: ReactNode
+  // Collapsed there's no room for a badge, so this puts a dot on the icon. The text is what it says to
+  // a screen reader.
+  collapsedNote?: string
   // Runs when this page's link is clicked while already on it, for a page with a sub-view to leave.
   onReselect?: () => void
 }
@@ -62,18 +71,27 @@ export const SidebarItem = ({
   running = false,
   collapsed = false,
   iconHighlighted = false,
+  active,
+  nested = false,
+  badge,
+  collapsedNote,
   onReselect,
 }: SidebarItemProps) => {
   const { t } = useTranslation()
   const router = useRouter()
-  const isActive = useIsActiveRoute(href)
+  const isActiveRoute = useIsActiveRoute(href)
+  const isActive = active ?? isActiveRoute
   const runningLabel = t('common.status.running')
 
   const link = (
     <Link
       // Collapsed rows have no visible label, so the accessible name carries the running state
       // too; expanded rows get it from the `sr-only` span below instead.
-      aria-label={collapsed ? (running ? `${label}, ${runningLabel}` : label) : undefined}
+      aria-label={
+        collapsed
+          ? [label, running && runningLabel, collapsedNote].filter(Boolean).join(', ')
+          : undefined
+      }
       className={cn(
         // Fixed `h-9` rather than `py-2` - with padding alone the row's height came from its
         // content, so a collapsed (icon-only, 18px) row was 2px shorter than an expanded one (20px
@@ -81,6 +99,7 @@ export const SidebarItem = ({
         'relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-semibold outline-none transition-colors',
         'focus-visible:ring-2 focus-visible:ring-focus',
         collapsed && 'justify-center px-0',
+        nested && !collapsed && 'pl-7.5',
         isActive
           ? 'bg-surface-secondary text-foreground'
           : 'text-muted hover:bg-surface-hover hover:text-foreground',
@@ -120,12 +139,19 @@ export const SidebarItem = ({
         fontSize={18}
         strokeWidth={1.5}
       />
+      {collapsed && collapsedNote && (
+        <span
+          aria-hidden
+          className='absolute top-1.5 left-1/2 ml-1.5 size-2 rounded-full bg-accent'
+        />
+      )}
       {!collapsed && (
         <>
           <span className='truncate' onMouseEnter={revealTitleIfTruncated}>
             {label}
           </span>
-          {running && (
+          {badge}
+          {running && !badge && (
             <>
               <RunningDot className='ml-auto' />
               <span className='sr-only'>{runningLabel}</span>

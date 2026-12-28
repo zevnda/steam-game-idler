@@ -136,6 +136,46 @@ A feature that gets its games from somewhere other than a saved list has to filt
 the frontend, read `games` from `gamesListStore`, and only use `ownedGames` (which includes hidden
 games) to check whether the account owns something.
 
+## Plugins
+
+Plugins are complete new features written by other developers in JavaScript. The code is in
+`src-tauri/src/plugins/` and `src/features/plugins/`, and the approved plugins live in
+[their own repo](https://github.com/zevnda/steam-game-idler-plugins).
+
+- **Plugins only add.** They can't hook into or change anything SGI already does, so don't add
+  something to an existing feature just for a plugin.
+- **A plugin's code never runs in the app's own page or process space.** Background scripts run in a
+  small script engine that can't reach anything by itself (`runtime.rs`), and pages run in a
+  sandboxed frame (`frame.rs`). Every call goes through `api.rs`, which checks the plugin's
+  permissions. Read the comments in those files before changing them, because the frame's sandbox
+  and content policy are what keep plugins away from the app.
+- **Every window needs `frame_guard.js`.** WebKit (Linux and macOS) lets any page shown in a window
+  reach the channel Tauri's commands use, so the script takes it away from all but the app's own.
+  `scripts/plugin-isolation/` runs a hostile plugin in the real app to check it, and CI runs that on
+  both systems. Add to it when you find a new way to try.
+- **A plugin's pop-out window isn't a second app.** `windows.rs` opens the `/plugin-window` route, which
+  `_app.tsx` renders before any of the app's own hooks. Nothing that signs in, checks for updates or
+  runs an automation may start there. It has its own file in `capabilities/`.
+- **The plugin API is public.** Installed plugins depend on every name in `js/sdk.js`, `js/kit.css`
+  and the theme variables in `PluginFrame.tsx`. You can add to them, but don't rename or remove
+  anything. A change also needs the plugin docs, `pnpm docs:plugins` (which writes the Steam API
+  pages and the docs' copy of `kit.css`, and is checked in CI) and `starters/*/sgi.d.ts` in the
+  plugins repo.
+- **Release builds only install signed plugins.** Development builds (`pnpm td`) take unsigned ones
+  too, and can load one straight from its folder and reload it as it changes (`folder.rs`). The check is compiled in, so there's no setting for it.
+- **A plugin can be turned off for everyone** after it's been published. `revoked.rs` checks the list
+  at startup, every 15 minutes and before installing.
+- **Plugins idle games through the same claims as everything else** (see [Idling](#idling)), with
+  `plugin:<id>` as the owner.
+- **Plugins can't connect to SGI's own services**, whatever they've been allowed
+  (`is_own_host` in `permissions.rs`). The plugins repo checks for the same.
+- **A plugin is only installed from its details page**, so people see what it asks for first.
+- **Passwords, tokens and cookies never reach a plugin.** `SteamMessagePolicy.cs` and `web.rs` hold
+  back anything that signs in or hands out a sign-in secret.
+
+To try the Browse tab without the real list, put a signed `list.json` and its files in
+`public/plugins.dev/` (see `catalog.rs`).
+
 ## Backend
 
 ### Commands

@@ -1,0 +1,288 @@
+---
+title: Econ
+description: "Inventories and trade offers. Listing, accepting and declining offers is in the Web API version of this service, IEconService, with the same permission."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Econ
+
+Inventories and trade offers. Listing, accepting and declining offers is in the [Web API](/docs/plugins/steam#steams-website) version of this service, `IEconService`, with the same permission.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Econ` | 🟠 Risky | [Econ](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_econ.steamclient.proto) |
+
+## GetAssetClassInfo
+
+Names, pictures and details for a list of items.
+
+```ts
+const reply = await sgi.steam.call('Econ.GetAssetClassInfo#1', {
+  language: string,
+  appid: number,
+  classes: [{
+    classid: string, // 64-bit number, as text
+    instanceid: string, // 64-bit number, as text
+  }],
+  high_pri: boolean,
+})
+
+// reply.message
+{
+  descriptions: [{
+    appid: number,
+    classid: string, // 64-bit number, as text
+    instanceid: string, // 64-bit number, as text
+    currency: boolean,
+    background_color: string,
+    icon_url: string,
+    icon_url_large: string,
+    descriptions: [{
+      type: string,
+      value: string,
+      color: string,
+      label: string,
+      name: string,
+    }],
+    tradable: boolean,
+    actions: [{
+      link: string,
+      name: string,
+    }],
+    owner_descriptions: [{
+      type: string,
+      value: string,
+      color: string,
+      label: string,
+      name: string,
+    }],
+    owner_actions: [{
+      link: string,
+      name: string,
+    }],
+    fraudwarnings: string[],
+    name: string,
+    name_color: string,
+    type: string,
+    market_name: string,
+    market_hash_name: string,
+    market_fee: string,
+    contained_item: { /* ... */ },
+    market_actions: [{
+      link: string,
+      name: string,
+    }],
+    commodity: boolean,
+    market_tradable_restriction: number,
+    market_marketable_restriction: number,
+    marketable: boolean,
+    tags: [{
+      appid: number,
+      category: string,
+      internal_name: string,
+      localized_category_name: string,
+      localized_tag_name: string,
+      color: string,
+    }],
+    item_expiration: string,
+    market_fee_app: number,
+    market_buy_country_restriction: string,
+    market_sell_country_restriction: string,
+    sealed: boolean,
+    container_properties: {
+      contained_items: [{ /* ... */ }],
+      search_tags: [{ /* ... */ }],
+    },
+  }],
+}
+```
+
+## GetInventoryItemsWithDescriptions
+
+An account's items in one game, with names and pictures.
+
+```ts
+const reply = await sgi.steam.call('Econ.GetInventoryItemsWithDescriptions#1', {
+  steamid: string, // 64-bit number, as text
+  appid: number,
+  contextid: string, // 64-bit number, as text
+  get_descriptions: boolean,
+  language: string,
+  filters: {
+    assetids: string[], // 64-bit number, as text
+    currencyids: number[],
+    tradable_only: boolean,
+    marketable_only: boolean,
+  },
+  start_assetid: string, // 64-bit number, as text
+  count: number,
+  for_trade_offer_verification: boolean,
+  get_asset_properties: boolean,
+})
+
+// reply.message
+{
+  assets: [{
+    appid: number,
+    contextid: string, // 64-bit number, as text
+    assetid: string, // 64-bit number, as text
+    classid: string, // 64-bit number, as text
+    instanceid: string, // 64-bit number, as text
+    currencyid: number,
+    amount: string, // 64-bit number, as text
+    missing: boolean,
+    est_usd: string, // 64-bit number, as text
+  }],
+  descriptions: [{
+    appid: number,
+    classid: string, // 64-bit number, as text
+    instanceid: string, // 64-bit number, as text
+    currency: boolean,
+    background_color: string,
+    icon_url: string,
+    icon_url_large: string,
+    descriptions: [{
+      type: string,
+      value: string,
+      color: string,
+      label: string,
+      name: string,
+    }],
+    tradable: boolean,
+    actions: [{
+      link: string,
+      name: string,
+    }],
+    owner_descriptions: [{
+      type: string,
+      value: string,
+      color: string,
+      label: string,
+      name: string,
+    }],
+    owner_actions: [{
+      link: string,
+      name: string,
+    }],
+    fraudwarnings: string[],
+    name: string,
+    name_color: string,
+    type: string,
+    market_name: string,
+    market_hash_name: string,
+    market_fee: string,
+    contained_item: { /* ... */ },
+    market_actions: [{
+      link: string,
+      name: string,
+    }],
+    commodity: boolean,
+    market_tradable_restriction: number,
+    market_marketable_restriction: number,
+    marketable: boolean,
+    tags: [{
+      appid: number,
+      category: string,
+      internal_name: string,
+      localized_category_name: string,
+      localized_tag_name: string,
+      color: string,
+    }],
+    item_expiration: string,
+    market_fee_app: number,
+    market_buy_country_restriction: string,
+    market_sell_country_restriction: string,
+    sealed: boolean,
+    container_properties: {
+      contained_items: [{ /* ... */ }],
+      search_tags: [{ /* ... */ }],
+    },
+  }],
+  missing_assets: [{
+    appid: number,
+    contextid: string, // 64-bit number, as text
+    assetid: string, // 64-bit number, as text
+    classid: string, // 64-bit number, as text
+    instanceid: string, // 64-bit number, as text
+    currencyid: number,
+    amount: string, // 64-bit number, as text
+    missing: boolean,
+    est_usd: string, // 64-bit number, as text
+  }],
+  more_items: boolean,
+  last_assetid: string, // 64-bit number, as text
+  total_inventory_count: number,
+  asset_properties: [{
+    appid: number,
+    contextid: string, // 64-bit number, as text
+    assetid: string, // 64-bit number, as text
+    asset_properties: [{
+      propertyid: number,
+      int_value: string, // 64-bit number, as text
+      float_value: number,
+      string_value: string,
+    }],
+    asset_accessories: [{
+      classid: string, // 64-bit number, as text
+      instanceid: string, // 64-bit number, as text
+      standalone_properties: [{ /* ... */ }],
+      parent_relationship_properties: [{ /* ... */ }],
+      nested_accessories: [{ /* ... */ }],
+    }],
+  }],
+}
+```
+
+## GetTradeOfferAccessToken
+
+The token in the user's trade link. Can also make a new one.
+
+```ts
+const reply = await sgi.steam.call('Econ.GetTradeOfferAccessToken#1', {
+  generate_new_token: boolean,
+})
+
+// reply.message
+{
+  trade_offer_access_token: string,
+}
+```
+
+## ClientGetItemShopOverlayAuthURL
+
+```ts
+const reply = await sgi.steam.call('Econ.ClientGetItemShopOverlayAuthURL#1', {
+  return_url: string,
+})
+
+// reply.message
+{
+  url: string,
+}
+```
+
+## GetAssetPropertySchema
+
+```ts
+const reply = await sgi.steam.call('Econ.GetAssetPropertySchema#1', {
+  appid: number,
+  language: string,
+})
+
+// reply.message
+{
+  property_schemas: [{
+    id: number,
+    name: string,
+    type: number,
+    float_min: number,
+    float_max: number,
+    int_min: string, // 64-bit number, as text
+    int_max: string, // 64-bit number, as text
+    localized_label: string,
+    hide_from_description: boolean,
+  }],
+}
+```

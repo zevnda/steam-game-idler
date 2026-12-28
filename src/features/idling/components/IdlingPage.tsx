@@ -16,11 +16,13 @@ import { PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { useBackToTop } from '@/shared/hooks/useBackToTop'
+import { usePluginsStore } from '@/shared/stores/pluginsStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 
 // Section titles reuse the sidebar's existing feature-name keys where one already exists -
 // "manual"/"other" have no equivalent elsewhere, so those get their own keys.
-const SECTION_TITLE_KEY: Record<IdleOwner | 'other', TranslationKey> = {
+// A plugin's section isn't here: its title is the plugin's own name.
+const SECTION_TITLE_KEY: Partial<Record<IdleOwner | 'other', TranslationKey>> = {
   manual: 'dashboard.idling.sections.manual',
   card_farming: 'dashboard.sidebar.nav.cardFarming',
   achievement_unlocker: 'dashboard.sidebar.nav.achievementUnlocker',
@@ -52,6 +54,7 @@ export const IdlingPage = () => {
     stopSection,
   } = useIdling(games)
   const { setScrollElement, isVisible, scrollToTop } = useBackToTop()
+  const plugins = usePluginsStore(state => state.plugins)
 
   useEffect(() => {
     // Same as GamesPage: nothing in this rewrite yet persists "who's signed in" across a page
@@ -67,6 +70,12 @@ export const IdlingPage = () => {
 
   const idlingGames = games.filter(game => appIds.includes(game.appId))
   const groups = groupIdlingGames(appIds, claimsByOwner)
+  const sectionTitle = (owner: IdleOwner | 'other') => {
+    const key = SECTION_TITLE_KEY[owner]
+    if (key) return t(key)
+    const id = owner.slice('plugin:'.length)
+    return plugins.find(plugin => plugin.manifest.id === id)?.manifest.name ?? id
+  }
 
   return (
     <div className='flex h-full flex-col'>
@@ -121,7 +130,7 @@ export const IdlingPage = () => {
               return (
                 <IdlingSection
                   key={group.owner}
-                  title={t(SECTION_TITLE_KEY[group.owner])}
+                  title={sectionTitle(group.owner)}
                   games={groupGames}
                   startTimes={startTimes}
                   pendingAppIds={pendingAppIds}

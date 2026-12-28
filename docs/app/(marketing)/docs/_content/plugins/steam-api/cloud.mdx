@@ -1,0 +1,566 @@
+---
+title: Cloud
+description: "Steam Cloud saves."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Cloud
+
+Steam Cloud saves.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Cloud` | 🟠 Risky | [Cloud](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_cloud.steamclient.proto) |
+
+## ClientGetAppQuotaUsage
+
+How much cloud space a game uses.
+
+```ts
+const reply = await sgi.steam.call('Cloud.ClientGetAppQuotaUsage#1', {
+  appid: number,
+})
+
+// reply.message
+{
+  existing_files: number,
+  existing_bytes: string, // 64-bit number, as text
+  max_num_files: number,
+  max_num_bytes: string, // 64-bit number, as text
+}
+```
+
+## Delete
+
+Deletes a cloud file.
+
+```ts
+const reply = await sgi.steam.call('Cloud.Delete#1', {
+  filename: string,
+  appid: number,
+  upload_batch_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## EnumerateUserFiles
+
+The user's cloud files for a game.
+
+```ts
+const reply = await sgi.steam.call('Cloud.EnumerateUserFiles#1', {
+  appid: number,
+  extended_details: boolean,
+  count: number,
+  start_index: number,
+})
+
+// reply.message
+{
+  files: [{
+    appid: number,
+    ugcid: string, // 64-bit number, as text
+    filename: string,
+    timestamp: string, // 64-bit number, as text
+    file_size: number,
+    url: string,
+    steamid_creator: string, // 64-bit number, as text
+    flags: number,
+    platforms_to_sync: string[],
+    file_sha: string,
+    compressed_file_size: number,
+  }],
+  total_files: number,
+}
+```
+
+## GetFileDetails
+
+Details of one shared file.
+
+```ts
+const reply = await sgi.steam.call('Cloud.GetFileDetails#1', {
+  ugcid: string, // 64-bit number, as text
+  appid: number,
+})
+
+// reply.message
+{
+  details: {
+    appid: number,
+    ugcid: string, // 64-bit number, as text
+    filename: string,
+    timestamp: string, // 64-bit number, as text
+    file_size: number,
+    url: string,
+    steamid_creator: string, // 64-bit number, as text
+    flags: number,
+    platforms_to_sync: string[],
+    file_sha: string,
+    compressed_file_size: number,
+  },
+  rangecheck_host: string,
+}
+```
+
+## BeginAppUploadBatch
+
+```ts
+const reply = await sgi.steam.call('Cloud.BeginAppUploadBatch#1', {
+  appid: number,
+  machine_name: string,
+  files_to_upload: string[],
+  files_to_delete: string[],
+  client_id: string, // 64-bit number, as text
+  app_build_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  batch_id: string, // 64-bit number, as text
+  app_change_number: string, // 64-bit number, as text
+}
+```
+
+## BeginHTTPUpload
+
+```ts
+const reply = await sgi.steam.call('Cloud.BeginHTTPUpload#1', {
+  appid: number,
+  file_size: number,
+  filename: string,
+  file_sha: string,
+  is_public: boolean,
+  platforms_to_sync: string[],
+  request_headers_names: string[],
+  request_headers_values: string[],
+  upload_batch_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  ugcid: string, // 64-bit number, as text
+  timestamp: number,
+  url_host: string,
+  url_path: string,
+  use_https: boolean,
+  request_headers: [{
+    name: string,
+    value: string,
+  }],
+}
+```
+
+## BeginUGCUpload
+
+```ts
+const reply = await sgi.steam.call('Cloud.BeginUGCUpload#1', {
+  appid: number,
+  file_size: number,
+  filename: string,
+  file_sha: string,
+  content_type: string,
+})
+
+// reply.message
+{
+  storage_system: number,
+  ugcid: string, // 64-bit number, as text
+  timestamp: number,
+  url_host: string,
+  url_path: string,
+  use_https: boolean,
+  request_headers: [{
+    name: string,
+    value: string,
+  }],
+}
+```
+
+## CDNReport
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.CDNReport#1', {
+  steamid: string, // 64-bit number, as text
+  url: string,
+  success: boolean,
+  http_status_code: number,
+  expected_bytes: string, // 64-bit number, as text
+  received_bytes: string, // 64-bit number, as text
+  duration: number,
+}, { awaitReply: false })
+```
+
+## ClientBeginFileUpload
+
+```ts
+const reply = await sgi.steam.call('Cloud.ClientBeginFileUpload#1', {
+  appid: number,
+  file_size: number,
+  raw_file_size: number,
+  file_sha: string, // base64
+  time_stamp: string, // 64-bit number, as text
+  filename: string,
+  platforms_to_sync: number,
+  cell_id: number,
+  can_encrypt: boolean,
+  is_shared_file: boolean,
+  deprecated_realm: number,
+  upload_batch_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  encrypt_file: boolean,
+  block_requests: [{
+    url_host: string,
+    url_path: string,
+    use_https: boolean,
+    http_method: number,
+    request_headers: [{
+      name: string,
+      value: string,
+    }],
+    block_offset: string, // 64-bit number, as text
+    block_length: number,
+    explicit_body_data: string, // base64
+    may_parallelize: boolean,
+  }],
+}
+```
+
+## ClientCommitFileUpload
+
+```ts
+const reply = await sgi.steam.call('Cloud.ClientCommitFileUpload#1', {
+  transfer_succeeded: boolean,
+  appid: number,
+  file_sha: string, // base64
+  filename: string,
+})
+
+// reply.message
+{
+  file_committed: boolean,
+}
+```
+
+## ClientConflictResolution
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.ClientConflictResolution#1', {
+  appid: number,
+  chose_local_files: boolean,
+}, { awaitReply: false })
+```
+
+## ClientDeleteFile
+
+```ts
+const reply = await sgi.steam.call('Cloud.ClientDeleteFile#1', {
+  appid: number,
+  filename: string,
+  is_explicit_delete: boolean,
+  upload_batch_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ClientFileDownload
+
+```ts
+const reply = await sgi.steam.call('Cloud.ClientFileDownload#1', {
+  appid: number,
+  filename: string,
+  realm: number,
+  force_proxy: boolean,
+})
+
+// reply.message
+{
+  appid: number,
+  file_size: number,
+  raw_file_size: number,
+  sha_file: string, // base64
+  time_stamp: string, // 64-bit number, as text
+  is_explicit_delete: boolean,
+  url_host: string,
+  url_path: string,
+  use_https: boolean,
+  request_headers: [{
+    name: string,
+    value: string,
+  }],
+  encrypted: boolean,
+}
+```
+
+## ClientLogUploadCheck
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.ClientLogUploadCheck#1', {
+  client_id: string, // 64-bit number, as text
+}, { awaitReply: false })
+```
+
+## ClientLogUploadComplete
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.ClientLogUploadComplete#1', {
+  client_id: string, // 64-bit number, as text
+  request_id: string, // 64-bit number, as text
+}, { awaitReply: false })
+```
+
+## CommitHTTPUpload
+
+```ts
+const reply = await sgi.steam.call('Cloud.CommitHTTPUpload#1', {
+  transfer_succeeded: boolean,
+  appid: number,
+  file_sha: string,
+  filename: string,
+})
+
+// reply.message
+{
+  file_committed: boolean,
+}
+```
+
+## CommitUGCUpload
+
+```ts
+const reply = await sgi.steam.call('Cloud.CommitUGCUpload#1', {
+  transfer_succeeded: boolean,
+  appid: number,
+  ugcid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  file_committed: boolean,
+}
+```
+
+## CompleteAppUploadBatch
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.CompleteAppUploadBatch#1', {
+  appid: number,
+  batch_id: string, // 64-bit number, as text
+  batch_eresult: number,
+}, { awaitReply: false })
+```
+
+## CompleteAppUploadBatchBlocking
+
+```ts
+const reply = await sgi.steam.call('Cloud.CompleteAppUploadBatchBlocking#1', {
+  appid: number,
+  batch_id: string, // 64-bit number, as text
+  batch_eresult: number,
+})
+
+// reply.message
+{}
+```
+
+## ExternalStorageTransferReport
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.ExternalStorageTransferReport#1', {
+  host: string,
+  path: string,
+  is_upload: boolean,
+  success: boolean,
+  http_status_code: number,
+  bytes_expected: string, // 64-bit number, as text
+  bytes_actual: string, // 64-bit number, as text
+  duration_ms: number,
+  cellid: number,
+  proxied: boolean,
+  ipv6_local: boolean,
+  ipv6_remote: boolean,
+  time_to_connect_ms: number,
+  time_to_send_req_ms: number,
+  time_to_first_byte_ms: number,
+  time_to_last_byte_ms: number,
+}, { awaitReply: false })
+```
+
+## GetAppFileChangelist
+
+```ts
+const reply = await sgi.steam.call('Cloud.GetAppFileChangelist#1', {
+  appid: number,
+  synced_change_number: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  current_change_number: string, // 64-bit number, as text
+  files: [{
+    file_name: string,
+    sha_file: string, // base64
+    time_stamp: string, // 64-bit number, as text
+    raw_file_size: number,
+    persist_state: number,
+    platforms_to_sync: number,
+    path_prefix_index: number,
+    machine_name_index: number,
+  }],
+  is_only_delta: boolean,
+  path_prefixes: string[],
+  machine_names: string[],
+  app_buildid_hwm: string, // 64-bit number, as text
+}
+```
+
+## GetClientEncryptionKey
+
+```ts
+const reply = await sgi.steam.call('Cloud.GetClientEncryptionKey#1')
+
+// reply.message
+{
+  key: string, // base64
+  crc: number,
+}
+```
+
+## GetSingleFileInfo
+
+```ts
+const reply = await sgi.steam.call('Cloud.GetSingleFileInfo#1', {
+  app_id: number,
+  file_name: string,
+})
+
+// reply.message
+{
+  app_id: number,
+  file_name: string,
+  sha_file: string, // base64
+  time_stamp: string, // 64-bit number, as text
+  raw_file_size: number,
+  is_explicit_delete: boolean,
+}
+```
+
+## ResumeAppSession
+
+```ts
+const reply = await sgi.steam.call('Cloud.ResumeAppSession#1', {
+  appid: number,
+  client_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ShareFile
+
+```ts
+const reply = await sgi.steam.call('Cloud.ShareFile#1', {
+  app_id: number,
+  file_name: string,
+})
+
+// reply.message
+{
+  hcontent: string, // 64-bit number, as text
+}
+```
+
+## SignalAppExitSyncDone
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('Cloud.SignalAppExitSyncDone#1', {
+  appid: number,
+  client_id: string, // 64-bit number, as text
+  uploads_completed: boolean,
+  uploads_required: boolean,
+}, { awaitReply: false })
+```
+
+## SignalAppLaunchIntent
+
+```ts
+const reply = await sgi.steam.call('Cloud.SignalAppLaunchIntent#1', {
+  appid: number,
+  client_id: string, // 64-bit number, as text
+  machine_name: string,
+  ignore_pending_operations: boolean,
+  os_type: number,
+  device_type: number,
+})
+
+// reply.message
+{
+  pending_remote_operations: [{
+    operation: number,
+    machine_name: string,
+    client_id: string, // 64-bit number, as text
+    time_last_updated: number,
+    os_type: number,
+    device_type: number,
+  }],
+}
+```
+
+## SuspendAppSession
+
+```ts
+const reply = await sgi.steam.call('Cloud.SuspendAppSession#1', {
+  appid: number,
+  client_id: string, // 64-bit number, as text
+  machine_name: string,
+  cloud_sync_completed: boolean,
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['CloudClient.ClientLogUploadRequest#1'] })
+```
+
+### ClientLogUploadRequest
+
+```ts
+// 'CloudClient.ClientLogUploadRequest#1'
+{
+  request_id: string, // 64-bit number, as text
+}
+```
+
+### NotifyAppStateChange
+
+```ts
+// 'CloudClient.NotifyAppStateChange#1'
+{
+  appid: number,
+  app_change_number: string, // 64-bit number, as text
+}
+```

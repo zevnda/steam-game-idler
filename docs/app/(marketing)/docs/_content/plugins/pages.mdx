@@ -1,0 +1,73 @@
+---
+title: Pages
+description: Build pages for your Steam Game Idler plugin with HTML or any framework, and split them over as many files as you like.
+icon: TbLayout
+---
+
+# Pages
+
+A page is a normal web page inside your plugin. Use plain HTML, CSS and JavaScript, split over as many files as you like, or a [framework](/docs/plugins/frameworks).
+
+```json title="manifest.json"
+"pages": [{ "id": "games", "title": "Games", "file": "ui/index.html" }]
+```
+
+SGI draws a bar above it with your plugin's icon, name and tabs. Everything below that is yours.
+
+## Using `sgi`
+
+`sgi` is already there, with no script to add. Pages can use everything a background script can, except `sgi.connect`, `WebSocket`, `sgi.ui` and hearing from Steam. Ask your [background script](/docs/plugins/background-scripts#talking-to-your-pages) for those.
+
+Calls work straight away. Wait for `sgi.ready` before reading `sgi.account`, `sgi.platform`, `sgi.language` or `sgi.theme`:
+
+```js
+await sgi.ready
+console.log(sgi.account.steamId)
+```
+
+A page stops when the user leaves it, so do anything that has to keep going in the background script.
+
+## How It Looks
+
+You don't have to match SGI's UI, but it's easy if you want to, and it means your plugin follows the user's theme and font. See [UI & Theming](/docs/plugins/ui) for SGI's ready-made components and colors.
+
+You can also use React, Vue, Tailwind or shadcn. See [Using a Framework](/docs/plugins/frameworks).
+
+## Small Windows
+
+A page can open another in a small window of its own, which stays open while the user does something else in SGI:
+
+```js
+await sgi.windows.open({
+  id: 'chat-42', // Opening the same id again brings that window to the front
+  page: 'chat', // One of the pages in your manifest
+  title: 'Chat with Sam',
+  width: 420,
+  height: 600,
+  data: { friend: 42 },
+})
+```
+
+Only `id` is required. SGI draws the bar at the top, with buttons to keep the window on top, minimize it and close it. Inside, `sgi.window` has the `id` and `data` you passed. In SGI's main window it's `null`, so one page can work in both:
+
+```js
+await sgi.ready
+if (sgi.window) showOnly(sgi.window.data.friend)
+```
+
+Your plugin can have up to 10 windows open. They close when the plugin is turned off or its account signs out.
+
+## Good to Know
+
+* **Requests** go through [`sgi.fetch`](/docs/plugins/web-requests). The normal `fetch` does the same thing
+* **Pictures, sound and fonts** load from your plugin, from Steam's image servers (`steamstatic.com`) and from sites you have a `net:` permission for
+* **Scripts and styles** have to be inside your plugin, not on another site
+* **Links** to `https://` pages open in the user's browser
+* **`localStorage` and cookies** don't work. Use [`sgi.storage`](/docs/plugins/settings-and-storage#storage)
+* **`alert()`, `confirm()` and `window.open()`** don't work. Show your own message in the page, or [open a small window](#small-windows)
+* **WebAssembly** works in pages
+* **Moving between your pages** is done with SGI's tabs. For several views in one page, use a router that doesn't change the address, such as React Router's `MemoryRouter`
+
+<Callout type='warn'>
+  Never put text from Steam or a website into your page with `innerHTML`. A friend's name could contain code, and it would run with your plugin's permissions. Use `textContent`, or a framework that does it for you.
+</Callout>

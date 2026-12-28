@@ -1,5 +1,9 @@
 import type { GameWithDrops } from '../types'
 import { CardFarmingBrowseCard } from './CardFarmingBrowseCard'
+import { AdCard } from '@/shared/components/pro/AdCard'
+import { useShowsAds } from '@/shared/hooks/useShowsAds'
+import { useGameCardStyleStore } from '@/shared/stores/gameCardStyleStore'
+import { isAdTall } from '@/shared/utils/gridAd'
 
 interface CardFarmingBrowseGridProps {
   games: GameWithDrops[]
@@ -22,8 +26,12 @@ export const CardFarmingBrowseGrid = ({
   onToggleWhitelist,
   onBlacklist,
 }: CardFarmingBrowseGridProps) => {
+  const showsAds = useShowsAds()
+  const isTall = isAdTall(useGameCardStyleStore(state => state.style))
   return (
     <div className='game-grid page-content'>
+      {/* The height is only for when there's no game beside it to give the row one. */}
+      {showsAds && <AdCard className={isTall ? 'row-span-2 min-h-56' : 'col-span-2 min-h-56'} />}
       {games.map(game => (
         <CardFarmingBrowseCard
           key={game.appId}

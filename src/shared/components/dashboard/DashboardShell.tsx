@@ -15,6 +15,11 @@ import { useFreeGamesWatcher } from '@/features/free-games/hooks/useFreeGamesWat
 import { useAchievementProgressSync } from '@/features/games-list/hooks/useAchievementProgressSync'
 import { useGamesListSync } from '@/features/games-list/hooks/useGamesListSync'
 import { useIdlingSync } from '@/features/idling/hooks/useIdlingSync'
+import { HarmfulPluginDialog } from '@/features/plugins/components/HarmfulPluginDialog'
+import { PluginLinkPrompt } from '@/features/plugins/components/PluginLinkPrompt'
+import { usePluginFeatureStarts } from '@/features/plugins/hooks/usePluginFeatureStarts'
+import { usePluginsSync } from '@/features/plugins/hooks/usePluginsSync'
+import { usePluginTierSync } from '@/features/plugins/hooks/usePluginTier'
 import { SettingsModal } from '@/features/settings/components/SettingsModal'
 import { Banner } from '@/shared/components/Banner'
 import { CustomBackground } from '@/shared/components/CustomBackground'
@@ -50,6 +55,9 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   // their stores stay current) regardless of which /dashboard/* route is active - see each sync
   // hook's own doc comment.
   useIdlingSync()
+  usePluginsSync()
+  usePluginFeatureStarts()
+  usePluginTierSync()
   useGamesListSync()
   useAchievementProgressSync()
   useCardFarmingSync()
@@ -96,6 +104,8 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
       <AchievementOrderOverlay />
       <GlobalSearchModal />
       <SteamWarning />
+      <PluginLinkPrompt />
+      <HarmfulPluginDialog />
       <Banner />
 
       {/*

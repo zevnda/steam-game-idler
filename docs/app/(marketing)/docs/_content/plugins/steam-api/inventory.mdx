@@ -1,0 +1,376 @@
+---
+title: Inventory
+description: "Items in games that use Steam's own inventory service."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Inventory
+
+Items in games that use Steam's own inventory service.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Inventory` | 🟠 Risky | [Inventory](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_inventory.steamclient.proto) |
+
+## CombineItemStacks
+
+Joins two stacks of an item.
+
+```ts
+const reply = await sgi.steam.call('Inventory.CombineItemStacks#1', {
+  appid: number,
+  fromitemid: string, // 64-bit number, as text
+  destitemid: string, // 64-bit number, as text
+  quantity: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## ConsumeItem
+
+Uses up an item.
+
+```ts
+const reply = await sgi.steam.call('Inventory.ConsumeItem#1', {
+  appid: number,
+  itemid: string, // 64-bit number, as text
+  quantity: number,
+  timestamp: string,
+  steamid: string, // 64-bit number, as text
+  requestid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## ExchangeItem
+
+Swaps items for another, like crafting.
+
+```ts
+const reply = await sgi.steam.call('Inventory.ExchangeItem#1', {
+  appid: number,
+  steamid: string, // 64-bit number, as text
+  materialsitemid: string[], // 64-bit number, as text
+  materialsquantity: number[],
+  outputitemdefid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## GetInventory
+
+The user's items in one of these games.
+
+```ts
+const reply = await sgi.steam.call('Inventory.GetInventory#1', {
+  appid: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## SplitItemStack
+
+Splits a stack of an item.
+
+```ts
+const reply = await sgi.steam.call('Inventory.SplitItemStack#1', {
+  appid: number,
+  itemid: string, // 64-bit number, as text
+  quantity: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## AddPromoItem
+
+```ts
+const reply = await sgi.steam.call('Inventory.AddPromoItem#1', {
+  appid: number,
+  itemdefid: string[], // 64-bit number, as text
+  itempropsjson: string[],
+  steamid: string, // 64-bit number, as text
+  notify: boolean,
+  requestid: string, // 64-bit number, as text
+  trade_restriction: boolean,
+  is_purchase: boolean,
+  itemquantity: number[],
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## ConsumePlaytime
+
+```ts
+const reply = await sgi.steam.call('Inventory.ConsumePlaytime#1', {
+  appid: number,
+  itemdefid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## DevGenerateItem
+
+```ts
+const reply = await sgi.steam.call('Inventory.DevGenerateItem#1', {
+  appid: number,
+  itemdefid: string[], // 64-bit number, as text
+  itempropsjson: string[],
+  steamid: string, // 64-bit number, as text
+  notify: boolean,
+  requestid: string, // 64-bit number, as text
+  trade_restriction: boolean,
+  is_purchase: boolean,
+  itemquantity: number[],
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## DevSetNextDrop
+
+```ts
+const reply = await sgi.steam.call('Inventory.DevSetNextDrop#1', {
+  appid: number,
+  itemdefid: string, // 64-bit number, as text
+  droptime: string,
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## GetEligiblePromoItemDefIDs
+
+```ts
+const reply = await sgi.steam.call('Inventory.GetEligiblePromoItemDefIDs#1', {
+  appid: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  itemdefids: string[], // 64-bit number, as text
+}
+```
+
+## GetItemDefMeta
+
+```ts
+const reply = await sgi.steam.call('Inventory.GetItemDefMeta#1', {
+  appid: number,
+})
+
+// reply.message
+{
+  modified: number,
+  digest: string,
+}
+```
+
+## GetUserPurchaseInfo
+
+```ts
+const reply = await sgi.steam.call('Inventory.GetUserPurchaseInfo#1')
+
+// reply.message
+{
+  ecurrency: number,
+}
+```
+
+## InspectItem
+
+```ts
+const reply = await sgi.steam.call('Inventory.InspectItem#1', {
+  itemdefid: string, // 64-bit number, as text
+  itemid: string, // 64-bit number, as text
+  tags: string,
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## PurchaseFinalize
+
+```ts
+const reply = await sgi.steam.call('Inventory.PurchaseFinalize#1', {
+  appid: number,
+  language: number,
+  orderid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## PurchaseInit
+
+```ts
+const reply = await sgi.steam.call('Inventory.PurchaseInit#1', {
+  appid: number,
+  language: number,
+  line_items: [{
+    itemdefid: string, // 64-bit number, as text
+    quantity: number,
+  }],
+})
+
+// reply.message
+{
+  orderid: string, // 64-bit number, as text
+  transid: string, // 64-bit number, as text
+}
+```
+
+## SafeModifyItems
+
+```ts
+const reply = await sgi.steam.call('Inventory.SafeModifyItems#1', {
+  appid: number,
+  steamid: string, // 64-bit number, as text
+  updates: [{
+    itemid: string, // 64-bit number, as text
+    remove_property: boolean,
+    property_name: string,
+    property_value_bool: boolean,
+    property_value_int: string, // 64-bit number, as text
+    property_value_string: string,
+    property_value_float: number,
+  }],
+  timestamp: number,
+})
+
+// reply.message
+{
+  etag: string,
+  removeditemids: string[], // 64-bit number, as text
+  item_json: string,
+  itemdef_json: string,
+  ticket: string, // base64
+  replayed: boolean,
+}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['InventoryClient.NotifyNewItems#1'] })
+```
+
+### NotifyNewItems
+
+```ts
+// 'InventoryClient.NotifyNewItems#1'
+{
+  appid: number,
+  inventory_response: {
+    etag: string,
+    removeditemids: string[], // 64-bit number, as text
+    item_json: string,
+    itemdef_json: string,
+    ticket: string, // base64
+    replayed: boolean,
+  },
+}
+```

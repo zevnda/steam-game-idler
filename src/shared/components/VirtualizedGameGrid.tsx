@@ -4,9 +4,12 @@ import type { CellComponentProps } from 'react-window'
 import { useEffect, useRef } from 'react'
 import { Grid, useGridCallbackRef } from 'react-window'
 import { BackToTopButton } from './BackToTopButton'
+import { AdCard } from './pro/AdCard'
 import { useBackToTop } from '@/shared/hooks/useBackToTop'
 import { GAME_GRID_GAP as GAP, useResponsiveColumnCount } from '@/shared/hooks/useGameGridColumns'
-import { useGameCardMetrics } from '@/shared/stores/gameCardStyleStore'
+import { useShowsAds } from '@/shared/hooks/useShowsAds'
+import { useGameCardMetrics, useGameCardStyleStore } from '@/shared/stores/gameCardStyleStore'
+import { AD_CARD_COUNT, gameIndexAt, isAdTall } from '@/shared/utils/gridAd'
 
 // Vertical padding is plain `page-toolbar-offset pb-6`, matching `.page-content`, on react-window's own scrollable root (Grid, not a wrapper -
 // so the scrollbar itself stays flush against the true edge). That works because react-window
@@ -25,6 +28,8 @@ const PADDING = 24
 interface VirtualizedGameGridProps {
   games: OwnedGame[]
   renderCard: (game: OwnedGame) => ReactNode
+  // For a page's list of every game: starts with an ad on the free tier.
+  hasAd?: boolean
 }
 
 interface CellProps {
@@ -35,6 +40,8 @@ interface CellProps {
   realColumnCount: number
   cardWidth: number
   cardHeight: number
+  // Which way up the ad is, or null without one.
+  ad: 'wide' | 'tall' | null
   renderCard: (game: OwnedGame) => ReactNode
 }
 
@@ -51,12 +58,26 @@ const Cell = ({
   realColumnCount,
   cardWidth,
   cardHeight,
+  ad,
   renderCard,
 }: CellComponentProps<CellProps>) => {
   // Column 0 and the last column are PADDING-wide spacers, not real cards - see this file's top
   // comment on why horizontal padding is done this way instead of CSS padding.
   if (columnIndex === 0 || columnIndex === realColumnCount + 1) return null
-  const game = games[rowIndex * realColumnCount + (columnIndex - 1)]
+  const place = rowIndex * realColumnCount + (columnIndex - 1)
+  if (ad && place === 0) {
+    const size =
+      ad === 'tall'
+        ? { width: cardWidth, height: cardHeight * 2 + GAP }
+        : { width: cardWidth * 2 + GAP, height: cardHeight }
+    return (
+      <div {...ariaAttributes} style={{ ...style, ...size }}>
+        <AdCard />
+      </div>
+    )
+  }
+  const index = ad ? gameIndexAt(place, realColumnCount, ad === 'tall') : place
+  const game = index === null ? undefined : games[index]
   if (!game) return null
   return (
     <div {...ariaAttributes} style={{ ...style, width: cardWidth, height: cardHeight }}>
@@ -79,7 +100,14 @@ const Cell = ({
 // library. Achievement/stat lists (some games ship 300+ achievements) are virtualized too, but
 // via `react-window`'s single-column `List` instead of this component's `Grid` - see
 // `achievement-manager/components/AchievementsList.tsx`.
-export const VirtualizedGameGrid = ({ games, renderCard }: VirtualizedGameGridProps) => {
+export const VirtualizedGameGrid = ({
+  games,
+  renderCard,
+  hasAd = false,
+}: VirtualizedGameGridProps) => {
+  const showsAds = useShowsAds()
+  const isTall = isAdTall(useGameCardStyleStore(state => state.style))
+  const ad = hasAd && showsAds ? (isTall ? 'tall' : 'wide') : null
   const containerRef = useRef<HTMLDivElement>(null)
   const [gridApi, setGridApi] = useGridCallbackRef()
   const { setScrollElement, isVisible, scrollToTop } = useBackToTop()
@@ -106,7 +134,10 @@ export const VirtualizedGameGrid = ({ games, renderCard }: VirtualizedGameGridPr
   const cardWidth = (usableWidth - GAP * (realColumnCount - 1)) / realColumnCount
   const { heightRatio } = useGameCardMetrics()
   const cardHeight = Math.round(cardWidth * heightRatio)
-  const rowCount = Math.ceil(games.length / realColumnCount)
+  const rowCount = Math.max(
+    Math.ceil((games.length + (ad ? AD_CARD_COUNT : 0)) / realColumnCount),
+    ad === 'tall' ? 2 : 0,
+  )
 
   return (
     // No horizontal padding here (or on Grid) - see this file's top comment. `h-full w-full` only,
@@ -120,7 +151,7 @@ export const VirtualizedGameGrid = ({ games, renderCard }: VirtualizedGameGridPr
           // Its first frame's size - see useResponsiveColumnCount
           defaultHeight={height}
           defaultWidth={width}
-          cellProps={{ games, realColumnCount, cardWidth, cardHeight, renderCard }}
+          cellProps={{ games, realColumnCount, cardWidth, cardHeight, ad, renderCard }}
           className='page-toolbar-offset pb-6'
           columnCount={realColumnCount + 2}
           gridRef={setGridApi}

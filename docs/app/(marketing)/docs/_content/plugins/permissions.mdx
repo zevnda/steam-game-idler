@@ -1,0 +1,85 @@
+---
+title: Permissions
+description: Every permission a Steam Game Idler plugin can ask for, what each one allows, and how users see it.
+icon: TbShieldLock
+---
+
+# Permissions
+
+Your plugin can only do what it asks for in `permissions`, and the user has to accept the list before it's installed.
+
+```json title="manifest.json"
+"permissions": ["notifications", "steam:Player", "net:api.example.com"]
+```
+
+If an update adds permissions, SGI only asks the user about the new ones.
+
+<Callout type='warn'>
+  Only add permissions your plugin needs right now, in this version. A plugin that asks for ones it doesn't use may not be approved, and more permissions can make the review take longer.
+</Callout>
+
+## How Users See Them
+
+| Level | Meaning |
+|---|---|
+| ⚪ **Normal** | Can't do much harm |
+| 🟠 **Risky** | Could cost the user items or money, or act in their name |
+| 🔴 **Dangerous** | Could cost the user their account. They have to tick an extra box to accept it |
+
+## List of Permissions
+
+| Permission | Allows | Level |
+|---|---|---|
+| `notifications` | [Showing notifications](/docs/plugins/files-and-notifications#notifications) | ⚪ |
+| `clipboard` | [Reading and changing the clipboard](/docs/plugins/files-and-notifications#clipboard) | ⚪ |
+| `idle` | [Idling games](/docs/plugins/idling) | ⚪ |
+| `features` | [Seeing and stopping SGI's own features](/docs/plugins/sgi-features) | ⚪ |
+| `features-start` | Starting SGI's own features. Only approved for plugins that need it | 🟠 |
+| `secrets` | [Saving tokens and keys securely](/docs/plugins/settings-and-storage#secrets) | ⚪ |
+| `net:api.example.com` | [Connecting to one site](/docs/plugins/web-requests) | ⚪ |
+| `net:*.example.com` | Connecting to all of a site's subdomains, but not the site itself | ⚪ |
+| `net:*` | Connecting to any site, but not to the user's own network | ⚪ |
+| `steam:Player` | [Calling one Steam service](#steam-services), here `Player` | ⚪ or 🟠 |
+| `steam:Player:write` | Changing things with a service that's otherwise read-only | 🟠 |
+| `steam:*` | Calling any Steam service | 🟠 |
+| `steam-messages` | [Sending and hearing any other Steam message](/docs/plugins/steam#other-messages) | 🟠 |
+| `steam-game-servers` | [Talking to a game's servers](/docs/plugins/steam#game-servers) | ⚪ |
+| `steam-web-read` | [Reading Steam's website](/docs/plugins/steam#steams-website) as the user | ⚪ |
+| `steam-web` | Doing anything on Steam's website as the user, including trading and selling | 🟠 |
+| `steam-guard` | Setting up or removing the account's authenticator | 🔴 |
+
+## Steam Services
+
+Each Steam service is its own permission, such as `steam:Player` or `steam:Econ`. The [Steam API](/docs/plugins/steam-api) pages show the permission and level of every service.
+
+Services come in two kinds:
+
+* **⚪ Read-only.** `steam:Player` lets you look up profiles and games, but not remove a friend. To change things too, ask for `steam:Player:write`, which is 🟠 and includes reading
+* **🟠 Everything.** Services that are sensitive even to read, like `steam:FriendMessages`, have a single permission for all of it
+
+These are the read-only ones: `Community`, `FamilyGroups`, `FriendsList`, `GameNotifications`, `Parties`, `Player`, `PublishedFile`, `SteamNotification`, `StoreBrowse`, `StoreQuery`, `UserGameActivity`, `UserGameNotes`, `UserNews`, `UserReviews` and `Video`.
+
+## No Permission Needed
+
+Your own storage and settings, files the user picks, [small windows](/docs/plugins/pages#small-windows), and opening links all work without a permission.
+
+## When Something Isn't Allowed
+
+The call fails with the code `permission_denied`:
+
+```js
+try {
+  await sgi.notify('Hello')
+} catch (error) {
+  if (error.code === 'permission_denied') console.log('Add "notifications" to the manifest')
+}
+```
+
+## Never Allowed
+
+Some things aren't available with any permission:
+
+* Signing in or out, or changing the account's password or email
+* Reading passwords, tokens or cookies
+* Reading the user's SGI Pro plan or license key, or connecting to `steamgameidler.com`
+* Telling Steam directly which games are being played. Use [`sgi.idle`](/docs/plugins/idling), so you don't stop what the user is already idling

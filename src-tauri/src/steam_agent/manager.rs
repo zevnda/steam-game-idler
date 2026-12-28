@@ -11,7 +11,7 @@ use crate::credential_store;
 use crate::error::{AppError, AppResult};
 use crate::settings;
 
-use super::ipc::{AchievementChange, IpcRequest, IpcResponse};
+use super::ipc::{AchievementChange, IpcRequest, IpcResponse, RawSteamRequest};
 use super::process::{AgentProcess, PlayingSession, OWNED_APPS_REQUEST_TIMEOUT};
 
 /// Outcome of a `login` (or `submit_guard_code`) round trip, mirroring the `status` values
@@ -128,7 +128,7 @@ impl AgentManager {
             .clone()
     }
 
-    fn key_for(username: &str) -> String {
+    pub fn key_for(username: &str) -> String {
         username.trim().to_lowercase()
     }
 
@@ -996,6 +996,28 @@ impl AgentManager {
         let response = process.send_request(IpcRequest::get_web_session).await?;
         let result = ok_or_agent_error_with_result(response)?;
         serde_json::from_value(result).map_err(AppError::from)
+    }
+
+    /// Sends one of the raw Steam commands for a plugin - see [`RawSteamRequest`]. `patience` is how
+    /// long the plugin asked the daemon to wait for Steam; this waits a little longer, so the
+    /// daemon's own timeout is the one that gets reported.
+    pub async fn raw_steam(
+        &self,
+        username: &str,
+        cmd: &'static str,
+        app_id: Option<u32>,
+        app_ids: Option<Vec<u32>>,
+        raw: RawSteamRequest,
+        patience: Duration,
+    ) -> AppResult<serde_json::Value> {
+        let process = self.existing(&Self::key_for(username)).await?;
+        let response = process
+            .send_request_with_timeout(
+                |id| IpcRequest::raw_steam(id, cmd, app_id, app_ids, raw),
+                patience + Duration::from_secs(10),
+            )
+            .await?;
+        ok_or_agent_error_with_result(response)
     }
 
     /// Kills every tracked agent session's process and forgets about all of them. Used by the

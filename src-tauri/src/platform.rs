@@ -225,6 +225,12 @@ pub fn cache_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
     base_dir(app_handle).map(|dir| dir.join("cache"))
 }
 
+/// Installed plugins and their data: `<exe_dir>/plugins` in portable mode, `<app_data_dir>/plugins`
+/// otherwise. Beside `cache_dir`, so clearing the cache doesn't uninstall anything.
+pub fn plugins_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+    base_dir(app_handle).map(|dir| dir.join("plugins"))
+}
+
 /// The log directory: `<exe_dir>/logs` in portable mode, `<app_data_dir>/logs` otherwise -
 /// deliberately a sibling of `cache_dir`, not nested inside it, so cache clearing never races
 /// the logger's permanently-open file handle.

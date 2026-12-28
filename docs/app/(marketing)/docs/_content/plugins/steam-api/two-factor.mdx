@@ -1,0 +1,201 @@
+---
+title: Two Factor
+description: "The account's authenticator. This needs the dangerous steam-guard permission, because a mistake can lock the user out of their account."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Two Factor
+
+The account's authenticator. This needs the dangerous `steam-guard` permission, because a mistake can lock the user out of their account.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam-guard` | 🔴 Dangerous | [TwoFactor](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_twofactor.steamclient.proto) |
+
+## AddAuthenticator
+
+Starts adding an authenticator.
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.AddAuthenticator#1', {
+  steamid: string, // 64-bit number, as text
+  authenticator_time: string, // 64-bit number, as text
+  serial_number: string, // 64-bit number, as text
+  authenticator_type: number,
+  device_identifier: string,
+  http_headers: string[],
+  version: number,
+})
+
+// reply.message
+{
+  shared_secret: string, // base64
+  serial_number: string, // 64-bit number, as text
+  revocation_code: string,
+  uri: string,
+  server_time: string, // 64-bit number, as text
+  account_name: string,
+  token_gid: string,
+  identity_secret: string, // base64
+  secret_1: string, // base64
+  status: number,
+  phone_number_hint: string,
+  confirm_type: number,
+}
+```
+
+## FinalizeAddAuthenticator
+
+Finishes adding it, with a code from a text message or email.
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.FinalizeAddAuthenticator#1', {
+  steamid: string, // 64-bit number, as text
+  authenticator_code: string,
+  authenticator_time: string, // 64-bit number, as text
+  activation_code: string,
+  http_headers: string[],
+  validate_sms_code: boolean,
+})
+
+// reply.message
+{
+  success: boolean,
+  server_time: string, // 64-bit number, as text
+  status: number,
+}
+```
+
+## QueryStatus
+
+Whether the account has an authenticator, and since when.
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.QueryStatus#1', {
+  steamid: string, // 64-bit number, as text
+  include: number,
+})
+
+// reply.message
+{
+  state: number,
+  inactivation_reason: number,
+  authenticator_type: number,
+  authenticator_allowed: boolean,
+  steamguard_scheme: number,
+  token_gid: string,
+  email_validated: boolean,
+  device_identifier: string,
+  time_created: number,
+  revocation_attempts_remaining: number,
+  classified_agent: string,
+  allow_external_authenticator: boolean,
+  time_transferred: number,
+  version: number,
+  last_seen_auth_token_id: string, // 64-bit number, as text
+  usages: [{
+    time: number,
+    usage_type: number,
+    confirmation_type: number,
+    confirmation_action: number,
+  }],
+}
+```
+
+## QueryTime
+
+Steam's clock, for making codes.
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.QueryTime#1', {
+  sender_time: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  server_time: string, // 64-bit number, as text
+  skew_tolerance_seconds: string, // 64-bit number, as text
+  large_time_jink: string, // 64-bit number, as text
+  probe_frequency_seconds: number,
+  adjusted_time_probe_frequency_seconds: number,
+  hint_probe_frequency_seconds: number,
+  sync_timeout: number,
+  try_again_seconds: number,
+  max_attempts: number,
+}
+```
+
+## RemoveAuthenticator
+
+Removes it, with the recovery code.
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticator#1', {
+  revocation_code: string,
+  revocation_reason: number,
+  steamguard_scheme: number,
+  remove_all_steamguard_cookies: boolean,
+})
+
+// reply.message
+{
+  success: boolean,
+  server_time: string, // 64-bit number, as text
+  revocation_attempts_remaining: number,
+}
+```
+
+## RemoveAuthenticatorViaChallengeContinue
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticatorViaChallengeContinue#1', {
+  sms_code: string,
+  generate_new_token: boolean,
+  version: number,
+})
+
+// reply.message
+{
+  success: boolean,
+  replacement_token: {
+    shared_secret: string, // base64
+    serial_number: string, // 64-bit number, as text
+    revocation_code: string,
+    uri: string,
+    server_time: string, // 64-bit number, as text
+    account_name: string,
+    token_gid: string,
+    identity_secret: string, // base64
+    secret_1: string, // base64
+    status: number,
+    steamguard_scheme: number,
+    steamid: string, // 64-bit number, as text
+  },
+}
+```
+
+## RemoveAuthenticatorViaChallengeStart
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticatorViaChallengeStart#1')
+
+// reply.message
+{
+  success: boolean,
+}
+```
+
+## UpdateTokenVersion
+
+```ts
+const reply = await sgi.steam.call('TwoFactor.UpdateTokenVersion#1', {
+  steamid: string, // 64-bit number, as text
+  version: number,
+  signature: string, // base64
+})
+
+// reply.message
+{}
+```

@@ -13,6 +13,13 @@ export interface SheetFolder {
   pages: SheetPage[]
 }
 
+/** The app's docs or the plugin docs. */
+export interface SheetSection {
+  name: string
+  url: string
+  active: boolean
+}
+
 export interface SheetGroup {
   /** the meta.json separator heading the group (none for pages before the first one) */
   label: string | null
@@ -43,7 +50,7 @@ function folderPages(nodes: PageTree.Node[]) {
  * and URLs, so this keeps the client payload small and serializable. Lives outside the 'use
  * client' component so the layout (a server component) can call it.
  */
-export function toSheetGroups(tree: PageTree.Root) {
+export function toSheetGroups(tree: PageTree.Root | PageTree.Folder) {
   const groups: SheetGroup[] = [{ label: null, rows: [] }]
   for (const node of tree.children) {
     if (node.type === 'separator') {

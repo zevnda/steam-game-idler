@@ -1,0 +1,677 @@
+---
+title: Steam TV
+description: "Broadcast channels: searching, following and moderating."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Steam TV
+
+Broadcast channels: searching, following and moderating.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:SteamTV` | 🟠 Risky | [SteamTV](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_steamtv.steamclient.proto) |
+
+## AddChatBan
+
+```ts
+const reply = await sgi.steam.call('SteamTV.AddChatBan#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  chatter_steamid: string, // 64-bit number, as text
+  duration: number,
+  permanent: boolean,
+  undo: boolean,
+})
+
+// reply.message
+{}
+```
+
+## AddChatModerator
+
+```ts
+const reply = await sgi.steam.call('SteamTV.AddChatModerator#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  moderator_steamid: string, // 64-bit number, as text
+  undo: boolean,
+})
+
+// reply.message
+{}
+```
+
+## AddWordBan
+
+```ts
+const reply = await sgi.steam.call('SteamTV.AddWordBan#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  word: string,
+  undo: boolean,
+})
+
+// reply.message
+{}
+```
+
+## AppCheer
+
+```ts
+const reply = await sgi.steam.call('SteamTV.AppCheer#1', {
+  app_id: number,
+  cheer_target_id: string, // 64-bit number, as text
+  cheers: [{
+    cheer_type: number,
+    cheer_amount: number,
+  }],
+})
+
+// reply.message
+{
+  aggregation_delay_ms: number,
+}
+```
+
+## CreateBroadcastChannel
+
+```ts
+const reply = await sgi.steam.call('SteamTV.CreateBroadcastChannel#1', {
+  unique_name: string,
+})
+
+// reply.message
+{
+  broadcast_channel_id: string, // 64-bit number, as text
+}
+```
+
+## FollowBroadcastChannel
+
+```ts
+const reply = await sgi.steam.call('SteamTV.FollowBroadcastChannel#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  undo: boolean,
+})
+
+// reply.message
+{
+  is_followed: boolean,
+}
+```
+
+## GetBroadcastChannelBroadcasters
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelBroadcasters#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  broadcasters: [{
+    steamid: string, // 64-bit number, as text
+    name: string,
+    rtmp_token: string,
+  }],
+}
+```
+
+## GetBroadcastChannelClips
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelClips#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  clips: [{
+    broadcast_clip_id: string, // 64-bit number, as text
+    channel_id: string, // 64-bit number, as text
+    app_id: number,
+    broadcaster_steamid: string, // 64-bit number, as text
+    creator_steamid: string, // 64-bit number, as text
+    video_description: string,
+    live_time: number,
+    length_ms: number,
+    thumbnail_path: string,
+  }],
+  thumbnail_host: string,
+}
+```
+
+## GetBroadcastChannelID
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelID#1', {
+  unique_name: string,
+})
+
+// reply.message
+{
+  broadcast_channel_id: string, // 64-bit number, as text
+  unique_name: string,
+  steamid: string, // 64-bit number, as text
+}
+```
+
+## GetBroadcastChannelImages
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelImages#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  image_types: number[],
+})
+
+// reply.message
+{
+  images: [{
+    image_type: number,
+    image_path: string,
+    image_index: number,
+  }],
+}
+```
+
+## GetBroadcastChannelInteraction
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelInteraction#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  is_followed: boolean,
+  is_subscribed: boolean,
+}
+```
+
+## GetBroadcastChannelLinks
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelLinks#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  links: [{
+    link_index: number,
+    url: string,
+    link_description: string,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  }],
+}
+```
+
+## GetBroadcastChannelProfile
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelProfile#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  unique_name: string,
+  owner_steamid: string, // 64-bit number, as text
+  name: string,
+  language: string,
+  headline: string,
+  summary: string,
+  schedule: string,
+  rules: string,
+  panels: string,
+  is_partnered: boolean,
+}
+```
+
+## GetBroadcastChannelStatus
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetBroadcastChannelStatus#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  is_live: boolean,
+  is_disabled: boolean,
+  appid: number,
+  viewers: string, // 64-bit number, as text
+  views: string, // 64-bit number, as text
+  broadcaster_steamid: string, // 64-bit number, as text
+  thumbnail_url: string,
+  followers: string, // 64-bit number, as text
+  subscribers: string, // 64-bit number, as text
+  unique_name: string,
+  broadcast_session_id: string, // 64-bit number, as text
+}
+```
+
+## GetChannels
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetChannels#1', {
+  algorithm: number,
+  count: number,
+  appid: number,
+})
+
+// reply.message
+{
+  results: [{
+    broadcast_channel_id: string, // 64-bit number, as text
+    unique_name: string,
+    name: string,
+    appid: number,
+    viewers: string, // 64-bit number, as text
+    views: string, // 64-bit number, as text
+    thumbnail_url: string,
+    followers: string, // 64-bit number, as text
+    headline: string,
+    avatar_url: string,
+    broadcaster_steamid: string, // 64-bit number, as text
+    subscribers: string, // 64-bit number, as text
+    background_url: string,
+    is_featured: boolean,
+    is_disabled: boolean,
+    is_live: boolean,
+    language: string,
+    reports: number,
+    is_partnered: boolean,
+  }],
+}
+```
+
+## GetChatBans
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetChatBans#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  results: [{
+    issuer_steamid: string, // 64-bit number, as text
+    chatter_steamid: string, // 64-bit number, as text
+    time_expires: string,
+    permanent: boolean,
+    name: string,
+  }],
+}
+```
+
+## GetChatModerators
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetChatModerators#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  results: [{
+    steamid: string, // 64-bit number, as text
+    name: string,
+  }],
+}
+```
+
+## GetFollowedChannels
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetFollowedChannels#1')
+
+// reply.message
+{
+  results: [{
+    broadcast_channel_id: string, // 64-bit number, as text
+    unique_name: string,
+    name: string,
+    appid: number,
+    viewers: string, // 64-bit number, as text
+    views: string, // 64-bit number, as text
+    thumbnail_url: string,
+    followers: string, // 64-bit number, as text
+    headline: string,
+    avatar_url: string,
+    broadcaster_steamid: string, // 64-bit number, as text
+    subscribers: string, // 64-bit number, as text
+    background_url: string,
+    is_featured: boolean,
+    is_disabled: boolean,
+    is_live: boolean,
+    language: string,
+    reports: number,
+    is_partnered: boolean,
+  }],
+}
+```
+
+## GetGames
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetGames#1', {
+  appid: number,
+  algorithm: number,
+  count: number,
+})
+
+// reply.message
+{
+  results: [{
+    appid: number,
+    name: string,
+    image: string,
+    viewers: string, // 64-bit number, as text
+    channels: [{
+      broadcast_channel_id: string, // 64-bit number, as text
+      unique_name: string,
+      name: string,
+      appid: number,
+      viewers: string, // 64-bit number, as text
+      views: string, // 64-bit number, as text
+      thumbnail_url: string,
+      followers: string, // 64-bit number, as text
+      headline: string,
+      avatar_url: string,
+      broadcaster_steamid: string, // 64-bit number, as text
+      subscribers: string, // 64-bit number, as text
+      background_url: string,
+      is_featured: boolean,
+      is_disabled: boolean,
+      is_live: boolean,
+      language: string,
+      reports: number,
+      is_partnered: boolean,
+    }],
+    release_date: string,
+    developer: string,
+    publisher: string,
+  }],
+}
+```
+
+## GetHomePageContents
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetHomePageContents#1')
+
+// reply.message
+{
+  rows: [{
+    template_type: number,
+    takeover: {
+      broadcasts: [{ /* ... */ }],
+    },
+    single_game: {
+      broadcasts: [{ /* ... */ }],
+      appid: number,
+      title: string,
+    },
+    game_list: {
+      entries: [{ /* ... */ }],
+      title: string,
+    },
+    quick_explore: {
+      broadcasts: [{ /* ... */ }],
+      title: string,
+    },
+    conveyor_belt: {
+      broadcasts: [{ /* ... */ }],
+      title: string,
+    },
+    watch_party: {
+      broadcast: { /* ... */ },
+      title: string,
+      chat_group_id: string, // 64-bit number, as text
+    },
+    developer: {
+      broadcast: { /* ... */ },
+      title: string,
+    },
+    event: {
+      title: string,
+    },
+  }],
+}
+```
+
+## GetMyBroadcastChannels
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetMyBroadcastChannels#1')
+
+// reply.message
+{
+  results: [{
+    broadcast_channel_id: string, // 64-bit number, as text
+    unique_name: string,
+    name: string,
+    appid: number,
+    viewers: string, // 64-bit number, as text
+    views: string, // 64-bit number, as text
+    thumbnail_url: string,
+    followers: string, // 64-bit number, as text
+    headline: string,
+    avatar_url: string,
+    broadcaster_steamid: string, // 64-bit number, as text
+    subscribers: string, // 64-bit number, as text
+    background_url: string,
+    is_featured: boolean,
+    is_disabled: boolean,
+    is_live: boolean,
+    language: string,
+    reports: number,
+    is_partnered: boolean,
+  }],
+}
+```
+
+## GetSteamTVUserSettings
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetSteamTVUserSettings#1')
+
+// reply.message
+{
+  stream_live_email: boolean,
+  stream_live_notification: boolean,
+}
+```
+
+## GetSubscribedChannels
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetSubscribedChannels#1')
+
+// reply.message
+{
+  results: [{
+    broadcast_channel_id: string, // 64-bit number, as text
+    unique_name: string,
+    name: string,
+    appid: number,
+    viewers: string, // 64-bit number, as text
+    views: string, // 64-bit number, as text
+    thumbnail_url: string,
+    followers: string, // 64-bit number, as text
+    headline: string,
+    avatar_url: string,
+    broadcaster_steamid: string, // 64-bit number, as text
+    subscribers: string, // 64-bit number, as text
+    background_url: string,
+    is_featured: boolean,
+    is_disabled: boolean,
+    is_live: boolean,
+    language: string,
+    reports: number,
+    is_partnered: boolean,
+  }],
+}
+```
+
+## GetWordBans
+
+```ts
+const reply = await sgi.steam.call('SteamTV.GetWordBans#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  results: string[],
+}
+```
+
+## JoinChat
+
+```ts
+const reply = await sgi.steam.call('SteamTV.JoinChat#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  chat_id: string, // 64-bit number, as text
+  view_url_template: string,
+  flair_group_ids: string[], // 64-bit number, as text
+}
+```
+
+## ReportBroadcastChannel
+
+```ts
+const reply = await sgi.steam.call('SteamTV.ReportBroadcastChannel#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  reason: string,
+})
+
+// reply.message
+{}
+```
+
+## Search
+
+```ts
+const reply = await sgi.steam.call('SteamTV.Search#1', {
+  term: string,
+})
+
+// reply.message
+{
+  results: [{
+    broadcast_channel_id: string, // 64-bit number, as text
+    unique_name: string,
+    name: string,
+    appid: number,
+    viewers: string, // 64-bit number, as text
+    views: string, // 64-bit number, as text
+    thumbnail_url: string,
+    followers: string, // 64-bit number, as text
+    headline: string,
+    avatar_url: string,
+    broadcaster_steamid: string, // 64-bit number, as text
+    subscribers: string, // 64-bit number, as text
+    background_url: string,
+    is_featured: boolean,
+    is_disabled: boolean,
+    is_live: boolean,
+    language: string,
+    reports: number,
+    is_partnered: boolean,
+  }],
+}
+```
+
+## SetBroadcastChannelImage
+
+```ts
+const reply = await sgi.steam.call('SteamTV.SetBroadcastChannelImage#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  image_type: number,
+  image_index: number,
+  image_width: number,
+  image_height: number,
+  file_size: number,
+  file_extension: string,
+  file_hash: string,
+  undo: boolean,
+})
+
+// reply.message
+{
+  replace_image_hash: string,
+}
+```
+
+## SetBroadcastChannelLinkRegions
+
+```ts
+const reply = await sgi.steam.call('SteamTV.SetBroadcastChannelLinkRegions#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  links: [{
+    link_index: number,
+    url: string,
+    link_description: string,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## SetBroadcastChannelProfile
+
+```ts
+const reply = await sgi.steam.call('SteamTV.SetBroadcastChannelProfile#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+  name: string,
+  language: string,
+  headline: string,
+  summary: string,
+  avatar_hash: string,
+  schedule: string,
+  rules: string,
+  panels: string,
+})
+
+// reply.message
+{}
+```
+
+## SetSteamTVUserSettings
+
+```ts
+const reply = await sgi.steam.call('SteamTV.SetSteamTVUserSettings#1', {
+  stream_live_email: boolean,
+  stream_live_notification: boolean,
+})
+
+// reply.message
+{}
+```
+
+## SubscribeBroadcastChannel
+
+```ts
+const reply = await sgi.steam.call('SteamTV.SubscribeBroadcastChannel#1', {
+  broadcast_channel_id: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  is_subscribed: boolean,
+}
+```

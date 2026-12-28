@@ -1,0 +1,98 @@
+---
+title: Steam API
+seoTitle: 'Steam API Reference for Plugins - Steam Game Idler'
+description: Every Steam service a Steam Game Idler plugin can use, with its permission, methods, fields and responses.
+icon: TbApi
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Steam API
+
+Every Steam service SGI knows, with its methods, what to send and what comes back. New to this? Read [Using Steam](/docs/plugins/steam) first.
+
+## Services
+
+| Service | Permission | Level | What it's for |
+|---|---|---|---|
+| [Account Hardware](/docs/plugins/steam-api/account-hardware) | `steam:AccountHardware` | 🟠 | Controllers and Steam Deck parts registered to the account |
+| [Broadcast](/docs/plugins/steam-api/broadcast) | `steam:Broadcast` | 🟠 | Watching and managing Steam broadcasts |
+| [Chat Room](/docs/plugins/steam-api/chat-room) | `steam:ChatRoom` | 🟠 | Group chats: messages, members, roles and invites |
+| [Clan Chat Rooms](/docs/plugins/steam-api/clan-chat-rooms) | `steam:ClanChatRooms` | 🟠 | Steam groups' chat rooms |
+| [Cloud](/docs/plugins/steam-api/cloud) | `steam:Cloud` | 🟠 | Steam Cloud saves |
+| [Community Link Filter](/docs/plugins/steam-api/community-link-filter) | `steam:CommunityLinkFilter` | 🟠 | Steam's list of blocked links |
+| [Econ](/docs/plugins/steam-api/econ) | `steam:Econ` | 🟠 | Inventories and trade offers |
+| [Econ Market](/docs/plugins/steam-api/econ-market) | `steam:EconMarket` | 🟠 | Whether the account can use the Community Market |
+| [Family Groups](/docs/plugins/steam-api/family-groups) | `steam:FamilyGroups` | ⚪ | The user's Steam Family: members, shared games, playtime and purchase requests |
+| [Friend Messages](/docs/plugins/steam-api/friend-messages) | `steam:FriendMessages` | 🟠 | Chat messages between friends |
+| [Friends List](/docs/plugins/steam-api/friends-list) | `steam:FriendsList` | ⚪ | The user's friends, friend requests and favorites |
+| [Game Notifications](/docs/plugins/steam-api/game-notifications) | `steam:GameNotifications` | ⚪ | Turn notifications from games that take turns, like chess |
+| [Game Servers](/docs/plugins/steam-api/game-servers) | `steam:GameServers` | 🟠 | Looking up game servers by address or SteamID |
+| [Inventory](/docs/plugins/steam-api/inventory) | `steam:Inventory` | 🟠 | Items in games that use Steam's own inventory service |
+| [Parental](/docs/plugins/steam-api/parental) | `steam:Parental` | 🟠 | Parental controls: settings, playtime and requests |
+| [Parties](/docs/plugins/steam-api/parties) | `steam:Parties` | ⚪ | Party beacons, for finding people to play with |
+| [Player](/docs/plugins/steam-api/player) | `steam:Player` | ⚪ | Profiles, games, playtime, badges, achievements, nicknames and friend requests |
+| [Published File](/docs/plugins/steam-api/published-file) | `steam:PublishedFile` | ⚪ | The Steam Workshop: searching, subscribing, voting and publishing |
+| [Remote Client](/docs/plugins/steam-api/remote-client) | `steam:RemoteClient` | 🟠 | Remote Play and Remote Play Together |
+| [Steam Notification](/docs/plugins/steam-api/steam-notification) | `steam:SteamNotification` | ⚪ | The notifications behind Steam's bell icon |
+| [Steam TV](/docs/plugins/steam-api/steam-tv) | `steam:SteamTV` | 🟠 | Broadcast channels: searching, following and moderating |
+| [Store](/docs/plugins/steam-api/store) | `steam:Store` | 🟠 | The user's store preferences, tags and discovery queue |
+| [Store Browse](/docs/plugins/steam-api/store-browse) | `steam:StoreBrowse` | ⚪ | Store pages: prices, descriptions, tags and reviews |
+| [Two Factor](/docs/plugins/steam-api/two-factor) | `steam-guard` | 🔴 | The account's authenticator |
+| [User Account](/docs/plugins/steam-api/user-account) | `steam:UserAccount` | 🟠 | The Steam Wallet, country and friend invite links |
+| [Video](/docs/plugins/steam-api/video) | `steam:Video` | ⚪ | Steam videos and where the user stopped watching |
+
+⚪ is normal, 🟠 is risky and 🔴 is dangerous. A ⚪ permission only covers reading. [Changing something](/docs/plugins/permissions#steam-services) needs its `:write` version, which is 🟠.
+
+## Reading These Pages
+
+Each method shows what you can send and what you get back, with the type of each field in place of its value:
+
+```ts
+const reply = await sgi.steam.call('Player.GetNicknameList#1')
+
+// reply.message
+{
+  nicknames: [{
+    accountid: number,
+    nickname: string,
+  }],
+}
+```
+
+* **Everything you send is optional** as far as SGI knows, but Steam may refuse a request that leaves out something it needs. Check `reply.eResult`
+* **Fields Steam didn't fill in are missing** from the reply, except lists, which are empty
+* **Numbers in place of names**, such as a type or status, are explained in Steam's definition, linked at the top of each page
+
+Steam doesn't document these services, so descriptions here are ours. A method without one is there because SGI supports it, not because we've tried it.
+
+## Other Services
+
+SGI knows these too, but they're rarely useful to a plugin. All of them are 🟠 risky.
+
+| Service | Permission |
+|---|---|
+| [Chat](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_chat.steamclient.proto) | `steam:Chat` |
+| [ChatUsability](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_chat.steamclient.proto) | `steam:ChatUsability` |
+| [ClientMetrics](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_clientmetrics.steamclient.proto) | `steam:ClientMetrics` |
+| [CloudGaming](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_auth.steamclient.proto) | `steam:CloudGaming` |
+| [ContentBuilder](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_depotbuilder.steamclient.proto) | `steam:ContentBuilder` |
+| [ContentServerDirectory](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_contentsystem.steamclient.proto) | `steam:ContentServerDirectory` |
+| [DataPublisher](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_datapublisher.steamclient.proto) | `steam:DataPublisher` |
+| [DepotContentDetection](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_contentsystem.steamclient.proto) | `steam:DepotContentDetection` |
+| [FovasVideo](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_video.steamclient.proto) | `steam:FovasVideo` |
+| [GameNetworking](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_gamenetworking.steamclient.proto) | `steam:GameNetworking` |
+| [GameServer](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_gameservers.steamclient.proto) | `steam:GameServer` |
+| [LobbyMatchmakingLegacy](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_lobbymatchmaking.steamclient.proto) | `steam:LobbyMatchmakingLegacy` |
+| [MarketingMessages](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_marketingmessages.steamclient.proto) | `steam:MarketingMessages` |
+| [PartnerApps](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_partnerapps.steamclient.proto) | `steam:PartnerApps` |
+| [QueuedMatchmaking](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_qms.steamclient.proto) | `steam:QueuedMatchmaking` |
+| [QueuedMatchmakingGameHost](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_qms.steamclient.proto) | `steam:QueuedMatchmakingGameHost` |
+| [Shader](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_shader.steamclient.proto) | `steam:Shader` |
+| [SiteLicense](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_site_license.steamclient.proto) | `steam:SiteLicense` |
+| [SiteManager](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_site_license.steamclient.proto) | `steam:SiteManager` |
+| [TimedTrial](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_timedtrial.steamclient.proto) | `steam:TimedTrial` |
+| [ValveHWSurvey](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_datapublisher.steamclient.proto) | `steam:ValveHWSurvey` |
+| [Workshop](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_workshop.steamclient.proto) | `steam:Workshop` |
+
+Something newer than SGI isn't listed, but you can [still use it](/docs/plugins/steam#messages-sgi-doesnt-know).

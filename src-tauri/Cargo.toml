@@ -24,7 +24,7 @@ tauri-build = { version = "2", features = [] }
 # `linux-ksni` draws the Linux tray icon over D-Bus instead of through libappindicator, which can't
 # report clicks or show a tooltip. No effect on Windows or macOS.
 tauri = { version = "2.13.1", features = ["unstable", "tray-icon", "linux-ksni", "image-png"] }
-tokio = { version = "1", features = ["process", "io-util", "sync", "time", "rt", "macros"] }
+tokio = { version = "1", features = ["process", "io-util", "net", "sync", "time", "rt", "macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
@@ -44,6 +44,18 @@ rand = "0.8"
 chrono = "0.4"
 urlencoding = "2.1.3"
 tauri-plugin-opener = "2.7.3"
+# Plugin files (`src/plugins/package.rs`). `zip` and `minisign-verify` are the versions the updater
+# plugin already pulls in. Only unpacking is needed, so the default compressor (`zopfli`) stays out.
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+flate2 = "1"
+minisign-verify = "0.3"
+semver = "1"
+# Runs plugins' background scripts, see `src/plugins/runtime.rs` for why this engine.
+rquickjs = { version = "0.15", features = ["loader"] }
+# Their live connections. `native-tls` is what reqwest already uses here.
+tokio-tungstenite = { version = "0.30", features = ["native-tls"] }
+tokio-native-tls = "0.3"
+native-tls = "0.2"
 tauri-plugin-dialog = "2.9"
 
 [features]

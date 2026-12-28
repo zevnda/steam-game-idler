@@ -1,15 +1,19 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FaArrowDown } from 'react-icons/fa6'
 import { collapseCards } from '@/app/(marketing)/pro/_components/collapseCards'
 import { allFeatures, INITIAL_FEATURE_CARDS } from '@/app/(marketing)/pro/_components/data'
 import FeatureCard from '@/app/(marketing)/pro/_components/FeatureCard'
+import { preloadImages } from '@/app/(marketing)/pro/_components/preloadImages'
 import SectionHeading from '@/app/(marketing)/pro/_components/SectionHeading'
 import { StaggerGroup, StaggerItem } from '@/app/lib/animations'
 
 const initialFeatures = allFeatures.slice(0, INITIAL_FEATURE_CARDS)
+const laterImages = allFeatures.slice(INITIAL_FEATURE_CARDS).map(f => f.imgBg)
+// How long "Show more" waits for the pictures at most, so a slow connection doesn't look like a dead button
+const MOST_WAIT_MS = 600
 
 // Mirrors the app's src/shared/components/pro/GoProModal/FeatureGrid.tsx
 export default function FeaturesSection() {
@@ -18,9 +22,29 @@ export default function FeaturesSection() {
   // Wraps StaggerGroup, which renders the grid itself
   const gridRef = useRef<HTMLDivElement>(null)
 
+  // Once the visitor gets near the section, so they don't slow down the page's own loading
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        void preloadImages(laterImages)
+      },
+      { rootMargin: '600px' },
+    )
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [])
+
   const handleToggle = async () => {
     if (phase === 'collapsing') return
     if (phase === 'collapsed') {
+      await Promise.race([
+        preloadImages(laterImages),
+        new Promise(resolve => setTimeout(resolve, MOST_WAIT_MS)),
+      ])
       setPhase('expanded')
       return
     }
@@ -57,7 +81,7 @@ export default function FeaturesSection() {
                         : ''
                   }`}
                 >
-                  <FeatureCard feature={f} />
+                  <FeatureCard feature={f} isPreloaded={i >= INITIAL_FEATURE_CARDS} />
                 </StaggerItem>
               ))}
             </StaggerGroup>

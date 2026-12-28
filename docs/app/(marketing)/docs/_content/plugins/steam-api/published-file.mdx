@@ -1,0 +1,1298 @@
+---
+title: Published File
+description: "The Steam Workshop: searching, subscribing, voting and publishing."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Published File
+
+The Steam Workshop: searching, subscribing, voting and publishing.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:PublishedFile` | ⚪ Normal | [PublishedFile](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_publishedfile.steamclient.proto) |
+| `steam:PublishedFile:write`, to change things | 🟠 Risky | |
+
+## Delete
+
+Deletes one of the user's items. Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.Delete#1', {
+  publishedfileid: string, // 64-bit number, as text
+  appid: number,
+})
+
+// reply.message
+{}
+```
+
+## GetChangeHistory
+
+An item's change notes.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetChangeHistory#1', {
+  publishedfileid: string, // 64-bit number, as text
+  total_only: boolean,
+  startindex: number,
+  count: number,
+  language: number,
+})
+
+// reply.message
+{
+  changes: [{
+    timestamp: number,
+    change_description: string,
+    language: number,
+    saved_snapshot: boolean,
+    snapshot_game_branch_min: string,
+    snapshot_game_branch_max: string,
+    manifest_id: string, // 64-bit number, as text
+    accountid: number,
+  }],
+  total: number,
+}
+```
+
+## GetDetails
+
+Details for a list of Workshop items.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetDetails#1', {
+  publishedfileids: string[], // 64-bit number, as text
+  includetags: boolean,
+  includeadditionalpreviews: boolean,
+  includechildren: boolean,
+  includekvtags: boolean,
+  includevotes: boolean,
+  short_description: boolean,
+  includeforsaledata: boolean,
+  includemetadata: boolean,
+  language: number,
+  return_playtime_stats: number,
+  appid: number,
+  strip_description_bbcode: boolean,
+  desired_revision: number,
+  includereactions: boolean,
+  admin_query: boolean,
+})
+
+// reply.message
+{
+  publishedfiledetails: [{
+    result: number,
+    publishedfileid: string, // 64-bit number, as text
+    creator: string, // 64-bit number, as text
+    creator_appid: number,
+    consumer_appid: number,
+    consumer_shortcutid: number,
+    filename: string,
+    file_size: string, // 64-bit number, as text
+    preview_file_size: string, // 64-bit number, as text
+    file_url: string,
+    preview_url: string,
+    youtubevideoid: string,
+    url: string,
+    hcontent_file: string, // 64-bit number, as text
+    hcontent_preview: string, // 64-bit number, as text
+    title: string,
+    file_description: string,
+    short_description: string,
+    time_created: number,
+    time_updated: number,
+    visibility: number,
+    flags: number,
+    workshop_file: boolean,
+    workshop_accepted: boolean,
+    show_subscribe_all: boolean,
+    num_comments_developer: number,
+    num_comments_public: number,
+    banned: boolean,
+    ban_reason: string,
+    banner: string, // 64-bit number, as text
+    can_be_deleted: boolean,
+    incompatible: boolean,
+    app_name: string,
+    file_type: number,
+    can_subscribe: boolean,
+    subscriptions: number,
+    favorited: number,
+    followers: number,
+    lifetime_subscriptions: number,
+    lifetime_favorited: number,
+    lifetime_followers: number,
+    views: number,
+    image_width: number,
+    image_height: number,
+    image_url: string,
+    spoiler_tag: boolean,
+    shortcutid: number,
+    shortcutname: string,
+    num_children: number,
+    num_reports: number,
+    previews: [{
+      previewid: string, // 64-bit number, as text
+      sortorder: number,
+      url: string,
+      size: number,
+      filename: string,
+      youtubevideoid: string,
+      preview_type: number,
+      external_reference: string,
+    }],
+    tags: [{
+      tag: string,
+      adminonly: boolean,
+      display_name: string,
+    }],
+    children: [{
+      publishedfileid: string, // 64-bit number, as text
+      sortorder: number,
+      file_type: number,
+    }],
+    kvtags: [{
+      key: string,
+      value: string,
+    }],
+    vote_data: {
+      score: number,
+      votes_up: number,
+      votes_down: number,
+      trusted_score: number,
+      trusted_votes_up: number,
+      trusted_votes_down: number,
+    },
+    time_subscribed: number,
+    for_sale_data: {
+      is_for_sale: boolean,
+      price_category: number,
+      estatus: number,
+      price_category_floor: number,
+      price_is_pay_what_you_want: boolean,
+      discount_percentage: number,
+    },
+    metadata: string,
+    language: number,
+    lifetime_playtime: string, // 64-bit number, as text
+    lifetime_playtime_sessions: string, // 64-bit number, as text
+    playtime_stats: {
+      playtime_seconds: string, // 64-bit number, as text
+      num_sessions: string, // 64-bit number, as text
+    },
+    maybe_inappropriate_sex: boolean,
+    maybe_inappropriate_violence: boolean,
+    revision_change_number: string, // 64-bit number, as text
+    revision: number,
+    available_revisions: number[],
+    reactions: [{
+      reactionid: number,
+      count: number,
+    }],
+    ban_text_check_result: number,
+    content_descriptorids: number[],
+    search_score: number,
+    external_asset_id: string, // 64-bit number, as text
+    author_snapshots: [{
+      timestamp: number,
+      game_branch_min: string,
+      game_branch_max: string,
+      manifestid: string, // 64-bit number, as text
+    }],
+  }],
+}
+```
+
+## GetUserFiles
+
+Items someone has published, subscribed to or favorited.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetUserFiles#1', {
+  steamid: string, // 64-bit number, as text
+  appid: number,
+  shortcutid: number,
+  page: number,
+  numperpage: number,
+  type: string,
+  sortmethod: string,
+  privacy: number,
+  requiredtags: string[],
+  excludedtags: string[],
+  filetype: number,
+  creator_appid: number,
+  match_cloud_filename: string,
+  totalonly: boolean,
+  ids_only: boolean,
+  return_vote_data: boolean,
+  return_tags: boolean,
+  return_kv_tags: boolean,
+  return_previews: boolean,
+  return_children: boolean,
+  return_short_description: boolean,
+  startindex_override: number,
+  return_for_sale_data: boolean,
+  cache_max_age_seconds: number,
+  return_metadata: boolean,
+  language: number,
+  required_kv_tags: [{
+    key: string,
+    value: string,
+  }],
+  return_playtime_stats: number,
+  strip_description_bbcode: boolean,
+  desired_revision: number,
+  taggroups: [{
+    tags: string[],
+  }],
+  return_reactions: boolean,
+  return_apps: boolean,
+  excluded_content_descriptors: number[],
+  admin_query: boolean,
+})
+
+// reply.message
+{
+  total: number,
+  startindex: number,
+  publishedfiledetails: [{
+    result: number,
+    publishedfileid: string, // 64-bit number, as text
+    creator: string, // 64-bit number, as text
+    creator_appid: number,
+    consumer_appid: number,
+    consumer_shortcutid: number,
+    filename: string,
+    file_size: string, // 64-bit number, as text
+    preview_file_size: string, // 64-bit number, as text
+    file_url: string,
+    preview_url: string,
+    youtubevideoid: string,
+    url: string,
+    hcontent_file: string, // 64-bit number, as text
+    hcontent_preview: string, // 64-bit number, as text
+    title: string,
+    file_description: string,
+    short_description: string,
+    time_created: number,
+    time_updated: number,
+    visibility: number,
+    flags: number,
+    workshop_file: boolean,
+    workshop_accepted: boolean,
+    show_subscribe_all: boolean,
+    num_comments_developer: number,
+    num_comments_public: number,
+    banned: boolean,
+    ban_reason: string,
+    banner: string, // 64-bit number, as text
+    can_be_deleted: boolean,
+    incompatible: boolean,
+    app_name: string,
+    file_type: number,
+    can_subscribe: boolean,
+    subscriptions: number,
+    favorited: number,
+    followers: number,
+    lifetime_subscriptions: number,
+    lifetime_favorited: number,
+    lifetime_followers: number,
+    views: number,
+    image_width: number,
+    image_height: number,
+    image_url: string,
+    spoiler_tag: boolean,
+    shortcutid: number,
+    shortcutname: string,
+    num_children: number,
+    num_reports: number,
+    previews: [{
+      previewid: string, // 64-bit number, as text
+      sortorder: number,
+      url: string,
+      size: number,
+      filename: string,
+      youtubevideoid: string,
+      preview_type: number,
+      external_reference: string,
+    }],
+    tags: [{
+      tag: string,
+      adminonly: boolean,
+      display_name: string,
+    }],
+    children: [{
+      publishedfileid: string, // 64-bit number, as text
+      sortorder: number,
+      file_type: number,
+    }],
+    kvtags: [{
+      key: string,
+      value: string,
+    }],
+    vote_data: {
+      score: number,
+      votes_up: number,
+      votes_down: number,
+      trusted_score: number,
+      trusted_votes_up: number,
+      trusted_votes_down: number,
+    },
+    time_subscribed: number,
+    for_sale_data: {
+      is_for_sale: boolean,
+      price_category: number,
+      estatus: number,
+      price_category_floor: number,
+      price_is_pay_what_you_want: boolean,
+      discount_percentage: number,
+    },
+    metadata: string,
+    language: number,
+    lifetime_playtime: string, // 64-bit number, as text
+    lifetime_playtime_sessions: string, // 64-bit number, as text
+    playtime_stats: {
+      playtime_seconds: string, // 64-bit number, as text
+      num_sessions: string, // 64-bit number, as text
+    },
+    maybe_inappropriate_sex: boolean,
+    maybe_inappropriate_violence: boolean,
+    revision_change_number: string, // 64-bit number, as text
+    revision: number,
+    available_revisions: number[],
+    reactions: [{
+      reactionid: number,
+      count: number,
+    }],
+    ban_text_check_result: number,
+    content_descriptorids: number[],
+    search_score: number,
+    external_asset_id: string, // 64-bit number, as text
+    author_snapshots: [{
+      timestamp: number,
+      game_branch_min: string,
+      game_branch_max: string,
+      manifestid: string, // 64-bit number, as text
+    }],
+  }],
+  apps: [{
+    appid: number,
+    name: string,
+    shortcutid: number,
+    private: boolean,
+  }],
+}
+```
+
+## Publish
+
+Publishes an item. Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.Publish#1', {
+  appid: number,
+  consumer_appid: number,
+  cloudfilename: string,
+  preview_cloudfilename: string,
+  title: string,
+  file_description: string,
+  file_type: number,
+  consumer_shortcut_name: string,
+  youtube_username: string,
+  youtube_videoid: string,
+  visibility: number,
+  redirect_uri: string,
+  tags: string[],
+  collection_type: string,
+  game_type: string,
+  url: string,
+})
+
+// reply.message
+{
+  publishedfileid: string, // 64-bit number, as text
+  redirect_uri: string,
+}
+```
+
+## QueryFiles
+
+Searches a game's Workshop.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.QueryFiles#1', {
+  query_type: number,
+  page: number,
+  numperpage: number,
+  creator_appid: number,
+  appid: number,
+  requiredtags: string[],
+  excludedtags: string[],
+  match_all_tags: boolean,
+  required_flags: string[],
+  omitted_flags: string[],
+  search_text: string,
+  filetype: number,
+  child_publishedfileid: string, // 64-bit number, as text
+  days: number,
+  include_recent_votes_only: boolean,
+  totalonly: boolean,
+  return_vote_data: boolean,
+  return_tags: boolean,
+  return_kv_tags: boolean,
+  return_previews: boolean,
+  return_children: boolean,
+  return_short_description: boolean,
+  return_for_sale_data: boolean,
+  cache_max_age_seconds: number,
+  return_metadata: boolean,
+  language: number,
+  required_kv_tags: [{
+    key: string,
+    value: string,
+  }],
+  ids_only: boolean,
+  return_playtime_stats: number,
+  return_details: boolean,
+  strip_description_bbcode: boolean,
+  cursor: string,
+  desired_revision: number,
+  taggroups: [{
+    tags: string[],
+  }],
+  return_reactions: boolean,
+  date_range_created: {
+    timestamp_start: number,
+    timestamp_end: number,
+  },
+  date_range_updated: {
+    timestamp_start: number,
+    timestamp_end: number,
+  },
+  excluded_content_descriptors: number[],
+  admin_query: boolean,
+})
+
+// reply.message
+{
+  total: number,
+  publishedfiledetails: [{
+    result: number,
+    publishedfileid: string, // 64-bit number, as text
+    creator: string, // 64-bit number, as text
+    creator_appid: number,
+    consumer_appid: number,
+    consumer_shortcutid: number,
+    filename: string,
+    file_size: string, // 64-bit number, as text
+    preview_file_size: string, // 64-bit number, as text
+    file_url: string,
+    preview_url: string,
+    youtubevideoid: string,
+    url: string,
+    hcontent_file: string, // 64-bit number, as text
+    hcontent_preview: string, // 64-bit number, as text
+    title: string,
+    file_description: string,
+    short_description: string,
+    time_created: number,
+    time_updated: number,
+    visibility: number,
+    flags: number,
+    workshop_file: boolean,
+    workshop_accepted: boolean,
+    show_subscribe_all: boolean,
+    num_comments_developer: number,
+    num_comments_public: number,
+    banned: boolean,
+    ban_reason: string,
+    banner: string, // 64-bit number, as text
+    can_be_deleted: boolean,
+    incompatible: boolean,
+    app_name: string,
+    file_type: number,
+    can_subscribe: boolean,
+    subscriptions: number,
+    favorited: number,
+    followers: number,
+    lifetime_subscriptions: number,
+    lifetime_favorited: number,
+    lifetime_followers: number,
+    views: number,
+    image_width: number,
+    image_height: number,
+    image_url: string,
+    spoiler_tag: boolean,
+    shortcutid: number,
+    shortcutname: string,
+    num_children: number,
+    num_reports: number,
+    previews: [{
+      previewid: string, // 64-bit number, as text
+      sortorder: number,
+      url: string,
+      size: number,
+      filename: string,
+      youtubevideoid: string,
+      preview_type: number,
+      external_reference: string,
+    }],
+    tags: [{
+      tag: string,
+      adminonly: boolean,
+      display_name: string,
+    }],
+    children: [{
+      publishedfileid: string, // 64-bit number, as text
+      sortorder: number,
+      file_type: number,
+    }],
+    kvtags: [{
+      key: string,
+      value: string,
+    }],
+    vote_data: {
+      score: number,
+      votes_up: number,
+      votes_down: number,
+      trusted_score: number,
+      trusted_votes_up: number,
+      trusted_votes_down: number,
+    },
+    time_subscribed: number,
+    for_sale_data: {
+      is_for_sale: boolean,
+      price_category: number,
+      estatus: number,
+      price_category_floor: number,
+      price_is_pay_what_you_want: boolean,
+      discount_percentage: number,
+    },
+    metadata: string,
+    language: number,
+    lifetime_playtime: string, // 64-bit number, as text
+    lifetime_playtime_sessions: string, // 64-bit number, as text
+    playtime_stats: {
+      playtime_seconds: string, // 64-bit number, as text
+      num_sessions: string, // 64-bit number, as text
+    },
+    maybe_inappropriate_sex: boolean,
+    maybe_inappropriate_violence: boolean,
+    revision_change_number: string, // 64-bit number, as text
+    revision: number,
+    available_revisions: number[],
+    reactions: [{
+      reactionid: number,
+      count: number,
+    }],
+    ban_text_check_result: number,
+    content_descriptorids: number[],
+    search_score: number,
+    external_asset_id: string, // 64-bit number, as text
+    author_snapshots: [{
+      timestamp: number,
+      game_branch_min: string,
+      game_branch_max: string,
+      manifestid: string, // 64-bit number, as text
+    }],
+  }],
+  next_cursor: string,
+}
+```
+
+## Subscribe
+
+Subscribes to an item. Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.Subscribe#1', {
+  publishedfileid: string, // 64-bit number, as text
+  list_type: number,
+  appid: number,
+  notify_client: boolean,
+  include_dependencies: boolean,
+})
+
+// reply.message
+{}
+```
+
+## Unsubscribe
+
+Unsubscribes from an item. Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.Unsubscribe#1', {
+  publishedfileid: string, // 64-bit number, as text
+  list_type: number,
+  appid: number,
+  notify_client: boolean,
+})
+
+// reply.message
+{}
+```
+
+## Update
+
+Changes one of the user's items. Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.Update#1', {
+  appid: number,
+  publishedfileid: string, // 64-bit number, as text
+  title: string,
+  file_description: string,
+  visibility: number,
+  tags: string[],
+  filename: string,
+  preview_filename: string,
+  spoiler_tag: boolean,
+  image_width: number,
+  image_height: number,
+  language: number,
+})
+
+// reply.message
+{}
+```
+
+## Vote
+
+Votes an item up or down. Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.Vote#1', {
+  publishedfileid: string, // 64-bit number, as text
+  vote_up: boolean,
+})
+
+// reply.message
+{}
+```
+
+## AddAppRelationship
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.AddAppRelationship#1', {
+  publishedfileid: string, // 64-bit number, as text
+  appid: number,
+  relationship: number,
+})
+
+// reply.message
+{}
+```
+
+## AddChild
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.AddChild#1', {
+  publishedfileid: string, // 64-bit number, as text
+  child_publishedfileid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## AreFilesInSubscriptionList
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.AreFilesInSubscriptionList#1', {
+  appid: number,
+  publishedfileids: string[], // 64-bit number, as text
+  listtype: number,
+  filetype: number,
+  workshopfiletype: number,
+})
+
+// reply.message
+{
+  files: [{
+    publishedfileid: string, // 64-bit number, as text
+    inlist: boolean,
+  }],
+}
+```
+
+## CanSubscribe
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.CanSubscribe#1', {
+  publishedfileid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  can_subscribe: boolean,
+}
+```
+
+## GetAppRelationships
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetAppRelationships#1', {
+  publishedfileid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  app_relationships: [{
+    appid: number,
+    relationship: number,
+  }],
+}
+```
+
+## GetAppRelationshipsBatched
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetAppRelationshipsBatched#1', {
+  publishedfileids: string[], // 64-bit number, as text
+  filter_relationship: number,
+})
+
+// reply.message
+{
+  relationships: [{
+    publishedfileid: string, // 64-bit number, as text
+    result: number,
+    app_relationships: [{
+      appid: number,
+      relationship: number,
+    }],
+  }],
+}
+```
+
+## GetChangeHistoryEntry
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetChangeHistoryEntry#1', {
+  publishedfileid: string, // 64-bit number, as text
+  timestamp: number,
+  language: number,
+})
+
+// reply.message
+{
+  change_description: string,
+  language: number,
+  saved_snapshot: boolean,
+  snapshot_game_branch_min: string,
+  snapshot_game_branch_max: string,
+  manifest_id: string, // 64-bit number, as text
+  accountid: number,
+}
+```
+
+## GetContentDescriptors
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetContentDescriptors#1', {
+  publishedfileid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  content_descriptors: [{
+    descriptorid: number,
+    accountid: number,
+    timestamp: number,
+    moderator_set: boolean,
+  }],
+}
+```
+
+## GetItemChanges
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetItemChanges#1', {
+  appid: number,
+  last_time_updated: number,
+  num_items_max: number,
+  desired_revision: number,
+})
+
+// reply.message
+{
+  update_time: number,
+  workshop_items: [{
+    published_file_id: string, // 64-bit number, as text
+    time_updated: number,
+    manifest_id: string, // 64-bit number, as text
+    author_snapshots: [{
+      timestamp: number,
+      game_branch_min: string,
+      game_branch_max: string,
+      manifestid: string, // 64-bit number, as text
+    }],
+  }],
+}
+```
+
+## GetItemInfo
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetItemInfo#1', {
+  appid: number,
+  last_time_updated: number,
+  workshop_items: [{
+    published_file_id: string, // 64-bit number, as text
+    time_updated: number,
+    desired_revision: number,
+  }],
+})
+
+// reply.message
+{
+  update_time: number,
+  workshop_items: [{
+    published_file_id: string, // 64-bit number, as text
+    time_updated: number,
+    manifest_id: string, // 64-bit number, as text
+    flags: number,
+    revision: number,
+    author_snapshots: [{
+      timestamp: number,
+      game_branch_min: string,
+      game_branch_max: string,
+      manifestid: string, // 64-bit number, as text
+    }],
+  }],
+  private_items: string[], // 64-bit number, as text
+}
+```
+
+## GetSubSectionData
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetSubSectionData#1', {
+  publishedfileid: string, // 64-bit number, as text
+  for_table_of_contents: boolean,
+  specific_sectionid: string, // 64-bit number, as text
+  desired_revision: number,
+})
+
+// reply.message
+{
+  sub_sections: [{
+    sectionid: string, // 64-bit number, as text
+    title: string,
+    description_text: string,
+    sort_order: number,
+  }],
+}
+```
+
+## GetUserFileCount
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetUserFileCount#1', {
+  steamid: string, // 64-bit number, as text
+  appid: number,
+  shortcutid: number,
+  page: number,
+  numperpage: number,
+  type: string,
+  sortmethod: string,
+  privacy: number,
+  requiredtags: string[],
+  excludedtags: string[],
+  filetype: number,
+  creator_appid: number,
+  match_cloud_filename: string,
+  totalonly: boolean,
+  ids_only: boolean,
+  return_vote_data: boolean,
+  return_tags: boolean,
+  return_kv_tags: boolean,
+  return_previews: boolean,
+  return_children: boolean,
+  return_short_description: boolean,
+  startindex_override: number,
+  return_for_sale_data: boolean,
+  cache_max_age_seconds: number,
+  return_metadata: boolean,
+  language: number,
+  required_kv_tags: [{
+    key: string,
+    value: string,
+  }],
+  return_playtime_stats: number,
+  strip_description_bbcode: boolean,
+  desired_revision: number,
+  taggroups: [{
+    tags: string[],
+  }],
+  return_reactions: boolean,
+  return_apps: boolean,
+  excluded_content_descriptors: number[],
+  admin_query: boolean,
+})
+
+// reply.message
+{
+  total: number,
+  startindex: number,
+  publishedfiledetails: [{
+    result: number,
+    publishedfileid: string, // 64-bit number, as text
+    creator: string, // 64-bit number, as text
+    creator_appid: number,
+    consumer_appid: number,
+    consumer_shortcutid: number,
+    filename: string,
+    file_size: string, // 64-bit number, as text
+    preview_file_size: string, // 64-bit number, as text
+    file_url: string,
+    preview_url: string,
+    youtubevideoid: string,
+    url: string,
+    hcontent_file: string, // 64-bit number, as text
+    hcontent_preview: string, // 64-bit number, as text
+    title: string,
+    file_description: string,
+    short_description: string,
+    time_created: number,
+    time_updated: number,
+    visibility: number,
+    flags: number,
+    workshop_file: boolean,
+    workshop_accepted: boolean,
+    show_subscribe_all: boolean,
+    num_comments_developer: number,
+    num_comments_public: number,
+    banned: boolean,
+    ban_reason: string,
+    banner: string, // 64-bit number, as text
+    can_be_deleted: boolean,
+    incompatible: boolean,
+    app_name: string,
+    file_type: number,
+    can_subscribe: boolean,
+    subscriptions: number,
+    favorited: number,
+    followers: number,
+    lifetime_subscriptions: number,
+    lifetime_favorited: number,
+    lifetime_followers: number,
+    views: number,
+    image_width: number,
+    image_height: number,
+    image_url: string,
+    spoiler_tag: boolean,
+    shortcutid: number,
+    shortcutname: string,
+    num_children: number,
+    num_reports: number,
+    previews: [{
+      previewid: string, // 64-bit number, as text
+      sortorder: number,
+      url: string,
+      size: number,
+      filename: string,
+      youtubevideoid: string,
+      preview_type: number,
+      external_reference: string,
+    }],
+    tags: [{
+      tag: string,
+      adminonly: boolean,
+      display_name: string,
+    }],
+    children: [{
+      publishedfileid: string, // 64-bit number, as text
+      sortorder: number,
+      file_type: number,
+    }],
+    kvtags: [{
+      key: string,
+      value: string,
+    }],
+    vote_data: {
+      score: number,
+      votes_up: number,
+      votes_down: number,
+      trusted_score: number,
+      trusted_votes_up: number,
+      trusted_votes_down: number,
+    },
+    time_subscribed: number,
+    for_sale_data: {
+      is_for_sale: boolean,
+      price_category: number,
+      estatus: number,
+      price_category_floor: number,
+      price_is_pay_what_you_want: boolean,
+      discount_percentage: number,
+    },
+    metadata: string,
+    language: number,
+    lifetime_playtime: string, // 64-bit number, as text
+    lifetime_playtime_sessions: string, // 64-bit number, as text
+    playtime_stats: {
+      playtime_seconds: string, // 64-bit number, as text
+      num_sessions: string, // 64-bit number, as text
+    },
+    maybe_inappropriate_sex: boolean,
+    maybe_inappropriate_violence: boolean,
+    revision_change_number: string, // 64-bit number, as text
+    revision: number,
+    available_revisions: number[],
+    reactions: [{
+      reactionid: number,
+      count: number,
+    }],
+    ban_text_check_result: number,
+    content_descriptorids: number[],
+    search_score: number,
+    external_asset_id: string, // 64-bit number, as text
+    author_snapshots: [{
+      timestamp: number,
+      game_branch_min: string,
+      game_branch_max: string,
+      manifestid: string, // 64-bit number, as text
+    }],
+  }],
+  apps: [{
+    appid: number,
+    name: string,
+    shortcutid: number,
+    private: boolean,
+  }],
+}
+```
+
+## GetUserVoteSummary
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.GetUserVoteSummary#1', {
+  publishedfileids: string[], // 64-bit number, as text
+})
+
+// reply.message
+{
+  summaries: [{
+    publishedfileid: string, // 64-bit number, as text
+    vote_for: boolean,
+    vote_against: boolean,
+    reported: boolean,
+  }],
+}
+```
+
+## RefreshVotingQueue
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.RefreshVotingQueue#1', {
+  appid: number,
+  matching_file_type: number,
+  tags: string[],
+  match_all_tags: boolean,
+  excluded_tags: string[],
+  desired_queue_size: number,
+  desired_revision: number,
+})
+
+// reply.message
+{}
+```
+
+## RemoveAppRelationship
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.RemoveAppRelationship#1', {
+  publishedfileid: string, // 64-bit number, as text
+  appid: number,
+  relationship: number,
+})
+
+// reply.message
+{}
+```
+
+## RemoveChild
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.RemoveChild#1', {
+  publishedfileid: string, // 64-bit number, as text
+  child_publishedfileid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetCollectionChildren
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.SetCollectionChildren#1', {
+  appid: number,
+  publishedfileid: string, // 64-bit number, as text
+  children: string[], // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetPlaytimeForControllerConfigs
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.SetPlaytimeForControllerConfigs#1', {
+  appid: number,
+  controller_config_usage: [{
+    publishedfileid: string, // 64-bit number, as text
+    seconds_active: number,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## SetSubscriptionListFromCollection
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.SetSubscriptionListFromCollection#1', {
+  appid: number,
+  list_type: number,
+  publishedfileid: string, // 64-bit number, as text
+  add_only: boolean,
+})
+
+// reply.message
+{}
+```
+
+## StartPlaytimeTracking
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.StartPlaytimeTracking#1', {
+  appid: number,
+  publishedfileids: string[], // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## StopPlaytimeTracking
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.StopPlaytimeTracking#1', {
+  appid: number,
+  publishedfileids: string[], // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## StopPlaytimeTrackingForAllAppItems
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.StopPlaytimeTrackingForAllAppItems#1', {
+  appid: number,
+})
+
+// reply.message
+{}
+```
+
+## UpdateContentDescriptors
+
+Needs `steam:PublishedFile:write`.
+
+```ts
+const reply = await sgi.steam.call('PublishedFile.UpdateContentDescriptors#1', {
+  publishedfileid: string, // 64-bit number, as text
+  descriptors_to_add: number[],
+  descriptors_to_remove: number[],
+})
+
+// reply.message
+{
+  timestamp_updated: number,
+}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['PublishedFileClient.NotifyFileDeleted#1'] })
+```
+
+### NotifyFileDeleted
+
+```ts
+// 'PublishedFileClient.NotifyFileDeleted#1'
+{
+  published_file_id: string, // 64-bit number, as text
+  app_id: number,
+}
+```
+
+### NotifyFileSubscribed
+
+```ts
+// 'PublishedFileClient.NotifyFileSubscribed#1'
+{
+  published_file_id: string, // 64-bit number, as text
+  app_id: number,
+  file_hcontent: string, // 64-bit number, as text
+  file_size: number,
+  rtime_subscribed: number,
+  is_depot_content: boolean,
+  rtime_updated: number,
+  revisions: [{
+    revision: number,
+    file_hcontent: string, // 64-bit number, as text
+    rtime_updated: number,
+    game_branch_min: string,
+    game_branch_max: string,
+  }],
+  revision: number,
+}
+```
+
+### NotifyFileUnsubscribed
+
+```ts
+// 'PublishedFileClient.NotifyFileUnsubscribed#1'
+{
+  published_file_id: string, // 64-bit number, as text
+  app_id: number,
+}
+```

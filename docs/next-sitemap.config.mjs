@@ -55,6 +55,10 @@ export default {
     '/paypal/*',
     '/stripe/*',
     '/changelog/*',
+    // Generated pages, noindex in their frontmatter (scripts/plugin-reference.mjs).
+    '/docs/plugins/steam-api/*',
+    '/llms-plugins.txt',
+    '/llms-steam-api.txt',
   ],
   transform: async (config, loc) => {
     const lastmod = blogDates.get(loc)

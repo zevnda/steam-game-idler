@@ -6,6 +6,8 @@ interface PageToolbarProps {
   // without tabs passes a `PageTitle` instead, but only while it has a list to label: a title that
   // shows during loading and then vanishes on an empty page is worse than no title.
   start?: ReactNode
+  // Centered in the space between the two sides, such as a page's own search.
+  center?: ReactNode
   // Controls, in the same order on every page so they're always where users expect: anything
   // specific to the current tab first (sort, clear), then page-wide tools (refresh, manual add,
   // settings), with the page's main action (start/stop) last, at the far right. Controls stay in
@@ -26,7 +28,12 @@ interface PageToolbarProps {
 // `flex-wrap` on both sides: in a longer locale at the minimum window width the controls drop below
 // the tabs and wrap among themselves instead of overflowing. It's a no-op wherever everything fits,
 // and a taller bar still can't cover content, since only its usual height is cancelled.
-export const PageToolbar = ({ start, children, hasBackground = true }: PageToolbarProps) => (
+export const PageToolbar = ({
+  start,
+  center,
+  children,
+  hasBackground = true,
+}: PageToolbarProps) => (
   <div
     className={cn(
       'page-toolbar flex min-h-17 shrink-0 flex-wrap items-center justify-between gap-3 px-6 py-3.5',
@@ -34,6 +41,7 @@ export const PageToolbar = ({ start, children, hasBackground = true }: PageToolb
     )}
   >
     {start}
+    {center && <div className='flex min-w-40 flex-1 justify-center'>{center}</div>}
     {children && (
       <div className='ml-auto flex flex-wrap items-center justify-end gap-2'>{children}</div>
     )}

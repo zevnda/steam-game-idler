@@ -1,0 +1,308 @@
+---
+title: Using Steam
+description: Call Steam services, hear live events, and use Steam's website and Web API from a Steam Game Idler plugin, signed in as the user.
+icon: TbBrandSteam
+---
+
+# Using Steam
+
+Plugins use the account's own connection to Steam, the same one SGI uses. You don't need an API key, and SGI handles signing in. Looking for a specific method? Go to the [Steam API](/docs/plugins/steam-api).
+
+You use `sgi.steam` for all of it. SGI's connection is built on [SteamKit2](https://github.com/SteamRE/SteamKit), but your plugin never touches it directly, so you don't need its docs.
+
+There are three ways to reach Steam. Start with the first, and only go down the list if it doesn't have what you need:
+
+1. **[A service](#calling-a-service)**, like `Player` or `FriendMessages`. Covers most things
+2. **[Steam's website or Web API](#steams-website)**, for things like trade offers and the market
+3. **[Other messages](#other-messages)**, for the rest of what the Steam client can do
+
+## Calling a Service
+
+Steam is split into **services**, and each service has **methods**. `Player` is a service, and `GetOwnedGames` is one of its methods. It's a lot like a REST API, except you use a name instead of a web address.
+
+Say you want to list someone's games:
+
+| | |
+|---|---|
+| **Service** | `Player` |
+| **Method** | `GetOwnedGames` |
+| **You call** | `Player.GetOwnedGames#1` |
+| **Permission** | `steam:Player` |
+
+```json title="manifest.json"
+"permissions": ["steam:Player"]
+```
+
+```js title="background.js"
+const reply = await sgi.steam.call('Player.GetOwnedGames#1', {
+  steamid: sgi.account.steamId,
+  include_appinfo: true,
+})
+
+if (reply.eResult === 1) {
+  for (const game of reply.message.games) console.log(game.name)
+}
+```
+
+So the permission is always `steam:` and the name of the service. The `#1` is a version number, and it's the same for all of them.
+
+* **`eResult`** is Steam's answer. `1` means it worked, and [the others](https://partner.steamgames.com/doc/api/steam_api#EResult) are different errors
+* **`message`** is the reply as an object. Fields Steam didn't fill in are missing, so check for them before using them
+
+### Finding What You Need
+
+The **[Steam API](/docs/plugins/steam-api)** pages list every service SGI knows, with its permission, its methods, what to send and what comes back.
+
+### Where It Comes From
+
+Steam describes its services in files called **protobufs**. You don't need to know how they work, because SGI turns them into normal objects, but they're handy for looking something up. The one for `Player` is [steammessages_player.steamclient.proto](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_player.steamclient.proto).
+
+Near the end, it lists the service and its methods:
+
+```protobuf
+service Player {
+  rpc GetOwnedGames (.CPlayer_GetOwnedGames_Request) returns (.CPlayer_GetOwnedGames_Response);
+}
+```
+
+And further up, what `GetOwnedGames` takes. Each line is a field you can send:
+
+```protobuf
+message CPlayer_GetOwnedGames_Request {
+  optional uint64 steamid = 1;
+  optional bool include_appinfo = 2;
+}
+```
+
+These files are updated whenever Steam changes, so they can have fields SGI doesn't know yet. You can [still use those](#messages-sgi-doesnt-know).
+
+### Changing Things
+
+A few services, `Player` included, are split in two. `steam:Player` only covers reading, and adding or removing a friend needs `steam:Player:write`. The [Steam API](/docs/plugins/steam-api) pages say which methods need it.
+
+<Callout type='info'>
+  SteamIDs and other very large numbers are text, not numbers, because JavaScript would round them. Pass them as text too.
+</Callout>
+
+## The User's Games
+
+```js
+const games = await sgi.games.list()
+// [{ appId, name, playtimeMinutes, lastPlayed }]
+```
+
+This is SGI's own list. It includes family-shared games and leaves out games the user has hidden. It needs `steam:Player`, and it's empty until the user has opened the Games page once.
+
+## Hearing from Steam
+
+Choose what to hear, then listen for it in your background script:
+
+```js title="background.js"
+sgi.on('steam-notification', ({ method, message }) => {
+  console.log(method, message)
+})
+
+await sgi.steam.listen({
+  notifications: ['FriendMessagesClient.IncomingMessage#1'],
+})
+```
+
+| In `listen` | Event | You get | Permission |
+|---|---|---|---|
+| `notifications` | `steam-notification` | `method`, `message`, `body` | The service's, here `steam:FriendMessages` |
+| `messages` | `steam-message` | `msgType`, `message`, `body` | `steam-messages`, except for [stickers](#emoticons-and-stickers) |
+| `games` | `steam-game-message` | `appId`, `msgType`, `body` | `steam-game-servers` |
+
+Each `listen` call replaces the last one, so list everything in one call.
+
+### When the Connection Drops
+
+Steam sometimes drops the connection for a moment, and SGI gets it back by itself. You don't need to call `listen` again, but you won't hear about anything that happened in between. If that matters, check for it once Steam is back:
+
+```js title="background.js"
+sgi.on('steam-connected', checkForNewOffers)
+```
+
+There's also `steam-disconnected`. Until Steam is back, calls to it fail. Neither one arrives when your plugin starts, as it's already connected by then.
+
+## Steam's Website
+
+`sgi.steam.fetch` works like `fetch`, but signed in as the user:
+
+```js
+const response = await sgi.steam.fetch('https://steamcommunity.com/my/badges')
+const html = await response.text()
+```
+
+It works with `steamcommunity.com`, `store.steampowered.com` and `api.steampowered.com`.
+
+* **Reading a page** needs `steam-web-read`. **Anything that changes something** needs `steam-web`
+* **When Steam wants a session id**, write `{sessionid}` and SGI fills it in:
+
+  ```js
+  await sgi.steam.fetch('https://steamcommunity.com/tradeoffer/123/accept', {
+    method: 'POST',
+    headers: { referer: 'https://steamcommunity.com/tradeoffer/123/' },
+    body: new URLSearchParams({
+      sessionid: '{sessionid}',
+      serverid: '1',
+      tradeofferid: '123',
+      partner: '76561197960287930',
+    }),
+  })
+  ```
+
+* **The Web API** needs no key. A service such as `IEconService` needs the permission for that service, `steam:Econ`. You can browse it at [steamapi.xpaw.me](https://steamapi.xpaw.me/)
+* **Sending a picture in Steam Chat** also goes through the website, but only needs `steam:FriendMessages`. See [Steam Chat's code](https://github.com/zevnda/steam-game-idler-plugins/tree/main/official/steam-chat) for how it works
+* **Sign-in pages** and the user's API key page can't be opened
+
+Steam limits how often you can load its pages, so check every few minutes rather than every few seconds.
+
+## Other Messages
+
+Anything else the Steam client can send, by its number. Needs `steam-messages`.
+
+```js
+// The account's stats and achievements for a game
+const reply = await sgi.steam.send(818, {
+  game_id: '440',
+  steam_id_for_user: sgi.account.steamId,
+})
+```
+
+Numbers are in [Steam's message list](https://github.com/SteamTracking/Protobufs/blob/master/steam/enums_clientserver.proto).
+
+### Emoticons and Stickers
+
+Steam only lists the user's stickers this way. These two messages need `steam:Player` instead of `steam-messages`:
+
+```js title="background.js"
+sgi.on('steam-message', ({ msgType, message }) => {
+  if (msgType === 9331) console.log(message.emoticons, message.stickers)
+})
+
+await sgi.steam.listen({ messages: [9331] })
+await sgi.steam.send(9330, {}, { awaitReply: false })
+```
+
+## Game Servers
+
+Some games, like CS2, TF2 and Dota 2, have their own servers behind Steam. With `steam-game-servers`, you can talk to them. It takes three steps, in this order:
+
+1. **[Idle the game](/docs/plugins/idling)** with your plugin. The account needs to own it, and free games have to be in its library
+2. **Say hello**, which is message `4006` for most games. The server ignores everything else until you do
+3. **Wait for its welcome**, message `4004`. Then send what you want
+
+Answers usually arrive as events, not as replies to what you sent. This gets the user's CS2 profile:
+
+```js title="background.js"
+const CS2 = 730
+const accountId = Number(BigInt(sgi.account.steamId) - 76561197960265728n)
+
+sgi.on('steam-game-message', async ({ msgType, body }) => {
+  if (msgType === 4004) {
+    await sgi.steam.sendToGame(
+      CS2,
+      9127,
+      { account_id: accountId, request_level: 32 },
+      {
+        requestType: [
+          [3, 'account_id', 'uint32'],
+          [4, 'request_level', 'uint32'],
+        ],
+        awaitReply: false,
+      },
+    )
+  }
+  if (msgType === 9128) {
+    const reply = await sgi.steam.decode(body, [[2, 'account_profiles', 'repeated .Profile']], {
+      Profile: [
+        [1, 'account_id', 'uint32'],
+        [17, 'player_level', 'int32'],
+      ],
+    })
+    console.log(reply.account_profiles[0])
+  }
+})
+
+await sgi.steam.listen({ games: [CS2] })
+await sgi.idle.add({ appId: CS2, name: 'Counter-Strike 2' })
+
+// Give Steam a moment to tell the game's servers
+setTimeout(() => {
+  sgi.steam.sendToGame(
+    CS2,
+    4006,
+    { version: 2000244 },
+    { requestType: [[1, 'version', 'uint32']], awaitReply: false },
+  )
+}, 5000)
+```
+
+If there's no welcome after a few seconds, say hello again.
+
+Every game has its own messages, so SGI doesn't know any of them. You have to [describe them](#messages-sgi-doesnt-know), or send and read bytes. You can look them up for [CS2](https://github.com/SteamTracking/Protobufs/tree/master/csgo), [TF2](https://github.com/SteamTracking/Protobufs/tree/master/tf2) and [Dota 2](https://github.com/SteamTracking/Protobufs/tree/master/dota2).
+
+## Options
+
+`call`, `send` and `sendToGame` take options last:
+
+| Option | Description |
+|---|---|
+| `timeoutMs` | How long to wait for a reply. 10 seconds by default, 2 minutes at most |
+| `awaitReply` | Set to `false` if there won't be a reply |
+| `requestType`, `replyType` | The message's layout, for one SGI [doesn't know](#messages-sgi-doesnt-know) |
+| `types` | Messages those two mention that SGI doesn't know either |
+
+## Messages SGI Doesn't Know
+
+SGI knows the layout of about 1,900 messages. For any other, look it up in [Steam's files](#where-it-comes-from) and describe the fields you need as `[number, name, type]`. This one counts the games on someone's wishlist:
+
+```js
+const reply = await sgi.steam.call(
+  'Wishlist.GetWishlistItemCount#1',
+  { steamid: sgi.account.steamId },
+  {
+    requestType: [[1, 'steamid', 'fixed64']],
+    replyType: [[1, 'count', 'uint32']],
+  },
+)
+console.log(reply.message.count)
+```
+
+Copy the numbers, names and types from the file. Put `repeated` in front of the type if the file does. You can leave out fields you don't need.
+
+### Messages Inside Messages
+
+When a field's type is another message, write its name with a dot in front, and describe it in `types`:
+
+```js
+const reply = await sgi.steam.call(
+  'Wishlist.GetWishlist#1',
+  { steamid: sgi.account.steamId },
+  {
+    requestType: [[1, 'steamid', 'fixed64']],
+    replyType: [[1, 'items', 'repeated .Item']],
+    types: {
+      Item: [
+        [1, 'appid', 'uint32'],
+        [2, 'priority', 'uint32'],
+      ],
+    },
+  },
+)
+console.log(reply.message.items)
+```
+
+A message SGI already knows can be used by its name, without describing it.
+
+### Messages You Hear
+
+A message that arrives by itself comes as bytes in `body` if SGI doesn't know it. Turn it into an object with `sgi.steam.decode`, which takes the same descriptions:
+
+```js
+const message = await sgi.steam.decode(body, [[1, 'appid', 'uint32']])
+const bytes = await sgi.steam.encode({ appid: 440 }, [[1, 'appid', 'uint32']])
+```
+
+Both take `types` last. You can also send a `Uint8Array` instead of an object anywhere, and read `reply.body` instead of `reply.message`.

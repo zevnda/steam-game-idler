@@ -1,0 +1,82 @@
+---
+title: Translations
+description: Translate your Steam Game Idler plugin. Follow the language SGI is set to, with any i18n library, and translate your settings and page titles.
+icon: TbLanguage
+---
+
+# Translations
+
+You can write your plugin in any language, and it doesn't have to be English. If you want it in more than one, you make the translations and include them in your plugin.
+
+## Following SGI's Language
+
+`sgi.language` is the language the user picked in SGI, and `language-changed` tells you when they pick another:
+
+```js title="ui/page.js"
+const texts = {
+  en: { hello: 'Hello' },
+  de: { hello: 'Hallo' },
+}
+
+function show() {
+  const text = texts[sgi.language.split('-')[0]] ?? texts.en
+  document.querySelector('h1').textContent = text.hello
+}
+
+await sgi.ready
+show()
+sgi.on('language-changed', show)
+```
+
+Both work in pages and in background scripts. SGI can be set to `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `pl-PL`, `pt-BR`, `ru-RU`, `tr-TR` and `zh-CN`, and more may be added. Always have a language to fall back to.
+
+Would you rather let users choose? Add a [setting](/docs/plugins/settings-and-storage#settings) for it instead.
+
+## Using a Library
+
+Any i18n library that works in a normal web page works in yours. SGI uses [i18next](https://www.i18next.com/) itself, and this makes yours follow it in a [React plugin](/docs/plugins/frameworks):
+
+```ts title="src/i18n.ts"
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import de from './locales/de.json'
+import en from './locales/en.json'
+
+await sgi.ready
+await i18next.use(initReactI18next).init({
+  lng: sgi.language,
+  fallbackLng: 'en',
+  resources: { en: { translation: en }, de: { translation: de } },
+})
+sgi.on('language-changed', language => i18next.changeLanguage(language))
+```
+
+Your plugin has its own copy, so SGI's texts aren't in it. Background scripts [don't have `Intl`](/docs/plugins/background-scripts#whats-available), which these libraries use for plurals. Translate in your pages where you can, or use a plain object like the first example.
+
+## What SGI Shows
+
+SGI draws some of your plugin itself: its description, page titles and [settings](/docs/plugins/settings-and-storage#settings). Translate those in the manifest:
+
+```json title="manifest.json"
+"translations": {
+  "de": {
+    "description": "Zeigt deine meistgespielten Spiele.",
+    "pages": { "games": "Spiele" },
+    "settings": {
+      "notify": {
+        "title": "Benachrichtigungen",
+        "description": "Zeigt eine Benachrichtigung für jedes neue Angebot."
+      },
+      "minutes": {
+        "title": "Nach neuen Angeboten suchen",
+        "options": { "1": "Jede Minute", "5": "Alle 5 Minuten" }
+      }
+    }
+  }
+}
+```
+
+* Use `de` for everyone who speaks German, or `pt-BR` for one region
+* **`pages`** goes by page id, **`settings`** by key, and **`options`** by value
+* Anything you leave out stays as it is in the rest of your manifest
+* Your plugin's name can't be translated, because it's how people recognize it

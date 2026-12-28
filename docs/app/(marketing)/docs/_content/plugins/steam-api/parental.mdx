@@ -1,0 +1,397 @@
+---
+title: Parental
+description: "Parental controls: settings, playtime and requests."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Parental
+
+Parental controls: settings, playtime and requests.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Parental` | 🟠 Risky | [Parental](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_parental.steamclient.proto) |
+
+## ApproveFeatureAccess
+
+```ts
+const reply = await sgi.steam.call('Parental.ApproveFeatureAccess#1', {
+  approve: boolean,
+  requestid: string, // 64-bit number, as text
+  features: number,
+  duration: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ApprovePlaytime
+
+```ts
+const reply = await sgi.steam.call('Parental.ApprovePlaytime#1', {
+  approve: boolean,
+  requestid: string, // 64-bit number, as text
+  restrictions_approved: {
+    restrictions: {
+      allowed_time_windows: string, // 64-bit number, as text
+      allowed_daily_minutes: number,
+    },
+    rtime_expires: number,
+  },
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## DisableParentalSettings
+
+```ts
+const reply = await sgi.steam.call('Parental.DisableParentalSettings#1', {
+  password: string,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## EnableParentalSettings
+
+```ts
+const reply = await sgi.steam.call('Parental.EnableParentalSettings#1', {
+  password: string,
+  settings: {
+    steamid: string, // 64-bit number, as text
+    applist_base_id: number,
+    applist_base_description: string,
+    applist_base: [{
+      appid: number,
+      is_allowed: boolean,
+    }],
+    applist_custom: [{
+      appid: number,
+      is_allowed: boolean,
+    }],
+    passwordhashtype: number,
+    salt: string, // base64
+    passwordhash: string, // base64
+    is_enabled: boolean,
+    enabled_features: number,
+    recovery_email: string,
+    is_site_license_lock: boolean,
+    temporary_enabled_features: number,
+    rtime_temporary_feature_expiration: number,
+    playtime_restrictions: {
+      apply_playtime_restrictions: boolean,
+      playtime_days: [{ /* ... */ }],
+    },
+    temporary_playtime_restrictions: {
+      restrictions: { /* ... */ },
+      rtime_expires: number,
+    },
+    excluded_store_content_descriptors: number[],
+    excluded_community_content_descriptors: number[],
+    utility_appids: number[],
+  },
+  sessionid: string,
+  enablecode: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## GetParentalSettings
+
+```ts
+const reply = await sgi.steam.call('Parental.GetParentalSettings#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  settings: {
+    steamid: string, // 64-bit number, as text
+    applist_base_id: number,
+    applist_base_description: string,
+    applist_base: [{
+      appid: number,
+      is_allowed: boolean,
+    }],
+    applist_custom: [{
+      appid: number,
+      is_allowed: boolean,
+    }],
+    passwordhashtype: number,
+    salt: string, // base64
+    passwordhash: string, // base64
+    is_enabled: boolean,
+    enabled_features: number,
+    recovery_email: string,
+    is_site_license_lock: boolean,
+    temporary_enabled_features: number,
+    rtime_temporary_feature_expiration: number,
+    playtime_restrictions: {
+      apply_playtime_restrictions: boolean,
+      playtime_days: [{ /* ... */ }],
+    },
+    temporary_playtime_restrictions: {
+      restrictions: { /* ... */ },
+      rtime_expires: number,
+    },
+    excluded_store_content_descriptors: number[],
+    excluded_community_content_descriptors: number[],
+    utility_appids: number[],
+  },
+}
+```
+
+## GetRequests
+
+```ts
+const reply = await sgi.steam.call('Parental.GetRequests#1', {
+  rt_include_completed_since: number,
+  family_groupid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  feature_requests: [{
+    requestid: string, // 64-bit number, as text
+    family_groupid: string, // 64-bit number, as text
+    steamid: string, // 64-bit number, as text
+    features: number,
+    time_requested: number,
+    approved: boolean,
+    steamid_responder: string, // 64-bit number, as text
+    time_responded: number,
+  }],
+  playtime_requests: [{
+    requestid: string, // 64-bit number, as text
+    family_groupid: string, // 64-bit number, as text
+    steamid: string, // 64-bit number, as text
+    current_playtime_restrictions: {
+      allowed_time_windows: string, // 64-bit number, as text
+      allowed_daily_minutes: number,
+    },
+    time_expires: number,
+    time_requested: number,
+    approved: boolean,
+    steamid_responder: string, // 64-bit number, as text
+    time_responded: number,
+    restrictions_approved: {
+      restrictions: { /* ... */ },
+      rtime_expires: number,
+    },
+  }],
+}
+```
+
+## GetSignedParentalSettings
+
+```ts
+const reply = await sgi.steam.call('Parental.GetSignedParentalSettings#1', {
+  priority: number,
+})
+
+// reply.message
+{
+  serialized_settings: string, // base64
+  signature: string, // base64
+}
+```
+
+## LockClient
+
+```ts
+const reply = await sgi.steam.call('Parental.LockClient#1', {
+  session: string,
+})
+
+// reply.message
+{}
+```
+
+## ReportPlaytimeAndNotify
+
+```ts
+const reply = await sgi.steam.call('Parental.ReportPlaytimeAndNotify#1', {
+  day_of_week: number,
+  minutes_used: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## RequestFeatureAccess
+
+```ts
+const reply = await sgi.steam.call('Parental.RequestFeatureAccess#1', {
+  features: number,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  requestid: string, // 64-bit number, as text
+}
+```
+
+## RequestPlaytime
+
+```ts
+const reply = await sgi.steam.call('Parental.RequestPlaytime#1', {
+  time_expires: number,
+  current_playtime_restrictions: {
+    allowed_time_windows: string, // 64-bit number, as text
+    allowed_daily_minutes: number,
+  },
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  requestid: string, // 64-bit number, as text
+}
+```
+
+## RequestRecoveryCode
+
+```ts
+const reply = await sgi.steam.call('Parental.RequestRecoveryCode#1')
+
+// reply.message
+{}
+```
+
+## SetParentalSettings
+
+```ts
+const reply = await sgi.steam.call('Parental.SetParentalSettings#1', {
+  password: string,
+  settings: {
+    steamid: string, // 64-bit number, as text
+    applist_base_id: number,
+    applist_base_description: string,
+    applist_base: [{
+      appid: number,
+      is_allowed: boolean,
+    }],
+    applist_custom: [{
+      appid: number,
+      is_allowed: boolean,
+    }],
+    passwordhashtype: number,
+    salt: string, // base64
+    passwordhash: string, // base64
+    is_enabled: boolean,
+    enabled_features: number,
+    recovery_email: string,
+    is_site_license_lock: boolean,
+    temporary_enabled_features: number,
+    rtime_temporary_feature_expiration: number,
+    playtime_restrictions: {
+      apply_playtime_restrictions: boolean,
+      playtime_days: [{ /* ... */ }],
+    },
+    temporary_playtime_restrictions: {
+      restrictions: { /* ... */ },
+      rtime_expires: number,
+    },
+    excluded_store_content_descriptors: number[],
+    excluded_community_content_descriptors: number[],
+    utility_appids: number[],
+  },
+  new_password: string,
+  sessionid: string,
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## ValidatePassword
+
+```ts
+const reply = await sgi.steam.call('Parental.ValidatePassword#1', {
+  password: string,
+  session: string,
+  send_unlock_on_success: boolean,
+})
+
+// reply.message
+{
+  token: string,
+}
+```
+
+## ValidateToken
+
+```ts
+const reply = await sgi.steam.call('Parental.ValidateToken#1', {
+  unlock_token: string,
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['ParentalClient.NotifyLock#1'] })
+```
+
+### NotifyLock
+
+```ts
+// 'ParentalClient.NotifyLock#1'
+{
+  sessionid: string,
+}
+```
+
+### NotifyPlaytimeUsed
+
+```ts
+// 'ParentalClient.NotifyPlaytimeUsed#1'
+{
+  day_of_week: number,
+  minutes_used: number,
+}
+```
+
+### NotifySettingsChange
+
+```ts
+// 'ParentalClient.NotifySettingsChange#1'
+{
+  serialized_settings: string, // base64
+  signature: string, // base64
+  password: string,
+  sessionid: string,
+}
+```
+
+### NotifyUnlock
+
+```ts
+// 'ParentalClient.NotifyUnlock#1'
+{
+  password: string,
+  sessionid: string,
+}
+```

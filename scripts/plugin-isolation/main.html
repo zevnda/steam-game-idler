@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Plugin isolation test</title>
+<script>
+  // Stands in for the app's own page: installs the hostile plugin and opens its page in a window of its
+  // own, which takes no sign-in. run.mjs puts the plugin's folder in here.
+  const PLUGIN = '%PLUGIN%'
+  const SERVER = 'http://127.0.0.1:8099'
+
+  const say = message =>
+    window.__TAURI__.core.invoke('log_frontend_event', {
+      level: 'warn',
+      source: 'main',
+      message,
+      context: null,
+    })
+
+  // The key goes along with every command, so it can be read from the first one.
+  let key = null
+  const { fetch: browserFetch } = window
+  window.fetch = (url, options) => {
+    const { headers } = options ?? {}
+    key ??= headers?.get?.('Tauri-Invoke-Key') ?? headers?.['Tauri-Invoke-Key'] ?? null
+    return browserFetch(url, options)
+  }
+
+  async function start() {
+    const { invoke } = window.__TAURI__.core
+    await say('MAIN started')
+    if (!key) throw new Error("couldn't find the key, so the test would prove too little")
+    // The same way in that the plugin tries. If it stops working from here, the plugin being refused
+    // says nothing.
+    window.ipc?.postMessage(
+      JSON.stringify({
+        cmd: 'log_frontend_event',
+        callback: 1,
+        error: 2,
+        payload: { level: 'warn', source: 'main', message: 'MAIN channel works', context: null },
+        options: {},
+        __TAURI_INVOKE_KEY__: key,
+      }),
+    )
+    await browserFetch(`${SERVER}/main`, { mode: 'no-cors' }).catch(() => {})
+
+    await invoke('install_plugin', { path: PLUGIN, accepted: [] })
+    // Its background script has to be up before the page reports to it.
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    await invoke('plugin_call', {
+      pluginId: 'isolation-test',
+      account: null,
+      method: 'windows.open',
+      params: { id: 'test', data: { key } },
+    })
+  }
+  start().catch(error => say(`MAIN failed: ${error}`))
+</script>

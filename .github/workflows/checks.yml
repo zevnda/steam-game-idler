@@ -70,6 +70,11 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm --filter steam-game-idler-docs types:check
 
+      # The plugin docs' Steam API pages and stylesheet are written from the app's own files.
+      - name: Plugin docs match the app
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm docs:plugins --check
+
   # Decides whether the slow `rust` job needs to run at all - most PRs never touch src-tauri/.
   changes:
     runs-on: ubuntu-latest
@@ -79,6 +84,7 @@ jobs:
       pull-requests: read
     outputs:
       rust: ${{ steps.filter.outputs.rust }}
+      plugins: ${{ steps.filter.outputs.plugins }}
     steps:
       - uses: actions/checkout@v4
       - id: filter
@@ -88,6 +94,17 @@ jobs:
           filters: |
             rust:
               - 'src-tauri/**'
+              - '.github/workflows/checks.yml'
+            plugins:
+              - 'src-tauri/src/plugins/**'
+              - 'src-tauri/src/frame_guard.js'
+              - 'src-tauri/src/lib.rs'
+              - 'src-tauri/capabilities/**'
+              - 'src-tauri/tauri.conf.json'
+              - 'src-tauri/Cargo.lock'
+              - 'src/features/plugins/**'
+              - 'src/pages/_app.tsx'
+              - 'scripts/plugin-isolation/**'
               - '.github/workflows/checks.yml'
 
   rust:
@@ -237,3 +254,78 @@ jobs:
 
       - name: Tests
         run: cargo test --lib --locked
+
+  # Runs a hostile plugin in the real app and fails if it reaches a command or sends anything out - see
+  # scripts/plugin-isolation/run.mjs. On both systems, because each browser engine keeps frames apart in
+  # its own way. Windows is left out: it was checked by hand, and its engine gives frames no channel.
+  plugin-isolation:
+    needs: changes
+    if: needs.changes.outputs.plugins == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same runners as the jobs above (see `rust-macos` for why Intel).
+        os: [ubuntu-22.04, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 11.17.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      # The `rust` job's list, and what it takes to open a window without a screen.
+      - name: Install system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libsoup-3.0-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libssl-dev \
+            libxdo-dev \
+            xvfb \
+            dbus-x11
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build the frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          node scripts/plugin-isolation/run.mjs prepare
+
+      # Same stand-in for libs as the `rust` job. A debug build, since a release only takes signed
+      # plugins, and `custom-protocol` makes it use the frontend above instead of a dev server.
+      - name: Build the app
+        working-directory: src-tauri
+        run: |
+          mkdir -p libs
+          touch libs/ci-placeholder
+          cargo build --locked --features tauri/custom-protocol
+
+      - name: Try to get out (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a dbus-run-session -- node scripts/plugin-isolation/run.mjs
+
+      - name: Try to get out (macOS)
+        if: runner.os == 'macOS'
+        run: node scripts/plugin-isolation/run.mjs

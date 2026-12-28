@@ -1,0 +1,105 @@
+---
+title: Quick Start
+description: Make your first Steam Game Idler plugin. Copy the starter project, install it in a development build of SGI, and change it.
+icon: TbRocket
+---
+
+import MockButton from '@/app/(marketing)/docs/_components/MockButton';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { File, Folder, Files } from 'fumadocs-ui/components/files';
+
+# Quick Start
+
+You'll copy a small working plugin, load it in SGI, and change it.
+
+Using an AI agent? See [Building with AI](/docs/plugins/ai-agents) for a prompt that does this for you.
+
+## What You Need
+
+* [Node.js](https://nodejs.org/) 24 or newer
+* A development build of SGI, because the normal app only installs plugins that have been [reviewed](/docs/plugins/submitting). Follow [Build It Yourself](/docs/get-started/build-it-yourself) once, then start it with `pnpm td`
+
+## Make a Plugin
+
+<Steps>
+  <Step>
+    ### Get the starter project
+
+    ```bash
+    git clone https://github.com/zevnda/steam-game-idler-plugins.git
+    ```
+
+    Copy the `starters/javascript` folder to where you keep your projects, and name it after your plugin. Prefer React or Vue? Follow [Using a Framework](/docs/plugins/frameworks) instead
+
+    <Files>
+      <Folder name="my-plugin" defaultOpen>
+        <File name="manifest.json" />
+        <File name="background.js" />
+        <Folder name="ui" defaultOpen>
+          <File name="index.html" />
+          <File name="page.js" />
+        </Folder>
+        <File name="sgi.d.ts" />
+        <File name="jsconfig.json" />
+      </Folder>
+    </Files>
+
+    `sgi.d.ts` and `jsconfig.json` let your editor suggest everything `sgi` can do. They're left out of the finished plugin
+  </Step>
+
+  <Step>
+    ### Load it
+
+    In your copy of SGI's code, start the development build and leave it running. The first start takes a few minutes:
+
+    ```bash
+    pnpm td
+    ```
+
+    When SGI opens, sign in with [Steam Sign-in](/docs/get-started/how-to-sign-in#steam-sign-in), then click <MockButton type='content' content='Plugins' /> in the sidebar
+
+    Go to the <MockButton type='content' content='Installed' /> tab, click <MockButton type='content' content='Load from folder' /> and pick your plugin's folder. That button is only in development builds
+
+    Accept the permissions, and **My Plugin** appears in the sidebar
+  </Step>
+
+  <Step>
+    ### Change it
+
+    Edit any file and save it. SGI reloads your plugin by itself, and keeps its settings and data. If something's wrong, it shows the problem in the **Installed** tab
+
+    You only pick the folder once, and it's still loaded the next time you run `pnpm td`. To start your plugin again without changing anything, use **Restart** in its **...** menu. With [a framework](/docs/plugins/frameworks) it works the same way, as long as `npm run dev` is running
+  </Step>
+</Steps>
+
+## How the Starter Project Works
+
+The background script answers a question by name:
+
+```js title="background.js"
+sgi.ui.handle('most-played', mostPlayed)
+```
+
+The page asks it:
+
+```js title="ui/page.js"
+const games = await sgi.background.call('most-played')
+```
+
+Most plugins are built this way. The background script does the work, and the page shows it.
+
+## Finding Problems
+
+* **Pages:** press `Ctrl + Shift + I` in the development build to open the developer tools
+* **Background scripts:** `console.log()` and errors go to SGI's log. Open **Settings > Debug** to see it, or watch the terminal running `pnpm td`
+* **A plugin that stopped** shows the reason under its name in the **Installed** tab
+
+## Packing It into a File
+
+You don't need this while you're building your plugin, or to submit it. To give it to someone else with a development build, pack it into one `.sgi` file. In your copy of the plugins repository:
+
+```bash
+node scripts/pack.mjs path/to/my-plugin my-plugin.sgi
+```
+
+It also checks your plugin the same way we do when you submit it. They can install it with **Install from file**.

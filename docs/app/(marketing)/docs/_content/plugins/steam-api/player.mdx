@@ -1,0 +1,1570 @@
+---
+title: Player
+description: "Profiles, games, playtime, badges, achievements, nicknames and friend requests."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Player
+
+Profiles, games, playtime, badges, achievements, nicknames and friend requests.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:Player` | ⚪ Normal | [Player](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_player.steamclient.proto) |
+| `steam:Player:write`, to change things | 🟠 Risky | |
+
+```js
+const reply = await sgi.steam.call('Player.GetPlayerLinkDetails#1', {
+  steamids: [sgi.account.steamId],
+})
+const [account] = reply.message.accounts
+console.log(account.public_data.persona_name)
+```
+
+## AddFriend
+
+Sends or accepts a friend request. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.AddFriend#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  invite_sent: boolean,
+  friend_relationship: number,
+  result: number,
+}
+```
+
+## ClientGetLastPlayedTimes
+
+When the user last played each game, and for how long.
+
+```ts
+const reply = await sgi.steam.call('Player.ClientGetLastPlayedTimes#1', {
+  min_last_played: number,
+})
+
+// reply.message
+{
+  games: [{
+    appid: number,
+    last_playtime: number,
+    playtime_2weeks: number,
+    playtime_forever: number,
+    first_playtime: number,
+    playtime_windows_forever: number,
+    playtime_mac_forever: number,
+    playtime_linux_forever: number,
+    first_windows_playtime: number,
+    first_mac_playtime: number,
+    first_linux_playtime: number,
+    last_windows_playtime: number,
+    last_mac_playtime: number,
+    last_linux_playtime: number,
+    playtime_disconnected: number,
+    playtime_deck_forever: number,
+    first_deck_playtime: number,
+    last_deck_playtime: number,
+  }],
+}
+```
+
+## GetAchievementsProgress
+
+How many achievements the account has in each game.
+
+```ts
+const reply = await sgi.steam.call('Player.GetAchievementsProgress#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+  appids: number[],
+  include_unvetted_apps: boolean,
+})
+
+// reply.message
+{
+  achievement_progress: [{
+    appid: number,
+    unlocked: number,
+    total: number,
+    percentage: number,
+    all_unlocked: boolean,
+    cache_time: number,
+    vetted: boolean,
+  }],
+}
+```
+
+## GetCommunityBadgeProgress
+
+Progress towards one of Steam's own badges.
+
+```ts
+const reply = await sgi.steam.call('Player.GetCommunityBadgeProgress#1', {
+  steamid: string, // 64-bit number, as text
+  badgeid: number,
+})
+
+// reply.message
+{
+  quests: [{
+    questid: number,
+    completed: boolean,
+  }],
+}
+```
+
+## GetEmoticonList
+
+Emoticons and stickers the user can use in chat.
+
+```ts
+const reply = await sgi.steam.call('Player.GetEmoticonList#1')
+
+// reply.message
+{
+  emoticons: [{
+    name: string,
+    count: number,
+    time_last_used: number,
+    use_count: number,
+    time_received: number,
+    appid: number,
+  }],
+}
+```
+
+## GetFavoriteBadge
+
+The badge shown on an account's profile.
+
+```ts
+const reply = await sgi.steam.call('Player.GetFavoriteBadge#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  has_favorite_badge: boolean,
+  badgeid: number,
+  communityitemid: string, // 64-bit number, as text
+  item_type: number,
+  border_color: number,
+  appid: number,
+  level: number,
+}
+```
+
+## GetFriendsGameplayInfo
+
+Which friends own, play or have played a game.
+
+```ts
+const reply = await sgi.steam.call('Player.GetFriendsGameplayInfo#1', {
+  appid: number,
+})
+
+// reply.message
+{
+  your_info: {
+    steamid: string, // 64-bit number, as text
+    minutes_played: number,
+    minutes_played_forever: number,
+    in_wishlist: boolean,
+    owned: boolean,
+  },
+  in_game: [{
+    steamid: string, // 64-bit number, as text
+    minutes_played: number,
+    minutes_played_forever: number,
+  }],
+  played_recently: [{
+    steamid: string, // 64-bit number, as text
+    minutes_played: number,
+    minutes_played_forever: number,
+  }],
+  played_ever: [{
+    steamid: string, // 64-bit number, as text
+    minutes_played: number,
+    minutes_played_forever: number,
+  }],
+  owns: [{
+    steamid: string, // 64-bit number, as text
+    minutes_played: number,
+    minutes_played_forever: number,
+  }],
+  in_wishlist: [{
+    steamid: string, // 64-bit number, as text
+    minutes_played: number,
+    minutes_played_forever: number,
+  }],
+}
+```
+
+## GetGameAchievements
+
+A game's achievements, with names, icons and how rare they are.
+
+```ts
+const reply = await sgi.steam.call('Player.GetGameAchievements#1', {
+  appid: number,
+  language: string,
+})
+
+// reply.message
+{
+  achievements: [{
+    internal_name: string,
+    localized_name: string,
+    localized_desc: string,
+    icon: string,
+    icon_gray: string,
+    hidden: boolean,
+    player_percent_unlocked: string,
+  }],
+}
+```
+
+## GetGameBadgeLevels
+
+The account's Steam level and its badge for one game.
+
+```ts
+const reply = await sgi.steam.call('Player.GetGameBadgeLevels#1', {
+  appid: number,
+})
+
+// reply.message
+{
+  player_level: number,
+  badges: [{
+    level: number,
+    series: number,
+    border_color: number,
+  }],
+}
+```
+
+## GetNicknameList
+
+The nicknames the user has given to friends.
+
+```ts
+const reply = await sgi.steam.call('Player.GetNicknameList#1')
+
+// reply.message
+{
+  nicknames: [{
+    accountid: number,
+    nickname: string,
+  }],
+}
+```
+
+## GetOwnedGames
+
+An account's games and playtime. For the user's own, `sgi.games.list()` is simpler.
+
+```ts
+const reply = await sgi.steam.call('Player.GetOwnedGames#1', {
+  steamid: string, // 64-bit number, as text
+  include_appinfo: boolean,
+  include_played_free_games: boolean,
+  appids_filter: number[],
+  include_free_sub: boolean,
+  skip_unvetted_apps: boolean,
+  language: string,
+  include_extended_appinfo: boolean,
+})
+
+// reply.message
+{
+  game_count: number,
+  games: [{
+    appid: number,
+    name: string,
+    playtime_2weeks: number,
+    playtime_forever: number,
+    img_icon_url: string,
+    has_community_visible_stats: boolean,
+    playtime_windows_forever: number,
+    playtime_mac_forever: number,
+    playtime_linux_forever: number,
+    rtime_last_played: number,
+    capsule_filename: string,
+    sort_as: string,
+    has_workshop: boolean,
+    has_market: boolean,
+    has_dlc: boolean,
+    has_leaderboards: boolean,
+    content_descriptorids: number[],
+    playtime_disconnected: number,
+    playtime_deck_forever: number,
+  }],
+}
+```
+
+## GetPlayerLinkDetails
+
+Names, avatars, status and current game for a list of accounts.
+
+```ts
+const reply = await sgi.steam.call('Player.GetPlayerLinkDetails#1', {
+  steamids: string[], // 64-bit number, as text
+})
+
+// reply.message
+{
+  accounts: [{
+    public_data: {
+      steamid: string, // 64-bit number, as text
+      visibility_state: number,
+      privacy_state: number,
+      profile_state: number,
+      ban_expires_time: number,
+      account_flags: number,
+      sha_digest_avatar: string, // base64
+      persona_name: string,
+      profile_url: string,
+      content_country_restricted: boolean,
+    },
+    private_data: {
+      persona_state: number,
+      persona_state_flags: number,
+      time_created: number,
+      game_id: string, // 64-bit number, as text
+      game_server_steam_id: string, // 64-bit number, as text
+      game_server_ip_address: number,
+      game_server_port: number,
+      game_extra_info: string,
+      account_name: string,
+      lobby_steam_id: string, // 64-bit number, as text
+      rich_presence_kv: string,
+      broadcast_session_id: string, // 64-bit number, as text
+      watching_broadcast_accountid: number,
+      watching_broadcast_appid: number,
+      watching_broadcast_viewers: number,
+      watching_broadcast_title: string,
+      last_logoff_time: number,
+      last_seen_online: number,
+      game_os_type: number,
+      game_device_type: number,
+      game_device_name: string,
+      game_is_private: boolean,
+    },
+  }],
+}
+```
+
+## GetPrivacySettings
+
+The user's profile privacy settings.
+
+```ts
+const reply = await sgi.steam.call('Player.GetPrivacySettings#1')
+
+// reply.message
+{
+  privacy_settings: {
+    privacy_state: number,
+    privacy_state_inventory: number,
+    privacy_state_gifts: number,
+    privacy_state_ownedgames: number,
+    privacy_state_playtime: number,
+    privacy_state_friendslist: number,
+  },
+}
+```
+
+## GetProfileItemsEquipped
+
+Backgrounds, frames and avatars on an account's profile.
+
+```ts
+const reply = await sgi.steam.call('Player.GetProfileItemsEquipped#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+})
+
+// reply.message
+{
+  profile_background: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+  mini_profile_background: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+  avatar_frame: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+  animated_avatar: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+  profile_modifier: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+  steam_deck_keyboard_skin: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+}
+```
+
+## GetProfileItemsOwned
+
+Backgrounds, frames and avatars the user owns.
+
+```ts
+const reply = await sgi.steam.call('Player.GetProfileItemsOwned#1', {
+  language: string,
+  filters: number[],
+})
+
+// reply.message
+{
+  profile_backgrounds: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+  mini_profile_backgrounds: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+  avatar_frames: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+  animated_avatars: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+  profile_modifiers: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+  steam_deck_keyboard_skins: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+  steam_deck_startup_movies: [{
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  }],
+}
+```
+
+## GetTopAchievementsForGames
+
+The rarest achievements an account has in each game.
+
+```ts
+const reply = await sgi.steam.call('Player.GetTopAchievementsForGames#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+  max_achievements: number,
+  appids: number[],
+})
+
+// reply.message
+{
+  games: [{
+    appid: number,
+    total_achievements: number,
+    achievements: [{
+      statid: number,
+      bit: number,
+      name: string,
+      desc: string,
+      icon: string,
+      icon_gray: string,
+      hidden: boolean,
+      player_percent_unlocked: string,
+    }],
+  }],
+}
+```
+
+## IgnoreFriend
+
+Ignores or stops ignoring someone. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.IgnoreFriend#1', {
+  steamid: string, // 64-bit number, as text
+  unignore: boolean,
+})
+
+// reply.message
+{
+  friend_relationship: number,
+}
+```
+
+## PostStatusToFriends
+
+Posts a status to the activity feed. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.PostStatusToFriends#1', {
+  appid: number,
+  status_text: string,
+})
+
+// reply.message
+{}
+```
+
+## RemoveFriend
+
+Removes a friend. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.RemoveFriend#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  friend_relationship: number,
+}
+```
+
+## SetAnimatedAvatar
+
+Changes the user's animated avatar. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetAnimatedAvatar#1', {
+  communityitemid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetAvatarFrame
+
+Changes the user's avatar frame. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetAvatarFrame#1', {
+  communityitemid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetProfileBackground
+
+Changes the user's profile background. Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetProfileBackground#1', {
+  communityitemid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## AcceptSSA
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.AcceptSSA#1', {
+  agreement_type: number,
+  time_signed_utc: number,
+})
+
+// reply.message
+{}
+```
+
+## DeletePostedStatus
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.DeletePostedStatus#1', {
+  postid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## GetAnimatedAvatar
+
+```ts
+const reply = await sgi.steam.call('Player.GetAnimatedAvatar#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+})
+
+// reply.message
+{
+  avatar: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+}
+```
+
+## GetAvatarFrame
+
+```ts
+const reply = await sgi.steam.call('Player.GetAvatarFrame#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+})
+
+// reply.message
+{
+  avatar_frame: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+}
+```
+
+## GetCommunityPreferences
+
+```ts
+const reply = await sgi.steam.call('Player.GetCommunityPreferences#1')
+
+// reply.message
+{
+  preferences: {
+    timestamp_updated: number,
+    parenthesize_nicknames: boolean,
+    text_filter_setting: number,
+    text_filter_ignore_friends: boolean,
+    text_filter_words_revision: number,
+  },
+  content_descriptor_preferences: {
+    content_descriptors_to_exclude: [{
+      content_descriptorid: number,
+      timestamp_added: number,
+    }],
+  },
+}
+```
+
+## GetDurationControl
+
+```ts
+const reply = await sgi.steam.call('Player.GetDurationControl#1', {
+  appid: number,
+})
+
+// reply.message
+{
+  is_enabled: boolean,
+  seconds: number,
+  seconds_today: number,
+  is_steamchina_account: boolean,
+  is_age_verified: boolean,
+  seconds_allowed_today: number,
+  age_verification_pending: boolean,
+  block_minors: boolean,
+}
+```
+
+## GetMiniProfileBackground
+
+```ts
+const reply = await sgi.steam.call('Player.GetMiniProfileBackground#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+})
+
+// reply.message
+{
+  profile_background: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+}
+```
+
+## GetMutualFriendsForIncomingInvites
+
+```ts
+const reply = await sgi.steam.call('Player.GetMutualFriendsForIncomingInvites#1')
+
+// reply.message
+{
+  incoming_invite_mutual_friends_lists: [{
+    steamid: string, // 64-bit number, as text
+    mutual_friend_account_ids: number[],
+  }],
+}
+```
+
+## GetNewSteamAnnouncementState
+
+```ts
+const reply = await sgi.steam.call('Player.GetNewSteamAnnouncementState#1', {
+  language: number,
+})
+
+// reply.message
+{
+  state: number,
+  announcement_headline: string,
+  announcement_url: string,
+  time_posted: number,
+  announcement_gid: string, // 64-bit number, as text
+}
+```
+
+## GetPerFriendPreferences
+
+```ts
+const reply = await sgi.steam.call('Player.GetPerFriendPreferences#1')
+
+// reply.message
+{
+  preferences: [{
+    accountid: number,
+    nickname: string,
+    notifications_showingame: number,
+    notifications_showonline: number,
+    notifications_showmessages: number,
+    sounds_showingame: number,
+    sounds_showonline: number,
+    sounds_showmessages: number,
+    notifications_sendmobile: number,
+  }],
+}
+```
+
+## GetPlayNext
+
+```ts
+const reply = await sgi.steam.call('Player.GetPlayNext#1', {
+  max_age_seconds: number,
+  ignore_appids: number[],
+})
+
+// reply.message
+{
+  last_update_time: number,
+  appids: number[],
+}
+```
+
+## GetPostedStatus
+
+```ts
+const reply = await sgi.steam.call('Player.GetPostedStatus#1', {
+  steamid: string, // 64-bit number, as text
+  postid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  accountid: number,
+  postid: string, // 64-bit number, as text
+  status_text: string,
+  deleted: boolean,
+  appid: number,
+}
+```
+
+## GetProfileBackground
+
+```ts
+const reply = await sgi.steam.call('Player.GetProfileBackground#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+})
+
+// reply.message
+{
+  profile_background: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+}
+```
+
+## GetProfileCustomization
+
+```ts
+const reply = await sgi.steam.call('Player.GetProfileCustomization#1', {
+  steamid: string, // 64-bit number, as text
+  include_inactive_customizations: boolean,
+  include_purchased_customizations: boolean,
+})
+
+// reply.message
+{
+  customizations: [{
+    customization_type: number,
+    large: boolean,
+    slots: [{
+      slot: number,
+      appid: number,
+      publishedfileid: string, // 64-bit number, as text
+      item_assetid: string, // 64-bit number, as text
+      item_contextid: string, // 64-bit number, as text
+      notes: string,
+      title: string,
+      accountid: number,
+      badgeid: number,
+      border_color: number,
+      item_classid: string, // 64-bit number, as text
+      item_instanceid: string, // 64-bit number, as text
+      ban_check_result: number,
+      replay_year: number,
+    }],
+    active: boolean,
+    customization_style: number,
+    purchaseid: string, // 64-bit number, as text
+    level: number,
+  }],
+  slots_available: number,
+  profile_theme: {
+    theme_id: string,
+    title: string,
+  },
+  purchased_customizations: [{
+    purchaseid: string, // 64-bit number, as text
+    customization_type: number,
+    level: number,
+  }],
+  profile_preferences: {
+    hide_profile_awards: boolean,
+  },
+}
+```
+
+## GetProfileThemesAvailable
+
+```ts
+const reply = await sgi.steam.call('Player.GetProfileThemesAvailable#1')
+
+// reply.message
+{
+  profile_themes: [{
+    theme_id: string,
+    title: string,
+  }],
+}
+```
+
+## GetPurchasedAndUpgradedProfileCustomizations
+
+```ts
+const reply = await sgi.steam.call('Player.GetPurchasedAndUpgradedProfileCustomizations#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  purchased_customizations: [{
+    customization_type: number,
+    count: number,
+  }],
+  upgraded_customizations: [{
+    customization_type: number,
+    level: number,
+  }],
+}
+```
+
+## GetPurchasedProfileCustomizations
+
+```ts
+const reply = await sgi.steam.call('Player.GetPurchasedProfileCustomizations#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  purchased_customizations: [{
+    purchaseid: string, // 64-bit number, as text
+    customization_type: number,
+  }],
+}
+```
+
+## GetRecentPlaytimeSessionsForChild
+
+```ts
+const reply = await sgi.steam.call('Player.GetRecentPlaytimeSessionsForChild#1', {
+  steamid: string, // 64-bit number, as text
+})
+
+// reply.message
+{
+  sessions: [{
+    time_start: number,
+    time_end: number,
+    appid: number,
+    device_type: number,
+    disconnected: boolean,
+  }],
+}
+```
+
+## GetSteamDeckKeyboardSkin
+
+```ts
+const reply = await sgi.steam.call('Player.GetSteamDeckKeyboardSkin#1', {
+  steamid: string, // 64-bit number, as text
+  language: string,
+})
+
+// reply.message
+{
+  steam_deck_keyboard_skin: {
+    communityitemid: string, // 64-bit number, as text
+    image_small: string,
+    image_large: string,
+    name: string,
+    item_title: string,
+    item_description: string,
+    appid: number,
+    item_type: number,
+    item_class: number,
+    movie_webm: string,
+    movie_mp4: string,
+    equipped_flags: number,
+    movie_webm_small: string,
+    movie_mp4_small: string,
+    profile_colors: [{
+      style_name: string,
+      color: string,
+    }],
+    tiled: boolean,
+  },
+}
+```
+
+## GetTextFilterWords
+
+```ts
+const reply = await sgi.steam.call('Player.GetTextFilterWords#1')
+
+// reply.message
+{
+  words: {
+    text_filter_custom_banned_words: string[],
+    text_filter_custom_clean_words: string[],
+    text_filter_words_revision: number,
+  },
+}
+```
+
+## GetTimeSSAAccepted
+
+```ts
+const reply = await sgi.steam.call('Player.GetTimeSSAAccepted#1')
+
+// reply.message
+{
+  time_ssa_accepted: number,
+  time_ssa_updated: number,
+  time_chinassa_accepted: number,
+}
+```
+
+## RecordDisconnectedPlaytime
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.RecordDisconnectedPlaytime#1', {
+  play_sessions: [{
+    appid: number,
+    session_time_start: number,
+    seconds: number,
+    offline: boolean,
+    owner: number,
+  }],
+})
+
+// reply.message
+{}
+```
+
+## SetCommunityPreferences
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetCommunityPreferences#1', {
+  preferences: {
+    timestamp_updated: number,
+    parenthesize_nicknames: boolean,
+    text_filter_setting: number,
+    text_filter_ignore_friends: boolean,
+    text_filter_words_revision: number,
+  },
+})
+
+// reply.message
+{}
+```
+
+## SetEquippedProfileItemFlags
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetEquippedProfileItemFlags#1', {
+  communityitemid: string, // 64-bit number, as text
+  flags: number,
+})
+
+// reply.message
+{}
+```
+
+## SetFavoriteBadge
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetFavoriteBadge#1', {
+  communityitemid: string, // 64-bit number, as text
+  badgeid: number,
+})
+
+// reply.message
+{}
+```
+
+## SetMiniProfileBackground
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetMiniProfileBackground#1', {
+  communityitemid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## SetPerFriendPreferences
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetPerFriendPreferences#1', {
+  preferences: {
+    accountid: number,
+    nickname: string,
+    notifications_showingame: number,
+    notifications_showonline: number,
+    notifications_showmessages: number,
+    sounds_showingame: number,
+    sounds_showonline: number,
+    sounds_showmessages: number,
+    notifications_sendmobile: number,
+  },
+})
+
+// reply.message
+{}
+```
+
+## SetProfilePreferences
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetProfilePreferences#1', {
+  profile_preferences: {
+    hide_profile_awards: boolean,
+  },
+})
+
+// reply.message
+{}
+```
+
+## SetProfileTheme
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetProfileTheme#1', {
+  theme_id: string,
+})
+
+// reply.message
+{}
+```
+
+## SetSteamDeckKeyboardSkin
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.SetSteamDeckKeyboardSkin#1', {
+  communityitemid: string, // 64-bit number, as text
+})
+
+// reply.message
+{}
+```
+
+## UpdateSteamAnnouncementLastRead
+
+Needs `steam:Player:write`.
+
+```ts
+const reply = await sgi.steam.call('Player.UpdateSteamAnnouncementLastRead#1', {
+  announcement_gid: string, // 64-bit number, as text
+  time_posted: number,
+})
+
+// reply.message
+{}
+```
+
+## Events
+
+Choose what to hear with [`sgi.steam.listen`](/docs/plugins/steam#hearing-from-steam), using the name at the top of each one:
+
+```js
+sgi.on('steam-notification', ({ method, message }) => console.log(method, message))
+await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreferencesChanged#1'] })
+```
+
+### NotifyCommunityPreferencesChanged
+
+```ts
+// 'PlayerClient.NotifyCommunityPreferencesChanged#1'
+{
+  preferences: {
+    timestamp_updated: number,
+    parenthesize_nicknames: boolean,
+    text_filter_setting: number,
+    text_filter_ignore_friends: boolean,
+    text_filter_words_revision: number,
+  },
+  content_descriptor_preferences: {
+    content_descriptors_to_exclude: [{
+      content_descriptorid: number,
+      timestamp_added: number,
+    }],
+  },
+}
+```
+
+### NotifyFriendEquippedProfileItemsChanged
+
+```ts
+// 'PlayerClient.NotifyFriendEquippedProfileItemsChanged#1'
+{
+  accountid: number,
+}
+```
+
+### NotifyFriendNicknameChanged
+
+```ts
+// 'PlayerClient.NotifyFriendNicknameChanged#1'
+{
+  accountid: number,
+  nickname: string,
+  is_echo_to_self: boolean,
+}
+```
+
+### NotifyLastPlayedTimes
+
+```ts
+// 'PlayerClient.NotifyLastPlayedTimes#1'
+{
+  games: [{
+    appid: number,
+    last_playtime: number,
+    playtime_2weeks: number,
+    playtime_forever: number,
+    first_playtime: number,
+    playtime_windows_forever: number,
+    playtime_mac_forever: number,
+    playtime_linux_forever: number,
+    first_windows_playtime: number,
+    first_mac_playtime: number,
+    first_linux_playtime: number,
+    last_windows_playtime: number,
+    last_mac_playtime: number,
+    last_linux_playtime: number,
+    playtime_disconnected: number,
+    playtime_deck_forever: number,
+    first_deck_playtime: number,
+    last_deck_playtime: number,
+  }],
+}
+```
+
+### NotifyNewSteamAnnouncementState
+
+```ts
+// 'PlayerClient.NotifyNewSteamAnnouncementState#1'
+{
+  state: number,
+  announcement_headline: string,
+  announcement_url: string,
+  time_posted: number,
+  announcement_gid: string, // 64-bit number, as text
+}
+```
+
+### NotifyPerFriendPreferencesChanged
+
+```ts
+// 'PlayerClient.NotifyPerFriendPreferencesChanged#1'
+{
+  accountid: number,
+  preferences: {
+    accountid: number,
+    nickname: string,
+    notifications_showingame: number,
+    notifications_showonline: number,
+    notifications_showmessages: number,
+    sounds_showingame: number,
+    sounds_showonline: number,
+    sounds_showmessages: number,
+    notifications_sendmobile: number,
+  },
+}
+```
+
+### NotifyPrivacyPrivacySettingsChanged
+
+```ts
+// 'PlayerClient.NotifyPrivacyPrivacySettingsChanged#1'
+{
+  privacy_settings: {
+    privacy_state: number,
+    privacy_state_inventory: number,
+    privacy_state_gifts: number,
+    privacy_state_ownedgames: number,
+    privacy_state_playtime: number,
+    privacy_state_friendslist: number,
+  },
+}
+```
+
+### NotifyTextFilterWordsChanged
+
+```ts
+// 'PlayerClient.NotifyTextFilterWordsChanged#1'
+{
+  words: {
+    text_filter_custom_banned_words: string[],
+    text_filter_custom_clean_words: string[],
+    text_filter_words_revision: number,
+  },
+}
+```

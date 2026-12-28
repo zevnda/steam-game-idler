@@ -1,0 +1,100 @@
+---
+title: Submitting a Plugin
+description: How to publish a Steam Game Idler plugin, release updates, and what does and doesn't get approved.
+icon: TbSend
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# Submitting a Plugin
+
+Published plugins show up in SGI's **Browse** tab for everyone. Your code stays in your own repository, and you send us a link to the version you want published.
+
+Every version is reviewed before it's published, including updates. This usually takes less than a day, but can take longer if your plugin is complex or asks for a lot of permissions or risky ones.
+
+## Before You Submit
+
+Make sure your plugin is ready to be published. It should meet these requirements:
+* Your code is in a **public GitHub repository**, with `manifest.json` at the top or in one folder
+* The repository's **issues are turned on**. SGI has a **Report a problem** button that sends your users there
+* You've **tested this version** in SGI, and fixed any bugs you know about
+* If it has pages, there are **1 to 5 screenshots** in a `screenshots` folder next to `manifest.json`. PNG, JPG or WebP, up to 10 MB each. 1300x850 looks best, and we make them smaller for you
+* If it needs building, `package.json` has a **`build` script** that puts the finished plugin in `dist`, and your `package-lock.json` or `pnpm-lock.yaml` is in the repository
+
+## Submit It
+
+<Steps>
+  <Step>
+    ### Add one file
+
+    In the [plugins repository](https://github.com/zevnda/steam-game-idler-plugins), add `plugins/your-plugin.json`, named after your plugin's `id`:
+
+    ```json title="plugins/my-plugin.json"
+    {
+      "repo": "https://github.com/you/my-plugin",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "version": "1.0.0"
+    }
+    ```
+
+    * **`commit`** is the full 40-character id of the commit to publish. Run `git rev-parse HEAD` to get it
+    * **`version`** is the same as in your `manifest.json`
+    * **`path`** is only needed if your plugin isn't at the top of your repository, such as `"path": "plugins/chat"`
+  </Step>
+
+  <Step>
+    ### Open a pull request
+
+    You can do both steps on GitHub's website. Fill in the form, which asks what your plugin does and why it needs its permissions
+  </Step>
+
+  <Step>
+    ### Check the result
+
+    Your plugin is built and checked automatically. After a minute or two, a comment on your pull request says whether it passed, or what to fix. It's checked again after every change you make to the pull request
+  </Step>
+
+  <Step>
+    ### Wait for the review
+
+    We read the code and either publish it or tell you what needs to change. Once it's published, it shows up in SGI by itself
+  </Step>
+</Steps>
+
+## Release an Update
+
+Raise the `version` in your manifest, then open a pull request that changes `version` and `commit` in your file. Add what's new to your [changelog](/docs/plugins/manifest#changelog), and SGI shows it to users.
+
+SGI lets users know there's an update, and they choose when to install it.
+
+## What Gets Approved
+
+Most things do. Your plugin doesn't have to be polished or popular, and it can do something completely new.
+
+### Do
+
+* **Keep all of your code public and readable**
+* **Only ask for the permissions your plugin uses.** It's fine to need a lot of them, just explain any risky ones
+* **Say clearly what your plugin does**, including any site or service it sends data to
+* **Ask the user** before doing anything they can't undo, like trading, selling or deleting
+* **Make it readable** in both light and dark themes
+
+### Don't
+
+* **Show ads, track users or mine cryptocurrency**
+* **Hide what your code does**, by obfuscating it or by downloading code to run later
+* **Ask for Steam passwords or Steam Guard codes**, or imitate a Steam sign-in
+* **Collect or share data** the user wouldn't expect you to
+* **Give away what [SGI Pro](/pro) charges for**, such as starting card farming by itself when new cards are available
+* **Publish a direct copy** of someone else's plugin. Your own take on the same idea is very welcome, especially if it's better or different
+* **Pretend to be someone else**, with a name or icon that makes yours look like it's made by SGI, Steam or another developer
+* **Spam, scam or harass** other Steam users, or help anyone cheat in online games
+
+Not sure about your idea? Ask on [Discord](https://discord.com/invite/5kY2ZbVnZ8) before you build it.
+
+## Good to Know
+
+* By submitting a plugin, you confirm that you're allowed to share it. You also agree that we can build it, publish it, and keep a public copy of its source next to each version
+* If a published plugin turns out to be harmful or broken, we can turn it off for everyone. We may not contact you about it, but you're welcome to submit a fixed version
+* SGI may add a feature that's similar to your plugin. We won't use your code without asking you first, and your plugin can stay
+* We can turn down or remove a plugin for a reason that isn't listed here

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 const STORAGE_KEY = 'sidebarCollapsed'
+const PLUGINS_STORAGE_KEY = 'sidebarPluginsHidden'
 
 // Tailwind's `lg` breakpoint - the same width below which GlobalSearchBar narrows its pill, so the
 // titlebar and sidebar make room together. `matchMedia` works in CSS px, same as Tailwind's own
@@ -34,6 +35,9 @@ interface SidebarStore {
   // persisted - otherwise peeking at the expanded sidebar in a small window would silently change
   // what the user gets back at full size.
   toggle: () => void
+  // The installed plugins under the Plugins item, folded away by the arrow beside it.
+  pluginsHidden: boolean
+  togglePlugins: () => void
 }
 
 // Plain synchronous store (no backend round trip involved, unlike e.g. antiAwayStore) - the
@@ -45,11 +49,18 @@ export const useSidebarStore = create<SidebarStore>((set, get) => ({
   preference: false,
   narrow: false,
   hydrated: false,
+  pluginsHidden: false,
+  togglePlugins: () => {
+    const pluginsHidden = !get().pluginsHidden
+    localStorage.setItem(PLUGINS_STORAGE_KEY, String(pluginsHidden))
+    set({ pluginsHidden })
+  },
   hydrate: () => {
     const stored = localStorage.getItem(STORAGE_KEY)
     const preference = stored === null ? get().preference : stored === 'true'
     const narrow = window.matchMedia(NARROW_WINDOW_QUERY).matches
-    set({ preference, narrow, collapsed: narrow || preference, hydrated: true })
+    const pluginsHidden = localStorage.getItem(PLUGINS_STORAGE_KEY) === 'true'
+    set({ preference, narrow, collapsed: narrow || preference, pluginsHidden, hydrated: true })
   },
   setNarrow: narrow => {
     if (narrow === get().narrow) return

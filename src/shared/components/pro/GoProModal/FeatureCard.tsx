@@ -8,10 +8,13 @@ export function FeatureCard({
   card,
   index,
   className = '',
+  isPreloaded = false,
 }: {
   card: CardDef
   index: number
   className?: string
+  // Its picture is loaded already (FeatureGrid), so it's shown straight away
+  isPreloaded?: boolean
 }) {
   return (
     <div
@@ -24,7 +27,14 @@ export function FeatureCard({
       {/* Drawn for a 300x350 card, with the top kept plain for the text. A wider card crops the
           height, so take more off that plain top than off the artwork below it. The double-width
           artwork keeps its subject on the right, so that side stays in view if it's narrowed. */}
-      <Image src={card.imgBg} alt='' fill className='object-cover object-[100%_70%]' />
+      <Image
+        src={card.imgBg}
+        alt=''
+        fill
+        className='object-cover object-[100%_70%]'
+        decoding={isPreloaded ? 'sync' : 'async'}
+        loading={isPreloaded ? 'eager' : 'lazy'}
+      />
 
       <div className='relative z-10 flex h-full flex-col p-4 text-white'>
         <p className='mb-1.5 text-xl font-black'>{card.title}</p>

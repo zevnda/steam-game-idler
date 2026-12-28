@@ -1,0 +1,137 @@
+---
+title: Game Servers
+description: "Looking up game servers by address or SteamID."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs. Change that, not this file. */}
+
+# Game Servers
+
+Looking up game servers by address or SteamID.
+
+| Permission | Level | Steam's definition |
+|---|---|---|
+| `steam:GameServers` | 🟠 Risky | [GameServers](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_gameservers.steamclient.proto) |
+
+## GetServerIPsBySteamID
+
+```ts
+const reply = await sgi.steam.call('GameServers.GetServerIPsBySteamID#1', {
+  server_steamids: string[], // 64-bit number, as text
+})
+
+// reply.message
+{
+  servers: [{
+    addr: string,
+    steamid: string, // 64-bit number, as text
+  }],
+}
+```
+
+## GetServerSteamIDsByIP
+
+```ts
+const reply = await sgi.steam.call('GameServers.GetServerSteamIDsByIP#1', {
+  server_ips: string[],
+})
+
+// reply.message
+{
+  servers: [{
+    addr: string,
+    steamid: string, // 64-bit number, as text
+  }],
+}
+```
+
+## QueryByFakeIP
+
+```ts
+const reply = await sgi.steam.call('GameServers.QueryByFakeIP#1', {
+  fake_ip: number,
+  fake_port: number,
+  app_id: number,
+  query_type: number,
+})
+
+// reply.message
+{
+  ping_data: {
+    server_ip: {
+      v4: number,
+      v6: string, // base64
+    },
+    query_port: number,
+    game_port: number,
+    spectator_port: number,
+    spectator_server_name: string,
+    server_name: string,
+    steamid: string, // 64-bit number, as text
+    app_id: number,
+    gamedir: string,
+    map: string,
+    game_description: string,
+    gametype: string,
+    num_players: number,
+    max_players: number,
+    num_bots: number,
+    password: boolean,
+    secure: boolean,
+    dedicated: boolean,
+    version: string,
+    sdr_popid: number,
+    sdr_location_string: string,
+  },
+  players_data: {
+    players: [{
+      name: string,
+      score: number,
+      time_played: number,
+    }],
+  },
+  rules_data: {
+    rules: [{
+      rule: string,
+      value: string,
+    }],
+  },
+}
+```
+
+## ReportServerPingReply
+
+```ts
+// Steam doesn't answer this one
+await sgi.steam.call('GameServers.ReportServerPingReply#1', {
+  server_data: {
+    server_ip: {
+      v4: number,
+      v6: string, // base64
+    },
+    query_port: number,
+    game_port: number,
+    spectator_port: number,
+    spectator_server_name: string,
+    server_name: string,
+    steamid: string, // 64-bit number, as text
+    app_id: number,
+    gamedir: string,
+    map: string,
+    game_description: string,
+    gametype: string,
+    num_players: number,
+    max_players: number,
+    num_bots: number,
+    password: boolean,
+    secure: boolean,
+    dedicated: boolean,
+    version: string,
+    sdr_popid: number,
+    sdr_location_string: string,
+  },
+  ping_ms: number,
+  client_sdr_location_string: string,
+}, { awaitReply: false })
+```

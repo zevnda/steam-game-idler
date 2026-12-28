@@ -1,0 +1,32 @@
+{
+  "title": "Steam API",
+  "icon": "TbApi",
+  "pages": [
+    "account-hardware",
+    "broadcast",
+    "chat-room",
+    "clan-chat-rooms",
+    "cloud",
+    "community-link-filter",
+    "econ",
+    "econ-market",
+    "family-groups",
+    "friend-messages",
+    "friends-list",
+    "game-notifications",
+    "game-servers",
+    "inventory",
+    "parental",
+    "parties",
+    "player",
+    "published-file",
+    "remote-client",
+    "steam-notification",
+    "steam-tv",
+    "store",
+    "store-browse",
+    "two-factor",
+    "user-account",
+    "video"
+  ]
+}

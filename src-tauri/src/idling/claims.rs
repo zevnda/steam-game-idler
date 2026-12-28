@@ -8,7 +8,7 @@
 //!
 //! **Fixed slot priority**: the union is cut to 32 games (Steam's per-connection limit), and which
 //! games survive that cut is decided by [`OWNER_PRIORITY`] (manual, then card farming, then the
-//! achievement unlocker, then auto-idle), with each owner's own games kept in the order it claimed
+//! achievement unlocker, then plugins, then auto-idle), with each owner's own games kept in the order it claimed
 //! them. Before this was ordered, both levels were `HashMap`s, so once the owners together claimed
 //! more than 32 games an arbitrary game was dropped - which could be card farming's own game,
 //! leaving it reporting "farming" with nothing idling. Auto-idle comes last because it's the only
@@ -28,6 +28,7 @@
 //! unconditionally, which is correct for today's single-account frontend but will need a
 //! genuinely per-account variant once multiple accounts can be signed in concurrently.
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 use tauri::{AppHandle, State};
@@ -47,22 +48,27 @@ pub const OWNER_AUTO_IDLE: &str = "auto_idle";
 pub const OWNER_ACHIEVEMENT_UNLOCKER: &str = "achievement_unlocker";
 /// The card-farming automation cycle.
 pub const OWNER_CARD_FARMING: &str = "card_farming";
+/// Starts every plugin's owner name, followed by the plugin's id.
+pub const PLUGIN_OWNER_PREFIX: &str = "plugin:";
 
 /// Which owner's games win the 32 slots when the owners together claim more than that - see this
 /// module's doc comment. Matches the Idling page's own grouping precedence
 /// (`src/features/idling/utils/groupIdlingGames.ts`), so a game is always listed under the owner
 /// that actually got it a slot. An owner missing from this list sorts after every listed one.
-const OWNER_PRIORITY: [&str; 4] = [
+const OWNER_PRIORITY: [&str; 5] = [
     OWNER_MANUAL,
     OWNER_CARD_FARMING,
     OWNER_ACHIEVEMENT_UNLOCKER,
+    PLUGIN_OWNER_PREFIX,
     OWNER_AUTO_IDLE,
 ];
 
 /// One owner's claimed games, in the order it claimed them (deduped by `app_id`). A `Vec`, not a
 /// map, so the 32-game cut in [`union_targets`] is deterministic - see this module's doc comment.
 type OwnerTargets = Vec<IdleTarget>;
-type OwnerClaims = HashMap<&'static str, OwnerTargets>;
+///
+/// Owners are the fixed names above, plus one per plugin (see [`plugin_owner`]).
+type OwnerClaims = HashMap<Cow<'static, str>, OwnerTargets>;
 
 pub struct IdleClaimsRegistry {
     /// resolved SteamID64 -> owner -> {app_id: name}. A missing/empty owner entry means that
@@ -98,9 +104,10 @@ impl IdleClaimsRegistry {
         agent_manager: State<'_, AgentManager>,
         idling_manager: State<'_, IdlingManager>,
         account: GamesAccount,
-        owner: &'static str,
+        owner: impl Into<Cow<'static, str>>,
         targets: Vec<IdleTarget>,
     ) -> AppResult<IdleSetResult> {
+        let owner = owner.into();
         let steam_id = resolve_steam_id(&account, &agent_manager).await?;
         self.accounts
             .lock()
@@ -109,15 +116,15 @@ impl IdleClaimsRegistry {
         let mut claims = self.claims.lock().await;
         let account_claims = claims.entry(steam_id.clone()).or_default();
         if targets.is_empty() {
-            account_claims.remove(owner);
+            account_claims.remove(&owner);
         } else {
-            account_claims.insert(owner, dedup_targets(targets));
+            account_claims.insert(owner.clone(), dedup_targets(targets));
         }
         let union = union_targets(account_claims);
         drop(claims);
         tracing::info!(
             steam_id,
-            owner,
+            %owner,
             count = union.len(),
             "idling: claim updated"
         );
@@ -302,6 +309,29 @@ impl IdleClaimsRegistry {
             .unwrap_or_default())
     }
 
+    /// Every game that's idling for `account`: what all its owners claim between them, after the
+    /// 32-game cut. Unlike the daemon's last-reported `idle_state`, which arrives a moment after an
+    /// announce, this is right as soon as a claim has changed.
+    pub async fn announced(
+        &self,
+        agent_manager: &AgentManager,
+        account: &GamesAccount,
+    ) -> AppResult<Vec<u32>> {
+        let steam_id = resolve_steam_id(account, agent_manager).await?;
+        Ok(self
+            .claims
+            .lock()
+            .await
+            .get(&steam_id)
+            .map(|account_claims| {
+                union_targets(account_claims)
+                    .iter()
+                    .map(|target| target.app_id)
+                    .collect()
+            })
+            .unwrap_or_default())
+    }
+
     /// Whether *any* owner currently claims `app_id` *for `account`* - used by
     /// `toggle_manual_idle` to decide whether a click on a game's idle toggle means "start it" or
     /// "stop it regardless of who started it," rather than only checking the `"manual"` claim.
@@ -389,7 +419,7 @@ impl IdleClaimsRegistry {
             .map(|account_claims| {
                 account_claims
                     .iter()
-                    .filter(|(other, _)| **other != owner)
+                    .filter(|(other, _)| other.as_ref() != owner)
                     .flat_map(|(_, targets)| targets.iter().map(|t| t.app_id))
                     .collect()
             })
@@ -433,11 +463,23 @@ fn dedup_targets(targets: Vec<IdleTarget>) -> OwnerTargets {
         .collect()
 }
 
-/// Where `owner` sorts in [`OWNER_PRIORITY`] - unknown owners sort last.
+/// The owner name for one plugin's claim.
+pub fn plugin_owner(plugin_id: &str) -> String {
+    format!("{PLUGIN_OWNER_PREFIX}{plugin_id}")
+}
+
+/// Where `owner` sorts in [`OWNER_PRIORITY`] - unknown owners sort last. Every plugin sorts just
+/// ahead of auto-idle, for the same reason the app's own features do: auto-idle fills whatever is
+/// left, and a plugin asks for specific games.
 fn owner_rank(owner: &str) -> usize {
+    let name = if owner.starts_with(PLUGIN_OWNER_PREFIX) {
+        PLUGIN_OWNER_PREFIX
+    } else {
+        owner
+    };
     OWNER_PRIORITY
         .iter()
-        .position(|o| *o == owner)
+        .position(|o| *o == name)
         .unwrap_or(OWNER_PRIORITY.len())
 }
 
@@ -447,8 +489,9 @@ fn owner_rank(owner: &str) -> usize {
 /// owners together claim more than 32 are always the lowest-priority owner's last ones. Operates
 /// on one account's own claims only, never the whole registry.
 fn union_targets(account_claims: &OwnerClaims) -> Vec<IdleTarget> {
-    let mut owners: Vec<(&&'static str, &OwnerTargets)> = account_claims.iter().collect();
-    owners.sort_by_key(|(owner, _)| owner_rank(owner));
+    let mut owners: Vec<(&Cow<'static, str>, &OwnerTargets)> = account_claims.iter().collect();
+    // Then by name, since plugins share a rank and a map's own order changes between runs.
+    owners.sort_by_key(|(owner, _)| (owner_rank(owner), *owner));
     let merged = owners
         .into_iter()
         .flat_map(|(_, targets)| targets.iter().cloned());
@@ -476,8 +519,8 @@ mod tests {
     #[test]
     fn auto_idle_gives_up_slots_to_card_farming() {
         let mut account_claims = OwnerClaims::new();
-        account_claims.insert(OWNER_AUTO_IDLE, targets(1..=32));
-        account_claims.insert(OWNER_CARD_FARMING, targets([500]));
+        account_claims.insert(OWNER_AUTO_IDLE.into(), targets(1..=32));
+        account_claims.insert(OWNER_CARD_FARMING.into(), targets([500]));
         let union = union_targets(&account_claims);
         assert_eq!(union.len(), 32);
         assert_eq!(union[0].app_id, 500);
@@ -488,18 +531,29 @@ mod tests {
     #[test]
     fn owners_merge_in_priority_order() {
         let mut account_claims = OwnerClaims::new();
-        account_claims.insert(OWNER_AUTO_IDLE, targets([4]));
-        account_claims.insert(OWNER_ACHIEVEMENT_UNLOCKER, targets([3]));
-        account_claims.insert(OWNER_CARD_FARMING, targets([2]));
-        account_claims.insert(OWNER_MANUAL, targets([1]));
+        account_claims.insert(OWNER_AUTO_IDLE.into(), targets([4]));
+        account_claims.insert(OWNER_ACHIEVEMENT_UNLOCKER.into(), targets([3]));
+        account_claims.insert(OWNER_CARD_FARMING.into(), targets([2]));
+        account_claims.insert(OWNER_MANUAL.into(), targets([1]));
         assert_eq!(ids(&union_targets(&account_claims)), vec![1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn plugins_go_ahead_of_auto_idle_and_behind_the_rest() {
+        let mut account_claims = OwnerClaims::new();
+        account_claims.insert(OWNER_AUTO_IDLE.into(), targets([5]));
+        account_claims.insert(plugin_owner("b").into(), targets([4]));
+        account_claims.insert(plugin_owner("a").into(), targets([3]));
+        account_claims.insert(OWNER_ACHIEVEMENT_UNLOCKER.into(), targets([2]));
+        account_claims.insert(OWNER_MANUAL.into(), targets([1]));
+        assert_eq!(ids(&union_targets(&account_claims)), vec![1, 2, 3, 4, 5]);
     }
 
     #[test]
     fn a_game_claimed_twice_counts_once() {
         let mut account_claims = OwnerClaims::new();
-        account_claims.insert(OWNER_MANUAL, targets([7]));
-        account_claims.insert(OWNER_AUTO_IDLE, targets([7, 8]));
+        account_claims.insert(OWNER_MANUAL.into(), targets([7]));
+        account_claims.insert(OWNER_AUTO_IDLE.into(), targets([7, 8]));
         assert_eq!(ids(&union_targets(&account_claims)), vec![7, 8]);
     }
 
