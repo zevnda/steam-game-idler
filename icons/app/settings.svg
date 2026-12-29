@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-  <g class="spin">
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(0 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(45 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(90 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(135 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(180 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(225 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(270 12 12)"/>
-    <rect class="back" x="9.7" y=".9" width="4.6" height="4.4" rx="1.6" transform="rotate(315 12 12)"/>
-    <path d="M4.7 12a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0 -14.6 0ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" fill-rule="evenodd"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><g class="spin"><path d="M9.90 4.90L10.80 2.00L13.20 2.00L14.10 4.90L15.54 5.49L18.22 4.08L19.92 5.78L18.51 8.46L19.10 9.90L22.00 10.80L22.00 13.20L19.10 14.10L18.51 15.54L19.92 18.22L18.22 19.92L15.54 18.51L14.10 19.10L13.20 22.00L10.80 22.00L9.90 19.10L8.46 18.51L5.78 19.92L4.08 18.22L5.49 15.54L4.90 14.10L2.00 13.20L2.00 10.80L4.90 9.90L5.49 8.46L4.08 5.78L5.78 4.08L8.46 5.49ZM6.1 12a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0 -11.8 0Z" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path class="back" d="M6.7 12a5.3 5.3 0 1 0 10.6 0a5.3 5.3 0 1 0 -10.6 0ZM9.6 12a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0Z" fill-rule="evenodd"/></g></svg>
