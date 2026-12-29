@@ -166,7 +166,7 @@ enum Stream {
     Udp(UdpSocket),
 }
 
-trait ByteStream: AsyncRead + AsyncWrite + Send + Unpin {}
+pub(super) trait ByteStream: AsyncRead + AsyncWrite + Send + Unpin {}
 impl<T: AsyncRead + AsyncWrite + Send + Unpin> ByteStream for T {}
 
 /// Runs until either side closes. The queue ending is this side closing.

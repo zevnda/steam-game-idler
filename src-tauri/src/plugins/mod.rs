@@ -19,6 +19,7 @@ pub mod api;
 pub mod catalog;
 pub mod commands;
 pub mod connection;
+pub mod discord;
 pub mod features;
 pub mod files;
 pub mod folder;

@@ -12,6 +12,7 @@ const FIXED: Record<string, PermissionText> = {
   'idle': { key: 'dashboard.plugins.permissions.idle' },
   'features': { key: 'dashboard.plugins.permissions.features' },
   'features-start': { key: 'dashboard.plugins.permissions.featuresStart' },
+  'discord-status': { key: 'dashboard.plugins.permissions.discordStatus' },
   'secrets': { key: 'dashboard.plugins.permissions.secrets' },
   'net:*': { key: 'dashboard.plugins.permissions.netAny' },
   'steam:FriendMessages': { key: 'dashboard.plugins.permissions.steamChat' },

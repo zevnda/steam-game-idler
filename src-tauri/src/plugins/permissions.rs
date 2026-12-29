@@ -31,6 +31,8 @@ pub enum Permission {
     /// Start them too. Only signed for a plugin that needs it, since starting them on a schedule or
     /// by itself is what a paid feature does.
     FeaturesStart,
+    /// Show a status on the user's Discord profile.
+    DiscordStatus,
     /// Save secrets in the OS credential store.
     Secrets,
     /// Requests to one host, `*.host` for its subdomains, or `*` for anywhere.
@@ -253,6 +255,7 @@ impl fmt::Display for Permission {
             Self::Idle => f.write_str("idle"),
             Self::Features => f.write_str("features"),
             Self::FeaturesStart => f.write_str("features-start"),
+            Self::DiscordStatus => f.write_str("discord-status"),
             Self::Secrets => f.write_str("secrets"),
             Self::Net(host) => write!(f, "net:{host}"),
             Self::SteamService(service) => write!(f, "steam:{service}"),
@@ -304,6 +307,7 @@ impl FromStr for Permission {
             "idle" => Self::Idle,
             "features" => Self::Features,
             "features-start" => Self::FeaturesStart,
+            "discord-status" => Self::DiscordStatus,
             "secrets" => Self::Secrets,
             "steam-messages" => Self::SteamMessages,
             "steam-game-servers" => Self::SteamGameServers,
@@ -391,6 +395,7 @@ mod tests {
             "notifications",
             "features",
             "features-start",
+            "discord-status",
             "net:api.example.com",
             "net:*.example.com",
             "net:*",

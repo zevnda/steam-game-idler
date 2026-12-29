@@ -22,6 +22,7 @@ use tauri_plugin_opener::OpenerExt;
 use tokio::task::block_in_place;
 
 use super::connection::Connections;
+use super::discord::{Discord, Status};
 use super::features::{self, Feature, FeatureStarts};
 use super::files::{Files, Target};
 use super::host::PluginHost;
@@ -94,6 +95,7 @@ pub struct Instance {
     steam_session: tokio::sync::Mutex<Option<(Instant, web::SteamSession)>>,
     sockets: Sockets,
     connections: Connections,
+    pub discord: Discord,
     files: Files,
     /// What it was last told by [`Self::tell_if_new`], by event.
     told: Mutex<HashMap<&'static str, Value>>,
@@ -137,6 +139,7 @@ impl Instance {
             steam_session: tokio::sync::Mutex::default(),
             sockets: Sockets::default(),
             connections: Connections::default(),
+            discord: Discord::default(),
             files: Files::open(data_dir.join(format!("{owner}.files.json"))),
             told: Mutex::default(),
             goodbye: Goodbye::default(),
@@ -202,6 +205,15 @@ impl Instance {
             "net.shut" => {
                 self.connections.close(read(params)?);
                 Ok(Value::Null)
+            }
+
+            "discord.setStatus" => {
+                self.grants.require(Permission::DiscordStatus)?;
+                self.show_in_discord(read(params)?).await.map(Value::Bool)
+            }
+            "discord.clearStatus" => {
+                self.grants.require(Permission::DiscordStatus)?;
+                self.discord.clear().await.map(|()| Value::Null)
             }
 
             "files.pick" => {
@@ -419,6 +431,25 @@ impl Instance {
             app.state::<PluginHost>()
                 .plugin_event(&id, account.as_deref(), event, data);
         })
+    }
+
+    async fn show_in_discord(&self, status: Status) -> PluginResult<bool> {
+        let app_id = self
+            .package
+            .manifest
+            .discord_app_id
+            .as_deref()
+            .ok_or_else(|| PluginError::InvalidManifest("discordAppId is missing".to_string()))?;
+        let connected = self.reporter("discord-connected");
+        let disconnected = self.reporter("discord-disconnected");
+        let on_connection = Arc::new(move |is_connected: bool| {
+            if is_connected {
+                connected(Value::Null);
+            } else {
+                disconnected(Value::Null);
+            }
+        });
+        self.discord.show(app_id, status, on_connection).await
     }
 
     fn account(&self) -> PluginResult<&Account> {

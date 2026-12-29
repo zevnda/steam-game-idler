@@ -1479,6 +1479,7 @@
         "idle": "Idle your games",
         "features": "See and stop SGI's own features",
         "featuresStart": "Start SGI's own features",
+        "discordStatus": "Show a status on your Discord profile",
         "secrets": "Save secrets in your system's secure credential storage",
         "netAny": "Connect to any website",
         "net": "Connect to {{host}}",
