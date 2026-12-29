@@ -1,0 +1,97 @@
+---
+title: Discord Status
+description: Show a status on the user's Discord profile from a Steam Game Idler plugin, with your own name, pictures, timer and buttons.
+icon: Discord
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+# Discord Status
+
+Your plugin can show a status on the user's Discord profile, also called Rich Presence. It uses your own Discord application, so it has your name and pictures.
+
+This needs SGI 6.7.1 or newer, and the Discord app running on the same computer. Discord in a browser doesn't work.
+
+## Set It Up
+
+<Steps>
+  <Step>
+    ### Make a Discord application
+
+    Open the [Discord Developer Portal](https://discord.com/developers/applications) and click **New Application**. The name you give it is what people see in the status, like "Playing **My Plugin**". Use your own name, not SGI's or anyone else's.
+  </Step>
+  <Step>
+    ### Add it to your manifest
+
+    Copy the **Application ID** from the application's **General Information** page:
+
+    ```json title="manifest.json"
+    "discordAppId": "123456789012345678",
+    "permissions": ["discord-status"],
+    "minAppVersion": "6.7.1"
+    ```
+  </Step>
+  <Step>
+    ### Show a status
+
+    ```js title="background.js"
+    await sgi.discord.setStatus({
+      details: 'Portal 2',
+      state: '3 cards left',
+      startedAt: Date.now(),
+      large: { image: 'https://example.com/logo.png', text: 'My Plugin' },
+      buttons: [{ label: 'Get the plugin', url: 'https://example.com' }],
+    })
+    ```
+  </Step>
+</Steps>
+
+## What You Can Show
+
+Everything is optional:
+
+| Option | Description |
+|---|---|
+| `details` | The first line under your application's name |
+| `state` | The second line |
+| `startedAt` | Shows how long it's been, from a time like `Date.now()` |
+| `endsAt` | Shows how long is left |
+| `large` | The picture: `{ image, text }`. The text shows when you point at it |
+| `small` | A small round picture in the corner of the large one |
+| `buttons` | Up to 2 links: `{ label, url }`. Labels can be up to 32 characters, and only `https://` links work |
+| `type` | `playing` (the default), `listening`, `watching` or `competing` |
+| `shortText` | What to show beside the user's name in lists: `name` (the default), `details` or `state` |
+
+An `image` is an `https://` link, or the name of a picture you uploaded under **Rich Presence** in your Discord application. Text longer than 128 characters is cut off.
+
+<Callout>
+  Discord doesn't let people click the buttons in their own status, so ask a friend to check yours.
+</Callout>
+
+## Changing and Clearing It
+
+Each `setStatus` replaces the one before, so send everything you want to show each time. If you change it more often than every 4 seconds, SGI only sends Discord the latest.
+
+```js
+await sgi.discord.clearStatus()
+```
+
+SGI clears it for you when your plugin is turned off, the account signs out, or SGI closes.
+
+## When Discord Isn't Running
+
+`setStatus` answers `true` if the status is showing, and `false` if Discord isn't running. You don't have to try again: SGI shows it once Discord starts, and again if Discord restarts.
+
+Your background script can also hear about it, once you've set a status:
+
+```js
+sgi.on('discord-connected', () => console.log('Discord is running'))
+sgi.on('discord-disconnected', () => console.log('Discord closed'))
+```
+
+## Good to Know
+
+* Add a setting to turn the status off, since not everyone wants one
+* A plugin with the `account` [scope](/docs/plugins/manifest#scope) runs once for each signed-in account, so each copy sets its own status. Discord shows the first one, and the next takes over once that's cleared
+* Your plugin can't see who the user is on Discord, or read or send anything there
+* If Discord doesn't accept something, `setStatus` fails and the error says why

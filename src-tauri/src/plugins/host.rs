@@ -852,6 +852,7 @@ impl Host for InstanceHost {
 
     fn stopped(&self, reason: String) {
         tracing::error!(plugin = self.instance.id(), %reason, "plugins: the background script stopped");
+        self.instance.discord.stop();
         *lock(&self.problem) = Some(reason);
         changed(&self.app);
     }

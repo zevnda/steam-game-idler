@@ -46,6 +46,10 @@ pub struct Manifest {
     pub settings_page: Option<String>,
     #[serde(default)]
     pub permissions: Vec<Permission>,
+    /// The developer's own Discord application, which gives a status its name and pictures. Here rather
+    /// than in the code so it's seen in review and can't change without an update.
+    #[serde(default)]
+    pub discord_app_id: Option<String>,
     /// What the app shows of the plugin in other languages, by language code (`de-DE`, or `de` for all
     /// of them). The app's page picks one - see `translateManifest.ts`.
     #[serde(default)]
@@ -266,6 +270,17 @@ impl Manifest {
         )?;
         check(self.pages.len() <= 8, "a plugin can have up to 8 pages")?;
 
+        check(
+            self.discord_app_id.as_ref().is_none_or(|id| {
+                (17..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
+            }),
+            "discordAppId must be a Discord application's id, as text",
+        )?;
+        check(
+            self.discord_app_id.is_some() || !self.permissions.contains(&Permission::DiscordStatus),
+            "the \"discord-status\" permission needs a discordAppId",
+        )?;
+
         let mut page_ids = HashSet::new();
         for page in &self.pages {
             // "settings" is the app's own tab.
@@ -445,6 +460,9 @@ pub(super) mod tests {
             ("icon", json!({ "symbol": "icon.svg", "color": "red;}" })),
             ("background", json!("../../app.js")),
             ("permissions", json!(["everything"])),
+            ("permissions", json!(["discord-status"])),
+            ("discordAppId", json!("my app")),
+            ("discordAppId", json!(123_456_789_012_345_678_u64)),
             (
                 "pages",
                 json!([{ "id": "settings", "title": "S", "file": "a.html" }]),
