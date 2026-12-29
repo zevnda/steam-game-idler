@@ -91,6 +91,9 @@ export interface ListedPlugin {
   author: string
   description: string
   changes: string | null
+  // The last few versions before this one, and where the rest is if there's more.
+  older: { version: string; changes: string }[]
+  changelog: string | null
   version: string
   minAppVersion: string | null
   // Whether this version of the app is new enough for it.
