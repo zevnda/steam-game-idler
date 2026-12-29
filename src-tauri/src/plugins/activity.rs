@@ -1,13 +1,15 @@
 //! Tells plugins when something they can see changes (`features-changed` and `idle-changed`), so they
-//! don't have to keep asking.
+//! don't have to keep asking, and what SGI does as it happens (`activity`).
 //!
-//! This listens to the events the app's own page gets, so none of the features know about plugins.
+//! The first two come from the events the app's own page gets, and `activity` from what's counted in the history, so
+//! none of the features know about plugins.
 
 use std::collections::HashSet;
 use std::sync::Mutex;
 use std::time::Duration;
 
 use serde::Deserialize;
+use serde_json::{json, Value};
 use tauri::{AppHandle, Listener, Manager};
 
 use super::api::lock;
@@ -16,6 +18,7 @@ use super::host::PluginHost;
 use crate::achievement_unlocker::ACHIEVEMENT_UNLOCKER_STATE_EVENT;
 use crate::card_farming::FARMING_STATE_EVENT;
 use crate::games::commands::GamesAccount;
+use crate::history::Counts;
 use crate::idling::IDLE_STATE_EVENT;
 
 /// Changes come in bursts: starting card farming alone is several of them.
@@ -103,9 +106,75 @@ async fn tell(app: &AppHandle, username: &str) {
     }
 }
 
+/// SGI just did something for an account. `app_id` is `None` for something that isn't about one game.
+pub fn did(app: &AppHandle, steam_id: &str, app_id: Option<u32>, counts: &Counts) {
+    for (what, count) in things_done(counts) {
+        tell_did(
+            app,
+            steam_id,
+            &json!({ "type": what, "appId": app_id, "count": count }),
+        );
+    }
+}
+
+/// The same for achievements, which are known by name.
+pub fn unlocked(app: &AppHandle, steam_id: &str, app_id: u32, achievement_ids: &[String]) {
+    let activity = json!({
+        "type": "achievements",
+        "appId": app_id,
+        "count": achievement_ids.len(),
+        "achievementIds": achievement_ids,
+    });
+    tell_did(app, steam_id, &activity);
+}
+
+/// The names are public. The history's `auto` counts aren't here, because they're also in the ones that are, and
+/// neither is idle time, which is counted every minute.
+fn things_done(counts: &Counts) -> impl Iterator<Item = (&'static str, u64)> {
+    [
+        ("cards", counts.cards),
+        ("freeGames", counts.free_games),
+        ("badges", counts.badges),
+        ("boosters", counts.boosters),
+        ("gems", counts.gems),
+        ("itemsListed", counts.items_listed),
+        ("gamesRotated", counts.games_rotated),
+    ]
+    .into_iter()
+    .filter(|(_, count)| *count > 0)
+}
+
+fn tell_did(app: &AppHandle, steam_id: &str, activity: &Value) {
+    let host = app.state::<PluginHost>();
+    // Accounts with Local Sign-in have no plugins.
+    let Some(username) = host.username_of(steam_id) else {
+        return;
+    };
+    for instance in host.instances_for(&username) {
+        if instance.sees_features() {
+            instance.tell("activity", activity.clone());
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_thing_done_is_told_once() {
+        let farmed = Counts {
+            cards: 2,
+            auto_cards: 2,
+            ..Default::default()
+        };
+        assert_eq!(things_done(&farmed).collect::<Vec<_>>(), [("cards", 2)]);
+        let idled = Counts {
+            idle_secs: 60,
+            ..Default::default()
+        };
+        assert_eq!(things_done(&idled).count(), 0);
+    }
 
     #[test]
     fn an_event_says_whose_it_is() {

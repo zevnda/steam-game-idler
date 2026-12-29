@@ -387,6 +387,11 @@ pub fn run() {
             // mirrors `main`'s `RunEvent::Exit => kill_tracked_processes_blocking()`.
             if let tauri::RunEvent::Exit = event {
                 tauri::async_runtime::block_on(async {
+                    // Before Steam is gone.
+                    app_handle
+                        .state::<plugins::host::PluginHost>()
+                        .closing(app_handle)
+                        .await;
                     if let Err(err) = updater::kill_all_steam_utility_processes(
                         app_handle.clone(),
                         app_handle.state(),

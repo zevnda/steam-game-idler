@@ -67,6 +67,18 @@ pub struct Request {
     timeout_ms: Option<u64>,
 }
 
+impl Request {
+    fn get(url: &str) -> Self {
+        Self {
+            url: url.to_string(),
+            method: None,
+            headers: BTreeMap::new(),
+            body_b64: None,
+            timeout_ms: None,
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Response {
@@ -203,6 +215,125 @@ pub async fn steam_fetch(mut request: Request, session: SteamSession) -> PluginR
         *value = String::from_utf8_lossy(&hide_session(value.as_bytes(), &session)).into_owned();
     }
     Ok(response)
+}
+
+/// Whether the account has a Steam Web API key, and what it's registered for. Never the key itself: with it, somebody can
+/// watch the account's trade offers and swap them, which is why a key nobody made is worth a warning.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ApiKey {
+    exists: bool,
+    domain: Option<String>,
+}
+
+/// Plugins can't open this page themselves, because the key is on it.
+const API_KEY_PAGE: &str = "https://steamcommunity.com/dev/apikey?l=english";
+
+pub async fn api_key(session: &SteamSession) -> PluginResult<ApiKey> {
+    let page = read_steam_page(API_KEY_PAGE, session).await?;
+    parse_api_key(&page).ok_or_else(|| {
+        PluginError::RequestFailed("Steam's API key page looks different".to_string())
+    })
+}
+
+/// `None` if it isn't clear, which must not count as having no key.
+fn parse_api_key(page: &str) -> Option<ApiKey> {
+    static KEY: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"Key:\s*[0-9A-Fa-f]{32}").expect("static pattern"));
+    static DOMAIN: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"Domain Name:\s*([^<\s]+)").expect("static pattern"));
+    if KEY.is_match(page) {
+        return Some(ApiKey {
+            exists: true,
+            domain: DOMAIN.captures(page).map(|found| found[1].to_string()),
+        });
+    }
+    // The form to make one, or being told that this account can't have one.
+    ["registerkey", "Access Denied"]
+        .iter()
+        .any(|sign| page.contains(sign))
+        .then_some(ApiKey {
+            exists: false,
+            domain: None,
+        })
+}
+
+async fn read_steam_page(address: &str, session: &SteamSession) -> PluginResult<String> {
+    let cookie = HeaderValue::from_str(&session.cookie_header).map_err(|_| bad("session"))?;
+    let signed_in = HeaderMap::from_iter([(reqwest::header::COOKIE, cookie)]);
+    let steam_only = Arc::new(|url: &Url| url.host_str() == Some(STEAM_HOSTS[0]));
+    let request = Request::get(address);
+    let reply = send(request, parse_url(address)?, signed_in, &[], steam_only).await?;
+    if reply.status != 200 {
+        let problem = format!("Steam answered {}", reply.status);
+        return Err(PluginError::RequestFailed(problem));
+    }
+    let body = BASE64.decode(reply.body_b64).map_err(|_| bad("response"))?;
+    Ok(String::from_utf8_lossy(&body).into_owned())
+}
+
+/// A device or browser that's signed in to the account. Steam's own list also has IP addresses, which are left out.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Device {
+    /// Only good for telling them apart.
+    id: String,
+    name: String,
+    /// The one SGI is using.
+    is_current: bool,
+    /// Unix seconds, 0 if Steam doesn't say.
+    first_seen: u64,
+    last_seen: u64,
+    country: Option<String>,
+    city: Option<String>,
+}
+
+pub async fn devices(session: &SteamSession) -> PluginResult<Vec<Device>> {
+    const ADDRESS: &str = "https://api.steampowered.com/IAuthenticationService/EnumerateTokens/v1/";
+    let mut url = parse_url(ADDRESS)?;
+    url.query_pairs_mut()
+        .append_pair("access_token", &session.access_token);
+    let request = Request {
+        method: Some("POST".to_string()),
+        ..Request::get(ADDRESS)
+    };
+    let empty = HeaderMap::from_iter([(
+        reqwest::header::CONTENT_LENGTH,
+        HeaderValue::from_static("0"),
+    )]);
+    // Its address holds the token, so it goes nowhere else.
+    let reply = send(request, url, empty, &[], Arc::new(|_: &Url| false)).await?;
+    if reply.status != 200 {
+        let problem = format!("Steam answered {}", reply.status);
+        return Err(PluginError::RequestFailed(problem));
+    }
+    let body = BASE64.decode(reply.body_b64).map_err(|_| bad("response"))?;
+    parse_devices(&body)
+        .ok_or_else(|| PluginError::RequestFailed("Steam's answer looks different".to_string()))
+}
+
+fn parse_devices(body: &[u8]) -> Option<Vec<Device>> {
+    let reply: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let reply = reply.get("response")?;
+    let current = reply["requesting_token"].as_str().unwrap_or_default();
+    let devices = reply["refresh_tokens"].as_array()?.iter().map(|device| {
+        let id = device["token_id"].as_str().unwrap_or_default().to_string();
+        let text = |value: &serde_json::Value| {
+            let text = value.as_str().filter(|text| !text.is_empty());
+            text.map(str::to_string)
+        };
+        let last = &device["last_seen"];
+        Device {
+            is_current: !id.is_empty() && id == current,
+            id,
+            name: text(&device["token_description"]).unwrap_or_default(),
+            first_seen: device["first_seen"]["time"].as_u64().unwrap_or_default(),
+            last_seen: last["time"].as_u64().unwrap_or_default(),
+            country: text(&last["country"]),
+            city: text(&last["city"]),
+        }
+    });
+    Some(devices.collect())
 }
 
 fn hide_session(text: &[u8], session: &SteamSession) -> Vec<u8> {
@@ -404,6 +535,45 @@ mod tests {
 
     fn steam_page(url: &str) -> bool {
         is_allowed_steam_page(&Url::parse(url).unwrap())
+    }
+
+    #[test]
+    fn an_api_key_is_seen_but_never_told() {
+        let key = "0123456789ABCDEF0123456789ABCDEF";
+        let page = format!(
+            "<h2>Your Steam Web API Key</h2><p>Key: {key}</p><p>Domain Name: example.com</p>"
+        );
+        let found = parse_api_key(&page).unwrap();
+        assert!(found.exists);
+        assert_eq!(found.domain.as_deref(), Some("example.com"));
+        assert!(!serde_json::to_string(&found).unwrap().contains(key));
+
+        let form = r#"<form action="https://steamcommunity.com/dev/registerkey">"#;
+        assert!(!parse_api_key(form).unwrap().exists);
+        // Never "no key" for a page that says something else, such as an error.
+        assert_eq!(parse_api_key("<h1>Something went wrong</h1>"), None);
+    }
+
+    #[test]
+    fn devices_come_without_ip_addresses() {
+        let reply = br#"{"response":{"requesting_token":"2","refresh_tokens":[
+            {"token_id":"1","token_description":"Phone","first_seen":{"time":5},"last_seen":{"time":9,"ip":{"v4":16909060},"country":"AU","city":"Perth"}},
+            {"token_id":"2","token_description":"PC"}]}}"#;
+        let devices = parse_devices(reply).unwrap();
+        assert_eq!(devices.len(), 2);
+        assert_eq!(
+            (devices[0].name.as_str(), devices[0].last_seen),
+            ("Phone", 9)
+        );
+        assert_eq!(devices[0].city.as_deref(), Some("Perth"));
+        assert_eq!(
+            (devices[0].is_current, devices[1].is_current),
+            (false, true)
+        );
+        assert!(!serde_json::to_string(&devices)
+            .unwrap()
+            .contains("16909060"));
+        assert!(parse_devices(b"{}").is_none());
     }
 
     #[test]

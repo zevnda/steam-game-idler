@@ -154,9 +154,27 @@ It works with `steamcommunity.com`, `store.steampowered.com` and `api.steampower
 
 * **The Web API** needs no key. A service such as `IEconService` needs the permission for that service, `steam:Econ`. You can browse it at [steamapi.xpaw.me](https://steamapi.xpaw.me/)
 * **Sending a picture in Steam Chat** also goes through the website, but only needs `steam:FriendMessages`. See [Steam Chat's code](https://github.com/zevnda/steam-game-idler-plugins/tree/main/official/steam-chat) for how it works
-* **Sign-in pages** and the user's API key page can't be opened
+* **Sign-in pages** and the user's API key page can't be opened. To check for a key, use [`sgi.steam.apiKey()`](#account-security)
 
 Steam limits how often you can load its pages, so check every few minutes rather than every few seconds.
+
+## Account Security
+
+Two calls help you warn users about an account that somebody else got into. Both need `steam-web-read`.
+
+```js
+const { exists, domain } = await sgi.steam.apiKey()
+const devices = await sgi.steam.devices()
+```
+
+* **`apiKey`** says whether the account has a Steam Web API key, and the site it was made for. Scammers make one to watch and swap trade offers, so a key the user doesn't know about is a bad sign
+* **`devices`** is a list of where the account is signed in: `id`, `name`, `isCurrent` (the one SGI uses), `firstSeen` and `lastSeen` in Unix seconds, `country` and `city`
+
+<Callout type='warn'>
+  A plugin can't read the API key itself. `apiKey` only tells you that there is one and its site, SGI never passes the key on, and the page that shows it can't be opened with `sgi.steam.fetch`.
+</Callout>
+
+Both read from Steam's website, so check every few hours rather than every few minutes. If a call fails, that doesn't mean there's no key.
 
 ## Other Messages
 

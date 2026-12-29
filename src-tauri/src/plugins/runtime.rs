@@ -638,6 +638,22 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    async fn a_script_can_finish_up() {
+        let (runtime, host) = start(
+            "sgi.on('stopping', async ({ reason }) => {
+                await new Promise(done => setTimeout(done, 20))
+                console.log(`goodbye, ${reason}`)
+             })
+             sgi.on('stopping', () => { throw new Error('oops') })
+             console.log('ready')",
+        );
+        assert!(heard(&host, "ready", SOON).await);
+        runtime.event("stopping", json!({ "reason": "closing" }));
+        assert!(heard(&host, "goodbye, closing", SOON).await);
+        assert!(heard(&host, "oops", SOON).await);
+    }
+
+    #[tokio::test]
     async fn a_wrong_import_says_why() {
         let (_runtime, host) = start("import _ from 'lodash'");
         assert!(heard(&host, "Packages have to be bundled in", SOON).await);

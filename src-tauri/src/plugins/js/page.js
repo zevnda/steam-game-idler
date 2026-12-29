@@ -27,6 +27,10 @@
   }
   sgi.window = null
 
+  // Shows one of SGI's own pages, such as 'card-farming', or a game's achievements with
+  // ('achievements', { appId }). Only from a page in SGI's main window.
+  sgi.openPage = (page, options = {}) => request({ type: 'open', page, appId: options.appId })
+
   // Resolves once `sgi.account`, `sgi.theme` and the rest are filled in.
   let ready
   sgi.ready = new Promise(resolve => (ready = resolve))
