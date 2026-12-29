@@ -258,5 +258,9 @@ export const hasPluginSettings = ({ manifest }: Plugin) =>
 export const pluginInstanceFor = (plugin: Plugin, username: string | null) =>
   plugin.instances.find(instance => instance.account === null || instance.account === username)
 
+// It only has a page to open while it's running for the account being viewed.
+export const canOpenPlugin = (plugin: Plugin, username: string | null) =>
+  plugin.enabled && plugin.manifest.pages.length > 0 && Boolean(pluginInstanceFor(plugin, username))
+
 export const pluginHref = (pluginId: string, page?: string) =>
   `/dashboard/plugin?id=${pluginId}${page ? `&page=${page}` : ''}`

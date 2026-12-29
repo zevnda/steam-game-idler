@@ -1,10 +1,10 @@
 import type { ListedPlugin, Plugin } from '@/shared/stores/pluginsStore'
 import { useTranslation } from 'react-i18next'
+import { usePluginUsername } from '../hooks/usePluginUsername'
+import { OpenPluginButton } from './OpenPluginButton'
 import { Button } from '@heroui/react'
-import { useRouter } from 'next/router'
 import { CheckIcon } from '@/shared/icons'
-import { pluginHref, pluginUpdateFor } from '@/shared/stores/pluginsStore'
-import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
+import { canOpenPlugin, pluginUpdateFor } from '@/shared/stores/pluginsStore'
 
 interface PluginActionProps {
   listed: ListedPlugin
@@ -21,7 +21,7 @@ export const PluginAction = ({
   onInstall,
 }: PluginActionProps) => {
   const { t } = useTranslation()
-  const router = useRouter()
+  const username = usePluginUsername()
 
   if (!installed && !listed.supported) {
     return (
@@ -39,16 +39,8 @@ export const PluginAction = ({
       </Button>
     )
   }
-  // It only has a page to open while it's running for the account being viewed.
-  if (installed.manifest.pages.length > 0 && installed.instances.length > 0) {
-    return (
-      <Button
-        variant='secondary'
-        onPress={() => navigateWithPageTransition(router, pluginHref(listed.id))}
-      >
-        {t('notifications.open')}
-      </Button>
-    )
+  if (canOpenPlugin(installed, username)) {
+    return <OpenPluginButton plugin={installed} variant='secondary' />
   }
   return (
     <span className='flex h-9 items-center gap-2 text-sm text-muted'>

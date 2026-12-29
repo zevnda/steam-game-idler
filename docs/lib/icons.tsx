@@ -2162,14 +2162,18 @@ export const SackOutIcon = /* @__PURE__ */ createIcon('sgi-icon--sack-out', () =
 
 export const SearchIcon = /* @__PURE__ */ createIcon('sgi-icon--search sgi-tilt', () => (
   <>
-    <path className='sgi-back' d='M4.3 10.3a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z' fillRule='evenodd' />
     <path
-      d='M10.3 3.2a7.1 7.1 0 1 0 0 14.2 7.1 7.1 0 0 0 0-14.2ZM15.8 15.8 20.7 20.7'
+      d='M3.2 11a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0 -15.6 0Z'
       fill='none'
       stroke='currentColor'
-      strokeWidth='2.7'
+      strokeWidth='2.6'
+    />
+    <path
+      d='M17 17 20.2 20.2'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='3.4'
       strokeLinecap='round'
-      strokeLinejoin='round'
     />
   </>
 ))
@@ -2981,9 +2985,9 @@ export const VerifiedIcon = /* @__PURE__ */ createIcon('sgi-icon--verified sgi-h
       <path d='M-4-4h32v32h-32Z' fill='#fff' />
       <g fill='#000' stroke='#000'>
         <path
-          d='M8 12.3 10.9 15.2 16.2 9.3'
+          d='M7.9 12.4 10.8 15.3 16.2 9.2'
           fill='none'
-          strokeWidth='2.3'
+          strokeWidth='2.5'
           strokeLinecap='round'
           strokeLinejoin='round'
         />
@@ -2991,11 +2995,8 @@ export const VerifiedIcon = /* @__PURE__ */ createIcon('sgi-icon--verified sgi-h
     </mask>
     <g mask={`url(#${id})`}>
       <path
-        d='M12 1.2l2.7 2 3.3-.2 1 3.2 2.8 1.8-1.1 3.2 1.1 3.2-2.8 1.8-1 3.2-3.3-.2-2.7 2-2.7-2-3.3.2-1-3.2-2.8-1.8 1.1-3.2L2.2 8 5 6.2 6 3l3.3.2Z'
+        d='M8.35 3.18A4.43 4.43 0 0 1 15.65 3.18A4.43 4.43 0 0 1 20.82 8.35A4.43 4.43 0 0 1 20.82 15.65A4.43 4.43 0 0 1 15.65 20.82A4.43 4.43 0 0 1 8.35 20.82A4.43 4.43 0 0 1 3.18 15.65A4.43 4.43 0 0 1 3.18 8.35A4.43 4.43 0 0 1 8.35 3.18Z'
         fillRule='evenodd'
-        stroke='currentColor'
-        strokeWidth='1.4'
-        strokeLinejoin='round'
       />
     </g>
   </>

@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SidebarItem } from './SidebarItem'
 import { SidebarPlugins } from './SidebarPlugins'
+import { SidebarScroller } from './SidebarScroller'
 import { cn } from '@heroui/react'
 import { AccountSwitcher } from '@/features/account-switcher/components/AccountSwitcher'
 import { useFreeGames } from '@/features/free-games/hooks/useFreeGames'
@@ -181,11 +182,7 @@ export const Sidebar = () => {
       {/* Plain h-10 spacer - keeps nav content clear of the global Titlebar's drag region (h-10,
           full window width, z-50), which now renders the brand/logo itself (see Titlebar.tsx). */}
       <div className='h-10 shrink-0' data-tauri-drag-region />
-      <div
-        className={cn(
-          'flex flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden px-2 pt-6 pb-2',
-        )}
-      >
+      <SidebarScroller>
         {sections.map(section => (
           <div key={section.id} className='flex flex-col gap-1'>
             {section.items.map(item => (
@@ -210,7 +207,7 @@ export const Sidebar = () => {
           </div>
         ))}
         <SidebarPlugins collapsed={collapsed} />
-      </div>
+      </SidebarScroller>
 
       <GoPro collapsed={collapsed} />
 

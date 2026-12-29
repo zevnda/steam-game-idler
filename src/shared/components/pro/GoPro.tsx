@@ -75,7 +75,8 @@ export const GoPro = ({ collapsed }: { collapsed: boolean }) => {
     // `flex-col` so the collapsed button's tooltip trigger wrapper stretches to full width (a
     // plain block parent lets that wrapper shrink to the icon's width instead). `relative` anchors
     // the rim glow below.
-    <div className='go-pro relative flex shrink-0 flex-col px-2 mb-2'>
+    // The glow reaches about 24px out. The margin above keeps it off the sidebar's list.
+    <div className='go-pro relative flex shrink-0 flex-col mt-4 mb-2 px-2'>
       {/* The CTA rim's soft glow (globals.css `.go-pro-glow`) - a sibling behind the button, not
           part of it: the card clips its own overflow (for the perk text's crossfade), which would
           cut a glow off.
