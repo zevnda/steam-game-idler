@@ -1,11 +1,56 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Lightbox } from './Lightbox'
-import { Button, cn } from '@heroui/react'
+import { Button, cn, Skeleton } from '@heroui/react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/shared/icons'
 
 // The same two hosts as src-tauri/src/plugins/catalog.rs, for where GitHub is unreliable.
 const RELEASES = 'https://github.com/zevnda/steam-game-idler-plugins/releases/download/'
 const FALLBACK_HOST = 'https://cdn-steamgameidler.com/plugins/'
+
+interface ScreenshotProps {
+  src: string
+  label: string
+  onOpen: () => void
+  onLoad: () => void
+  onError: () => void
+}
+
+// How wide it is isn't known until it's loaded. Until then it takes the size developers are asked to use
+// (1300x850), so nothing moves when it arrives.
+const Screenshot = ({ src, label, onOpen, onLoad, onError }: ScreenshotProps) => {
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  // Now that it has its own width
+  useEffect(() => {
+    if (isLoaded) onLoad()
+  }, [isLoaded, onLoad])
+
+  return (
+    <button
+      aria-label={label}
+      className={cn(
+        'relative h-72 shrink-0 snap-start overflow-hidden rounded-2xl border border-border outline-none transition-[filter] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
+        isLoaded ? 'cursor-zoom-in hover:brightness-110' : 'aspect-1300/850',
+      )}
+      disabled={!isLoaded}
+      type='button'
+      onClick={onOpen}
+    >
+      {!isLoaded && <Skeleton className='absolute inset-0' />}
+      {/* eslint-disable-next-line @next/next/no-img-element -- from the plugin's release, and a static export has no optimiser */}
+      <img
+        alt=''
+        className={cn(
+          'h-full max-w-none transition-opacity duration-200 motion-reduce:transition-none',
+          !isLoaded && 'absolute opacity-0',
+        )}
+        src={src}
+        onError={onError}
+        onLoad={() => setIsLoaded(true)}
+      />
+    </button>
+  )
+}
 
 // A row of screenshots with a button at each end while there's more that way. Each opens at full size.
 export const PluginScreenshots = ({ urls }: { urls: string[] }) => {
@@ -51,22 +96,14 @@ export const PluginScreenshots = ({ urls }: { urls: string[] }) => {
         onScroll={update}
       >
         {screenshots.map((src, index) => (
-          <button
+          <Screenshot
             key={src}
-            aria-label={`Open screenshot ${index + 1}`}
-            className='shrink-0 cursor-zoom-in snap-start overflow-hidden rounded-2xl border border-border outline-none transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset'
-            type='button'
-            onClick={() => setOpened(index)}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- from the plugin's release, and a static export has no optimiser */}
-            <img
-              alt=''
-              className='h-72 max-w-none'
-              src={src}
-              onError={() => setFailed(current => [...current, src])}
-              onLoad={update}
-            />
-          </button>
+            label={`Open screenshot ${index + 1}`}
+            src={src}
+            onError={() => setFailed(current => [...current, src])}
+            onLoad={update}
+            onOpen={() => setOpened(index)}
+          />
         ))}
       </div>
       {([-1, 1] as const).map(direction => {
