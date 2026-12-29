@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, SyntheticEvent } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs'
 
 export interface DocTabItem {
@@ -20,6 +20,20 @@ interface DocTabsProps {
   children: ReactNode
 }
 
+// Picking a tab also switches the blocks above, which can be much longer or shorter in the new one. This
+// scrolls along with them, so the tabs stay under the reader's pointer.
+const keepInPlace = ({ currentTarget }: SyntheticEvent<HTMLElement>) => {
+  const { top } = currentTarget.getBoundingClientRect()
+  // Called after the page has its new size but before it's drawn, so nothing is seen to move.
+  const observer = new ResizeObserver(() => {
+    const moved = currentTarget.getBoundingClientRect().top - top
+    if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: 'instant' })
+  })
+  observer.observe(document.body)
+  // The blocks don't all switch at once. After this it's the reader who scrolls.
+  setTimeout(() => observer.disconnect(), 200)
+}
+
 /**
  * The base of the docs' remembered tab sets (OsTabs, SignInTabs, CredentialTabs). Every item's
  * trigger always renders, so give each block one `<DocTab>` per item.
@@ -27,7 +41,7 @@ interface DocTabsProps {
 export function DocTabs({ group, items, defaultValue, children }: DocTabsProps) {
   return (
     <Tabs groupId={group} persist defaultValue={defaultValue}>
-      <TabsList>
+      <TabsList onClickCapture={keepInPlace} onKeyDownCapture={keepInPlace}>
         {items.map(({ value, label, icon }) => (
           <TabsTrigger key={value} value={value}>
             {icon}

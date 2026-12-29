@@ -1,6 +1,6 @@
 ---
 title: Translations
-description: Translate your Steam Game Idler plugin. Follow the language SGI is set to, with any i18n library, and translate your settings and page titles.
+description: Translate your Steam Game Idler plugin. Examples for JavaScript, React and Vue, for pages, background scripts, settings and page titles.
 icon: Language
 ---
 
@@ -8,19 +8,163 @@ icon: Language
 
 You can write your plugin in any language, and it doesn't have to be English. If you want it in more than one, you make the translations and include them in your plugin.
 
-## Following SGI's Language
+You put each text in `t()`, and it's shown in the language SGI is set to:
 
-`sgi.language` is the language the user picked in SGI, and `language-changed` tells you when they pick another:
+```js
+t('Most played') // "Meistgespielt" in German
+```
+
+The English text itself is the key. Your code stays easy to read, and anything that isn't translated yet shows up in English.
+
+[Set it up](#set-it-up) once, then use it [in your pages](#using-it-in-a-page) and [in your background script](#using-it-in-a-background-script).
+
+## Set It Up
+
+<FrameworkTabs>
+<FrameworkTab framework="javascript">
+
+The [JavaScript starter project](https://github.com/zevnda/steam-game-idler-plugins/tree/main/starters/javascript) already has this. Each language is a file:
+
+```js title="locales/de.js"
+export default {
+  'Most played': 'Meistgespielt',
+  Refresh: 'Aktualisieren',
+  '{count} games': '{count} Spiele',
+  '{count} hours': '{count} Stunden',
+}
+```
+
+And one small function finds the right text:
+
+```js title="translate.js"
+import de from './locales/de.js'
+
+const languages = { de }
+
+export function t(text, values = {}) {
+  const translated = languages[sgi.language.split('-')[0]]?.[text] ?? text
+  return translated.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all)
+}
+```
+
+They're `.js` files because a page can't load `.json` files without a build.
+
+</FrameworkTab>
+<FrameworkTab framework="react">
+
+SGI uses [i18next](https://www.i18next.com/) itself, and it works in plugins too:
+
+```bash
+npm install i18next react-i18next
+```
+
+```json title="src/locales/de.json"
+{
+  "Most played": "Meistgespielt",
+  "Refresh": "Aktualisieren",
+  "{count} games": "{count} Spiele",
+  "{count} hours": "{count} Stunden"
+}
+```
+
+```ts title="src/i18n.ts"
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import de from './locales/de.json'
+
+await sgi.ready
+await i18next.use(initReactI18next).init({
+  lng: sgi.language,
+  fallbackLng: 'en',
+  resources: { de: { translation: de } },
+  // The English text is the key, so what's in it has no other meaning.
+  keySeparator: false,
+  nsSeparator: false,
+  // {name} instead of {{name}}, so the background script can use the same files.
+  interpolation: { prefix: '{', suffix: '}', escapeValue: false },
+})
+sgi.on('language-changed', language => void i18next.changeLanguage(language))
+```
+
+Import it in `main.tsx`, before anything is shown:
+
+```tsx title="src/main.tsx"
+import { App } from './App'
+import './i18n'
+```
+
+</FrameworkTab>
+<FrameworkTab framework="vue">
+
+SGI uses [i18next](https://www.i18next.com/) itself, and it works in plugins too:
+
+```bash
+npm install i18next i18next-vue
+```
+
+```json title="src/locales/de.json"
+{
+  "Most played": "Meistgespielt",
+  "Refresh": "Aktualisieren",
+  "{count} games": "{count} Spiele",
+  "{count} hours": "{count} Stunden"
+}
+```
+
+```ts title="src/i18n.ts"
+import i18next from 'i18next'
+import de from './locales/de.json'
+
+await sgi.ready
+await i18next.init({
+  lng: sgi.language,
+  fallbackLng: 'en',
+  resources: { de: { translation: de } },
+  // The English text is the key, so what's in it has no other meaning.
+  keySeparator: false,
+  nsSeparator: false,
+  // {name} instead of {{name}}, so the background script can use the same files.
+  interpolation: { prefix: '{', suffix: '}', escapeValue: false },
+})
+sgi.on('language-changed', language => void i18next.changeLanguage(language))
+
+export default i18next
+```
+
+Add it to your app:
+
+```ts title="src/main.ts"
+import I18NextVue from 'i18next-vue'
+import { createApp } from 'vue'
+import App from './App.vue'
+import i18next from './i18n'
+
+createApp(App).use(I18NextVue, { i18next }).mount('#app')
+```
+
+</FrameworkTab>
+</FrameworkTabs>
+
+SGI can be set to `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `pl-PL`, `pt-BR`, `ru-RU`, `tr-TR` and `zh-CN`, and more may be added. `de` is used for everyone who speaks German.
+
+## Using It in a Page
+
+<FrameworkTabs>
+<FrameworkTab framework="javascript">
+
+```html title="ui/index.html"
+<h1></h1>
+<p id="time"></p>
+<button id="refresh"></button>
+```
 
 ```js title="ui/page.js"
-const texts = {
-  en: { hello: 'Hello' },
-  de: { hello: 'Hallo' },
-}
+import { t } from '../translate.js'
 
 function show() {
-  const text = texts[sgi.language.split('-')[0]] ?? texts.en
-  document.querySelector('h1').textContent = text.hello
+  document.querySelector('h1').textContent = t('Most played')
+  document.querySelector('#refresh').textContent = t('Refresh')
+  document.querySelector('#time').textContent = t('{count} hours', { count: 12 })
 }
 
 await sgi.ready
@@ -28,30 +172,137 @@ show()
 sgi.on('language-changed', show)
 ```
 
-Both work in pages and in background scripts. SGI can be set to `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `pl-PL`, `pt-BR`, `ru-RU`, `tr-TR` and `zh-CN`, and more may be added. Always have a language to fall back to.
+The language isn't known before `sgi.ready`. `language-changed` tells you when the user picks another one, so show your texts again.
 
-Would you rather let users choose? Add a [setting](/docs/plugins/settings-and-storage#settings) for it instead.
+</FrameworkTab>
+<FrameworkTab framework="react">
 
-## Using a Library
+```tsx title="src/App.tsx"
+import { useTranslation } from 'react-i18next'
 
-Any i18n library that works in a normal web page works in yours. SGI uses [i18next](https://www.i18next.com/) itself, and this makes yours follow it in a [React plugin](/docs/plugins/frameworks):
+export function App() {
+  const { t } = useTranslation()
 
-```ts title="src/i18n.ts"
-import i18next from 'i18next'
-import { initReactI18next } from 'react-i18next'
-import de from './locales/de.json'
-import en from './locales/en.json'
-
-await sgi.ready
-await i18next.use(initReactI18next).init({
-  lng: sgi.language,
-  fallbackLng: 'en',
-  resources: { en: { translation: en }, de: { translation: de } },
-})
-sgi.on('language-changed', language => i18next.changeLanguage(language))
+  return (
+    <main>
+      <h1>{t('Most played')}</h1>
+      <p>{t('{count} hours', { count: 12 })}</p>
+      <button title={t('Refresh')}>{t('Refresh')}</button>
+    </main>
+  )
+}
 ```
 
-Your plugin has its own copy, so SGI's texts aren't in it. Background scripts [don't have `Intl`](/docs/plugins/background-scripts#whats-available), which these libraries use for plurals. Translate in your pages where you can, or use a plain object like the first example.
+`useTranslation()` also shows the new texts when the user picks another language.
+
+</FrameworkTab>
+<FrameworkTab framework="vue">
+
+```vue title="src/App.vue"
+<template>
+  <main>
+    <h1>{{ $t('Most played') }}</h1>
+    <p>{{ $t('{count} hours', { count: 12 }) }}</p>
+    <button :title="$t('Refresh')">{{ $t('Refresh') }}</button>
+  </main>
+</template>
+```
+
+The texts change by themselves when the user picks another language.
+
+</FrameworkTab>
+</FrameworkTabs>
+
+Don't reload the page to change the language. SGI only connects to a page once, so it would stay empty.
+
+## Using It in a Background Script
+
+For notifications, and the status under your plugin's name:
+
+<FrameworkTabs>
+<FrameworkTab framework="javascript">
+
+```js title="background.js"
+import { t } from './translate.js'
+
+const games = await sgi.games.list()
+const showStatus = () => sgi.ui.setStatus(t('{count} games', { count: games.length }))
+
+await showStatus()
+sgi.on('language-changed', showStatus)
+```
+
+It's the same `translate.js` your pages use.
+
+</FrameworkTab>
+<FrameworkTab framework="react">
+
+i18next needs `Intl` for some of what it does, which [background scripts don't have](/docs/plugins/background-scripts#whats-available). A small function can use the same files:
+
+```ts title="src/translate.ts"
+import de from './locales/de.json'
+
+const languages: Record<string, Record<string, string>> = { de }
+
+export function t(text: string, values: Record<string, string | number> = {}) {
+  const translated = languages[sgi.language.split('-')[0]]?.[text] ?? text
+  return translated.replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all))
+}
+```
+
+```ts title="src/background.ts"
+import { t } from './translate'
+
+const games = await sgi.games.list()
+const showStatus = () => sgi.ui.setStatus(t('{count} games', { count: games.length }))
+
+await showStatus()
+sgi.on('language-changed', showStatus)
+```
+
+</FrameworkTab>
+<FrameworkTab framework="vue">
+
+i18next needs `Intl` for some of what it does, which [background scripts don't have](/docs/plugins/background-scripts#whats-available). A small function can use the same files:
+
+```ts title="src/translate.ts"
+import de from './locales/de.json'
+
+const languages: Record<string, Record<string, string>> = { de }
+
+export function t(text: string, values: Record<string, string | number> = {}) {
+  const translated = languages[sgi.language.split('-')[0]]?.[text] ?? text
+  return translated.replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all))
+}
+```
+
+```ts title="src/background.ts"
+import { t } from './translate'
+
+const games = await sgi.games.list()
+const showStatus = () => sgi.ui.setStatus(t('{count} games', { count: games.length }))
+
+await showStatus()
+sgi.on('language-changed', showStatus)
+```
+
+</FrameworkTab>
+</FrameworkTabs>
+
+There's no need to wait for `sgi.ready` here.
+
+## Words After a Number
+
+"1 hour" and "2 hours" need different texts, and some languages have more than two. In a page, i18next picks the right one from keys that end in `_one` and `_other`. English needs a file of its own for this:
+
+```json title="src/locales/en.json"
+{
+  "{count} hours_one": "{count} hour",
+  "{count} hours_other": "{count} hours"
+}
+```
+
+Add it to `resources` next to the others, and do the same in their files. Without a library, [`Intl.PluralRules`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) tells you which one to use. Background scripts don't have it, so a text like "Games: 5" is easiest there.
 
 ## What SGI Shows
 
@@ -80,3 +331,7 @@ SGI draws some of your plugin itself: its description, page titles and [settings
 * **`pages`** goes by page id, **`settings`** by key, and **`options`** by value
 * Anything you leave out stays as it is in the rest of your manifest
 * Your plugin's name can't be translated, because it's how people recognize it
+
+## Translating SGI's Own Plugins
+
+Would you like to use the official plugins in your language? You can translate them on GitHub, with nothing to install. See the [translation guide](https://github.com/zevnda/steam-game-idler-plugins/blob/main/TRANSLATING.md).
