@@ -202,7 +202,7 @@
   "proMode": {
     "hero": {
       "headline": "解锁更多功能",
-      "subtext": "SGI 的核心功能是 <1>免费</1> 的，且 <3>永远免费</3>，PRO 套餐纯粹为希望支持 SGI 持续发展的用户设立——额外是功能是我们对您的支持表示 <5>感谢</5> 的方式",
+      "subtext": "SGI 的核心功能是 <1>免费</1> 、且 <3>永远免费</3>的，PRO 套餐纯粹为希望支持 SGI 持续发展的用户设立——额外的功能是我们对您的支持表示的 <5>感谢</5> ",
       "viewTiers": "查看 PRO 套餐",
       "startingAt": "起价 ${{price}}/月 · 可随时取消"
     },
@@ -273,8 +273,17 @@
       "craftAll": {
         "description": "将所有已集齐卡组的徽章一次性合成"
       },
+      "gems": {
+        "description": "一次将大量物品分解为宝石，并每天获取新的补充包"
+      },
       "importTimings": {
         "description": "复制任意公开 Steam 个人资料中的解锁顺序与时间"
+      },
+      "perfectGames": {
+        "description": "自动解锁开发者为您已全成就的游戏新增的成就"
+      },
+      "stats": {
+        "description": "查看每日数据、您最常玩的游戏，以及 PRO 为您带来的成效"
       }
     },
     "tier": {
@@ -299,6 +308,8 @@
         "freeGames": "自动领取免费游戏",
         "sellDupes": "列出重复库存物品",
         "craftAll": "一键合成全部徽章",
+        "gems": "批量分解宝石与每日补充包",
+        "stats": "详细统计",
         "importTimings": "导入成就解锁时间",
         "multipleUnlockerGames": "同时解锁 32 款游戏",
         "multiAccount": "10 个并行账号",
@@ -407,7 +418,8 @@
         "addAccount": {
           "trigger": "添加其他账号",
           "capReachedMax": "已达到同时登录 Steam 账号的上限",
-          "added": "已添加 {{name}}"
+          "added": "已添加 {{name}}",
+          "capReached": "您已达到 {{tier}} 套餐同时通过 Steam 登录账号的上限（{{limit}}），请登出其中一个账号，或升级套餐以获得更多名额"
         },
         "reauth": {
           "badge": "已在其他设备登录",
@@ -423,7 +435,8 @@
             "explainer": "在更改 Steam 密码或在所有设备上登出后，可能会出现此情况",
             "signInAgain": "重新登录"
           }
-        }
+        },
+        "startAll": "全部启动"
       }
     },
     "games": {
@@ -464,7 +477,7 @@
     },
     "playingElsewhere": {
       "title": "游玩期间已暂停",
-      "description": "此帐户正在另一 Steam 会话中玩游戏，因此挂卡与自动化已暂停，该会话停止游玩约一分钟后，所有功能将自动恢复"
+      "description": "此账号正在另一 Steam 会话中玩游戏，因此挂机与自动化已暂停，该会话停止游玩约一分钟后，所有功能将自动恢复"
     },
     "idling": {
       "stopAll": "全部停止",
@@ -507,7 +520,7 @@
       },
       "empty": {
         "title": "当前没有免费游戏",
-        "description": "请稍后再来——Steam 会不定期推出免费游戏"
+        "description": "请稍后再来——Steam 会定期推出免费游戏"
       },
       "errors": {
         "title": "无法加载免费游戏",
@@ -587,6 +600,16 @@
         "lockAll": "全部锁定",
         "saveChanges": "保存更改",
         "resetAll": "全部重置"
+      },
+      "history": {
+        "title": "成就历史",
+        "empty": "暂无可撤销的记录",
+        "emptyDescription": "在本设备上通过 SGI 解锁或锁定的成就将在此保留 90 天",
+        "undoAll": "全部撤销",
+        "undone": "已撤销",
+        "confirmTitle": "撤销这些更改？",
+        "confirmLock": "这将重新锁定这些成就",
+        "confirmUnlock": "这将按今日日期重新解锁这些成就，已被重置的统计数据不会恢复"
       },
       "confirmUnlockAll": {
         "title": "解锁全部成就？",
@@ -779,6 +802,14 @@
         },
         "nextTask": {
           "description": "队列清空后，自动启动另一项任务"
+        },
+        "perfectGames": {
+          "title": "全成就守护",
+          "description": "当您已全成就的游戏新增成就时，该如何处理",
+          "notify": "仅通知我",
+          "now": "立即解锁",
+          "after": "在 {{wait}} 后解锁",
+          "notification": "此游戏有新成就"
         }
       },
       "order": {
@@ -903,8 +934,13 @@
           "never": "从不",
           "minutes_other": "{{count}} 分钟",
           "hours_other": "{{count}} 小时"
+        },
+        "leastPlayedFirst": {
+          "title": "优先挂取时长最少的游戏",
+          "description": "始终挂取游戏时长最少的游戏"
         }
-      }
+      },
+      "neverRotateOut": "永不轮换出队"
     },
     "inventoryManager": {
       "fetchPrice": "获取市场价格",
@@ -926,17 +962,21 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "上架 {{count}} 件所选物品？"
+          "title": "上架 {{count}} 件所选物品？",
+          "description": "每件物品将按您输入的价格上架"
         },
         "sellAll": {
-          "title": "上架所有可见物品？"
+          "title": "上架所有可见物品？",
+          "description": "将按您的设置中的价格偏好与限制，上架最多 {{count}} 件物品"
         },
         "sellDupes": {
-          "title": "上架重复物品？"
+          "title": "上架重复物品？",
+          "keepOne": "每件物品保留一份"
         },
         "removeListings": {
           "title": "移除所有活跃上架？"
-        }
+        },
+        "duration": "预计耗时：{{time}}，请保持应用运行直至完成"
       },
       "filter": {
         "label": "筛选",
@@ -1018,7 +1058,8 @@
       },
       "tabs": {
         "items": "物品",
-        "badges": "徽章"
+        "badges": "徽章",
+        "gems": "宝石"
       },
       "badges": {
         "craftAll": "全部合成",
@@ -1051,6 +1092,41 @@
         },
         "readyLevels_other": "{{count}} 级徽章可合成 · +{{xp}} 经验",
         "total_other": "{{count}} 枚徽章 · +{{xp}} 经验"
+      },
+      "gems": {
+        "turnIn": "分解为宝石",
+        "cantBeSold": "无法出售",
+        "sacks": "袋",
+        "pack": "打包",
+        "unpack": "拆包",
+        "sackSize": "每袋可装 1,000 颗宝石",
+        "warning": "此操作不可撤销",
+        "running": "正在将物品分解为宝石……",
+        "received": "已获得 {{gems}} 颗宝石",
+        "empty": "没有可分解为宝石的物品",
+        "notTurnedIn_other": "{{count}} 件物品未能分解为宝石"
+      },
+      "boosters": {
+        "make": "制作补充包",
+        "openAll": "全部打开",
+        "daily": "每日补充包",
+        "dailyDescription": "每天按从上到下的顺序为这些游戏制作补充包",
+        "keep": "保留的宝石数",
+        "notEnough": "宝石不足",
+        "alreadyMade": "今日已制作",
+        "empty": "没有可制作补充包的游戏",
+        "made_other": "已制作 {{count}} 个补充包",
+        "notMade_other": "{{count}} 个补充包未能制作"
+      }
+    },
+    "stats": {
+      "hoursIdled": "挂机时长",
+      "itemsListed": "上架物品",
+      "topGames": "最常玩的游戏",
+      "proTitle": "PRO 为您带来的成效",
+      "recap": {
+        "title": "{{year}} 年度回顾",
+        "ready": "您的 {{year}} 年度回顾已就绪"
       }
     },
     "settings": {
@@ -1100,6 +1176,7 @@
             "offline": "离线"
           }
         },
+        "invisibleWhileIdling": "挂机时显示为隐身",
         "customIdleStatus": {
           "label": "挂机时的自定义状态",
           "description": "用您自己的自定义消息替换好友在挂机时看到的「正在玩 [游戏]」文本",
@@ -1304,7 +1381,8 @@
         "clearData": {
           "button": "清除数据",
           "confirmTitle": "清除所有本地数据？",
-          "confirmDescription": "登出所有账号，停止所有正在运行的自动化任务，清除日志和此设备上本地存储的应用数据（最近搜索、库存锁定等），此操作不可撤销"
+          "confirmDescription": "登出所有账号，停止所有正在运行的自动化任务，清除日志和此设备上本地存储的应用数据（最近搜索、库存锁定等），此操作不可撤销",
+          "kept": "您的统计数据与成就历史将被保留"
         },
         "lockAllAchievements": {
           "button": "锁定所有应用成就",
@@ -1324,7 +1402,9 @@
           "logIoFailed": "无法获取日志文件",
           "achievementUnlockerRunning": "请先终止成就解锁器，否则它会撤销成就，或与当前操作争抢同一批成就",
           "libraryRunInProgress": "所有游戏的成就正在被锁定或解锁，请先等待该操作完成"
-        }
+        },
+        "allAchievementsDescription": "这将更改此账号拥有的所有应用，包括模组与工具，大型游戏库可能需要数分钟乃至数小时",
+        "allAchievementsFailed": "{{failed}} 个应用无法更新，请查看日志了解详情"
       },
       "footer": {
         "version": "Steam Game Idler v{{version}}",
@@ -1339,7 +1419,7 @@
     },
     "plugins": {
       "browse": "浏览",
-      "new": "新建",
+      "new": "新",
       "installed": "已安装",
       "installFile": "从文件安装",
       "loadFolder": "从文件夹加载",
@@ -1363,7 +1443,7 @@
         "reviewed": "此版本已通过审核并签署，但安装风险仍须自行承担",
         "disclaimer": "插件始终无法获取您的密码或登录信息",
         "unsignedWarning": "此插件尚未经过审核，安装时风险须自行承担",
-        "confirmDangerous": "我已知晓此插件可能导致我的 Steam 账户受损",
+        "confirmDangerous": "我已知晓此插件可能导致我失去 Steam 账户",
         "allow": "允许并安装",
         "allowUpdate": "允许并更新"
       },
@@ -1413,7 +1493,7 @@
       "unavailableReason": "由于该插件存在问题，SGI 已将其停用",
       "harmful": {
         "title": "{{name}} 存在危害",
-        "description": "SGI 已将其停用，因此它无法再执行任何操作，在其安装期间，它将：",
+        "description": "SGI 已将其停用，因此其无法再执行任何操作，在其安装期间，其可以：",
         "advice": "请检查您的 Steam 账户是否存在并非由您本人进行的操作，例如交易、市场挂单或消息"
       },
       "view": "查看",
@@ -1427,7 +1507,7 @@
       "rateFailed": "无法保存您的评分，请重试",
       "facts": {
         "version": "版本",
-        "updated": "已更新",
+        "updated": "更新日期",
         "size": "大小",
         "needs": "需要"
       },
@@ -1453,6 +1533,30 @@
     "ads": {
       "label": "广告",
       "remove": "移除广告"
+    },
+    "leaderboard": {
+      "title": "排行榜",
+      "myStats": "我的统计",
+      "allTime": "全部时间",
+      "streak": "连续天数",
+      "nextRace": "新一期竞赛 {{when}}",
+      "final": "{{month}} 最终结果",
+      "everyone": "我们所有人",
+      "empty": "还没有人在这里，来争第一吧！",
+      "welcome": "欢迎来到排行榜",
+      "welcomeText": "看看您与其他 SGI 用户相比如何，每月开启新一期竞赛",
+      "join": "加入排行榜",
+      "decline": "不了，随便看看",
+      "legal": "加入即表示您同意将您的 Steam 名称、头像与 SGI 统计数据公开展示在排行榜上，具体如我们的<terms>服务条款</terms>与<privacy>隐私政策</privacy>所述，您可随时退出",
+      "settingText": "与其他 SGI 用户一较高下，您的成绩自加入之日起计算",
+      "agentOnly": "加入需通过 Steam 登录",
+      "nothingYet": "暂无可展示的内容",
+      "delay": "新成绩可能需要数小时才会显示",
+      "next": "再得 {{amount}} 分即可升至第 {{place}} 名",
+      "first": "您目前领先",
+      "leave": "退出并删除我的成绩",
+      "leaveText": "本设备上的统计数据将保留，若您再次加入，将从零开始",
+      "removed": "此账号无法加入排行榜，若有疑问，请在 Discord 上联系我们"
     }
   }
 }
