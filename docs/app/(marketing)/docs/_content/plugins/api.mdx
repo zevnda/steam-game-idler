@@ -1,0 +1,612 @@
+---
+title: Plugin API
+seoTitle: 'Plugin API Reference - Steam Game Idler'
+description: Every call and event a Steam Game Idler plugin can use, with its permission, types and the version that added it.
+icon: Book
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# Plugin API
+
+Everything `sgi` can do, in one place. The guides explain each part with examples. For Steam's own services, see the [Steam API](/docs/plugins/steam-api).
+
+* **Permission** is what your [manifest](/docs/plugins/permissions) needs for it. Empty means it needs none
+* **Since** is the version of SGI that added it, for your [`minAppVersion`](/docs/plugins/api-versions)
+* It all works in background scripts and pages, unless it says otherwise
+
+The starter projects have the same list as `sgi.d.ts`, so your editor can suggest and explain all of this while you type.
+
+## General
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.fetch(url, options)` | Like the browser's fetch, for the sites in your permissions. [Guide](/docs/plugins/web-requests#fetch) | `net:<host>` | 6.7.0 |
+| `sgi.notify(title, body)` | Shows a notification, with your plugin's name at the top. [Guide](/docs/plugins/files-and-notifications#notifications) | `notifications` | 6.7.0 |
+| `sgi.openLink(url)` | Opens an https link in the user's browser. [Guide](/docs/plugins/files-and-notifications#links) |  | 6.7.0 |
+| `sgi.connect(options)` | Background only. A raw connection. [Guide](/docs/plugins/web-requests#raw-connections) | `net:<host>` | 6.7.0 |
+| `sgi.openPage(page)` | Pages only, in SGI's main window. Shows one of SGI's own pages. [Guide](/docs/plugins/pages#opening-sgis-pages) |  | 6.7.0 |
+| `sgi.openPage(page, options)` | Pages only, in SGI's main window. A game's achievements. The account has to have the game. [Guide](/docs/plugins/pages#opening-sgis-pages) |  | 6.7.0 |
+| `sgi.id` | Your plugin's id. |  | 6.7.0 |
+| `sgi.version` | Your plugin's version. |  | 6.7.0 |
+| `sgi.appVersion` | SGI's version. |  | 6.7.0 |
+| `sgi.platform` | Which system SGI is running on. |  | 6.7.0 |
+| `sgi.language` | SGI's language, such as 'en-US' or 'de-DE'. [Guide](/docs/plugins/translations) |  | 6.7.0 |
+| `sgi.account` | The account it's running for. Null for a plugin with `"scope": "app"`. [Guide](/docs/plugins/manifest#scope) |  | 6.7.0 |
+| `sgi.ready` | Pages only. A promise that resolves once `sgi.account`, `sgi.theme` and the rest are filled in. [Guide](/docs/plugins/pages) |  | 6.7.0 |
+| `sgi.theme` | Pages only. SGI's colors, and whether it's light or dark. [Guide](/docs/plugins/ui#theme-colors) |  | 6.7.0 |
+| `sgi.window` | Pages only. The small window this page is in, or null in SGI's main one. [Guide](/docs/plugins/pages#small-windows) |  | 6.7.0 |
+
+```ts
+fetch(url: string | URL, options?: SgiFetchOptions): Promise<SgiResponse>
+notify(title: string, body?: string): Promise<void>
+openLink(url: string | URL): Promise<void>
+connect(options: { host: string; port: number; type?: 'tcp' | 'tls' | 'udp' }): Promise<{
+  ondata: ((data: Uint8Array) => void) | null
+  onclose: ((error?: string) => void) | null
+  write(data: string | Uint8Array | ArrayBuffer): Promise<void>
+  close(): Promise<void>
+}>
+openPage(
+  page:
+    | 'games'
+    | 'idling'
+    | 'favorites'
+    | 'free-games'
+    | 'card-farming'
+    | 'achievement-unlocker'
+    | 'auto-idle'
+    | 'inventory-manager'
+    | 'leaderboard',
+): Promise<void>
+openPage(page: 'achievements', options: { appId: number }): Promise<void>
+id: string
+version: string
+appVersion: string
+platform: 'windows' | 'linux' | 'macos'
+language: string
+account: { steamId: string } | null
+ready: Promise<Sgi>
+theme: SgiTheme
+window: { id: string; data: any } | null
+```
+
+## Events
+
+Listen with `sgi.on(event, listener)`. It returns a function that stops listening.
+
+| Event | When | Permission | Since |
+|---|---|---|---|
+| `language-changed` | The user picked another language in SGI. Every `on` returns a function that stops listening. [Guide](/docs/plugins/translations) |  | 6.7.0 |
+| `settings-changed` | The user changed a setting. You get all of them. [Guide](/docs/plugins/settings-and-storage#settings) |  | 6.7.0 |
+| `idle-changed` | What `sgi.idle.get()` answers with changed. [Guide](/docs/plugins/idling#when-something-changes) |  | 6.7.0 |
+| `features-changed` | What `sgi.features.get()` answers with changed. [Guide](/docs/plugins/sgi-features#when-something-changes) | `features` | 6.7.0 |
+| `activity` | SGI just did something for this account, such as a card dropping. [Guide](/docs/plugins/sgi-features#hearing-what-sgi-does) | `features` | 6.7.0 |
+| `stopping` | Background only. SGI is closing or the account signed out. You have 3 seconds to finish up. [Guide](/docs/plugins/background-scripts#finishing-up) |  | 6.7.0 |
+| `steam-disconnected`, `steam-connected` | Steam's connection dropped, or came back after that. What happened in between isn't sent. [Guide](/docs/plugins/steam#when-the-connection-drops) |  | 6.7.0 |
+| `discord-connected`, `discord-disconnected` | Background only. Discord started or closed. Only sent once there's been a status to show. [Guide](/docs/plugins/discord-status#when-discord-isnt-running) | `discord-status` | 6.7.1 |
+| `idle-stopped` | Background only. The user stopped this plugin's games from the Idling page. [Guide](/docs/plugins/idling#when-the-user-stops-it) |  | 6.7.0 |
+| `steam-notification` | Background only. Steam sent a notification you chose with `sgi.steam.listen`. [Guide](/docs/plugins/steam#hearing-from-steam) |  | 6.7.0 |
+| `steam-message` | Background only. Steam sent a message you chose with `sgi.steam.listen`. [Guide](/docs/plugins/steam#hearing-from-steam) |  | 6.7.0 |
+| `steam-game-message` | Background only. A game's servers sent something, and you chose that game with `sgi.steam.listen`. [Guide](/docs/plugins/steam#game-servers) |  | 6.7.0 |
+| `theme-changed` | Pages only. The user picked another theme. [Guide](/docs/plugins/ui#theme-colors) |  | 6.7.0 |
+| Your own | Pages only: whatever the background script sent with `sgi.ui.send`. [Guide](/docs/plugins/background-scripts#talking-to-your-pages) |  | 6.7.0 |
+
+```ts
+on(event: 'language-changed', listener: (language: string) => void): () => void
+on(event: 'settings-changed', listener: (settings: Record<string, any>) => void): () => void
+on(event: 'idle-changed', listener: (idling: SgiIdling) => void): () => void
+on(event: 'features-changed', listener: (features: SgiFeatures) => void): () => void
+on(event: 'activity', listener: (activity: SgiActivity) => void): () => void
+on(
+  event: 'stopping',
+  listener: (event: { reason: 'closing' | 'signed-out' }) => void | Promise<void>,
+): () => void
+on(event: 'steam-disconnected' | 'steam-connected', listener: () => void): () => void
+on(event: 'discord-connected' | 'discord-disconnected', listener: () => void): () => void
+on(event: 'idle-stopped', listener: () => void): () => void
+on(
+  event: 'steam-notification',
+  listener: (event: SteamMessage & { method: string }) => void,
+): () => void
+on(
+  event: 'steam-message',
+  listener: (event: SteamMessage & { msgType: number }) => void,
+): () => void
+on(
+  event: 'steam-game-message',
+  listener: (event: SteamMessage & { appId: number; msgType: number }) => void,
+): () => void
+on(event: 'theme-changed', listener: (theme: SgiTheme) => void): () => void
+on(event: string, listener: (data: any) => void): () => void
+```
+
+## sgi.steam
+
+See the [guide](/docs/plugins/steam).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.steam.call(method, message, options)` | Calls a service method, such as 'Player.GetOwnedGames#1'. Changing something with a service that's otherwise read-only needs `steam:<Service>:write`. | `steam:<Service>` | 6.7.0 |
+| `sgi.steam.send(msgType, message, options)` | Sends any other Steam message, by number. For 9330, `steam:Player` is enough. | `steam-messages` | 6.7.0 |
+| `sgi.steam.sendToGame(appId, msgType, message, options)` | Sends a message to a game's servers while it's idling. | `steam-game-servers` | 6.7.0 |
+| `sgi.steam.listen(what)` | Chooses what to hear from Steam. Replaces the previous choice. Needs the same permissions as calling those services, `steam-messages` or `steam-game-servers`. |  | 6.7.0 |
+| `sgi.steam.decode(bytes, type, types)` | Reads a message that arrived as bytes, such as a game server's. `type` describes it, or is the name of one SGI knows. |  | 6.7.0 |
+| `sgi.steam.encode(message, type, types)` | The other way around: turns an object into bytes. |  | 6.7.0 |
+| `sgi.steam.fetch(url, options)` | Like fetch, for Steam's website and Web API, signed in as the user. Anything more than reading needs `steam-web`. | `steam-web-read` | 6.7.0 |
+| `sgi.steam.apiKey()` | Whether the account has a Steam Web API key, never the key itself. | `steam-web-read` | 6.7.0 |
+| `sgi.steam.devices()` | Where the account is signed in. | `steam-web-read` | 6.7.0 |
+
+```ts
+call(method: string, message?: object | Uint8Array, options?: SteamOptions): Promise<SteamReply>
+send(
+  msgType: number,
+  message?: object | Uint8Array,
+  options?: SteamOptions,
+): Promise<SteamReply>
+sendToGame(
+  appId: number,
+  msgType: number,
+  message?: object | Uint8Array,
+  options?: SteamOptions,
+): Promise<SteamReply>
+listen(what: { notifications?: string[]; messages?: number[]; games?: number[] }): Promise<void>
+decode(
+  bytes: Uint8Array,
+  type: string | SteamField[],
+  types?: Record<string, SteamField[]>,
+): Promise<any>
+encode(
+  message: object,
+  type: string | SteamField[],
+  types?: Record<string, SteamField[]>,
+): Promise<Uint8Array>
+fetch(url: string | URL, options?: SgiFetchOptions): Promise<SgiResponse>
+apiKey(): Promise<{ exists: boolean; domain: string | null }>
+devices(): Promise<SgiDevice[]>
+```
+
+## sgi.games
+
+See the [guide](/docs/plugins/steam#the-users-games).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.games.list()` | The account's games, without hidden ones. | `steam:Player` | 6.7.0 |
+
+```ts
+list(): Promise<{ appId: number; name: string; playtimeMinutes: number; lastPlayed: number }[]>
+```
+
+## sgi.idle
+
+See the [guide](/docs/plugins/idling).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.idle.add(games)` | Starts idling a game, or a list of them. | `idle` | 6.7.0 |
+| `sgi.idle.remove(appIds)` | Stops idling a game, or a list of them. | `idle` | 6.7.0 |
+| `sgi.idle.set(games)` | Replaces this plugin's whole list. | `idle` | 6.7.0 |
+| `sgi.idle.get()` | What's idling now. |  | 6.7.0 |
+| `sgi.idle.stop()` | Stops all of this plugin's games. | `idle` | 6.7.0 |
+
+```ts
+add(games: SgiIdleGame | SgiIdleGame[]): Promise<SgiIdling>
+remove(appIds: number | number[]): Promise<SgiIdling>
+set(games: SgiIdleGame[]): Promise<SgiIdling>
+get(): Promise<SgiIdling>
+stop(): Promise<SgiIdling>
+```
+
+## sgi.features
+
+See the [guide](/docs/plugins/sgi-features).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.features.get()` | What SGI's own features are doing. | `features` | 6.7.0 |
+| `sgi.features.stop(feature)` | Stops one of them. | `features` | 6.7.0 |
+| `sgi.features.start(feature)` | The same as the user pressing Start, with the same limits. | `features-start` | 6.7.0 |
+
+```ts
+get(): Promise<SgiFeatures>
+stop(feature: keyof SgiFeatures): Promise<void>
+start(feature: keyof SgiFeatures): Promise<void>
+```
+
+## sgi.history
+
+See the [guide](/docs/plugins/sgi-features#statistics).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.history.get()` | What SGI did for the account. `months` goes by the user's clock, such as '2027-01'. | `features` | 6.7.0 |
+
+```ts
+get(): Promise<{ today: SgiCounts; months: Record<string, SgiCounts> }>
+```
+
+## sgi.storage
+
+See the [guide](/docs/plugins/settings-and-storage#storage).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.storage.get(key, fallback)` | Reads something you saved, or `fallback` if there's nothing. |  | 6.7.0 |
+| `sgi.storage.set(key, value)` | Saves anything that works in JSON. |  | 6.7.0 |
+| `sgi.storage.remove(key)` | Deletes something you saved. |  | 6.7.0 |
+| `sgi.storage.keys(prefix)` | The keys of everything you saved, or only the ones that begin with `prefix`. |  | 6.7.0 |
+
+```ts
+get<T = any>(key: string, fallback?: T): Promise<T>
+set(key: string, value: unknown): Promise<void>
+remove(key: string): Promise<void>
+keys(prefix?: string): Promise<string[]>
+```
+
+## sgi.settings
+
+See the [guide](/docs/plugins/settings-and-storage#settings).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.settings.get(key)` | One of your plugin's settings. |  | 6.7.0 |
+| `sgi.settings.all()` | All of them. |  | 6.7.0 |
+| `sgi.settings.set(key, value)` | Changes one. |  | 6.7.0 |
+
+```ts
+get(key: string): Promise<any>
+all(): Promise<Record<string, any>>
+set(key: string, value: unknown): Promise<void>
+```
+
+## sgi.secrets
+
+The system's secure storage, for tokens and keys. See the [guide](/docs/plugins/settings-and-storage#secrets).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.secrets.get(key)` | Reads a secret, or null if there isn't one. | `secrets` | 6.7.0 |
+| `sgi.secrets.set(key, value)` | Saves a secret. | `secrets` | 6.7.0 |
+| `sgi.secrets.remove(key)` | Deletes a secret. | `secrets` | 6.7.0 |
+
+```ts
+get(key: string): Promise<string | null>
+set(key: string, value: string): Promise<void>
+remove(key: string): Promise<void>
+```
+
+## sgi.files
+
+Files and folders the user picks. See the [guide](/docs/plugins/files-and-notifications#files).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.files.pick(options)` | Asks the user to pick. Empty if they cancelled. |  | 6.7.0 |
+| `sgi.files.picked()` | Everything picked before and not forgotten. |  | 6.7.0 |
+| `sgi.files.forget(file)` | Lets go of something they picked. |  | 6.7.0 |
+| `sgi.files.list(folder, path)` | What's in a picked folder, or in a folder inside it. |  | 6.7.0 |
+| `sgi.files.read(file, path)` | Reads a file as bytes. `path` is for one inside a picked folder. |  | 6.7.0 |
+| `sgi.files.readText(file, path)` | Reads a file as text. |  | 6.7.0 |
+| `sgi.files.write(file, data, path)` | Replaces a file's contents. |  | 6.7.0 |
+| `sgi.files.remove(folder, path)` | Deletes a file inside a picked folder. |  | 6.7.0 |
+| `sgi.files.saveAs(name, data)` | Asks where to save. False if the user cancelled. |  | 6.7.0 |
+
+```ts
+pick(options?: {
+  folder?: boolean
+  multiple?: boolean
+  write?: boolean
+  extensions?: string[]
+}): Promise<SgiFile[]>
+picked(): Promise<SgiFile[]>
+forget(file: SgiFile): Promise<void>
+list(folder: SgiFile, path?: string): Promise<{ name: string; folder: boolean; size: number }[]>
+read(file: SgiFile, path?: string): Promise<Uint8Array>
+readText(file: SgiFile, path?: string): Promise<string>
+write(file: SgiFile, data: string | Uint8Array | ArrayBuffer, path?: string): Promise<void>
+remove(folder: SgiFile, path: string): Promise<void>
+saveAs(name: string, data: string | Uint8Array | ArrayBuffer): Promise<boolean>
+```
+
+## sgi.discord
+
+A status on the user's Discord profile, under your own Discord application. Also needs `discordAppId` in the manifest. See the [guide](/docs/plugins/discord-status).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.discord.setStatus(status)` | Replaces the previous one, and stays until it's cleared or the plugin stops. Resolves with whether it's showing now. False means Discord isn't running, and SGI shows it once it is. | `discord-status` | 6.7.1 |
+| `sgi.discord.clearStatus()` | Takes the status down. | `discord-status` | 6.7.1 |
+
+```ts
+setStatus(status: SgiDiscordStatus): Promise<boolean>
+clearStatus(): Promise<void>
+```
+
+## sgi.clipboard
+
+See the [guide](/docs/plugins/files-and-notifications#clipboard).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.clipboard.read()` | The text on the clipboard. Empty if there isn't any. | `clipboard` | 6.7.0 |
+| `sgi.clipboard.write(text)` | Copies text. | `clipboard` | 6.7.0 |
+
+```ts
+read(): Promise<string>
+write(text: string): Promise<void>
+```
+
+## sgi.ui
+
+Background only. See the [guide](/docs/plugins/background-scripts).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.ui.handle(name, handler)` | Answers `sgi.background.call(name, data)` from a page. |  | 6.7.0 |
+| `sgi.ui.send(event, data)` | Sends an event to the plugin's open pages. |  | 6.7.0 |
+| `sgi.ui.setBadge(count)` | The number beside the plugin in the sidebar. 0 hides it. |  | 6.7.0 |
+| `sgi.ui.setRunning(running)` | The dot that shows it's doing something. |  | 6.7.0 |
+| `sgi.ui.setStatus(text)` | One line under the plugin's name on the Plugins page. |  | 6.7.0 |
+
+```ts
+handle(name: string, handler: (data: any) => unknown): void
+send(event: string, data?: unknown): Promise<void>
+setBadge(count: number): Promise<void>
+setRunning(running: boolean): Promise<void>
+setStatus(text: string | null): Promise<void>
+```
+
+## sgi.background
+
+Pages only. See the [guide](/docs/plugins/background-scripts#talking-to-your-pages).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.background.call(name, data)` | Asks the background script, which answers with `sgi.ui.handle`. |  | 6.7.0 |
+
+```ts
+call<T = any>(name: string, data?: unknown): Promise<T>
+```
+
+## sgi.windows
+
+Pages only. Small windows, each showing one of the plugin's pages. See the [guide](/docs/plugins/pages#small-windows).
+
+| Call | What it does | Permission | Since |
+|---|---|---|---|
+| `sgi.windows.open(options)` | Opens one. Opening the same `id` again brings that window to the front. |  | 6.7.0 |
+
+```ts
+open(options: {
+  id: string
+  /** The id of a page in the manifest. The first one unless you say. */
+  page?: string
+  title?: string
+  width?: number
+  height?: number
+  /** What the page inside gets as `sgi.window.data`. */
+  data?: unknown
+}): Promise<void>
+```
+
+## Types
+
+What the calls above take and give back.
+
+### SgiTheme
+
+```ts
+interface SgiTheme {
+  scheme: 'light' | 'dark'
+  variables: Record<string, string>
+}
+```
+
+### SgiIdleGame
+
+```ts
+interface SgiIdleGame {
+  appId: number
+  name: string
+}
+```
+
+### SgiIdling
+
+```ts
+interface SgiIdling {
+  /** App ids this plugin asked for. */
+  mine: number[]
+  /** App ids that are idling, for the whole account. */
+  idling: number[]
+  /** The user is playing on another device, so nothing counts until they stop. */
+  paused: boolean
+}
+```
+
+### SgiFeatures
+
+```ts
+interface SgiFeatures {
+  cardFarming: {
+    running: boolean
+    /** Unix milliseconds, 0 if it isn't running. */
+    startedAt: number
+    cardsDropped: number
+    games: { appId: number; name: string; dropsLeft: number }[]
+    /** How many more games are in line. */
+    waiting: number
+  }
+  achievementUnlocker: {
+    running: boolean
+    startedAt: number
+    unlocked: number
+    games: { appId: number; name: string; achievementsLeft: number }[]
+    waiting: number
+  }
+  autoIdle: { running: boolean; games: number[] }
+}
+```
+
+### SgiActivity
+
+```ts
+interface SgiActivity {
+  /** More can be added, so ignore the ones you don't know. */
+  type:
+    | 'cards'
+    | 'achievements'
+    | 'freeGames'
+    | 'badges'
+    | 'boosters'
+    | 'gems'
+    | 'itemsListed'
+    | 'gamesRotated'
+    | (string & {})
+  /** Null when it isn't about one game. */
+  appId: number | null
+  count: number
+  /** For `achievements`: their names in Steam's own data. */
+  achievementIds?: string[]
+}
+```
+
+### SgiCounts
+
+```ts
+interface SgiCounts {
+  /** Two games idling for an hour count as two hours. */
+  idleSeconds: number
+  cards: number
+  achievements: number
+  freeGames: number
+  /** Badge levels. */
+  badges: number
+  boosters: number
+  gems: number
+  itemsListed: number
+}
+```
+
+### SgiDevice
+
+```ts
+interface SgiDevice {
+  /** Only good for telling devices apart. */
+  id: string
+  name: string
+  /** The one SGI is using. */
+  isCurrent: boolean
+  /** Unix seconds, 0 if Steam doesn't say. */
+  firstSeen: number
+  lastSeen: number
+  country: string | null
+  city: string | null
+}
+```
+
+### SgiDiscordStatus
+
+```ts
+interface SgiDiscordStatus {
+  /** 'playing' unless you change it. */
+  type?: 'playing' | 'listening' | 'watching' | 'competing'
+  /** The first line under your application's name. Cut off after 128 characters, like all text here. */
+  details?: string
+  /** The second line. */
+  state?: string
+  /** Shows how long it's been, from a time like `Date.now()`. */
+  startedAt?: number
+  /** Shows how long is left. */
+  endsAt?: number
+  /** `image` is the name of a picture you uploaded to your Discord application, or an https link. */
+  large?: { image: string; text?: string }
+  /** A small round one in the corner of the large one. */
+  small?: { image: string; text?: string }
+  /** Up to 2. Only other people can see and click them. */
+  buttons?: { label: string; url: string }[]
+  /** What to show beside the user's name in lists. Your application's name unless you change it. */
+  shortText?: 'name' | 'details' | 'state'
+}
+```
+
+### SgiFile
+
+```ts
+interface SgiFile {
+  id: string
+  name: string
+  folder: boolean
+  write: boolean
+}
+```
+
+### SteamMessage
+
+```ts
+interface SteamMessage {
+  /** The message as an object, if SGI has a definition of it. */
+  message?: any
+  /** The same thing as bytes. */
+  body: Uint8Array
+}
+```
+
+### SteamReply
+
+```ts
+interface SteamReply extends SteamMessage {
+  /** 1 is success. */
+  eResult: number
+}
+```
+
+### SteamField
+
+```ts
+type SteamField = [number: number, name: string, type: string]
+```
+
+### SteamOptions
+
+```ts
+interface SteamOptions {
+  /** How long to wait for a reply. 10 seconds unless you change it, 2 minutes at most. */
+  timeoutMs?: number
+  /** False to send without waiting for a reply. */
+  awaitReply?: boolean
+  isProto?: boolean
+  requestType?: SteamField[]
+  replyType?: SteamField[]
+  /** Messages those two mention that SGI doesn't know, by name. */
+  types?: Record<string, SteamField[]>
+}
+```
+
+### SgiFetchOptions
+
+```ts
+interface SgiFetchOptions {
+  method?: string
+  headers?: Record<string, string>
+  body?: string | URLSearchParams | Uint8Array | ArrayBuffer
+  /** 30 seconds unless you change it, 2 minutes at most. */
+  timeoutMs?: number
+}
+```
+
+### SgiResponse
+
+```ts
+interface SgiResponse {
+  ok: boolean
+  status: number
+  url: string
+  headers: Headers
+  json(): Promise<any>
+  text(): Promise<string>
+  bytes(): Promise<Uint8Array>
+  arrayBuffer(): Promise<ArrayBuffer>
+}
+```
