@@ -1,0 +1,41 @@
+---
+title: API Versions
+description: What was added to the Steam Game Idler plugin API in each version, and which minAppVersion your plugin needs.
+icon: History
+---
+
+# API Versions
+
+Plugins need SGI 6.7.0 or newer. Everything in these docs works from that version on, except what's listed here. The [Plugin API](/docs/plugins/api) page also shows the version of each call.
+
+| Version | Added |
+|---|---|
+| **6.7.1** | [Discord statuses](/docs/plugins/discord-status): `sgi.discord.setStatus`, `sgi.discord.clearStatus`, the `discord-connected` and `discord-disconnected` events, and the `discord-status` permission |
+
+## Which Version to Ask For
+
+Find the newest thing your plugin uses in the list, and put its version in your manifest:
+
+```json title="manifest.json"
+"minAppVersion": "6.7.1"
+```
+
+If you don't use anything from the list, you can leave `minAppVersion` out.
+
+You don't have to get this right on your own. When you [submit your plugin](/docs/plugins/submitting), the automatic check looks for anything on this list and tells you which version to set.
+
+People with an older version of SGI can't install your plugin until they update SGI. If they already have an earlier version of it, they keep that one.
+
+## Supporting Older Versions Too
+
+If something new is only a small extra in your plugin, you can use it when it's there and skip it when it isn't. Put a `?` after the new part. For example, if `sgi.example` was new:
+
+```js
+await sgi.example?.doSomething()
+```
+
+This doesn't work for anything that needs a new permission, like Discord statuses, because older versions of SGI refuse a permission they don't know.
+
+## Will My Plugin Keep Working?
+
+Yes. We only add to the API and don't rename or remove anything in it, so a plugin you publish today keeps working in newer versions of SGI.

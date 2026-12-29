@@ -5,6 +5,8 @@
  *
  * - `_content/plugins/steam-api/`: a page for each Steam service, from the definitions the app
  *   translates messages with.
+ * - `_content/plugins/api.mdx`: everything `sgi` can do, from the types plugin developers get. This also
+ *   fails if the app no longer has something in there.
  * - `public/plugins/sgi.css`: the stylesheet plugins get, for the previews on the UI page.
  *
  *   node scripts/plugin-reference.mjs           writes them
@@ -14,6 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
+import { sgiApiPage } from './lib/sgiApi.mjs'
 import { EXAMPLES, FILES, HELD_BACK, PAGES } from './lib/steamServices.mjs'
 
 const docs = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -200,7 +203,15 @@ Something newer than SGI isn't listed, but you can [still use it](/docs/plugins/
 `
 }
 
+const GUIDES = 'app/(marketing)/docs/_content/plugins'
+const sgiApi = sgiApiPage({ app, pages: path.join(docs, GUIDES) })
+if (sgiApi.problems.length > 0) {
+  process.stderr.write(`Plugins depend on what's in sgi.d.ts:\n${sgiApi.problems.join('\n')}\n`)
+  process.exit(1)
+}
+
 const files = {
+  [`${GUIDES}/api.mdx`]: sgiApi.text,
   'public/plugins/sgi.css': ['kit.css', 'icons.css']
     .map(file => fs.readFileSync(path.join(app, 'js', file), 'utf8'))
     .join('\n'),

@@ -184,6 +184,9 @@ Plugins are complete new features written by other developers in JavaScript. The
 - **A plugin's pop-out window isn't a second app.** `windows.rs` opens the `/plugin-window` route, which
   `_app.tsx` renders before any of the app's own hooks. Nothing that signs in, checks for updates or
   runs an automation may start there. It has its own file in `capabilities/`.
+- **`js/sgi.d.ts` describes everything plugins can call.** The Plugin API docs page is written from it, and
+  `pnpm docs:plugins` fails if the app's code no longer matches it. The starters in the plugins repo have
+  the same file.
 - **The plugin API is public.** Installed plugins depend on every name in `js/sdk.js`, `js/kit.css`
   and the theme variables in `PluginFrame.tsx`. You can add to them, but don't rename or remove
   anything. A change also needs the plugin docs, `pnpm docs:plugins` (which writes the Steam API
