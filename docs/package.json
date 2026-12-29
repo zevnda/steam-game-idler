@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "fumadocs-core": "^17.0.3",
-    "fumadocs-mdx": "^16.1.6",
-    "fumadocs-ui": "^17.0.3",
+    "fumadocs-core": "^17.0.7",
+    "fumadocs-mdx": "^16.1.7",
+    "fumadocs-ui": "^17.0.7",
     "motion": "^14.9.1",
     "next": "^16.4.6",
     "react": "19.2.4",
@@ -35,7 +35,7 @@
     "@types/three": "^0.187.0",
     "concurrently": "^10.0.6",
     "next-sitemap": "^4.2.3",
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }
