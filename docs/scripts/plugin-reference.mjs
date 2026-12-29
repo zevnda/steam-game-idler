@@ -9,6 +9,8 @@
  *   fails if the app no longer has something in there.
  * - `public/plugins/sgi.css`: the stylesheet plugins get, for the previews on the UI page.
  *
+ * The Permissions page is written by hand, so that one is only compared with the app.
+ *
  *   node scripts/plugin-reference.mjs           writes them
  *   node scripts/plugin-reference.mjs --check   fails if they're out of date (CI)
  */
@@ -16,6 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
+import { permissionProblems } from './lib/permissions.mjs'
 import { sgiApiPage } from './lib/sgiApi.mjs'
 import { EXAMPLES, FILES, HELD_BACK, PAGES } from './lib/steamServices.mjs'
 
@@ -205,8 +208,16 @@ Something newer than SGI isn't listed, but you can [still use it](/docs/plugins/
 
 const GUIDES = 'app/(marketing)/docs/_content/plugins'
 const sgiApi = sgiApiPage({ app, pages: path.join(docs, GUIDES) })
-if (sgiApi.problems.length > 0) {
-  process.stderr.write(`Plugins depend on what's in sgi.d.ts:\n${sgiApi.problems.join('\n')}\n`)
+const problems = [
+  ...sgiApi.problems,
+  ...permissionProblems(
+    rules,
+    fs.readFileSync(path.join(docs, GUIDES, 'permissions.mdx'), 'utf8'),
+    normal,
+  ),
+]
+if (problems.length > 0) {
+  process.stderr.write(`The plugin docs or types don't match the app:\n${problems.join('\n')}\n`)
   process.exit(1)
 }
 
