@@ -5,6 +5,7 @@ use tauri::{AppHandle, State};
 use crate::auto_idle::rotation::AutoIdleRuntime;
 use crate::error::AppResult;
 use crate::idling::claims::IdleClaimsRegistry;
+use crate::plugins::host::PluginHost;
 
 use super::manager::{AgentManager, LoginOutcome, QrChallenge};
 use super::ownership_settings::{self, OwnershipSettings};
@@ -96,11 +97,16 @@ pub async fn agent_logout(
     manager: State<'_, AgentManager>,
     claims: State<'_, IdleClaimsRegistry>,
     auto_idle_runtime: State<'_, AutoIdleRuntime>,
+    plugins: State<'_, PluginHost>,
     username: String,
 ) -> AppResult<()> {
     // Resolved before logging out - the session's cached SteamID64 is gone afterwards.
     let steam_id = manager.steam_id(&username).await.ok();
-    manager.logout(&username).await?;
+    let result = manager.logout(&username).await;
+    // The process is killed before it can report being signed out, so its plugins are stopped here.
+    // Also when logging out failed, since the session is gone either way.
+    plugins.account_offline(&AgentManager::key_for(&username));
+    result?;
     if let Some(steam_id) = steam_id {
         auto_idle_runtime.deactivate(&steam_id).await;
         claims.clear_account(&steam_id).await;
