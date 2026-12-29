@@ -1,0 +1,75 @@
+---
+title: 6.7.1
+date: 2026-12-30
+tags: ['New', 'Improved', 'Fixed']
+---
+
+## All I Want for Christmas Is... Plugins?
+
+About a year and a half ago [I tossed around the idea of adding plugins to SGI](https://github.com/zevnda/steam-game-idler/discussions/636), and now it's finally here. **Plugins** are extras you can install to give SGI completely new features. They can have their own pages in the sidebar and keep working in the background while you have SGI minimized, just like the features that come with SGI.
+
+There are four official plugins to start with, made by the SGI developer. Open the **Plugins** page in the sidebar to browse and install them, or [read the docs](https://steamgameidler.com/docs/features/plugins) to learn more.
+
+If you're a developer and want to make your own plugins that other users can benefit from, check out the [plugin docs](https://steamgameidler.com/docs/plugins). You can use JavaScript or TypeScript, with React or Vue if you like, and there are starter projects to copy and learn from.
+
+Not a developer? You can [build one with an AI agent](https://steamgameidler.com/docs/plugins/ai-agents) instead. Once your plugin is ready, submit it for review, and when it's approved, anyone can install it.
+
+### New 🎉
+- Added the **Plugins** page <SignInBadge type='steam' />, where you can browse, install, rate and manage plugins from us and the community. Every plugin is reviewed for safety before it's listed
+- Added four official plugins:
+  - **Steam Chat** lets you chat with your Steam friends and groups, and can automatically reply for you while you idle
+  - **Trade Manager** lets you send and answer trade offers, warns you about bad ones, and helps you swap spare trading cards
+  - **Free Game Alerts** shows what Epic, GOG, itch.io, IndieGala and other stores are giving away, and notifies you about new games
+  - **Discord Remote** tells you in Discord about card drops, achievements, free games and more, and lets you control SGI from your own server
+- Added **Achievement history** to the **Achievement Unlocker** and **Achievement Manager**, where you can see every achievement SGI changed in the last 90 days and undo it. Click the clock button next to **Settings** at the top of the **Achievement Unlocker** page, or at the top of the left panel in the **Achievement Manager**
+- Added **Perfect Game Keeper** <TierBadge tier='gamer' /> to **Settings → Achievement Unlocker**. When a game you have every achievement in gets new ones, SGI can tell you, or unlock them for you right away or a few days later
+- Added a **Gems** tab to the **Inventory Manager**, which shows how many gems your trading cards, backgrounds and emoticons are worth and can turn them into gems for you. Steam uses gems to make booster packs. You can also pack and unpack Sacks of Gems
+- Added a **Booster packs** tab to the **Inventory Manager**, where you can use your gems to make packs of trading cards, and open the packs you own
+- Added the **Leaderboard** page, where you can compete with other SGI users in hours idled, trading cards, achievements, day streaks and more, with a new race beginning every month. Joining is optional <SignInBadge type='steam' /> [Learn more](<https://steamgameidler.com/docs/features/leaderboard>)
+- Added a **My statistics** tab to the **Leaderboard** page, which shows what SGI has done for your account each month and year, like how many hours it idled, cards it farmed, achievements it unlocked and free games it claimed
+- Added an **Overview** of all your accounts, which shows what each one is doing and what SGI did for it today, and lets you start or stop features without switching. With two or more accounts signed in, click your account name at the bottom of the sidebar, then **Overview**
+- Added **Appear invisible while idling** <SignInBadge type='steam' /> to **Settings → General**, which hides you while games are idling, so your friends don't get spammed with notifications. Your previous status comes back afterwards
+
+### Improved 🚀
+- SGI now has its own custom-made icons throughout the app, and most of them move a little when you point at them
+- **Rotate games** in the **Automatic Idler** can now pick your least played games first. Turn on **Least played first** <TierBadge tier='gamer' /> in **Settings → Automatic Idler**
+- With **Rotate games** <TierBadge tier='gamer' /> turned on, you can now pin games in the **Automatic Idler** so they keep idling while the rest take turns. Hover over a game in the **Queue** tab and click the pin
+- Ads have moved from the sidebar to a card at the start of your games lists, so the sidebar is cleaner and has more room
+- When you type a number in the **Inventory Manager**, **Achievement Unlocker** or the **Achievement Manager**'s statistics, SGI now uses it right away. Before, you had to press Enter or click somewhere else first
+
+### Fixed 🐛
+- Fixed plugins not working properly after signing in with a QR code. **Steam Chat**, for example, could stop receiving messages until you restarted SGI
+- Fixed plugins still running for an account after you signed out of it
+- Fixed the **Inventory Manager** putting cheap items up for sale at a higher price than you entered, in some currencies
+- Fixed the **Inventory Manager** still showing the last account's badges, and sometimes its items, after switching accounts
+- Fixed cards in the **Inventory Manager** changing height and briefly showing the wrong picture while searching, sorting or filtering
+
+### Good to know 💡
+- Plugins need <SignInBadge type='steam' /> and don't work with <SignInBadge type='local' />
+- SGI shows you what a plugin can do before you install it. Plugins never see your Steam password or sign-in details
+- Plugins update by themselves. If a new version wants to do something the old one couldn't, SGI asks you first. You can turn automatic updates off at the top of the **Installed** tab
+- All plugins are reviewed and approved before they can be installed. A review can still miss something, so you install plugins at your own risk
+
+### Make your own plugin 🧩
+
+Have an idea for something SGI should do? Turn it into a plugin and share it with everyone who uses SGI. Plugins can have their own pages and settings, run in the background, and use almost anything Steam can do.
+
+- **Are you a developer?** You get a permission-based API with TypeScript types, background scripts, your own sidebar item and pages, and direct access to Steam's services and messages, all sandboxed. In a development build, SGI reloads your plugin each time you save, so you see your changes right away. [Follow the quick start](<https://steamgameidler.com/docs/plugins/quick-start>), or [browse the API](<https://steamgameidler.com/docs/plugins>)
+- **Not a developer?** [An AI agent can build it for you](<https://steamgameidler.com/docs/plugins/ai-agents>). You describe what you want, and it does the technical part
+- **Ready to share it?** [Send it in](<https://steamgameidler.com/docs/plugins/submitting>). We check it, and then anyone can install it from SGI
+
+### Thank you ❤️
+
+What a year. This is the last big update of 2026, after almost 90 releases since January. Some of the bigger things that happened along the way:
+
+- SGI was rebuilt from the ground up, with a completely new look
+- **Steam Sign-in** arrived, so you no longer need the Steam client, and can use more than one account at once
+- SGI came to **Linux** and **macOS**
+- **Card Farming** was overhauled, and got a lot smarter about which games to farm
+- You can now craft badges, turn items into gems and make booster packs in the **Inventory Manager**
+- SGI is now available in 10 languages, all thanks to people who gave their time to translate it
+- And now, plugins
+
+None of it would have happened without you. Thank you for using SGI, reporting bugs, sharing ideas, translating, contributing code, supporting it with **PRO**, and trusting something I build with your Steam account. It means more to me than you probably know.
+
+Happy New Year, and here's to an even better 2027 🎉

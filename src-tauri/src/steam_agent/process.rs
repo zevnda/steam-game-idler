@@ -438,7 +438,14 @@ async fn handle_line(
                         // the real username once resolved) can never match - silently dropping
                         // every one of those events for the rest of this process's lifetime. See
                         // the `account_key` field doc comment on `AgentProcess`.
-                        *account_key.lock().unwrap() = real_key;
+                        *account_key.lock().unwrap() = real_key.clone();
+                        // Held back below while the account only had its placeholder key.
+                        let resolved = steam_id.lock().unwrap().clone();
+                        if let Some(steam_id) = resolved {
+                            app_handle
+                                .state::<crate::plugins::host::PluginHost>()
+                                .account_online(app_handle, &real_key, &steam_id);
+                        }
                     }
                 }
             }
@@ -505,6 +512,10 @@ async fn handle_line(
                     *steam_id.lock().unwrap() = resolved.map(|s| s.to_string());
                     let plugins = app_handle.state::<crate::plugins::host::PluginHost>();
                     match resolved {
+                        // A QR sign-in is logged on just before its username arrives with
+                        // `refresh_token`. Plugins started under the placeholder key would lose
+                        // their session a moment later, so they wait for the real one.
+                        Some(_) if crate::steam_agent::AgentManager::is_qr_session_key(&key) => {}
                         Some(steam_id) => plugins.account_online(app_handle, &key, steam_id),
                         None => plugins.account_offline(&key),
                     }

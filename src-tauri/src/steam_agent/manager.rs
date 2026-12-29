@@ -94,6 +94,9 @@ pub struct AgentManager {
 /// friends would otherwise see the account come online every few minutes.
 const RESTORE_STATUS_AFTER: Duration = Duration::from_secs(2 * 60);
 
+/// A real username only has letters, digits and underscores, so none can start with this.
+const QR_KEY_PREFIX: &str = "qr-";
+
 // The code `ExceptionMapper.cs` reports when SteamKit2 gives up waiting for a response from Steam.
 const STEAM_REQUEST_TIMEOUT_CODE: &str = "steam_request_timeout";
 const OWNED_APPS_RETRY_DELAYS: [Duration; 2] = [Duration::from_secs(5), Duration::from_secs(15)];
@@ -153,7 +156,12 @@ impl AgentManager {
         let mut bytes = [0u8; 12];
         rand::thread_rng().fill_bytes(&mut bytes);
         let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-        format!("qr-{hex}")
+        format!("{QR_KEY_PREFIX}{hex}")
+    }
+
+    /// Whether `key` stands in for an account whose username isn't known yet.
+    pub fn is_qr_session_key(key: &str) -> bool {
+        key.starts_with(QR_KEY_PREFIX)
     }
 
     /// Kills any existing process for this account and spawns a fresh one. Used for `login`
@@ -1206,6 +1214,20 @@ fn ok_or_agent_error_with_result(response: IpcResponse) -> AppResult<serde_json:
                 .error
                 .unwrap_or_else(|| "unknown_error".to_string()),
         ))
+    }
+}
+
+#[cfg(test)]
+mod qr_session_key_tests {
+    use super::*;
+
+    #[test]
+    fn tells_a_placeholder_from_a_username() {
+        assert!(AgentManager::is_qr_session_key(
+            &AgentManager::generate_qr_session_key()
+        ));
+        assert!(!AgentManager::is_qr_session_key("qr_player"));
+        assert!(!AgentManager::is_qr_session_key("gogurt"));
     }
 }
 

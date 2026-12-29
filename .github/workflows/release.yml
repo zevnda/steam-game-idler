@@ -72,6 +72,13 @@ on:
         required: false
         type: boolean
         default: false
+      skip_discord:
+        # For a small release soon after a big one, so the server isn't pinged twice with mostly the
+        # same changelog. discord.yml can still post it by hand later.
+        description: "Skip Discord notification"
+        required: false
+        type: boolean
+        default: false
 
 run-name: Build release v${{ github.event.inputs.version }}
 
@@ -1714,7 +1721,7 @@ jobs:
     # `always()` is needed because GitHub otherwise skips a job when any job further up the chain was
     # skipped, and build_macos_bundle_fallback is skipped on every normal release. Checking publish's
     # own result keeps a failed release from pinging Discord about something that doesn't exist.
-    if: always() && needs.publish.result == 'success' && github.event.inputs.dry_run != 'true'
+    if: always() && needs.publish.result == 'success' && github.event.inputs.dry_run != 'true' && github.event.inputs.skip_discord != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
