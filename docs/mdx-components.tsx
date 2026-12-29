@@ -4,6 +4,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx'
 import SignInBadge from '@/app/(marketing)/_components/SignInBadge'
 import TierBadge from '@/app/(marketing)/_components/TierBadge'
 import { CredentialTab, CredentialTabs } from '@/app/(marketing)/docs/_components/CredentialTabs'
+import { FrameworkTab, FrameworkTabs } from '@/app/(marketing)/docs/_components/FrameworkTabs'
 import Only from '@/app/(marketing)/docs/_components/Only'
 import { OsTab, OsTabs } from '@/app/(marketing)/docs/_components/OsTabs'
 import { SignInTab, SignInTabs } from '@/app/(marketing)/docs/_components/SignInTabs'
@@ -13,6 +14,8 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
     // Per-OS content: synced tabs for blocks that differ per OS, a tag for one-off notes
+    FrameworkTabs,
+    FrameworkTab,
     OsTabs,
     OsTab,
     Only,
