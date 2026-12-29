@@ -35,7 +35,7 @@
     "@types/three": "^0.187.0",
     "concurrently": "^10.0.6",
     "next-sitemap": "^4.2.3",
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }
