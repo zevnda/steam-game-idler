@@ -76,6 +76,9 @@ pub async fn send(app: &AppHandle, steam_id: &str, every: Duration) -> AppResult
     };
     let days = board.unsent();
     if days.is_empty() {
+        // Nothing went out, so the wait doesn't start. Otherwise somebody who just joined, with nothing to send yet,
+        // would only be on the board hours later.
+        super::lock(&state.sent).remove(steam_id);
         return Ok(());
     }
 
