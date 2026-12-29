@@ -11,8 +11,17 @@ export const PluginStatsLine = ({ pluginId }: { pluginId: string }) => {
   const stats = usePluginsStore(state => state.stats[pluginId])
   const compact = new Intl.NumberFormat(i18n.language, { notation: 'compact' })
 
+  const installs =
+    stats &&
+    stats.installs > 0 &&
+    t('dashboard.plugins.installs', {
+      count: stats.installs,
+      number: compact.format(stats.installs),
+    })
+
+  // Always one line. The installs are what gets cut off if it doesn't fit, such as in a longer language.
   return (
-    <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted tabular-nums'>
+    <div className='flex min-w-0 items-center gap-3 text-xs whitespace-nowrap text-muted tabular-nums'>
       {typeof stats?.rating === 'number' ? (
         <span className='flex items-center gap-1'>
           <StarIcon className='text-[#ffc700]' fontSize={13} />
@@ -25,13 +34,10 @@ export const PluginStatsLine = ({ pluginId }: { pluginId: string }) => {
           {NO_RATING}
         </span>
       )}
-      {stats && stats.installs > 0 && (
-        <span className='flex items-center gap-1'>
+      {installs && (
+        <span className='flex min-w-0 items-center gap-1' title={installs}>
           <DownloadIcon fontSize={14} />
-          {t('dashboard.plugins.installs', {
-            count: stats.installs,
-            number: compact.format(stats.installs),
-          })}
+          <span className='truncate'>{installs}</span>
         </span>
       )}
     </div>

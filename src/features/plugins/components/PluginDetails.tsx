@@ -82,7 +82,7 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
                 <h2 className='text-3xl leading-tight font-black tracking-tight wrap-anywhere'>
                   {listed.name}
                 </h2>
-                {listed.official && <OfficialBadge className='bg-background/65' />}
+                {listed.official && <OfficialBadge size={26} />}
                 {listed.pro && <TierBadge tier={listed.pro} />}
               </div>
               <Typography color='muted' type='body-sm'>

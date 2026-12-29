@@ -2,7 +2,15 @@ import type { TranslationKey } from '@/i18n'
 import type { ListedPlugin, PluginStats } from '@/shared/stores/pluginsStore'
 
 export type PluginSortStyle =
-  'nameAsc' | 'nameDesc' | 'installs' | 'rating' | 'newest' | 'oldest' | 'updated' | 'installed'
+  | 'nameAsc'
+  | 'nameDesc'
+  | 'installs'
+  | 'rating'
+  | 'newest'
+  | 'oldest'
+  | 'updated'
+  | 'installed'
+  | 'official'
 
 export const PLUGIN_SORT_LABEL_KEYS: Record<PluginSortStyle, TranslationKey> = {
   nameAsc: 'common.sort.nameAsc',
@@ -13,6 +21,7 @@ export const PLUGIN_SORT_LABEL_KEYS: Record<PluginSortStyle, TranslationKey> = {
   oldest: 'dashboard.plugins.sort.oldest',
   updated: 'dashboard.plugins.sort.updated',
   installed: 'dashboard.plugins.installed',
+  official: 'dashboard.plugins.official',
 }
 
 export const PLUGIN_SORT_STYLES = Object.keys(PLUGIN_SORT_LABEL_KEYS) as PluginSortStyle[]
@@ -39,8 +48,9 @@ export const sortPlugins = (
     newest: (a, b) => time(b.added) - time(a.added),
     oldest: (a, b) => time(a.added) - time(b.added),
     updated: (a, b) => time(b.updated) - time(a.updated),
-    // Which ones are installed is up to BrowsePlugins, whatever the order
+    // BrowsePlugins puts these first, since it groups the list whatever the order
     installed: byName,
+    official: byName,
   }
   return [...plugins].sort((a, b) => compare[style](a, b) || byName(a, b))
 }

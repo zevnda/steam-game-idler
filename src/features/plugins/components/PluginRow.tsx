@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsPluginIncluded } from '../hooks/usePluginTier'
 import { sourceLinks } from '../utils/sourceLinks'
+import { OpenPluginButton } from './OpenPluginButton'
 import { PluginIcon } from './PluginIcon'
 import { PluginSettings } from './PluginSettings'
 import { AlertDialog, Button, Chip, Dropdown, Modal, toast, Typography } from '@heroui/react'
@@ -20,7 +21,12 @@ import {
   SettingsIcon,
   TrashIcon,
 } from '@/shared/icons'
-import { hasPluginSettings, pluginHref, pluginInstanceFor } from '@/shared/stores/pluginsStore'
+import {
+  canOpenPlugin,
+  hasPluginSettings,
+  pluginHref,
+  pluginInstanceFor,
+} from '@/shared/stores/pluginsStore'
 import { useProModalStore } from '@/shared/stores/proModalStore'
 import { invoke } from '@/shared/utils/invoke'
 import { openExternalLink } from '@/shared/utils/links'
@@ -133,6 +139,7 @@ export const PluginRow = ({
           {t('dashboard.plugins.updateTo', { version: update.version })}
         </Button>
       )}
+      {canOpenPlugin(plugin, username) && <OpenPluginButton plugin={plugin} variant='secondary' />}
       {hasPluginSettings(plugin) && instance && (
         <Button
           isIconOnly
