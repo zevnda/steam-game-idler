@@ -87,9 +87,14 @@ export const InstallPluginDialog = ({ inspection, onClose }: InstallPluginDialog
             </AlertDialog.Header>
             <AlertDialog.Body className='flex flex-col gap-4'>
               {changes ? (
-                <div className='max-h-60 overflow-y-auto rounded-2xl bg-surface px-4 py-3.5'>
-                  <PluginChanges text={changes} />
-                </div>
+                <>
+                  <Typography type='body-sm' weight='semibold'>
+                    {t('menu.changelog')}
+                  </Typography>
+                  <div className='max-h-60 overflow-y-auto rounded-2xl bg-surface px-4 py-3.5'>
+                    <PluginChanges text={changes} />
+                  </div>
+                </>
               ) : (
                 <Typography type='body-sm'>{manifest.description}</Typography>
               )}

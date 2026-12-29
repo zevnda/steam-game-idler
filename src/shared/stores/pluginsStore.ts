@@ -122,6 +122,7 @@ export interface PluginStats {
 const ORDER_STORAGE_KEY = 'pluginOrder'
 const RATINGS_STORAGE_KEY = 'pluginRatings'
 const SEEN_STORAGE_KEY = 'pluginsSeen'
+const AUTO_UPDATES_STORAGE_KEY = 'pluginAutoUpdates'
 const NEW_FOR_MS = 30 * 24 * 60 * 60 * 1000
 
 const readSaved = <T>(key: string, fallback: T) => {
@@ -157,6 +158,9 @@ interface PluginsStore {
   // The ids of the approved plugins there have been when the Plugins page was opened, null before the
   // first time.
   seen: string[] | null
+  // Whether updates that need no new permissions install themselves.
+  autoUpdates: boolean
+  setAutoUpdates: (autoUpdates: boolean) => void
   markSeen: () => void
   setPlugins: (plugins: Plugin[]) => void
   // Takes every plugin's id, in the order they should be in.
@@ -184,6 +188,11 @@ export const usePluginsStore = create<PluginsStore>(set => ({
   stats: {},
   ratings: {},
   seen: null,
+  autoUpdates: true,
+  setAutoUpdates: autoUpdates => {
+    localStorage.setItem(AUTO_UPDATES_STORAGE_KEY, JSON.stringify(autoUpdates))
+    set({ autoUpdates })
+  },
   markSeen: () =>
     set(({ list, seen }) => {
       // One this version of SGI is too old for doesn't count, so it's new again after an update.
@@ -196,6 +205,7 @@ export const usePluginsStore = create<PluginsStore>(set => ({
     set({
       plugins: inOrder(plugins, readSaved<string[]>(ORDER_STORAGE_KEY, [])),
       ratings: readSaved(RATINGS_STORAGE_KEY, {}),
+      autoUpdates: readSaved(AUTO_UPDATES_STORAGE_KEY, true),
       loaded: true,
     }),
   reorder: order => {

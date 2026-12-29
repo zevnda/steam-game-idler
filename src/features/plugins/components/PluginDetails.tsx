@@ -19,6 +19,9 @@ import { openExternalLink } from '@/shared/utils/links'
 const HEADER_BUTTON =
   'border border-foreground/15 bg-background/65 backdrop-blur-sm hover:bg-background/90'
 
+// The muted grey can disappear too.
+const HEADER_TEXT = 'text-foreground/85'
+
 const Section = ({ title, children }: { title?: string; children: ReactNode }) => (
   <section className='flex flex-col gap-3.5 rounded-2xl bg-surface p-5'>
     {title && <Typography weight='semibold'>{title}</Typography>}
@@ -85,10 +88,10 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
                 {listed.official && <OfficialBadge size={26} />}
                 {listed.pro && <TierBadge tier={listed.pro} />}
               </div>
-              <Typography color='muted' type='body-sm'>
+              <Typography className={HEADER_TEXT} type='body-sm'>
                 {t('dashboard.plugins.by', { author: listed.author })}
               </Typography>
-              <PluginStatsLine pluginId={listed.id} />
+              <PluginStatsLine className={HEADER_TEXT} pluginId={listed.id} />
             </div>
             <div className='flex flex-wrap items-center gap-2'>
               {issues && (

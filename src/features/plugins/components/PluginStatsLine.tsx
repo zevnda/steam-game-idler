@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next'
+import { cn } from '@heroui/react'
 import { DownloadIcon, StarEmptyIcon, StarIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 
 const NO_RATING = '–'
 
+interface PluginStatsLineProps {
+  pluginId: string
+  className?: string
+}
+
 // A plugin's rating and number of installs. The server only gives a rating once enough people have rated
 // it, and until then an empty star shows where it will be.
-export const PluginStatsLine = ({ pluginId }: { pluginId: string }) => {
+export const PluginStatsLine = ({ pluginId, className }: PluginStatsLineProps) => {
   const { t, i18n } = useTranslation()
   const stats = usePluginsStore(state => state.stats[pluginId])
   const compact = new Intl.NumberFormat(i18n.language, { notation: 'compact' })
@@ -21,7 +27,12 @@ export const PluginStatsLine = ({ pluginId }: { pluginId: string }) => {
 
   // Always one line. The installs are what gets cut off if it doesn't fit, such as in a longer language.
   return (
-    <div className='flex min-w-0 items-center gap-3 text-xs whitespace-nowrap text-muted tabular-nums'>
+    <div
+      className={cn(
+        'flex min-w-0 items-center gap-3 text-xs whitespace-nowrap tabular-nums',
+        className ?? 'text-muted',
+      )}
+    >
       {typeof stats?.rating === 'number' ? (
         <span className='flex items-center gap-1'>
           <StarIcon className='text-[#ffc700]' fontSize={13} />

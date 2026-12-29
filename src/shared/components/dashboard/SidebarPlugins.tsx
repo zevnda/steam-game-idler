@@ -5,16 +5,16 @@ import { SidebarItem } from './SidebarItem'
 import { SidebarPluginFolder } from './SidebarPluginFolder'
 import { cn } from '@heroui/react'
 import { useRouter } from 'next/router'
-import { NewBadge } from '@/features/plugins/components/NewBadge'
+import { PluginBadge } from '@/features/plugins/components/PluginBadge'
 import { PluginSymbol } from '@/features/plugins/components/PluginIcon'
 import { usePluginUsername } from '@/features/plugins/hooks/usePluginUsername'
+import { hasUpdateToInstall } from '@/features/plugins/utils/pluginUpdates'
 import { ChevronDownIcon, PluginsIcon } from '@/shared/icons'
 import {
   canOpenPlugin,
   isNewPlugin,
   pluginHref,
   pluginInstanceFor,
-  pluginUpdateFor,
   usePluginsStore,
 } from '@/shared/stores/pluginsStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
@@ -75,8 +75,8 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
   const togglePlugins = useSidebarStore(state => state.togglePlugins)
   const hydrated = useSidebarStore(state => state.hydrated)
   const username = usePluginUsername()
-  const updates = usePluginsStore(
-    state => state.plugins.filter(plugin => pluginUpdateFor(plugin, state.list)).length,
+  const hasUpdate = usePluginsStore(state =>
+    hasUpdateToInstall(state.plugins, state.list, state.autoUpdates),
   )
   const hasNew = usePluginsStore(
     state => state.list?.some(listed => isNewPlugin(listed, state.plugins, state.seen)) ?? false,
@@ -85,16 +85,19 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
   const isFolded = isHidden && nested.length > 0
   const instances = nested.map(plugin => pluginInstanceFor(plugin, username))
   const unseen = instances.reduce((total, instance) => total + (instance?.badge ?? 0), 0)
-  const count = (isFolded && unseen) || updates
-  // Updates come first, as there's only room for one of them.
-  const showsNew = hasNew && count === 0 && account?.mode === 'agent'
+  const count = isFolded ? unseen : 0
+  // There's only room for one of them, so what matters most comes first.
+  const news =
+    count > 0 ? null : hasUpdate ? 'update' : hasNew && account?.mode === 'agent' ? 'new' : null
+  const newsLabel =
+    news && t(news === 'update' ? 'notifications.types.update' : 'dashboard.plugins.new')
   const hasArrow = nested.length > 0
 
   if (collapsed) {
     const item = (
       <SidebarItem
         collapsed
-        collapsedNote={showsNew ? t('dashboard.plugins.new') : undefined}
+        collapsedNote={newsLabel ?? undefined}
         href='/dashboard/plugins'
         icon={PluginsIcon}
         label={t('dashboard.sidebar.nav.plugins')}
@@ -103,7 +106,7 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
     if (nested.length === 0) return item
     return (
       <SidebarPluginFolder
-        hasNews={count > 0 || showsNew}
+        hasNews={count > 0 || news !== null}
         isFolded={isFolded}
         item={item}
         plugins={nested}
@@ -122,9 +125,9 @@ export const SidebarPlugins = ({ collapsed }: { collapsed: boolean }) => {
         <SidebarItem
           active={isFolded && router.pathname === '/dashboard/plugin' ? true : undefined}
           badge={
-            count > 0 || showsNew ? (
+            count > 0 || news ? (
               <span className={cn('ml-auto flex', hasArrow && 'mr-6')}>
-                {showsNew ? <NewBadge /> : <SidebarCount count={count} />}
+                {news ? <PluginBadge kind={news} /> : <SidebarCount count={count} />}
               </span>
             ) : undefined
           }
