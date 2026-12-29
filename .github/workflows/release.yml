@@ -1523,6 +1523,30 @@ jobs:
           node scripts/verify-latest-json.mjs remote --latest published-github.json
           node scripts/verify-latest-json.mjs remote --latest published-r2.json
 
+      - name: Check that no download is missing
+        # The release step below only warns about a file it can't find, and the website, Scoop and
+        # winget rely on these exact endings.
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          check() {
+            local found=("$1"/*"$2")
+            if [ "${#found[@]}" -ne 1 ]; then
+              echo "::error::Expected one *$2 in $1, found ${#found[@]}"
+              exit 1
+            fi
+          }
+          check dist-windows _Windows_x64-setup.exe
+          check dist-windows _Windows_x64-portable.zip
+          check dist-macos _macOS_Apple-Silicon.dmg
+          check dist-linux _Linux_amd64.AppImage
+          check dist-linux _Linux_amd64.deb
+          check dist-linux _Linux_x86_64.rpm
+          check dist-linux _Linux_aarch64.AppImage
+          check dist-linux _Linux_arm64.deb
+          check dist-linux _Linux_aarch64.rpm
+
       - name: Generate release notes
         if: github.event.inputs.dry_run != 'true'
         id: generate_notes
@@ -1551,39 +1575,8 @@ jobs:
               return true;
             });
 
-            // GitHub lists assets alphabetically, which puts Windows last, so the notes start with a
-            // table of direct links. Each file is looked up on disk, so a wrong name fails the release
-            // here instead of publishing a dead link.
             const fs = require('fs');
-            const releaseUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/releases/download/${{ github.event.inputs.version }}`;
-            const link = (label, dir, ending) => {
-              const matches = fs.readdirSync(dir).filter(name => name.endsWith(ending));
-              if (matches.length !== 1) {
-                throw new Error(`Expected one *${ending} in ${dir}, found ${matches.length}`);
-              }
-              // GitHub replaces spaces with dots in a release asset's download URL
-              return `[${label}](${releaseUrl}/${matches[0].replaceAll(' ', '.')})`;
-            };
-            const linuxLinks = (appImage, deb, rpm) =>
-              [
-                link('AppImage', 'dist-linux', `_Linux_${appImage}.AppImage`),
-                link('.deb', 'dist-linux', `_Linux_${deb}.deb`),
-                link('.rpm', 'dist-linux', `_Linux_${rpm}.rpm`),
-              ].join(' · ');
-            const downloads = [
-              '## Downloads',
-              '',
-              '| Platform | Download |',
-              '| --- | --- |',
-              `| **Windows** | ${link('Installer', 'dist-windows', '_Windows_x64-setup.exe')} · ${link('Portable', 'dist-windows', '_Windows_x64-portable.zip')} |`,
-              `| **macOS** (Apple Silicon) | ${link('.dmg', 'dist-macos', '_macOS_Apple-Silicon.dmg')} |`,
-              `| **Linux** | ${linuxLinks('amd64', 'amd64', 'x86_64')} |`,
-              `| **Linux** (ARM64) | ${linuxLinks('aarch64', 'arm64', 'aarch64')} |`,
-              '',
-              '',
-            ].join('\n');
-
-            const cleanedBody = downloads + filtered.join('\n');
+            const cleanedBody = filtered.join('\n');
 
             // Save to file
             fs.writeFileSync('./release_notes.md', cleanedBody);
