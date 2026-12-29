@@ -2,6 +2,7 @@ import ChangelogClient from './client'
 import { compareReleases, toPlainNotes } from './releases'
 import { tagClass } from './tags'
 import Link from 'next/link'
+import ChangelogLink from '@/app/(marketing)/_components/ChangelogLink'
 import LandingFooter from '@/app/(marketing)/(home)/_components/landing/LandingFooter'
 import LandingNav from '@/app/(marketing)/(home)/_components/landing/LandingNav'
 import { getChangelogVersion, getReleasedChangelogPages } from '@/lib/changelog'
@@ -135,7 +136,7 @@ export default async function Page() {
                     </Link>
 
                     <div className='prose max-w-[68ch] text-text-muted leading-relaxed mb-4'>
-                      <entry.Mdx components={getMDXComponents()} />
+                      <entry.Mdx components={getMDXComponents({ a: ChangelogLink })} />
                     </div>
                   </div>
                 </article>
