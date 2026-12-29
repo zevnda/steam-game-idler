@@ -8,6 +8,7 @@ import { useMembership } from '../hooks/useMembership'
 import { rank, winnersOf } from '../utils/boards'
 import { BOARD_STYLES, formatScore } from '../utils/metrics'
 import { formatBoardMonth, monthName, timeUntil } from '../utils/time'
+import { BoardTile } from './BoardTile'
 import { EveryonePanel } from './EveryonePanel'
 import { LeaderboardSetting } from './LeaderboardSetting'
 import { MyBar } from './MyBar'
@@ -245,37 +246,20 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
           {/* A little further down than on other pages, since the selected tile glows */}
           <div className='page-content @container flex h-full flex-col gap-4 overflow-y-auto pt-[calc(var(--page-toolbar-height)+0.75rem)]! pb-28!'>
             <div className='grid shrink-0 grid-cols-2 gap-2.5 @2xl:grid-cols-4 @6xl:grid-cols-8'>
-              {BOARD_STYLES.map(option => {
-                const mine = ranked.get(option.id)?.find(player => player.id === id)
-                return (
-                  <button
-                    key={option.id}
-                    aria-pressed={option.id === metric}
-                    className={cn(
-                      'stats-tile group relative flex min-h-18 cursor-pointer flex-col justify-between gap-1 overflow-hidden rounded-2xl p-3 text-left outline-none',
-                      'transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-focus',
-                      option.id === metric && 'stats-tile--selected',
-                    )}
-                    style={metricColors(option)}
-                    type='button'
-                    onClick={() => {
-                      localStorage.setItem(METRIC_STORAGE_KEY, option.id)
-                      switchViewWithTransition('tabs', () => setMetric(option.id))
-                    }}
-                  >
-                    <option.Icon
-                      className='pointer-events-none absolute -right-3 -bottom-3 rotate-12 text-(--metric-to) opacity-20 transition-[scale] duration-300 group-hover:scale-110'
-                      fontSize={62}
-                    />
-                    <span className='text-[13px] leading-tight font-semibold text-foreground/85'>
-                      {t(option.labelKey)}
-                    </span>
-                    <span className='text-xl leading-none font-black tabular-nums'>
-                      {mine ? `#${mine.place}` : '–'}
-                    </span>
-                  </button>
-                )
-              })}
+              {BOARD_STYLES.map(option => (
+                <BoardTile
+                  key={option.id}
+                  isLoading={!board}
+                  isSelected={option.id === metric}
+                  myId={id ?? null}
+                  ranked={ranked.get(option.id) ?? []}
+                  style={option}
+                  onSelect={() => {
+                    localStorage.setItem(METRIC_STORAGE_KEY, option.id)
+                    switchViewWithTransition('tabs', () => setMetric(option.id))
+                  }}
+                />
+              ))}
             </div>
             {board && boards ? (
               <BoardContent
