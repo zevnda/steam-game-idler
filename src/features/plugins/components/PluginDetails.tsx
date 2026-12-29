@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sourceLinks } from '../utils/sourceLinks'
 import { OfficialBadge } from './OfficialBadge'
-import { PluginChanges } from './PluginChanges'
+import { PluginChangelog } from './PluginChangelog'
 import { PluginIcon } from './PluginIcon'
 import { PluginPermissions } from './PluginPermissions'
 import { PluginRating } from './PluginRating'
@@ -123,9 +123,9 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
             <Section title={t('dashboard.plugins.about')}>
               <Typography>{listed.description}</Typography>
             </Section>
-            {listed.changes && (
+            {(listed.changes || listed.older.length > 0) && (
               <Section title={t('dashboard.plugins.whatsNew', { version: listed.version })}>
-                <PluginChanges text={listed.changes} />
+                <PluginChangelog listed={listed} />
               </Section>
             )}
           </div>

@@ -49,6 +49,12 @@ pub struct Listed {
     /// What's new in this version.
     #[serde(default)]
     changes: Option<String>,
+    /// The same for the last few versions before it, newest first.
+    #[serde(default)]
+    older: Vec<OlderVersion>,
+    /// Where to read the rest, if there's more than that.
+    #[serde(default)]
+    changelog: Option<String>,
     pub version: String,
     #[serde(default)]
     min_app_version: Option<String>,
@@ -81,6 +87,12 @@ pub struct Listed {
     /// Only the descriptions are used here.
     #[serde(default)]
     translations: BTreeMap<String, Translation>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct OlderVersion {
+    version: String,
+    changes: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -280,6 +292,17 @@ mod tests {
             read_list(&bytes, is_signed),
             Err(PluginError::NotSigned)
         ));
+    }
+
+    #[test]
+    fn older_versions_are_read_and_not_needed() {
+        let mut plugin = listed("with", json!([]));
+        plugin["older"] = json!([{ "version": "0.9.0", "changes": "- A" }]);
+        plugin["changelog"] = json!(null);
+        let bytes = file(json!([plugin, listed("without", json!([]))]));
+        let list = read_list(&bytes, |_, _| true).unwrap();
+        assert_eq!(list[0].older[0].version, "0.9.0");
+        assert!(list[1].older.is_empty());
     }
 
     #[test]

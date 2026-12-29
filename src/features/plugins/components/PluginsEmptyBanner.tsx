@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PluginIcon } from './PluginIcon'
 import { Button } from '@heroui/react'
@@ -37,24 +36,19 @@ const PluginsPreview = () => {
 }
 
 interface PluginsEmptyBannerProps {
-  // The ways to install one that isn't in the list.
-  fileButtons: ReactNode
   onBrowse: () => void
 }
 
-export const PluginsEmptyBanner = ({ fileButtons, onBrowse }: PluginsEmptyBannerProps) => {
+export const PluginsEmptyBanner = ({ onBrowse }: PluginsEmptyBannerProps) => {
   const { t } = useTranslation()
   return (
     <PageBannerArea hasToolbar>
       <PageBanner
         actions={
-          <>
-            <Button className='bg-white text-black hover:bg-white/85' onPress={onBrowse}>
-              <PluginsIcon fontSize={18} />
-              {t('dashboard.plugins.browse')}
-            </Button>
-            {fileButtons}
-          </>
+          <Button className='bg-white text-black hover:bg-white/85' onPress={onBrowse}>
+            <PluginsIcon fontSize={18} />
+            {t('dashboard.plugins.browse')}
+          </Button>
         }
         art={<PluginsPreview />}
         description={t('dashboard.plugins.emptyDescription')}

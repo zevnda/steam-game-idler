@@ -87,21 +87,6 @@ export const PluginsPage = () => {
     }
   }
 
-  const fileButtons = (
-    <>
-      <Button variant='secondary' onPress={installFile}>
-        <PlusIcon fontSize={18} />
-        {t('dashboard.plugins.installFile')}
-      </Button>
-      {/* For people making plugins, so it's not in the app anyone else gets. */}
-      {process.env.NODE_ENV === 'development' && (
-        <Button variant='secondary' onPress={installFolder}>
-          <FolderIcon fontSize={18} />
-          {t('dashboard.plugins.loadFolder')}
-        </Button>
-      )}
-    </>
-  )
   const agentOnlyNote = account.mode === 'local' && (
     <Typography className='px-6 pb-3' color='muted' type='body-sm'>
       {t('dashboard.plugins.agentOnly')}
@@ -204,16 +189,26 @@ export const PluginsPage = () => {
                   )}
                 </>
               ) : (
-                plugins.length > 0 && (
-                  <>
-                    <RemoveAllPlugins />
-                    {fileButtons}
+                <>
+                  {plugins.length > 0 && <RemoveAllPlugins />}
+                  <Button variant='secondary' onPress={installFile}>
+                    <PlusIcon fontSize={18} />
+                    {t('dashboard.plugins.installFile')}
+                  </Button>
+                  {/* For people making plugins, so it's not in the app anyone else gets. */}
+                  {process.env.NODE_ENV === 'development' && (
+                    <Button variant='secondary' onPress={installFolder}>
+                      <FolderIcon fontSize={18} />
+                      {t('dashboard.plugins.loadFolder')}
+                    </Button>
+                  )}
+                  {plugins.length > 0 && (
                     <Button isPending={isChecking} variant='secondary' onPress={checkForUpdates}>
                       <RefreshIcon fontSize={18} />
                       {t('menu.update')}
                     </Button>
-                  </>
-                )
+                  )}
+                </>
               )}
             </PageToolbar>
             {agentOnlyNote}
@@ -230,7 +225,6 @@ export const PluginsPage = () => {
                 />
               ) : (
                 <PluginsEmptyBanner
-                  fileButtons={fileButtons}
                   onBrowse={() => switchViewWithTransition('tabs', () => setActiveTab('browse'))}
                 />
               )}
