@@ -57,6 +57,13 @@
 
   --field-background: var(--default);
 
+  /* HeroUI's own are a light ring around every field and card, and a see-through tab strip. Shades
+     alone set things apart here, and tab strips are one of the controls above. The shadows can't be
+     `none`: they're combined with the focus ring's. */
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --field-shadow: 0 0 0 0 transparent inset;
+  --fill: var(--default);
+
   /* Everything below is derived from the tokens above rather than being a fixed colour, because this
      block also applies under every dark theme preset, which only overrides the base tokens. A fixed
      colour here would show up as the default theme's grey on top of, say, a purple theme.
@@ -67,6 +74,7 @@
   --app-chrome: color-mix(in oklab, var(--background) 98%, var(--foreground));
   --surface-hover: color-mix(in oklab, var(--surface) 96%, var(--foreground));
   --default-hover: color-mix(in oklab, var(--default) 90%, var(--foreground));
+  --fill-hover: var(--default-hover);
   --field-hover: color-mix(in oklab, var(--field-background) 90%, var(--foreground));
   --segment: color-mix(in oklab, var(--default) 88%, var(--foreground));
 
