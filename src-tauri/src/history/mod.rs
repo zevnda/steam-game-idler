@@ -41,6 +41,7 @@ use crate::games::commands::{resolve_steam_id, GamesAccount};
 use crate::idling::claims::IdleClaimsRegistry;
 use crate::idling::IdlingManager;
 use crate::platform;
+use crate::plugins::activity;
 use crate::plugins::host::PluginHost;
 use crate::plugins::manifest::ProTier;
 use crate::steam_agent::AgentManager;
@@ -373,6 +374,7 @@ pub fn record(app: &AppHandle, steam_id: &str, app_id: Option<u32>, counts: Coun
         Local::now(),
         app.state::<PluginHost>().tier(),
     );
+    activity::did(app, steam_id, app_id, &counts);
 }
 
 /// [`record`] for a caller that doesn't have the SteamID.
@@ -409,6 +411,9 @@ pub async fn record_achievements(
             return;
         }
     };
+    if unlocked {
+        activity::unlocked(app, &steam_id, app_id, &achievement_ids);
+    }
     let now_ms = Utc::now().timestamp_millis();
     let run = Run::new(origin, app_id, unlocked, achievement_ids, now_ms);
     let detailed = has_detail(app.state::<PluginHost>().tier());

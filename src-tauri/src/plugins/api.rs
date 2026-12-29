@@ -6,6 +6,7 @@
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -14,7 +15,7 @@ use base64::Engine;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
@@ -32,6 +33,7 @@ use super::storage::Storage;
 use super::{web, PluginError, PluginResult};
 use crate::credential_store;
 use crate::games::commands::GamesAccount;
+use crate::history;
 use crate::idling::claims::{plugin_owner, IdleClaimsRegistry};
 use crate::idling::{IdleTarget, IdlingManager};
 use crate::steam_agent::ipc::RawSteamRequest;
@@ -95,6 +97,15 @@ pub struct Instance {
     files: Files,
     /// What it was last told by [`Self::tell_if_new`], by event.
     told: Mutex<HashMap<&'static str, Value>>,
+    pub goodbye: Goodbye,
+}
+
+/// A background script that listens for `stopping` gets a moment to finish up, see [`PluginHost::say_goodbye`].
+#[derive(Default)]
+pub struct Goodbye {
+    pub wanted: AtomicBool,
+    /// Its listeners are done.
+    pub said: tokio::sync::Notify,
 }
 
 impl Instance {
@@ -128,7 +139,12 @@ impl Instance {
             connections: Connections::default(),
             files: Files::open(data_dir.join(format!("{owner}.files.json"))),
             told: Mutex::default(),
+            goodbye: Goodbye::default(),
         }
+    }
+
+    pub fn host(&self) -> State<'_, PluginHost> {
+        self.app.state()
     }
 
     pub fn id(&self) -> &str {
@@ -143,6 +159,14 @@ impl Instance {
             "steam.listen" => self.steam_listen(params).await,
             "steam.encode" | "steam.decode" => translate(method, params),
             "steam.fetch" => self.steam_fetch(params).await,
+            "steam.apiKey" => {
+                self.grants.require(Permission::SteamWebRead)?;
+                Ok(json!(web::api_key(&self.steam_session().await?).await?))
+            }
+            "steam.devices" => {
+                self.grants.require(Permission::SteamWebRead)?;
+                Ok(json!(web::devices(&self.steam_session().await?).await?))
+            }
             "net.fetch" => {
                 let response = web::fetch(read(params)?, self.grants.clone()).await?;
                 Ok(json!(response))
@@ -219,6 +243,8 @@ impl Instance {
             "idle.add" => self.idle_add(params).await,
             "idle.remove" => self.idle_remove(params).await,
             "idle.get" => self.idle_get().await,
+
+            "history.get" => self.history().await,
 
             "features.get" => {
                 self.grants.require(Permission::Features)?;
@@ -329,6 +355,15 @@ impl Instance {
             }
             "notify" => self.notify(params),
             "openLink" => self.open_link(params),
+
+            "stopping.listen" => {
+                self.goodbye.wanted.store(true, Ordering::Relaxed);
+                Ok(Value::Null)
+            }
+            "stopping.done" => {
+                self.goodbye.said.notify_one();
+                Ok(Value::Null)
+            }
 
             "ui.send" => {
                 #[derive(Deserialize)]
@@ -632,6 +667,37 @@ impl Instance {
             })
             .collect();
         Ok(json!(games))
+    }
+
+    /// What SGI did for the account today and in each month, the same totals everyone gets under My statistics. The detail
+    /// by day and by game is part of a PRO plan, so it isn't here.
+    async fn history(&self) -> PluginResult<Value> {
+        self.grants.require(Permission::Features)?;
+        let (app, id) = (self.app.clone(), self.account()?.steam_id.clone());
+        let (today, months) = tauri::async_runtime::spawn_blocking(move || {
+            Ok((history::today(&app, &id)?, history::totals(&app, &id)?))
+        })
+        .await
+        .map_err(|e| PluginError::Storage(e.to_string()))?
+        .map_err(|e: crate::error::AppError| PluginError::Storage(e.code()))?;
+        // Written out, because the names are public and the app's own have to stay free to change.
+        let public = |counts: &history::Counts| {
+            json!({
+                "idleSeconds": counts.idle_secs,
+                "cards": counts.cards,
+                "achievements": counts.achievements,
+                "freeGames": counts.free_games,
+                "badges": counts.badges,
+                "boosters": counts.boosters,
+                "gems": counts.gems,
+                "itemsListed": counts.items_listed,
+            })
+        };
+        let months: Map<String, Value> = months
+            .iter()
+            .map(|(month, counts)| (month.clone(), public(counts)))
+            .collect();
+        Ok(json!({ "today": public(&today), "months": months }))
     }
 
     async fn idle_set(&self, params: Value) -> PluginResult<Value> {

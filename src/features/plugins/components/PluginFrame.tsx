@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PLUGIN_EVENT } from '../hooks/usePluginsSync'
 import { loadAppFont } from '../utils/loadAppFont'
+import { openAppPage } from '../utils/openAppPage'
+import { useRouter } from 'next/router'
 import { useActiveThemeStore } from '@/shared/stores/activeThemeStore'
 import { invoke } from '@/shared/utils/invoke'
 import { openTextMenu } from '@/shared/utils/openTextMenu'
@@ -51,6 +53,7 @@ function currentTheme() {
 type PageRequest =
   | { type: 'call'; id: number; method: string; params: unknown }
   | { type: 'ask'; id: number; name: string; data: unknown }
+  | { type: 'open'; id: number; page: unknown; appId: unknown }
   | { type: 'menu'; x: number; y: number; selected: string; canPaste: boolean }
   | { type: 'shortcut'; key: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }
 
@@ -95,6 +98,7 @@ interface PluginFrameProps {
  */
 export const PluginFrame = ({ plugin, account, file, window }: PluginFrameProps) => {
   const { t, i18n } = useTranslation()
+  const router = useRouter()
   const frameRef = useRef<HTMLIFrameElement>(null)
   const portRef = useRef<MessagePort | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -145,6 +149,18 @@ export const PluginFrame = ({ plugin, account, file, window }: PluginFrameProps)
       if (!SHORTCUT_KEYS.includes(key.toLowerCase())) return
       const press = { key, ctrlKey, metaKey, shiftKey, bubbles: true, cancelable: true }
       document.dispatchEvent(new KeyboardEvent('keydown', press))
+      return
+    }
+    if (request.type === 'open') {
+      try {
+        // A small window has nowhere to show it.
+        if (window) throw new Error("not_supported: a small window can't open SGI's pages")
+        await openAppPage(router, request.page, request.appId)
+        port.postMessage({ type: 'reply', id: request.id, ok: true, value: null })
+      } catch (error) {
+        const { message } = error as Error
+        port.postMessage({ type: 'reply', id: request.id, ok: false, error: message })
+      }
       return
     }
     try {

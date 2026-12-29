@@ -1,6 +1,6 @@
 ---
 title: SGI's Own Features
-description: See, stop and start Steam Game Idler's card farming, achievement unlocker and automatic idler from a plugin.
+description: See, follow, stop and start Steam Game Idler's card farming, achievement unlocker and automatic idler from a plugin.
 icon: Sliders
 ---
 
@@ -46,6 +46,40 @@ sgi.on('features-changed', ({ cardFarming }) => {
   farming = cardFarming
 })
 ```
+
+## Hearing What SGI Does
+
+The `activity` event says what SGI just did for the account, as it happens. It also needs the `features` permission.
+
+```js
+sgi.on('activity', ({ type, appId, count }) => {
+  if (type === 'cards') console.log(`${count} cards dropped in ${appId}`)
+})
+```
+
+| `type` | What happened |
+|---|---|
+| `cards` | Trading cards dropped while card farming |
+| `achievements` | Achievements were unlocked. `achievementIds` has their names in Steam's own data, the same as `internal_name` from [GetGameAchievements](/docs/plugins/steam-api/player#getgameachievements) |
+| `freeGames` | A free game was claimed |
+| `badges` | A badge was crafted. `count` is how many levels |
+| `boosters` | A booster pack was made |
+| `gems` | An item was turned into gems. `count` is how many gems |
+| `itemsListed` | Items were listed on the Community Market |
+| `gamesRotated` | The Automatic Idler moved on to other games |
+
+`appId` is `null` when it isn't about one game. Things that belong together can arrive one at a time, such as an event for every item that's turned into gems, so wait a moment before you tell the user. More types may be added, so ignore the ones you don't know.
+
+## Statistics
+
+What SGI got done for the account, the same totals as in [My statistics](/docs/features/statistics). Needs the `features` permission.
+
+```js
+const { today, months } = await sgi.history.get()
+console.log(`${today.cards} cards today, ${months['2027-01']?.cards ?? 0} in January`)
+```
+
+Each one has `idleSeconds`, `cards`, `achievements`, `freeGames`, `badges`, `boosters`, `gems` and `itemsListed`. Two games idling for an hour count as two hours. Months where nothing happened are left out.
 
 ## Stopping
 

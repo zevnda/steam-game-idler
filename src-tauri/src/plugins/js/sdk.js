@@ -123,6 +123,10 @@ function createSgi(info, call) {
       // user. The Web API needs no key or token: SGI adds it. Write {sessionid} where a request
       // needs Steam's session id.
       fetch: fetchWith('steam.fetch'),
+      // Whether the account has a Steam Web API key, and for which site: { exists, domain }.
+      apiKey: () => call('steam.apiKey'),
+      // Where the account is signed in: [{ id, name, isCurrent, firstSeen, lastSeen, country, city }].
+      devices: () => call('steam.devices'),
     },
 
     fetch: fetchWith('net.fetch'),
@@ -151,6 +155,11 @@ function createSgi(info, call) {
       // The same as the user pressing Start, with the same limits. Fails with the code 'needs_cookies'
       // if card farming hasn't been connected in SGI yet.
       start: feature => call('features.start', { feature }),
+    },
+
+    history: {
+      // What SGI did for the account: { today, months: { '2027-01': ... } }.
+      get: () => call('history.get'),
     },
 
     storage: {

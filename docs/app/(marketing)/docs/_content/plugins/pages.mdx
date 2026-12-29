@@ -57,6 +57,17 @@ if (sgi.window) showOnly(sgi.window.data.friend)
 
 Your plugin can have up to 10 windows open. They close when the plugin is turned off or its account signs out.
 
+## Opening SGI's Pages
+
+A page can take the user to one of SGI's own:
+
+```js
+await sgi.openPage('card-farming')
+await sgi.openPage('achievements', { appId: 440 })
+```
+
+The pages are `games`, `idling`, `favorites`, `free-games`, `card-farming`, `achievement-unlocker`, `auto-idle`, `inventory-manager` and `leaderboard`. `achievements` opens a game's achievements, and the account has to have that game. Only do it when the user clicks something. It doesn't work in a [small window](#small-windows).
+
 ## Good to Know
 
 * **Requests** go through [`sgi.fetch`](/docs/plugins/web-requests). The normal `fetch` does the same thing

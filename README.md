@@ -85,10 +85,6 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
 * **[Leaderboard](https://steamgameidler.com/docs/features/leaderboard)**: Compete with other SGI users in hours, cards, achievements, streaks and more, with a new race every month
 * **[Statistics](https://steamgameidler.com/docs/features/statistics)**: See the hours, cards, achievements, free games and more that SGI got you, by day, month and year
 * **[Plugins](https://steamgameidler.com/docs/features/plugins)**: Add completely new features to SGI with official and community-made plugins
-  * **Steam Chat**: Chat with your Steam friends and groups, and reply automatically while you idle
-  * **Trade Manager**: Send and answer trade offers, get warned about bad ones, and swap spare trading cards
-  * **Free Game Alerts**: See what Epic and GOG are giving away, and get notified about each new game
-  * **Discord Remote**: Check on SGI and control it from your own Discord server
   * **[Build your own](https://steamgameidler.com/docs/plugins)**: Make a plugin with JavaScript or TypeScript and share it with everyone who uses SGI
 * **[Customization](https://steamgameidler.com/docs/settings/customization)**: Customize the app with 25 built-in themes, 10+ unique fonts, and custom background images
 * **[Steam Status](https://steamgameidler.com/docs/settings/general#online-status-steam-sign-in-only)**: Control what your friends see while you're signed in with Steam Sign-in

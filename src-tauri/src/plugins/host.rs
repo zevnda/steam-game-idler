@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use futures::future::BoxFuture;
 use serde::{Deserialize, Serialize};
@@ -28,6 +29,9 @@ const RECORDS_FILE: &str = "installed.json";
 const LANGUAGE_FILE: &str = "language.txt";
 /// The app's own default, until its page has said otherwise.
 const DEFAULT_LANGUAGE: &str = "en-US";
+/// How long a plugin that listens for `stopping` gets to finish up. The user is waiting while SGI closes, though not looking
+/// at anything.
+const GOODBYE: Duration = Duration::from_secs(3);
 
 /// What's remembered about an installed plugin. Everything else is read from its own file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -80,6 +84,8 @@ pub struct PluginHost {
     /// app. Remembered, so they're back once it can be.
     unopened: Mutex<BTreeMap<String, Record>>,
     running: Mutex<HashMap<RunKey, Running>>,
+    /// Stopped, but still finishing up - see [`PluginHost::say_goodbye`].
+    finishing: Mutex<Vec<(RunKey, Arc<Runtime>)>>,
     /// Signed-in accounts by key.
     accounts: Mutex<HashMap<String, Account>>,
     /// The ones Steam dropped, until it's back.
@@ -332,7 +338,56 @@ impl PluginHost {
     pub fn account_offline(&self, username: &str) {
         lock(&self.dropped).remove(username);
         lock(&self.accounts).remove(username);
-        self.stop_where(|(_, account)| account.as_deref() == Some(username));
+        let stopped = self.take_where(|(_, account)| account.as_deref() == Some(username));
+        for (key, mut running) in stopped {
+            if let Some(runtime) = running.runtime.take() {
+                self.say_goodbye(key.clone(), &running.instance, runtime);
+            }
+            let_go(key, running);
+        }
+    }
+
+    /// A script that asked for it hears that its account has signed out, and can still send a last message or save
+    /// something before it's stopped. Steam itself is out of reach by then.
+    fn say_goodbye(&self, key: RunKey, instance: &Arc<Instance>, runtime: Runtime) {
+        if !instance.goodbye.wanted.load(Ordering::Relaxed) {
+            return;
+        }
+        let (instance, runtime) = (instance.clone(), Arc::new(runtime));
+        lock(&self.finishing).push((key, runtime.clone()));
+        runtime.event("stopping", json!({ "reason": "signed-out" }));
+        tauri::async_runtime::spawn(async move {
+            let _ = tokio::time::timeout(GOODBYE, instance.goodbye.said.notified()).await;
+            lock(&instance.host().finishing).retain(|(_, other)| !Arc::ptr_eq(other, &runtime));
+        });
+    }
+
+    /// The same for all of them, when the app closes. Returns as soon as they're done, and right away if none asked.
+    pub async fn closing(&self, app: &AppHandle) {
+        let waiting: Vec<Arc<Instance>> = lock(&self.running)
+            .values()
+            .filter(|running| running.instance.goodbye.wanted.load(Ordering::Relaxed))
+            .filter_map(|running| {
+                let runtime = running.runtime.as_ref()?;
+                runtime.event("stopping", json!({ "reason": "closing" }));
+                Some(running.instance.clone())
+            })
+            .collect();
+        if waiting.is_empty() {
+            return;
+        }
+        // They no longer answer, so they'd look like they've crashed.
+        for window in app.webview_windows().values() {
+            let _ = window.hide();
+        }
+        let all = futures::future::join_all(
+            waiting
+                .iter()
+                .map(|instance| instance.goodbye.said.notified()),
+        );
+        if tokio::time::timeout(GOODBYE, all).await.is_err() {
+            tracing::warn!("plugins: closing without waiting any longer for one to finish up");
+        }
     }
 
     /// Hands a message from Steam to the account's plugins that asked for it.
@@ -652,6 +707,8 @@ impl PluginHost {
             {
                 continue;
             }
+            // Signed in again already: two at once would undo each other's saved data.
+            lock(&self.finishing).retain(|(finishing, _)| *finishing != key);
             match start(app, package, grants, account) {
                 Ok(started) => {
                     tracing::info!(plugin = %id, account = ?key.1, "plugins: started");
@@ -664,28 +721,16 @@ impl PluginHost {
         changed(app);
     }
 
+    /// Without a goodbye: this is for one that's turned off, removed, updated or found to be harmful.
     fn stop_where(&self, stop: impl Fn(&RunKey) -> bool) {
-        let stopped: Vec<(RunKey, Running)> =
-            lock(&self.running).extract_if(|key, _| stop(key)).collect();
-        for (
-            (id, account),
-            Running {
-                instance, runtime, ..
-            },
-        ) in stopped
-        {
-            drop(runtime);
-            tracing::info!(plugin = %id, ?account, "plugins: stopped");
-            // Its games would otherwise idle on with nothing in charge of them.
-            tauri::async_runtime::spawn(async move {
-                if instance.account.is_some() {
-                    // Fails when the account has gone, which has dropped its games already.
-                    if let Err(e) = instance.claim_games(Vec::new()).await {
-                        tracing::debug!(plugin = %id, error = %e, "plugins: no games to let go of");
-                    }
-                }
-            });
+        for (key, running) in self.take_where(stop) {
+            let_go(key, running);
         }
+    }
+
+    fn take_where(&self, stop: impl Fn(&RunKey) -> bool) -> Vec<(RunKey, Running)> {
+        lock(&self.finishing).retain(|(key, _)| !stop(key));
+        lock(&self.running).extract_if(|key, _| stop(key)).collect()
     }
 
     fn save_records(&self, app: &AppHandle) -> PluginResult<()> {
@@ -698,6 +743,24 @@ impl PluginHost {
         let path = plugins_dir(app)?.join(RECORDS_FILE);
         atomic_write_json(&path, &records).map_err(storage_failed)
     }
+}
+
+/// Stops it, if it still runs, and the games it has idling.
+fn let_go((id, account): RunKey, running: Running) {
+    let Running {
+        instance, runtime, ..
+    } = running;
+    drop(runtime);
+    tracing::info!(plugin = %id, ?account, "plugins: stopped");
+    // Its games would otherwise idle on with nothing in charge of them.
+    tauri::async_runtime::spawn(async move {
+        if instance.account.is_some() {
+            // Fails when the account has gone, which has dropped its games already.
+            if let Err(e) = instance.claim_games(Vec::new()).await {
+                tracing::debug!(plugin = %id, error = %e, "plugins: no games to let go of");
+            }
+        }
+    });
 }
 
 fn start(

@@ -223,6 +223,23 @@
 
   const { sgi, emit } = createSgi(JSON.parse(host.info), call)
 
+  // The last thing a script hears. The app waits a few seconds for these, but only if there are any, so it has to know.
+  const lastWords = new Set()
+  const { on } = sgi
+  sgi.on = (event, listener) => {
+    if (event !== 'stopping') return on(event, listener)
+    lastWords.add(listener)
+    call('stopping.listen').catch(() => {})
+    return () => void lastWords.delete(listener)
+  }
+  const finishUp = async data => {
+    const all = [...lastWords].map(async listener => listener(data))
+    for (const { reason } of await Promise.allSettled(all)) {
+      if (reason) console.error('stopping:', reason)
+    }
+    await call('stopping.done')
+  }
+
   // The background script's side of its own pages.
   const handlers = new Map()
   sgi.ui = {
@@ -408,6 +425,7 @@
       const data = JSON.parse(json)
       if (name === 'socket') receive(data)
       else if (name === 'connection') onConnection(data)
+      else if (name === 'stopping') void finishUp(data)
       else emit(name, data)
     },
     ask: (id, name, json) => void answer(id, name, JSON.parse(json)),

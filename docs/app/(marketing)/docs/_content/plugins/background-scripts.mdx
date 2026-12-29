@@ -92,9 +92,23 @@ Nothing happens if no page is open, so save what matters. Only send plain data, 
 | `language-changed` | The user picked another language in SGI. You get the new one |
 | `idle-changed` | [What's idling](/docs/plugins/idling#when-something-changes) changed. You get the same as from `sgi.idle.get()` |
 | `features-changed` | [SGI's own features](/docs/plugins/sgi-features#when-something-changes) changed. You get the same as from `sgi.features.get()`. Needs the `features` permission |
+| `activity` | [SGI just did something](/docs/plugins/sgi-features#hearing-what-sgi-does), such as a card dropping or a free game being claimed. Needs the `features` permission |
 | `steam-disconnected`, `steam-connected` | [Steam's connection](/docs/plugins/steam#when-the-connection-drops) dropped or came back |
+| `stopping` | SGI is closing or the account signed out. See [finishing up](#finishing-up) |
 | `idle-stopped` | The user stopped your plugin's games on the [Idling page](/docs/plugins/idling) |
 | `steam-notification`, `steam-message`, `steam-game-message` | [Steam sent something](/docs/plugins/steam#hearing-from-steam) you're listening for |
+
+### Finishing Up
+
+`stopping` is the last thing your script hears. SGI waits up to 3 seconds for it, so use it to save something or send a last message:
+
+```js title="background.js"
+sgi.on('stopping', async ({ reason }) => {
+  await tellMyServer(reason === 'closing' ? 'SGI was closed' : 'The account signed out')
+})
+```
+
+If `reason` is `signed-out`, Steam can't be reached any more, but everything else still works. You don't get it when the plugin is turned off, updated or removed, or if the computer loses power, so don't rely on it to save things that matter.
 
 ## What's Available
 
