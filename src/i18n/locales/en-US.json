@@ -1551,7 +1551,8 @@
         "oldest": "Oldest first",
         "updated": "Recently updated"
       },
-      "needsVersion": "Needs SGI {{version}} or newer"
+      "needsVersion": "Needs SGI {{version}} or newer",
+      "autoUpdates": "Automatic updates"
     },
     "ads": {
       "label": "Ad",

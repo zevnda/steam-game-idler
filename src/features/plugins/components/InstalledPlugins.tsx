@@ -1,6 +1,7 @@
 import type { Plugin } from '@/shared/stores/pluginsStore'
 import type { DragEndEvent } from '@dnd-kit/core'
 import type { ComponentProps } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PluginRow } from './PluginRow'
 import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import {
@@ -11,7 +12,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { cn } from '@heroui/react'
+import { cn, Typography } from '@heroui/react'
+import { ToggleSwitch } from '@/shared/components/ToggleSwitch'
 import { GripIcon } from '@/shared/icons'
 import { pluginUpdateFor, usePluginsStore } from '@/shared/stores/pluginsStore'
 
@@ -42,6 +44,20 @@ const SortableRow = (props: Omit<ComponentProps<typeof PluginRow>, 'handle'>) =>
           </button>
         }
       />
+    </div>
+  )
+}
+
+const AutoUpdatesSwitch = () => {
+  const { t } = useTranslation()
+  const autoUpdates = usePluginsStore(state => state.autoUpdates)
+  const setAutoUpdates = usePluginsStore(state => state.setAutoUpdates)
+  return (
+    <div className='flex items-center justify-between gap-4 px-4 py-2'>
+      <Typography type='body-sm' weight='semibold'>
+        {t('dashboard.plugins.autoUpdates')}
+      </Typography>
+      <ToggleSwitch isSelected={autoUpdates} onChange={setAutoUpdates} />
     </div>
   )
 }
@@ -79,6 +95,7 @@ export const InstalledPlugins = ({
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <div className='page-content flex flex-1 flex-col gap-3 overflow-y-auto'>
+          <AutoUpdatesSwitch />
           {plugins.map(plugin => {
             const { id } = plugin.manifest
             return (

@@ -213,7 +213,13 @@ export const PluginsPage = () => {
             </PageToolbar>
             {agentOnlyNote}
             <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='browse'>
-              <BrowsePlugins newIds={newIds} query={query} onDetails={showDetails} />
+              <BrowsePlugins
+                downloading={downloading}
+                newIds={newIds}
+                query={query}
+                onDetails={showDetails}
+                onUpdate={installListed}
+              />
             </TabPanel>
             <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='installed'>
               {plugins.length > 0 ? (

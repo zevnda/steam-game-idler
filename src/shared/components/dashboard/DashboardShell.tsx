@@ -19,6 +19,7 @@ import { useIdlingSync } from '@/features/idling/hooks/useIdlingSync'
 import { useLeaderboardLicense } from '@/features/leaderboard/hooks/useLeaderboardLicense'
 import { HarmfulPluginDialog } from '@/features/plugins/components/HarmfulPluginDialog'
 import { PluginLinkPrompt } from '@/features/plugins/components/PluginLinkPrompt'
+import { usePluginAutoUpdates } from '@/features/plugins/hooks/usePluginAutoUpdates'
 import { usePluginFeatureStarts } from '@/features/plugins/hooks/usePluginFeatureStarts'
 import { usePluginsSync } from '@/features/plugins/hooks/usePluginsSync'
 import { usePluginTierSync } from '@/features/plugins/hooks/usePluginTier'
@@ -61,6 +62,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   // hook's own doc comment.
   useIdlingSync()
   usePluginsSync()
+  usePluginAutoUpdates()
   usePluginFeatureStarts()
   usePluginTierSync()
   useLeaderboardLicense()

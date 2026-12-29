@@ -67,13 +67,13 @@ export const SidebarPluginFolder = ({
                 type='button'
                 onClick={onToggle}
               >
-                <span className='grid grid-cols-2 gap-0.75'>
+                <span className={cn('grid gap-0.75', plugins.length > 1 && 'grid-cols-2')}>
                   {plugins.slice(0, PREVIEWS).map(({ manifest, iconUrl }) => (
                     <PluginSymbol
                       key={manifest.id}
                       icon={manifest.icon}
                       iconUrl={iconUrl}
-                      size={16}
+                      size={plugins.length > 1 ? 16 : 26}
                     />
                   ))}
                 </span>
