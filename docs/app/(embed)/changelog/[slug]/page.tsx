@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { notFound } from 'next/navigation'
+import ChangelogLink from '@/app/(marketing)/_components/ChangelogLink'
 import { changelog } from '@/lib/source'
 import { getMDXComponents } from '@/mdx-components'
 
@@ -80,7 +81,7 @@ export default async function Page(props: PageProps) {
           scrollbar. `min-h-0` lets this flex child shrink below its content so it scrolls. */}
       <div className='changelog-embed__scroll relative min-h-0 flex-1 overflow-auto px-4 py-4'>
         <div className='prose leading-relaxed'>
-          <Mdx components={getMDXComponents()} />
+          <Mdx components={getMDXComponents({ a: ChangelogLink })} />
         </div>
       </div>
     </main>
