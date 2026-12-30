@@ -652,8 +652,8 @@ jobs:
           retention-days: 1
           path: ./dist-windows/*
 
+      # Only once the build has worked: "Re-run failed jobs" needs it again
       - name: Cleanup artifacts
-        if: always()
         uses: geekyeggo/delete-artifact@v5
         with:
           name: dotnet-libs
@@ -742,8 +742,8 @@ jobs:
 
           retry() {
             local attempt=1
-            local max_attempts=5
-            local delay=15
+            local max_attempts=8
+            local delay=20
             until "$@"; do
               if (( attempt >= max_attempts )); then
                 echo "::error::Command failed after $max_attempts attempts: $*"
@@ -759,8 +759,13 @@ jobs:
 
           retry sudo apt-get "${APT_OPTS[@]}" update
           WEBKIT_VERSION="2.44.3-0ubuntu0.22.04.1"
-          echo "deb https://snapshot.ubuntu.com/ubuntu/20241001T000000Z/ jammy-updates main universe" | sudo tee /etc/apt/sources.list.d/webkit-snapshot.list
-          retry sudo apt-get "${APT_OPTS[@]}" update
+          SNAPSHOT_LIST=/etc/apt/sources.list.d/webkit-snapshot.list
+          echo "deb https://snapshot.ubuntu.com/ubuntu/20241001T000000Z/ jammy-updates main universe" | sudo tee "$SNAPSHOT_LIST"
+          # apt-get update only warns when a source can't be read and still succeeds, so retry never
+          # saw the 500s and the install below failed instead (2026-12-30). Error-Mode makes it fail.
+          # Reads just this source, so that a hiccup of one we don't need can't stop a release.
+          retry sudo apt-get "${APT_OPTS[@]}" -o APT::Update::Error-Mode=any -o APT::Get::List-Cleanup=0 \
+            -o Dir::Etc::sourcelist="$SNAPSHOT_LIST" -o Dir::Etc::sourceparts=- update
           retry sudo apt-get "${APT_OPTS[@]}" install -y \
             libwebkit2gtk-4.1-0="$WEBKIT_VERSION" \
             libwebkit2gtk-4.1-dev="$WEBKIT_VERSION" \
@@ -772,7 +777,7 @@ jobs:
             libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev \
             libjavascriptcoregtk-4.1-0 libjavascriptcoregtk-4.1-dev \
             gir1.2-webkit2-4.1 gir1.2-javascriptcoregtk-4.1
-          sudo rm /etc/apt/sources.list.d/webkit-snapshot.list
+          sudo rm "$SNAPSHOT_LIST"
           retry sudo apt-get "${APT_OPTS[@]}" update
           retry sudo apt-get "${APT_OPTS[@]}" install -y \
             libsoup-3.0-dev \
@@ -988,8 +993,8 @@ jobs:
           retention-days: 1
           path: ./dist-linux/*
 
+      # Only once the build has worked: "Re-run failed jobs" needs it again
       - name: Cleanup artifacts
-        if: always()
         uses: geekyeggo/delete-artifact@v5
         with:
           name: dotnet-libs-linux-${{ matrix.arch }}
@@ -1661,7 +1666,7 @@ jobs:
         # fetch_previous_version reads the latest GitHub release, while the version files on main only
         # move when the PR merges. A release left behind with no merged PR would make the next run's
         # "Update version numbers" step fail, because the two no longer agree. Deleting the release and
-        # its tag puts everything back so the same version can simply be dispatched again. Sits straight
+        # its tag puts everything back so the same version can be re-run or dispatched again. Sits straight
         # after the PR step so a failure in the artifact cleanup below can't delete a good release.
         # Also covers a failed "Create release" step, which can leave a release with missing assets.
         if: |
@@ -1676,25 +1681,25 @@ jobs:
           set -euo pipefail
           if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release delete "$VERSION" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-            echo "::warning::Deleted failed release $VERSION. Fix the problem and dispatch $VERSION again."
+            echo "::warning::Deleted failed release $VERSION. Fix the problem, then use Re-run failed jobs or dispatch $VERSION again."
           else
             echo "No release $VERSION to delete"
           fi
 
+      # These only run when everything above worked. After a failure the builds stay for a day, so
+      # "Re-run failed jobs" can publish them without building it all again.
       - name: Cleanup version-files artifact
-        if: always()
         uses: geekyeggo/delete-artifact@v5
         with:
           name: version-files
 
       - name: Cleanup windows-bundle artifact
-        if: always() && needs.build_windows_bundle.result == 'success'
+        if: needs.build_windows_bundle.result == 'success'
         uses: geekyeggo/delete-artifact@v5
         with:
           name: windows-bundle
 
       - name: Cleanup linux-bundle artifact
-        if: always()
         uses: geekyeggo/delete-artifact@v5
         with:
           name: |
@@ -1702,7 +1707,6 @@ jobs:
             linux-bundle-arm64
 
       - name: Cleanup macos-bundle artifact
-        if: always()
         uses: geekyeggo/delete-artifact@v5
         with:
           name: macos-bundle
