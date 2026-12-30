@@ -1,0 +1,52 @@
+name: Crowdin upload
+
+# Sends new and changed English text to Crowdin once it's on main, so translators can start on it. Their
+# work comes back with crowdin.yml, which is started by hand and only changes the other languages, so
+# merging that never starts this one.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/i18n/locales/en-US.json
+      # So that a change to this file is tried out right away
+      - .github/workflows/crowdin-upload.yml
+
+permissions:
+  contents: read
+
+# One at a time, or an older upload could finish last and undo a newer one
+concurrency:
+  group: crowdin-upload
+
+jobs:
+  upload-sources:
+    # A fork has no access to the Crowdin project
+    if: github.repository == 'zevnda/steam-game-idler'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # A last look before translators see it: the word limit, duplicates and unused text
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the text
+        run: node scripts/check-i18n.mjs
+
+      - name: Upload English text
+        uses: crowdin/github-action@v2
+        with:
+          config: .github/crowdin.yml
+          upload_sources: true
+          upload_translations: false
+          download_translations: false
+        env:
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
