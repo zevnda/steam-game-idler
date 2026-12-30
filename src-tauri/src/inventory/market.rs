@@ -2,9 +2,11 @@
 //! `get_card_price`/`list_trading_cards`/`remove_market_listings`, same URLs/fee math/parsing,
 //! typed onto this module's result structs instead of `main`'s ad hoc `serde_json::Value`. Applies
 //! to any marketable item, not trading cards specifically - see `mod.rs`'s doc comment. Unlike
-//! [`super::scraper`] (inventory fetch), [`get_item_price`] needs no Steam Community session at all
-//! - Steam's market orderbook endpoint is anonymous - so it's the one function here that takes
-//! neither `account` nor `manual_cookies`.
+//! [`super::scraper`] (inventory fetch), [`get_item_price`] usually needs no Steam Community session:
+//! Steam's market orderbook endpoint is anonymous, and answers in the currency of wherever the user is.
+//!
+//! Steam counts every currency in hundredths, also the ones without a smaller coin: 100 yen is
+//! 10000. Its own scripts multiply by 100 to sell and cut off two digits to show, without exceptions.
 
 use std::collections::HashSet;
 use std::time::Duration;
@@ -23,10 +25,10 @@ use super::{
 
 const MAX_PRICE_RETRIES: u32 = 3;
 
-/// Returns true for Steam currency codes that have no sub-units (0 decimal places). For these
-/// currencies row[0] from the histogram is already in the smallest unit (e.g. JPY 3 = 3, KRW 100 =
-/// 100) so no x100 conversion is needed. IDR is intentionally excluded: despite being used
-/// colloquially without decimals, Steam stores it in hundredths like USD/EUR.
+/// Steam's unit for every price, see the module doc.
+const UNITS: f64 = 100.0;
+
+/// Whether prices in this currency are shown without decimals. Only for how they look.
 fn is_zero_decimal_currency(code: u32) -> bool {
     matches!(
         code,
@@ -59,6 +61,13 @@ struct FeeRules {
     increment: u64,
 }
 
+/// What Steam says about an account's wallet.
+#[derive(Debug, Clone, Copy)]
+pub struct Wallet {
+    pub currency: Option<u32>,
+    fees: FeeRules,
+}
+
 impl Default for FeeRules {
     /// The same fallbacks Steam's own market script uses for a missing field.
     fn default() -> Self {
@@ -72,6 +81,23 @@ impl Default for FeeRules {
 }
 
 impl FeeRules {
+    /// For when the wallet can't be read. Some currencies are only used in larger steps, from
+    /// https://partner.steamgames.com/doc/store/pricing/currencies, and Steam refuses other prices.
+    fn fallback(currency_code: u32) -> Self {
+        let step = match currency_code {
+            8 | 10 | 18 | 24 | 25 | 27 | 30 | 37 | 41 => 100,
+            40 => 500,
+            16 => 1000,
+            15 => 50_000,
+            _ => 1,
+        };
+        Self {
+            minimum: step,
+            increment: step,
+            ..Self::default()
+        }
+    }
+
     fn from_wallet_info(wallet: &Value) -> Self {
         // Steam mixes numbers and numeric strings in this object.
         let number = |key: &str| {
@@ -151,12 +177,12 @@ fn parse_wallet_info(html: &str) -> Option<Value> {
         })
 }
 
-/// Reads the account's [`FeeRules`] from its inventory page. A failure falls back to the defaults
-/// instead of blocking the sale: they're right for most currencies, and where they aren't the item
-/// is listed too high, never too low.
-async fn fetch_fee_rules(steam_id: &str, cookie_value: &str) -> FeeRules {
+/// Reads the account's [`Wallet`] from its inventory page. `None` doesn't block a sale: the fallback
+/// fees are right for most currencies, and where they aren't the item is listed too high, never too low.
+pub async fn fetch_wallet(steam_id: &str, cookies: &SteamCookies) -> Option<Wallet> {
+    let cookie_value = cookie_header(steam_id, cookies);
     let page = async {
-        steam_session_client(cookie_value)?
+        steam_session_client(&cookie_value)?
             .get(format!(
                 "https://steamcommunity.com/profiles/{steam_id}/inventory/"
             ))
@@ -173,7 +199,7 @@ async fn fetch_fee_rules(steam_id: &str, cookie_value: &str) -> FeeRules {
         Ok(html) => html,
         Err(e) => {
             tracing::warn!(steam_id, error = %e, "market: wallet fee lookup failed - using default fees");
-            return FeeRules::default();
+            return None;
         }
     };
     let Some(wallet) = parse_wallet_info(&html) else {
@@ -181,33 +207,31 @@ async fn fetch_fee_rules(steam_id: &str, cookie_value: &str) -> FeeRules {
             steam_id,
             "market: no wallet info on the inventory page - using default fees"
         );
-        return FeeRules::default();
+        return None;
     };
-    let rules = FeeRules::from_wallet_info(&wallet);
+    let fees = FeeRules::from_wallet_info(&wallet);
     tracing::info!(
         steam_id,
         wallet_currency = %wallet["wallet_currency"],
-        ?rules,
+        ?fees,
         "market: loaded wallet fees"
     );
-    rules
-}
-
-fn currency_multiplier(currency_code: u32) -> f64 {
-    if is_zero_decimal_currency(currency_code) {
-        1.0
-    } else {
-        100.0
-    }
+    let currency = &wallet["wallet_currency"];
+    Some(Wallet {
+        currency: currency
+            .as_u64()
+            .or_else(|| currency.as_str()?.parse().ok())
+            .and_then(|code| u32::try_from(code).ok()),
+        fees,
+    })
 }
 
 fn parse_order_graph(entries: &[Value], currency_code: u32) -> Vec<OrderGraphEntry> {
-    let multiplier = currency_multiplier(currency_code);
     entries
         .chunks(2)
         .filter(|c| c.len() == 2)
         .filter_map(|c| {
-            let price = c[0].as_f64()? / multiplier;
+            let price = c[0].as_f64()? / UNITS;
             let qty = c[1].as_u64().unwrap_or(0);
             let label = format!("{} orders at {}", qty, format_price(price, currency_code));
             Some((price, qty, label))
@@ -215,22 +239,23 @@ fn parse_order_graph(entries: &[Value], currency_code: u32) -> Vec<OrderGraphEnt
         .collect()
 }
 
-/// The current market price/order-book snapshot for one item, by its `market_hash_name` - `main`'s
-/// `get_card_price`. No session/cookies needed: Steam's market orderbook endpoint is anonymous, and
-/// works for any marketable item (not trading cards specifically).
+/// The current market price/order-book snapshot for one item, by its `market_hash_name`. Works for
+/// any marketable item (not trading cards specifically). Steam picks the currency, and ignores being
+/// asked for one: the wallet's with `cookies` (as `steamid` and its cookies), otherwise that of the
+/// country the request comes from. So check [`PriceData::currency`] on what comes back.
 pub async fn get_item_price(
     market_hash_name: &str,
-    currency: Option<String>,
+    signed_in: Option<(&str, &SteamCookies)>,
 ) -> AppResult<PriceData> {
     let client = steam_client().map_err(|e| AppError::MarketPriceFetchFailed(e.to_string()))?;
 
     let qp = serde_json::to_string(&serde_json::json!([753, market_hash_name]))
         .map_err(|e| AppError::MarketPriceFetchFailed(e.to_string()))?;
     let orderbook_url = format!(
-        "https://steamcommunity.com/market/orderbook?q=Load&qp={}&currency={}",
-        urlencoding::encode(&qp),
-        currency.as_deref().unwrap_or("1")
+        "https://steamcommunity.com/market/orderbook?q=Load&qp={}",
+        urlencoding::encode(&qp)
     );
+    let cookie_value = signed_in.map(|(steam_id, cookies)| cookie_header(steam_id, cookies));
     let referer = format!(
         "https://steamcommunity.com/market/listings/753/{}",
         urlencoding::encode(market_hash_name)
@@ -238,9 +263,11 @@ pub async fn get_item_price(
 
     let mut retry_count: u32 = 0;
     let json: Value = loop {
-        let response = client
-            .get(&orderbook_url)
-            .header("Referer", &referer)
+        let mut request = client.get(&orderbook_url).header("Referer", &referer);
+        if let Some(cookie_value) = &cookie_value {
+            request = request.header("Cookie", cookie_value);
+        }
+        let response = request
             .send()
             .await
             .map_err(|e| AppError::MarketPriceFetchFailed(e.to_string()))?;
@@ -297,9 +324,8 @@ pub async fn get_item_price(
         .map(|arr| parse_order_graph(arr, e_currency))
         .unwrap_or_default();
 
-    let multiplier = currency_multiplier(e_currency);
-    let highest_buy_order = data["amtMaxBuyOrder"].as_f64().map(|p| p / multiplier);
-    let lowest_sell_order = data["amtMinSellOrder"].as_f64().map(|p| p / multiplier);
+    let highest_buy_order = data["amtMaxBuyOrder"].as_f64().map(|p| p / UNITS);
+    let lowest_sell_order = data["amtMinSellOrder"].as_f64().map(|p| p / UNITS);
     let c_buy = data["cBuyOrders"].as_u64().unwrap_or(0);
     let c_sell = data["cSellOrders"].as_u64().unwrap_or(0);
 
@@ -312,6 +338,7 @@ pub async fn get_item_price(
         lowest_sell_order,
         buy_order_summary: format!("{c_buy} buy orders"),
         sell_order_summary: format!("{c_sell} sell orders"),
+        currency: e_currency.to_string(),
     })
 }
 
@@ -324,21 +351,13 @@ pub async fn list_items(
     steam_id: &str,
     cookies: &SteamCookies,
     items: Vec<(String, String)>,
-    currency: Option<String>,
+    currency_code: u32,
+    wallet: Option<Wallet>,
     delay: Option<f64>,
 ) -> AppResult<ListItemsResult> {
     let client = steam_client().map_err(|e| AppError::MarketPriceFetchFailed(e.to_string()))?;
     let cookie_value = cookie_header(steam_id, cookies);
-    let currency_code: u32 = currency.as_deref().unwrap_or("1").parse().unwrap_or(1);
-    let multiplier = currency_multiplier(currency_code);
-    // Steam's web scripts count every currency in hundredths, but this module counts these in whole
-    // units, so the wallet's minimum and increment can't be applied to them as they are.
-    // TODO: confirm the units Steam expects using a real JPY/KRW/VND/CLP wallet.
-    let fee_rules = if is_zero_decimal_currency(currency_code) {
-        FeeRules::default()
-    } else {
-        fetch_fee_rules(steam_id, &cookie_value).await
-    };
+    let fee_rules = wallet.map_or_else(|| FeeRules::fallback(currency_code), |wallet| wallet.fees);
 
     let mut results = Vec::with_capacity(items.len());
     for (index, (assetid, price)) in items.into_iter().enumerate() {
@@ -357,7 +376,7 @@ pub async fn list_items(
             }
         };
 
-        let buyer_target_units = (user_price * multiplier).round() as u64;
+        let buyer_target_units = (user_price * UNITS).round() as u64;
         let seller_price = fee_rules.seller_price(buyer_target_units);
 
         if index > 0 {
@@ -761,6 +780,22 @@ mod tests {
                 assert!(rules.buyer_pays(next) > target, "{rules:?} {target}");
             }
         }
+    }
+
+    /// 100 yen is 10000 to Steam. Going by whole yen listed it at a hundredth of the price.
+    #[test]
+    fn currencies_without_decimals_count_in_hundredths_too() {
+        let yen = FeeRules::fallback(8);
+        let seller = yen.seller_price((100.0 * UNITS) as u64);
+        assert_eq!(seller, 8700);
+        assert!(yen.buyer_pays(seller) <= 10_000);
+        assert_eq!(seller % 100, 0);
+        // Won only go up in tens, and dong in five hundreds.
+        assert_eq!(FeeRules::fallback(16).seller_price(105_500) % 1000, 0);
+        assert_eq!(FeeRules::fallback(15).seller_price(1_230_000) % 50_000, 0);
+
+        let graph = parse_order_graph(&[json!(500), json!(3)], 8);
+        assert_eq!(graph, vec![(5.0, 3, "3 orders at 5".to_string())]);
     }
 
     #[test]

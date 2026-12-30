@@ -6,6 +6,7 @@ import {
   getCurrencyDecimalPlaces,
   getCurrencyNumberFormatOptions,
   getCurrencyStep,
+  STEAM_CURRENCY_ISO,
 } from '../utils/currency'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import { Alert, Button, ListBox, Select, Skeleton, toast } from '@heroui/react'
@@ -96,29 +97,37 @@ export const InventorySettingsTab = ({
   return (
     <div className='flex flex-col gap-4'>
       <SettingsRow
-        description={t('dashboard.inventoryManager.settings.currency.description')}
+        description={t(
+          draft.currencyFromWallet
+            ? 'dashboard.inventoryManager.settings.currency.fromWallet'
+            : 'dashboard.inventoryManager.settings.currency.description',
+        )}
         title={t('dashboard.inventoryManager.settings.currency.title')}
       >
-        <Select.Root
-          aria-label={t('dashboard.inventoryManager.settings.currency.title')}
-          className='w-32'
-          selectedKey={draft.currency}
-          onSelectionChange={key => commit({ ...draft, currency: String(key) })}
-        >
-          <Select.Trigger>
-            <Select.Value />
-            <Select.Indicator />
-          </Select.Trigger>
-          <Select.Popover>
-            <ListBox items={CURRENCY_OPTIONS}>
-              {item => (
-                <ListBox.Item id={item.id}>
-                  {item.label} <ListBox.ItemIndicator />
-                </ListBox.Item>
-              )}
-            </ListBox>
-          </Select.Popover>
-        </Select.Root>
+        {draft.currencyFromWallet ? (
+          <span className='text-sm font-medium'>{STEAM_CURRENCY_ISO[draft.currency]}</span>
+        ) : (
+          <Select.Root
+            aria-label={t('dashboard.inventoryManager.settings.currency.title')}
+            className='w-32'
+            selectedKey={draft.currency}
+            onSelectionChange={key => commit({ ...draft, currency: String(key) })}
+          >
+            <Select.Trigger>
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox items={CURRENCY_OPTIONS}>
+                {item => (
+                  <ListBox.Item id={item.id}>
+                    {item.label} <ListBox.ItemIndicator />
+                  </ListBox.Item>
+                )}
+              </ListBox>
+            </Select.Popover>
+          </Select.Root>
+        )}
       </SettingsRow>
 
       <SettingsRow

@@ -28,6 +28,8 @@ export interface PriceData {
   lowestSellOrder?: number
   buyOrderSummary: string
   sellOrderSummary: string
+  /** Steam currency ID, like `InventorySettings.currency`. */
+  currency: string
 }
 
 export interface ListingResult {
@@ -74,6 +76,8 @@ export interface InventorySettings {
   sellDelay: number
   /** Steam currency ID, e.g. "1" = USD - see `../utils/currency.ts`'s `STEAM_CURRENCY_ISO`. */
   currency: string
+  /** It's the Steam Wallet's, so there's nothing to choose - see src-tauri/src/inventory/currency.rs. */
+  currencyFromWallet: boolean
 }
 
 // Mirrors src-tauri/src/steam_community/mod.rs::SteamCookies. Each cookie-authenticated feature

@@ -35,6 +35,7 @@ pub mod booster_list;
 pub mod boosters;
 pub mod cache;
 pub mod commands;
+mod currency;
 pub mod gems;
 mod market;
 mod runs;
@@ -85,6 +86,9 @@ pub struct PriceData {
     pub lowest_sell_order: Option<f64>,
     pub buy_order_summary: String,
     pub sell_order_summary: String,
+    /// The currency all of it is in. Missing on prices saved before 6.7.2, which could be in any.
+    #[serde(default)]
+    pub currency: String,
 }
 
 /// `(price, quantity, formatted display label)` - mirrors `main`'s `[price, qty, label]` tuple

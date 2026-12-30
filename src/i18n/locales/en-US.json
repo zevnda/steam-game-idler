@@ -1020,7 +1020,8 @@
       "settings": {
         "currency": {
           "title": "Currency",
-          "description": "Which currency to fetch market prices and list items in."
+          "description": "Which currency to fetch market prices and list items in.",
+          "fromWallet": "Your Steam Wallet's currency."
         },
         "pricePreference": {
           "title": "Default price",
@@ -1052,6 +1053,7 @@
         "removedListings": "Removed {{count}} of {{total}} listings",
         "removeFailed": "Couldn't remove any listings.",
         "noneEligible": "No items were eligible to list - check your inventory settings' price limits.",
+        "currencyChanged": "Currency set to {{currency}} to match your Steam Wallet.",
         "priceFetchCooldown": "Please wait {{seconds}} seconds before fetching more item prices",
         "itemLocked": "This item is locked and can't be listed.",
         "priceOutOfRange": "{{price}} is outside your configured price limit ({{min}}-{{max}}).",

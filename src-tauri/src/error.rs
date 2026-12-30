@@ -197,6 +197,10 @@ pub enum AppError {
     #[error("Steam Community rate-limited the market price request")]
     MarketPriceRateLimited,
 
+    /// Found out just before listing. Nothing was sent to Steam.
+    #[error("the prices aren't in the Steam Wallet's currency")]
+    MarketCurrencyChanged,
+
     #[error("no cached item with market_hash_name \"{0}\" was found")]
     InventoryItemNotFound(String),
 
@@ -360,6 +364,7 @@ impl AppError {
             AppError::InventoryCacheIo(_) => "inventory_cache_io_failed".to_string(),
             AppError::MarketPriceFetchFailed(_) => "market_price_fetch_failed".to_string(),
             AppError::MarketPriceRateLimited => "market_price_rate_limited".to_string(),
+            AppError::MarketCurrencyChanged => "market_currency_changed".to_string(),
             AppError::InventoryItemNotFound(_) => "inventory_item_not_found".to_string(),
             AppError::MarketListingsFetchFailed(_) => "market_listings_fetch_failed".to_string(),
             AppError::InventorySettingsIo(_) => "inventory_settings_io_failed".to_string(),
