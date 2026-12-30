@@ -14,7 +14,7 @@ export default function manifest() {
     icons: [
       {
         src: '/favicon.ico',
-        sizes: '16x16 32x32 48x48',
+        sizes: '16x16 32x32 48x48 256x256',
         type: 'image/x-icon',
       },
     ],
