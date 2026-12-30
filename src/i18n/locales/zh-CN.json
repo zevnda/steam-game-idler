@@ -42,7 +42,7 @@
     "manualCookies": {
       "slsLabel": "steamLoginSecure",
       "smaLabel": "steamMachineAuth",
-      "smaDescription": "可选，仅当您的账号有待处理的 Steam 令牌设备确认时 需要",
+      "smaDescription": "可选，仅当您的账户有待处理的 Steam 令牌设备确认时 需要",
       "getCookiesNote": "您必须从以下获取您的 cookies",
       "savedFromSettingsNote": "从「设置」中保存的 Steam 凭据加载",
       "savedToast": "凭据已保存",
@@ -51,12 +51,12 @@
     },
     "manualAdd": {
       "title": "手动添加游戏",
-      "description": "如果游戏未自动显示，请通过其 Steam 应用 ID 添加",
+      "description": "如果游戏未自动显示，请通过其 Steam App ID 添加",
       "nameLabel": "名称",
       "namePlaceholder": "例如：轻音少女！剧场版",
-      "appIdLabel": "应用 ID",
+      "appIdLabel": "App ID",
       "appIdPlaceholder": "例如：518440",
-      "duplicateError": "此应用 ID 已在列表中",
+      "duplicateError": "此 App ID 已在列表中",
       "hiddenError": "此游戏已被隐藏，请先在「游戏」页面取消隐藏"
     },
     "search": {
@@ -65,7 +65,7 @@
       "noRecentSearches": "暂无最近搜索",
       "noResults": "未找到结果",
       "noResultsTitle": "没有游戏匹配您的搜索",
-      "noResultsDescription": "请尝试使用其他名称或应用 ID"
+      "noResultsDescription": "请尝试使用其他名称或 App ID"
     },
     "errors": {
       "generic": "出错了，请重试，（{{code}}）",
@@ -78,7 +78,7 @@
       "steamNotRunning": "Steam 未运行，请启动 Steam 后重试",
       "steamNotReady": "Steam 已打开，但尚未登录，请登录 Steam，或等待其启动完成后再试",
       "steamClientOutdated": "您的 Steam 客户端版本过旧，请重启 Steam 完成更新，然后再试",
-      "gameNotOwned": "此电脑上登录的 Steam 账号并未拥有此游戏",
+      "gameNotOwned": "此电脑上登录的 Steam 账户并未拥有此游戏",
       "steamGameUnavailable": "Steam 目前无法加载此游戏，如果该游戏是通过 Steam 家庭共享的，可能有其他用户正在游玩，请待对方停止游玩后再试"
     },
     "notifications": "通知",
@@ -141,12 +141,12 @@
     "continueWithoutUpdating": "跳过更新并继续"
   },
   "legacyInstall": {
-    "title": "删除旧用文件？",
+    "title": "删除旧文件？",
     "description": "版本更新已经不再需要管理员权限，上个版本遗留了一些文件，将最后一次请求 Windows 的权限以删除它们，正在运行的内容不会受到影响",
     "remove": "删除",
-    "removed": "旧用文件已删除",
-    "declined": "旧用文件未能删除",
-    "failed": "无法删除旧用文件"
+    "removed": "旧文件已删除",
+    "declined": "旧文件未能删除",
+    "failed": "无法删除旧文件"
   },
   "toast": {
     "checkUpdate": {
@@ -238,8 +238,8 @@
         "description": "无需手动输入，即可获取您的 Steam 凭据"
       },
       "multiAccount": {
-        "title": "多账号支持",
-        "description": "同时登录并管理多个 Steam 账号"
+        "title": "多账户支持",
+        "description": "同时登录并管理多个 Steam 账户"
       },
       "autoFarmCards": {
         "title": "集换式卡牌监控",
@@ -265,7 +265,7 @@
         "title": "自定义 Steam 状态"
       },
       "discordRole": {
-        "description": "获取 Discord 专属的身份组在社区中脱颖而出"
+        "description": "以 Discord 专属身份组在社区中脱颖而出"
       },
       "autoIdleRotation": {
         "description": "突破 Steam 32 款游戏的上限，处理更长的自动挂机队列"
@@ -298,8 +298,8 @@
       "casual": {
         "name": "Casual",
         "tagline": "让 SGI 成为您的专属工具",
-        "discordRole": "Discord PRO 身份",
-        "multiAccount": "3 个并行账号",
+        "discordRole": "Discord PRO 身份组",
+        "multiAccount": "3 个同时在线账户",
         "multipleUnlockerGames": "同时解锁 3 款游戏"
       },
       "gamer": {
@@ -312,7 +312,7 @@
         "stats": "详细统计",
         "importTimings": "导入成就解锁时间",
         "multipleUnlockerGames": "同时解锁 32 款游戏",
-        "multiAccount": "10 个并行账号",
+        "multiAccount": "10 个同时在线账户",
         "autoIdleRotation": "轮换自动挂机游戏"
       }
     },
@@ -326,10 +326,10 @@
   "auth": {
     "landing": {
       "heading": "登录",
-      "subtitle": "请选择您喜欢的连接方式，之后可再添加更多账号",
+      "subtitle": "请选择您喜欢的连接方式，之后可再添加更多账户",
       "agentButton": "Steam 登录",
       "localButton": "本地登录",
-      "localAlreadySignedIn": "已登录一个本地 Steam 客户端账号——单次仅能登录一个",
+      "localAlreadySignedIn": "已登录一个本地 Steam 客户端账户——单次仅能登录一个",
       "acknowledge": "继续即表示您同意 <0>服务条款</0>，并确认您已阅读我们的 <1>隐私政策</1>"
     },
     "signIn": {
@@ -364,19 +364,19 @@
       }
     },
     "localSignIn": {
-      "title": "选择一个账号",
+      "title": "选择一个账户",
       "continueAs": "以 {{name}} 的身份继续",
       "restartNotice": "Steam 将重启并切换至 {{name}}",
       "mostRecent": "上次在此电脑上登录",
       "lastUsed": "上次使用：{{when}}",
-      "noAccounts": "此设备上未找到 Steam 账号，请至少登录一次 Steam 客户端，然后刷新",
+      "noAccounts": "此设备上未找到 Steam 账户，请至少登录一次 Steam 客户端，然后刷新",
       "errors": {
         "steamNotFound": "未找到本地安装的 Steam 客户端",
-        "loginVdfUnreadable": "无法读取此设备上保存的 Steam 账号",
-        "accountNotFound": "找不到该账号",
-        "switchFailed": "无法切换 Steam 账号",
+        "loginVdfUnreadable": "无法读取此设备上保存的 Steam 账户",
+        "accountNotFound": "找不到该账户",
+        "switchFailed": "无法切换 Steam 账户",
         "launchFailed": "无法启动 Steam 客户端",
-        "summaryUnavailable": "当前无法加载账号详情"
+        "summaryUnavailable": "当前无法加载账户详情"
       }
     },
     "hero": {
@@ -404,8 +404,8 @@
       },
       "signOut": {
         "confirmTitle": "确认登出？",
-        "confirmDescription": "这将停止当前为 {{name}} 进行的自动化任务并登出该账号",
-        "error": "登出清理未完全完成，但您已成功登出"
+        "confirmDescription": "这将停止当前为 {{name}} 进行的自动化任务并登出该账户",
+        "error": "登出清理未彻底完成，但您已成功登出"
       },
       "tier": {
         "free": "免费"
@@ -414,12 +414,12 @@
         "modeAgent": "已通过 Steam 登录",
         "modeLocal": "本地 Steam 客户端",
         "switched": "已切换到 {{name}}",
-        "steamRequired": "需运行 Steam 才能切换至此账号",
+        "steamRequired": "需运行 Steam 才能切换至此账户",
         "addAccount": {
-          "trigger": "添加其他账号",
-          "capReachedMax": "已达到同时登录 Steam 账号的上限",
+          "trigger": "添加其他账户",
+          "capReachedMax": "已达到同时登录 Steam 账户的上限",
           "added": "已添加 {{name}}",
-          "capReached": "您已达到 {{tier}} 套餐同时通过 Steam 登录账号的上限（{{limit}}），请登出其中一个账号，或升级套餐以获得更多名额"
+          "capReached": "您已达到 {{tier}} 套餐同时通过 Steam 登录账户的上限（{{limit}}），请登出其中一个账户，或升级套餐以获得更多名额"
         },
         "reauth": {
           "badge": "已在其他设备登录",
@@ -432,7 +432,7 @@
             "badge": "需要登录",
             "modalTitle": "Steam 已结束本次会话",
             "modalDescription": "Steam 已将 {{account}} 登出，其上的所有任务均已停止，请重新登录以继续",
-            "explainer": "在更改 Steam 密码或在所有设备上登出后，可能会出现此情况",
+            "explainer": "更改 Steam 密码或在所有设备上登出后，可能会出现此情况",
             "signInAgain": "重新登录"
           }
         },
@@ -440,7 +440,7 @@
       }
     },
     "games": {
-      "unknownName": "应用 {{appId}}",
+      "unknownName": "App {{appId}}",
       "carousels": {
         "recommended": "推荐"
       },
@@ -454,7 +454,7 @@
       },
       "empty": {
         "title": "未找到游戏",
-        "description": "此账号尚未拥有任何游戏"
+        "description": "此账户尚未拥有任何游戏"
       },
       "hidden": {
         "title": "隐藏的游戏",
@@ -466,18 +466,18 @@
       "errors": {
         "title": "无法加载游戏",
         "webApiUnavailable": "暂时无法从 Steam 获取时长数据",
-        "cacheIoFailed": "无法获取游戏缓存"
+        "cacheIoFailed": "无法读取游戏缓存"
       },
       "privacyWarning": {
         "title": "部分游戏数据可能缺失",
-        "description": "您的 Steam 个人资料或游戏详情似乎设置为私密，因此导致游戏时长、最近游玩记录及部分游戏显示不完整，请将您的个人资料设为公开，或在「设置」中添加您的 Steam Web API 密钥以解决此问题",
+        "description": "您的 Steam 个人资料或游戏详情似乎设置为私密，因此游戏时长、最近游玩记录及部分游戏显示不完整，请将您的个人资料设为公开，或在「设置」中添加您的 Steam Web API 密钥以解决此问题",
         "changeSettings": "更改隐私设置",
         "useOwnKey": "添加我的 API 密钥"
       }
     },
     "playingElsewhere": {
       "title": "游玩期间已暂停",
-      "description": "此账号正在另一 Steam 会话中玩游戏，因此挂机与自动化已暂停，该会话停止游玩约一分钟后，所有功能将自动恢复"
+      "description": "此账户正在另一 Steam 会话中玩游戏，因此挂机与自动化已暂停，该会话停止游玩约一分钟后，所有功能将自动恢复"
     },
     "idling": {
       "stopAll": "全部停止",
@@ -507,7 +507,7 @@
       },
       "errors": {
         "title": "无法更新收藏",
-        "cacheIoFailed": "无法获取收藏缓存"
+        "cacheIoFailed": "无法读取收藏缓存"
       }
     },
     "freeGames": {
@@ -545,7 +545,7 @@
     "achievements": {
       "tabs": {
         "achievements": "成就",
-        "statistics": "数据"
+        "statistics": "统计数据"
       },
       "header": {
         "viewOnSteam": "在 Steam 上查看",
@@ -560,7 +560,7 @@
       "protectedTooltip": "由游戏服务器设置，客户端无法更改",
       "edited": "已编辑",
       "incrementOnly": "仅增加",
-      "incrementOnlyTooltip": "此统计数据只能增加，不能减少",
+      "incrementOnlyTooltip": "此统计数据只增不减",
       "sets": {
         "baseGame": "游戏本体",
         "dlc": "DLC"
@@ -582,15 +582,15 @@
       "sort": {
         "percent": "全球解锁百分比",
         "unlocked": "已解锁优先",
-        "locked": "未解锁优先",
+        "locked": "已锁定优先",
         "unprotected": "未受保护优先",
         "protected": "受保护优先"
       },
       "rarity": {
         "common": "普通",
-        "uncommon": "稀有",
-        "rare": "史诗",
-        "epic": "传说",
+        "uncommon": "优秀",
+        "rare": "稀有",
+        "epic": "史诗",
         "legendary": "传说"
       },
       "actions": {
@@ -1283,7 +1283,7 @@
       "steamCredentials": {
         "title": "Steam 凭据",
         "description": "使用「挂卡」和「库存管理器」功能需要 Steam 凭据",
-        "agentModeNote": "无需填写，此账号通过 Steam 登录并自动获取 Steam 社区会话",
+        "agentModeNote": "无需填写，此账户通过 Steam 登录并自动获取 Steam 社区会话",
         "automaticDescription": "自动登录 Steam 社区并在此 Cookie",
         "errors": {
           "storeIoFailed": "无法获取您保存的 Steam 凭据"
@@ -1296,14 +1296,14 @@
         },
         "autoRedeem": {
           "label": "自动领取免费游戏",
-          "description": "自动为新发现的免费游戏领取至本账号",
+          "description": "自动为新发现的免费游戏领取至本账户",
           "signIn": "登录 Steam",
           "reauthenticate": "重新认证",
           "sessionEstablished": "已登录 Steam 商店",
           "sessionCleared": "已登出 Steam 商店"
         },
         "errors": {
-          "ioFailed": "无法获取此账号的免费游戏设置"
+          "ioFailed": "无法获取此账户的免费游戏设置"
         }
       },
       "gameSettings": {
@@ -1376,12 +1376,12 @@
           "button": "重置设置",
           "success": "设置已恢复为默认值",
           "confirmTitle": "将设置重置为默认值？",
-          "confirmDescription": "重置您的 Steam Web API 密钥覆盖，以及（如果您已登录）此账号的成就解锁器、库存管理器、挂卡和免费游戏设置，已登录的账号将保持登录状态"
+          "confirmDescription": "重置您的 Steam Web API 密钥覆盖，以及（如果您已登录）此账户的成就解锁器、库存管理器、挂卡和免费游戏设置，已登录的账户将保持登录状态"
         },
         "clearData": {
           "button": "清除数据",
           "confirmTitle": "清除所有本地数据？",
-          "confirmDescription": "登出所有账号，停止所有正在运行的自动化任务，清除日志和此设备上本地存储的应用数据（最近搜索、库存锁定等），此操作不可撤销",
+          "confirmDescription": "登出所有账户，停止所有正在运行的自动化任务，清除日志和此设备上本地存储的应用数据（最近搜索、库存锁定等），此操作不可撤销",
           "kept": "您的统计数据与成就历史将被保留"
         },
         "lockAllAchievements": {
@@ -1403,7 +1403,7 @@
           "achievementUnlockerRunning": "请先终止成就解锁器，否则它会撤销成就，或与当前操作争抢同一批成就",
           "libraryRunInProgress": "所有游戏的成就正在被锁定或解锁，请先等待该操作完成"
         },
-        "allAchievementsDescription": "这将更改此账号拥有的所有应用，包括模组与工具，大型游戏库可能需要数分钟乃至数小时",
+        "allAchievementsDescription": "这将更改此账户拥有的所有应用，包括模组与工具，大型游戏库可能需要数分钟乃至数小时",
         "allAchievementsFailed": "{{failed}} 个应用无法更新，请查看日志了解详情"
       },
       "footer": {
@@ -1457,6 +1457,7 @@
         "idle": "挂机您的游戏",
         "features": "查看并停止 SGI 自身的功能",
         "featuresStart": "启动 SGI 自身的功能",
+        "discordStatus": "在 Discord 个人资料上显示状态",
         "secrets": "将机密信息保存到您系统的安全凭据存储中",
         "netAny": "连接到任何网站",
         "net": "连接到 {{host}}",
@@ -1465,6 +1466,7 @@
         "steamWrite": "通过 Steam 的 {{service}} 服务进行更改",
         "steamMessages": "发送和接收任何 Steam 消息",
         "steamGameServers": "与您的游戏服务器通信",
+        "steamGameServersHint": "此操作会删除物品",
         "steamWebRead": "以您的身份读取 Steam 网站",
         "steamWeb": "以您的身份在 Steam 网站上执行任何操作",
         "steamWebHint": "包括交易、出售与购买",
@@ -1528,6 +1530,7 @@
         "updated": "最近更新"
       },
       "needsVersion": "需要 SGI {{version}} 或更高版本",
+      "autoUpdates": "自动更新",
       "installs_other": "{{number}} 次安装"
     },
     "ads": {
@@ -1556,7 +1559,7 @@
       "first": "您目前领先",
       "leave": "退出并删除我的成绩",
       "leaveText": "本设备上的统计数据将保留，若您再次加入，将从零开始",
-      "removed": "此账号无法加入排行榜，若有疑问，请在 Discord 上联系我们"
+      "removed": "此账户无法加入排行榜，若有疑问，请在 Discord 上联系我们"
     }
   }
 }
