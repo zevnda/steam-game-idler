@@ -103,7 +103,7 @@ export const PluginRow = ({
       <PluginIcon icon={manifest.icon} iconUrl={plugin.iconUrl} size={44} />
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>
-          <Typography type='body-sm' weight='semibold'>
+          <Typography title={manifest.originalName} type='body-sm' weight='semibold'>
             {manifest.name}
           </Typography>
           <Typography color='muted' type='body-xs'>

@@ -1,5 +1,5 @@
 import type { ListedPlugin } from '@/shared/stores/pluginsStore'
-import { translateDescription } from './translateManifest'
+import { translateListed } from './translateManifest'
 import i18n from '@/i18n'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
 import { invoke } from '@/shared/utils/invoke'
@@ -11,7 +11,7 @@ export async function loadPluginList(refresh: boolean) {
   const { setList, setListFailed } = usePluginsStore.getState()
   try {
     const list = await invoke<ListedPlugin[]>('get_plugin_list', { refresh })
-    setList(list.map(listed => translateDescription(listed, i18n.language)))
+    setList(list.map(listed => translateListed(listed, i18n.language)))
     return true
   } catch {
     setListFailed()

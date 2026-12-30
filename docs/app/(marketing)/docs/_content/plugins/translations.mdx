@@ -306,11 +306,12 @@ Add it to `resources` next to the others, and do the same in their files. Withou
 
 ## What SGI Shows
 
-SGI draws some of your plugin itself: its description, page titles and [settings](/docs/plugins/settings-and-storage#settings). Translate those in the manifest:
+SGI draws some of your plugin itself: its name, description, page titles and [settings](/docs/plugins/settings-and-storage#settings). Translate those in the manifest:
 
 ```json title="manifest.json"
 "translations": {
   "de": {
+    "name": "Meistgespielt",
     "description": "Zeigt deine meistgespielten Spiele.",
     "pages": { "games": "Spiele" },
     "settings": {
@@ -330,7 +331,7 @@ SGI draws some of your plugin itself: its description, page titles and [settings
 * Use `de` for everyone who speaks German, or `pt-BR` for one region
 * **`pages`** goes by page id, **`settings`** by key, and **`options`** by value
 * Anything you leave out stays as it is in the rest of your manifest
-* Your plugin's name can't be translated, because it's how people recognize it
+* **`name`** needs SGI 6.7.2, and older versions show the original. Leave it out if your plugin's name is a brand. People also see the original on your plugin's details page, and can search for either
 
 ## Translating SGI's Own Plugins
 
