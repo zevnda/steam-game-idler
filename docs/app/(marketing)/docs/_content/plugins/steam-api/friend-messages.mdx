@@ -8,7 +8,7 @@ noindex: true
 
 # Friend Messages
 
-Chat messages between friends.
+Chat messages between friends. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
@@ -22,9 +22,11 @@ await sgi.steam.call('FriendMessages.SendMessage#1', {
 })
 ```
 
-## AckMessage
+## FriendMessages.AckMessage [#ackmessage]
 
 Marks a chat as read.
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 // Steam doesn't answer this one
@@ -34,9 +36,11 @@ await sgi.steam.call('FriendMessages.AckMessage#1', {
 }, { awaitReply: false })
 ```
 
-## GetActiveMessageSessions
+## FriendMessages.GetActiveMessageSessions [#getactivemessagesessions]
 
 Which chats have messages, and how many are unread.
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.GetActiveMessageSessions#1', {
@@ -57,9 +61,11 @@ const reply = await sgi.steam.call('FriendMessages.GetActiveMessageSessions#1', 
 }
 ```
 
-## GetRecentMessages
+## FriendMessages.GetRecentMessages [#getrecentmessages]
 
 The latest messages with one friend.
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.GetRecentMessages#1', {
@@ -91,9 +97,11 @@ const reply = await sgi.steam.call('FriendMessages.GetRecentMessages#1', {
 }
 ```
 
-## SendMessage
+## FriendMessages.SendMessage [#sendmessage]
 
 Sends a message to a friend. `chat_entry_type` 1 is text, and 2 shows "is typing".
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.SendMessage#1', {
@@ -115,9 +123,11 @@ const reply = await sgi.steam.call('FriendMessages.SendMessage#1', {
 }
 ```
 
-## UpdateMessageReaction
+## FriendMessages.UpdateMessageReaction [#updatemessagereaction]
 
 Adds or removes a reaction.
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.UpdateMessageReaction#1', {
@@ -135,7 +145,9 @@ const reply = await sgi.steam.call('FriendMessages.UpdateMessageReaction#1', {
 }
 ```
 
-## DismissSessionNotice
+## FriendMessages.DismissSessionNotice [#dismisssessionnotice]
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 // Steam doesn't answer this one
@@ -145,7 +157,9 @@ await sgi.steam.call('FriendMessages.DismissSessionNotice#1', {
 }, { awaitReply: false })
 ```
 
-## IsInFriendsUIBeta
+## FriendMessages.IsInFriendsUIBeta [#isinfriendsuibeta]
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.IsInFriendsUIBeta#1', {
@@ -159,7 +173,9 @@ const reply = await sgi.steam.call('FriendMessages.IsInFriendsUIBeta#1', {
 }
 ```
 
-## ReportMessage
+## FriendMessages.ReportMessage [#reportmessage]
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.ReportMessage#1', {
@@ -176,7 +192,9 @@ const reply = await sgi.steam.call('FriendMessages.ReportMessage#1', {
 {}
 ```
 
-## ResolveReport
+## FriendMessages.ResolveReport [#resolvereport]
+
+**Permission:** `steam:FriendMessages`
 
 ```ts
 const reply = await sgi.steam.call('FriendMessages.ResolveReport#1', {
@@ -202,7 +220,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['FriendMessagesClient.IncomingMessage#1'] })
 ```
 
-### IncomingMessage
+### FriendMessagesClient.IncomingMessage [#incomingmessage]
 
 A friend sent a message, or the user sent one from somewhere else.
 
@@ -221,7 +239,7 @@ A friend sent a message, or the user sent one from somewhere else.
 }
 ```
 
-### MessageReaction
+### FriendMessagesClient.MessageReaction [#messagereaction]
 
 Someone reacted to a message.
 
@@ -238,7 +256,7 @@ Someone reacted to a message.
 }
 ```
 
-### NotifyAckMessageEcho
+### FriendMessagesClient.NotifyAckMessageEcho [#notifyackmessageecho]
 
 The user read a chat somewhere else.
 
@@ -250,7 +268,7 @@ The user read a chat somewhere else.
 }
 ```
 
-### SessionNotice
+### FriendMessagesClient.SessionNotice [#sessionnotice]
 
 ```ts
 // 'FriendMessagesClient.SessionNotice#1'

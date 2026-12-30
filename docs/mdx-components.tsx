@@ -8,6 +8,7 @@ import { FrameworkTab, FrameworkTabs } from '@/app/(marketing)/docs/_components/
 import Only from '@/app/(marketing)/docs/_components/Only'
 import { OsTab, OsTabs } from '@/app/(marketing)/docs/_components/OsTabs'
 import { SignInTab, SignInTabs } from '@/app/(marketing)/docs/_components/SignInTabs'
+import TableCell from '@/app/(marketing)/docs/_components/TableCell'
 
 // eslint-disable-next-line no-restricted-syntax
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
@@ -27,6 +28,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     // Labels in changelog entries: what's part of a PRO plan, and what needs one way of signing in
     TierBadge,
     SignInBadge,
+    td: TableCell,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     img: props => <ImageZoom className='rounded-md' {...(props as any)} />,
     ...components,

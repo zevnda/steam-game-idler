@@ -8,7 +8,7 @@ noindex: true
 
 # Store Browse
 
-Store pages: prices, descriptions, tags and reviews.
+Store pages: prices, descriptions, tags and reviews. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
@@ -23,9 +23,11 @@ const { message } = await sgi.steam.call('StoreBrowse.GetItems#1', {
 console.log(message.store_items[0].name)
 ```
 
-## GetDLCForApps
+## StoreBrowse.GetDLCForApps [#getdlcforapps]
 
 A list of games' DLC.
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetDLCForApps#1', {
@@ -82,9 +84,11 @@ const reply = await sgi.steam.call('StoreBrowse.GetDLCForApps#1', {
 }
 ```
 
-## GetItems
+## StoreBrowse.GetItems [#getitems]
 
 Store details for a list of games. Choose what to include with `data_request`.
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetItems#1', {
@@ -413,9 +417,11 @@ const reply = await sgi.steam.call('StoreBrowse.GetItems#1', {
 }
 ```
 
-## GetPriceStops
+## StoreBrowse.GetPriceStops [#getpricestops]
 
 The prices the store's price filter uses.
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetPriceStops#1', {
@@ -433,9 +439,11 @@ const reply = await sgi.steam.call('StoreBrowse.GetPriceStops#1', {
 }
 ```
 
-## GetStoreCategories
+## StoreBrowse.GetStoreCategories [#getstorecategories]
 
 The store's categories, like Single-player.
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetStoreCategories#1', {
@@ -459,7 +467,9 @@ const reply = await sgi.steam.call('StoreBrowse.GetStoreCategories#1', {
 }
 ```
 
-## GetContentHubConfig
+## StoreBrowse.GetContentHubConfig [#getcontenthubconfig]
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetContentHubConfig#1', {
@@ -488,7 +498,9 @@ const reply = await sgi.steam.call('StoreBrowse.GetContentHubConfig#1', {
 }
 ```
 
-## GetDLCForAppsSolr
+## StoreBrowse.GetDLCForAppsSolr [#getdlcforappssolr]
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetDLCForAppsSolr#1', {
@@ -529,7 +541,9 @@ const reply = await sgi.steam.call('StoreBrowse.GetDLCForAppsSolr#1', {
 }
 ```
 
-## GetHardwareItems
+## StoreBrowse.GetHardwareItems [#gethardwareitems]
+
+**Permission:** `steam:StoreBrowse`
 
 ```ts
 const reply = await sgi.steam.call('StoreBrowse.GetHardwareItems#1', {

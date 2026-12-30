@@ -8,15 +8,17 @@ noindex: true
 
 # Two Factor
 
-The account's authenticator. This needs the dangerous `steam-guard` permission, because a mistake can lock the user out of their account.
+The account's authenticator. This needs the dangerous `steam-guard` permission, because a mistake can lock the user out of their account. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam-guard` | 🔴 Dangerous | [TwoFactor](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_twofactor.steamclient.proto) |
 
-## AddAuthenticator
+## TwoFactor.AddAuthenticator [#addauthenticator]
 
 Starts adding an authenticator.
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.AddAuthenticator#1', {
@@ -46,9 +48,11 @@ const reply = await sgi.steam.call('TwoFactor.AddAuthenticator#1', {
 }
 ```
 
-## FinalizeAddAuthenticator
+## TwoFactor.FinalizeAddAuthenticator [#finalizeaddauthenticator]
 
 Finishes adding it, with a code from a text message or email.
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.FinalizeAddAuthenticator#1', {
@@ -68,9 +72,11 @@ const reply = await sgi.steam.call('TwoFactor.FinalizeAddAuthenticator#1', {
 }
 ```
 
-## QueryStatus
+## TwoFactor.QueryStatus [#querystatus]
 
 Whether the account has an authenticator, and since when.
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.QueryStatus#1', {
@@ -104,9 +110,11 @@ const reply = await sgi.steam.call('TwoFactor.QueryStatus#1', {
 }
 ```
 
-## QueryTime
+## TwoFactor.QueryTime [#querytime]
 
 Steam's clock, for making codes.
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.QueryTime#1', {
@@ -127,9 +135,11 @@ const reply = await sgi.steam.call('TwoFactor.QueryTime#1', {
 }
 ```
 
-## RemoveAuthenticator
+## TwoFactor.RemoveAuthenticator [#removeauthenticator]
 
 Removes it, with the recovery code.
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticator#1', {
@@ -147,7 +157,9 @@ const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticator#1', {
 }
 ```
 
-## RemoveAuthenticatorViaChallengeContinue
+## TwoFactor.RemoveAuthenticatorViaChallengeContinue [#removeauthenticatorviachallengecontinue]
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticatorViaChallengeContinue#1', {
@@ -176,7 +188,9 @@ const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticatorViaChallengeCon
 }
 ```
 
-## RemoveAuthenticatorViaChallengeStart
+## TwoFactor.RemoveAuthenticatorViaChallengeStart [#removeauthenticatorviachallengestart]
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticatorViaChallengeStart#1')
@@ -187,7 +201,9 @@ const reply = await sgi.steam.call('TwoFactor.RemoveAuthenticatorViaChallengeSta
 }
 ```
 
-## UpdateTokenVersion
+## TwoFactor.UpdateTokenVersion [#updatetokenversion]
+
+**Permission:** `steam-guard`
 
 ```ts
 const reply = await sgi.steam.call('TwoFactor.UpdateTokenVersion#1', {

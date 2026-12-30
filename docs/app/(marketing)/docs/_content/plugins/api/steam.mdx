@@ -1,0 +1,239 @@
+---
+title: sgi.steam
+seoTitle: 'sgi.steam - Steam Game Idler Plugin API'
+description: "Talks to Steam as the signed-in account."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.steam
+
+Talks to Steam as the signed-in account. For how to use it, read the [guide](/docs/plugins/steam).
+
+```js
+const reply = await sgi.steam.call('Player.GetOwnedGames#1', {
+  steamid: sgi.account.steamId,
+  include_appinfo: true,
+})
+
+if (reply.eResult === 1) {
+  for (const game of reply.message.games) console.log(game.name)
+}
+```
+
+## sgi.steam.call() [#call]
+
+Calls a service method, such as 'Player.GetOwnedGames#1'. Changing something with a service that's otherwise read-only needs `steam:<Service>:write`.
+
+**Permission:** `steam:<Service>` · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#calling-a-service)
+
+```ts
+call(method: string, message?: object | Uint8Array, options?: SteamOptions): Promise<SteamReply>
+```
+
+## sgi.steam.send() [#send]
+
+Sends any other Steam message, by number. For 9330, `steam:Player` is enough.
+
+**Permission:** `steam-messages` · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#other-messages)
+
+```ts
+send(
+  msgType: number,
+  message?: object | Uint8Array,
+  options?: SteamOptions,
+): Promise<SteamReply>
+```
+
+## sgi.steam.sendToGame() [#sendToGame]
+
+Sends a message to a game's servers while it's idling.
+
+**Permission:** `steam-game-servers` · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#game-servers)
+
+```ts
+sendToGame(
+  appId: number,
+  msgType: number,
+  message?: object | Uint8Array,
+  options?: SteamOptions,
+): Promise<SteamReply>
+```
+
+## sgi.steam.listen() [#listen]
+
+Chooses what to hear from Steam. Replaces the previous choice. Needs the same permissions as calling those services, `steam-messages` or `steam-game-servers`.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/steam#hearing-from-steam)
+
+```ts
+listen(what: {
+  /** Such as 'FriendMessagesClient.IncomingMessage#1'. They arrive as `steam-notification`. */
+  notifications?: string[]
+  /** Message numbers. They arrive as `steam-message`. */
+  messages?: number[]
+  /** App ids, to hear from those games' servers. They arrive as `steam-game-message`. */
+  games?: number[]
+}): Promise<void>
+```
+
+## sgi.steam.decode() [#decode]
+
+Reads a message that arrived as bytes, such as a game server's. `type` describes it, or is the name of one SGI knows.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/steam#messages-you-hear)
+
+```ts
+decode(
+  bytes: Uint8Array,
+  type: string | SteamField[],
+  types?: Record<string, SteamField[]>,
+): Promise<any>
+```
+
+## sgi.steam.encode() [#encode]
+
+The other way around: turns an object into bytes.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/steam#messages-you-hear)
+
+```ts
+encode(
+  message: object,
+  type: string | SteamField[],
+  types?: Record<string, SteamField[]>,
+): Promise<Uint8Array>
+```
+
+## sgi.steam.fetch() [#fetch]
+
+Like fetch, for Steam's website and Web API, signed in as the user. Anything more than reading needs `steam-web`.
+
+**Permission:** `steam-web-read` · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#steams-website)
+
+```ts
+fetch(url: string | URL, options?: SgiFetchOptions): Promise<SgiResponse>
+```
+
+## sgi.steam.apiKey() [#apiKey]
+
+Whether the account has a Steam Web API key, never the key itself.
+
+**Permission:** `steam-web-read` · **Since:** 6.7.0
+
+```ts
+apiKey(): Promise<{ exists: boolean; domain: string | null }>
+```
+
+## sgi.steam.devices() [#devices]
+
+Where the account is signed in.
+
+**Permission:** `steam-web-read` · **Since:** 6.7.0
+
+```ts
+devices(): Promise<SgiDevice[]>
+```
+
+## Events
+
+| Event | When |
+|---|---|
+| [`steam-disconnected`, `steam-connected`](/docs/plugins/api/events#steam-disconnected) | Steam's connection dropped, or came back after that. What happened in between isn't sent. |
+| [`steam-notification`](/docs/plugins/api/events#steam-notification) | Steam sent a notification you chose with `sgi.steam.listen`. |
+| [`steam-message`](/docs/plugins/api/events#steam-message) | Steam sent a message you chose with `sgi.steam.listen`. |
+| [`steam-game-message`](/docs/plugins/api/events#steam-game-message) | A game's servers sent something, and you chose that game with `sgi.steam.listen`. |
+
+## Types
+
+### SgiDevice
+
+```ts
+interface SgiDevice {
+  /** Only good for telling devices apart. */
+  id: string
+  name: string
+  /** The one SGI is using. */
+  isCurrent: boolean
+  /** Unix seconds, 0 if Steam doesn't say. */
+  firstSeen: number
+  lastSeen: number
+  country: string | null
+  city: string | null
+}
+```
+
+### SteamMessage
+
+```ts
+interface SteamMessage {
+  /** The message as an object, if SGI has a definition of it. */
+  message?: any
+  /** The same thing as bytes. */
+  body: Uint8Array
+}
+```
+
+### SteamReply
+
+```ts
+interface SteamReply extends SteamMessage {
+  /** 1 is success. */
+  eResult: number
+}
+```
+
+### SteamField
+
+```ts
+type SteamField = [number: number, name: string, type: string]
+```
+
+### SteamOptions
+
+```ts
+interface SteamOptions {
+  /** How long to wait for a reply. 10 seconds unless you change it, 2 minutes at most. */
+  timeoutMs?: number
+  /** False to send without waiting for a reply. */
+  awaitReply?: boolean
+  /** False for the few old messages that aren't in Steam's newer format (protobuf). */
+  isProto?: boolean
+  /** What you send, field by field. Only for a message SGI doesn't know. */
+  requestType?: SteamField[]
+  /** The same for what comes back. */
+  replyType?: SteamField[]
+  /** Messages those two mention that SGI doesn't know, by name. */
+  types?: Record<string, SteamField[]>
+}
+```
+
+### SgiFetchOptions
+
+```ts
+interface SgiFetchOptions {
+  method?: string
+  headers?: Record<string, string>
+  body?: string | URLSearchParams | Uint8Array | ArrayBuffer
+  /** 30 seconds unless you change it, 2 minutes at most. */
+  timeoutMs?: number
+}
+```
+
+### SgiResponse
+
+```ts
+interface SgiResponse {
+  /** The status is 200 to 299. */
+  ok: boolean
+  status: number
+  /** Where it ended up, after any redirects. */
+  url: string
+  headers: Headers
+  json(): Promise<any>
+  text(): Promise<string>
+  bytes(): Promise<Uint8Array>
+  arrayBuffer(): Promise<ArrayBuffer>
+}
+```

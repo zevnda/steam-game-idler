@@ -1,0 +1,88 @@
+---
+title: Plugin API
+seoTitle: 'Plugin API Reference - Steam Game Idler'
+description: Every call and event a Steam Game Idler plugin can use, with its permission, types and the version that added it.
+icon: Book
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# Plugin API
+
+Everything the `sgi` object can do. The guides explain each part with examples. For Steam's own services, see the [Steam API](/docs/plugins/steam-api).
+
+## Sections
+
+| Section | What it's for |
+|---|---|
+| [General](/docs/plugins/api/general) | Web requests, notifications, links, and information about SGI and the account |
+| [Events](/docs/plugins/api/events) | Hearing when something happens, with `sgi.on` |
+| [`sgi.steam`](/docs/plugins/api/steam) | Talks to Steam as the signed-in account. |
+| [`sgi.games`](/docs/plugins/api/games) | The games the user owns. |
+| [`sgi.idle`](/docs/plugins/api/idle) | Idles games for the user. |
+| [`sgi.features`](/docs/plugins/api/features) | SGI's own features: Card Farming, the Achievement Unlocker and the Automatic Idler. |
+| [`sgi.history`](/docs/plugins/api/history) | What SGI has done for the account, such as cards dropped and hours idled. |
+| [`sgi.storage`](/docs/plugins/api/storage) | Saves your plugin's data between sessions. It's a normal file, so tokens and keys go in `sgi.secrets`. |
+| [`sgi.settings`](/docs/plugins/api/settings) | The settings from your manifest, with what the user chose. |
+| [`sgi.secrets`](/docs/plugins/api/secrets) | The system's secure storage, for tokens and keys. |
+| [`sgi.files`](/docs/plugins/api/files) | Files and folders the user picks. |
+| [`sgi.discord`](/docs/plugins/api/discord) | A status on the user's Discord profile, under your own Discord application. Also needs `discordAppId` in the manifest. |
+| [`sgi.clipboard`](/docs/plugins/api/clipboard) | Reads and changes the text on the user's clipboard. |
+| [`sgi.ui`](/docs/plugins/api/ui) | Talks to your plugin's pages, and changes how it looks in SGI's sidebar and on the Plugins page. **Background only** |
+| [`sgi.background`](/docs/plugins/api/background) | Talks to your plugin's background script. **Pages only** |
+| [`sgi.windows`](/docs/plugins/api/windows) | Small windows, each showing one of the plugin's pages. **Pages only** |
+
+## Reading These Pages
+
+* **Permission** is what your [manifest](/docs/plugins/permissions) needs for it. If there isn't one, it needs none
+* **Since** is the version of SGI that added it. Set your [`minAppVersion`](/docs/plugins/api-versions) to the highest one you use. For example, if your plugin uses something from 6.7.0 and something from 6.7.1, set it to `6.7.1`
+* It all works in background scripts and pages, unless it says **Background only** or **Pages only**
+
+The starter projects have the same list as `sgi.d.ts`, so your editor can suggest and explain all of this while you type.
+
+## When Something Fails
+
+A call that fails throws an error. Its `message` says what went wrong, and its `code` is one you can check for:
+
+```js
+try {
+  await sgi.features.start('cardFarming')
+} catch (error) {
+  if (error.code === 'needs_cookies') console.log('Connect card farming in SGI first')
+  else console.error(error.message)
+}
+```
+
+| Code | What it means |
+|---|---|
+| `permission_denied` | Your plugin doesn't have the permission, or the user picked a file without `write` |
+| `invalid_argument` | Something you passed isn't right. The message says what |
+| `request_failed` | A website or another program didn't answer, or it couldn't be done right now |
+| `storage_failed` | Something couldn't be read or saved, or it's too big |
+| `needs_cookies` | Card farming isn't connected in SGI yet |
+| `not_logged_on` | The account isn't connected to Steam right now |
+| `steam_request_timeout` | Steam didn't answer in time |
+| `steam_request_failed` | Steam couldn't handle the request |
+| `steam_message_not_allowed` | SGI never lets plugins send this to Steam |
+
+There are a few rarer ones, so always handle a code you don't know.
+
+An answer you didn't want isn't a failure. `sgi.fetch` doesn't throw for a page that wasn't found, so check `response.ok`. After `sgi.steam.call`, check that `reply.eResult` is 1.
+
+## All Calls
+
+* **General:** [fetch](/docs/plugins/api/general#fetch), [notify](/docs/plugins/api/general#notify), [openLink](/docs/plugins/api/general#openLink), [connect](/docs/plugins/api/general#connect), [openPage](/docs/plugins/api/general#openPage), [openPage](/docs/plugins/api/general#openPage-2), [id](/docs/plugins/api/general#id), [version](/docs/plugins/api/general#version), [appVersion](/docs/plugins/api/general#appVersion), [platform](/docs/plugins/api/general#platform), [language](/docs/plugins/api/general#language), [account](/docs/plugins/api/general#account), [ready](/docs/plugins/api/general#ready), [theme](/docs/plugins/api/general#theme), [window](/docs/plugins/api/general#window)
+* **`sgi.steam`:** [call](/docs/plugins/api/steam#call), [send](/docs/plugins/api/steam#send), [sendToGame](/docs/plugins/api/steam#sendToGame), [listen](/docs/plugins/api/steam#listen), [decode](/docs/plugins/api/steam#decode), [encode](/docs/plugins/api/steam#encode), [fetch](/docs/plugins/api/steam#fetch), [apiKey](/docs/plugins/api/steam#apiKey), [devices](/docs/plugins/api/steam#devices)
+* **`sgi.games`:** [list](/docs/plugins/api/games#list)
+* **`sgi.idle`:** [add](/docs/plugins/api/idle#add), [remove](/docs/plugins/api/idle#remove), [set](/docs/plugins/api/idle#set), [get](/docs/plugins/api/idle#get), [stop](/docs/plugins/api/idle#stop)
+* **`sgi.features`:** [get](/docs/plugins/api/features#get), [stop](/docs/plugins/api/features#stop), [start](/docs/plugins/api/features#start)
+* **`sgi.history`:** [get](/docs/plugins/api/history#get)
+* **`sgi.storage`:** [get](/docs/plugins/api/storage#get), [set](/docs/plugins/api/storage#set), [remove](/docs/plugins/api/storage#remove), [keys](/docs/plugins/api/storage#keys)
+* **`sgi.settings`:** [get](/docs/plugins/api/settings#get), [all](/docs/plugins/api/settings#all), [set](/docs/plugins/api/settings#set)
+* **`sgi.secrets`:** [get](/docs/plugins/api/secrets#get), [set](/docs/plugins/api/secrets#set), [remove](/docs/plugins/api/secrets#remove)
+* **`sgi.files`:** [pick](/docs/plugins/api/files#pick), [picked](/docs/plugins/api/files#picked), [forget](/docs/plugins/api/files#forget), [list](/docs/plugins/api/files#list), [read](/docs/plugins/api/files#read), [readText](/docs/plugins/api/files#readText), [write](/docs/plugins/api/files#write), [remove](/docs/plugins/api/files#remove), [saveAs](/docs/plugins/api/files#saveAs)
+* **`sgi.discord`:** [setStatus](/docs/plugins/api/discord#setStatus), [clearStatus](/docs/plugins/api/discord#clearStatus)
+* **`sgi.clipboard`:** [read](/docs/plugins/api/clipboard#read), [write](/docs/plugins/api/clipboard#write)
+* **`sgi.ui`:** [handle](/docs/plugins/api/ui#handle), [send](/docs/plugins/api/ui#send), [setBadge](/docs/plugins/api/ui#setBadge), [setRunning](/docs/plugins/api/ui#setRunning), [setStatus](/docs/plugins/api/ui#setStatus)
+* **`sgi.background`:** [call](/docs/plugins/api/background#call)
+* **`sgi.windows`:** [open](/docs/plugins/api/windows#open)

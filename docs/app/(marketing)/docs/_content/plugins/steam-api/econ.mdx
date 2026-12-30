@@ -8,15 +8,17 @@ noindex: true
 
 # Econ
 
-Inventories and trade offers. Listing, accepting and declining offers is in the [Web API](/docs/plugins/steam#steams-website) version of this service, `IEconService`, with the same permission.
+Inventories and trade offers. Listing, accepting and declining offers is in the [Web API](/docs/plugins/steam#steams-website) version of this service, `IEconService`, with the same permission. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Econ` | 🟠 Risky | [Econ](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_econ.steamclient.proto) |
 
-## GetAssetClassInfo
+## Econ.GetAssetClassInfo [#getassetclassinfo]
 
 Names, pictures and details for a list of items.
+
+**Permission:** `steam:Econ`
 
 ```ts
 const reply = await sgi.steam.call('Econ.GetAssetClassInfo#1', {
@@ -99,9 +101,11 @@ const reply = await sgi.steam.call('Econ.GetAssetClassInfo#1', {
 }
 ```
 
-## GetInventoryItemsWithDescriptions
+## Econ.GetInventoryItemsWithDescriptions [#getinventoryitemswithdescriptions]
 
 An account's items in one game, with names and pictures.
+
+**Permission:** `steam:Econ`
 
 ```ts
 const reply = await sgi.steam.call('Econ.GetInventoryItemsWithDescriptions#1', {
@@ -235,9 +239,11 @@ const reply = await sgi.steam.call('Econ.GetInventoryItemsWithDescriptions#1', {
 }
 ```
 
-## GetTradeOfferAccessToken
+## Econ.GetTradeOfferAccessToken [#gettradeofferaccesstoken]
 
 The token in the user's trade link. Can also make a new one.
+
+**Permission:** `steam:Econ`
 
 ```ts
 const reply = await sgi.steam.call('Econ.GetTradeOfferAccessToken#1', {
@@ -250,7 +256,9 @@ const reply = await sgi.steam.call('Econ.GetTradeOfferAccessToken#1', {
 }
 ```
 
-## ClientGetItemShopOverlayAuthURL
+## Econ.ClientGetItemShopOverlayAuthURL [#clientgetitemshopoverlayauthurl]
+
+**Permission:** `steam:Econ`
 
 ```ts
 const reply = await sgi.steam.call('Econ.ClientGetItemShopOverlayAuthURL#1', {
@@ -263,7 +271,9 @@ const reply = await sgi.steam.call('Econ.ClientGetItemShopOverlayAuthURL#1', {
 }
 ```
 
-## GetAssetPropertySchema
+## Econ.GetAssetPropertySchema [#getassetpropertyschema]
+
+**Permission:** `steam:Econ`
 
 ```ts
 const reply = await sgi.steam.call('Econ.GetAssetPropertySchema#1', {

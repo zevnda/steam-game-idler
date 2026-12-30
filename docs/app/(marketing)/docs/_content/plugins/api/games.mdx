@@ -1,0 +1,29 @@
+---
+title: sgi.games
+seoTitle: 'sgi.games - Steam Game Idler Plugin API'
+description: "The games the user owns."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.games
+
+The games the user owns. For how to use it, read the [guide](/docs/plugins/steam#the-users-games).
+
+```js
+const games = await sgi.games.list()
+const unplayed = games.filter(game => game.playtimeMinutes === 0)
+
+console.log(`${unplayed.length} games you've never played`)
+```
+
+## sgi.games.list() [#list]
+
+The account's games, without hidden ones.
+
+**Permission:** `steam:Player` · **Since:** 6.7.0
+
+```ts
+list(): Promise<{ appId: number; name: string; playtimeMinutes: number; lastPlayed: number }[]>
+```

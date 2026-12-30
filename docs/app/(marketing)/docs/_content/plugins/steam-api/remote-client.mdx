@@ -8,13 +8,15 @@ noindex: true
 
 # Remote Client
 
-Remote Play and Remote Play Together.
+Remote Play and Remote Play Together. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:RemoteClient` | 🟠 Risky | [RemoteClient](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_remoteclient_service.steamclient.proto) |
 
-## AllocateRelayServer
+## RemoteClient.AllocateRelayServer [#allocaterelayserver]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.AllocateRelayServer#1', {
@@ -28,7 +30,9 @@ const reply = await sgi.steam.call('RemoteClient.AllocateRelayServer#1', {
 }
 ```
 
-## AllocateSDR
+## RemoteClient.AllocateSDR [#allocatesdr]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.AllocateSDR#1', {
@@ -39,7 +43,9 @@ const reply = await sgi.steam.call('RemoteClient.AllocateSDR#1', {
 {}
 ```
 
-## CreateRemotePlayTogetherInvitation
+## RemoteClient.CreateRemotePlayTogetherInvitation [#createremoteplaytogetherinvitation]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.CreateRemotePlayTogetherInvitation#1', {
@@ -53,7 +59,9 @@ const reply = await sgi.steam.call('RemoteClient.CreateRemotePlayTogetherInvitat
 }
 ```
 
-## DeleteRemotePlayTogetherInvitation
+## RemoteClient.DeleteRemotePlayTogetherInvitation [#deleteremoteplaytogetherinvitation]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.DeleteRemotePlayTogetherInvitation#1', {
@@ -64,7 +72,9 @@ const reply = await sgi.steam.call('RemoteClient.DeleteRemotePlayTogetherInvitat
 {}
 ```
 
-## GetPairingInfo
+## RemoteClient.GetPairingInfo [#getpairinginfo]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.GetPairingInfo#1', {
@@ -79,7 +89,9 @@ const reply = await sgi.steam.call('RemoteClient.GetPairingInfo#1', {
 }
 ```
 
-## GetRecentClients
+## RemoteClient.GetRecentClients [#getrecentclients]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.GetRecentClients#1')
@@ -102,7 +114,9 @@ const reply = await sgi.steam.call('RemoteClient.GetRecentClients#1')
 }
 ```
 
-## MarkTaskComplete
+## RemoteClient.MarkTaskComplete [#marktaskcomplete]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.MarkTaskComplete#1', {
@@ -115,7 +129,9 @@ const reply = await sgi.steam.call('RemoteClient.MarkTaskComplete#1', {
 {}
 ```
 
-## NotifyOnline
+## RemoteClient.NotifyOnline [#notifyonline]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 // Steam doesn't answer this one
@@ -130,7 +146,9 @@ await sgi.steam.call('RemoteClient.NotifyOnline#1', {
 }, { awaitReply: false })
 ```
 
-## NotifyReplyPacket
+## RemoteClient.NotifyReplyPacket [#notifyreplypacket]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 // Steam doesn't answer this one
@@ -140,7 +158,9 @@ await sgi.steam.call('RemoteClient.NotifyReplyPacket#1', {
 }, { awaitReply: false })
 ```
 
-## SendRemotePlaySessionStarted
+## RemoteClient.SendRemotePlaySessionStarted [#sendremoteplaysessionstarted]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 const reply = await sgi.steam.call('RemoteClient.SendRemotePlaySessionStarted#1', {
@@ -158,7 +178,9 @@ const reply = await sgi.steam.call('RemoteClient.SendRemotePlaySessionStarted#1'
 }
 ```
 
-## SendRemotePlaySessionStopped
+## RemoteClient.SendRemotePlaySessionStopped [#sendremoteplaysessionstopped]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 // Steam doesn't answer this one
@@ -170,7 +192,9 @@ await sgi.steam.call('RemoteClient.SendRemotePlaySessionStopped#1', {
 }, { awaitReply: false })
 ```
 
-## SendRemotePlayTogetherPacket
+## RemoteClient.SendRemotePlayTogetherPacket [#sendremoteplaytogetherpacket]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 // Steam doesn't answer this one
@@ -203,7 +227,9 @@ await sgi.steam.call('RemoteClient.SendRemotePlayTogetherPacket#1', {
 }, { awaitReply: false })
 ```
 
-## SendSteamBroadcastPacket
+## RemoteClient.SendSteamBroadcastPacket [#sendsteambroadcastpacket]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 // Steam doesn't answer this one
@@ -214,7 +240,9 @@ await sgi.steam.call('RemoteClient.SendSteamBroadcastPacket#1', {
 }, { awaitReply: false })
 ```
 
-## SendSteamToSteamPacket
+## RemoteClient.SendSteamToSteamPacket [#sendsteamtosteampacket]
+
+**Permission:** `steam:RemoteClient`
 
 ```ts
 // Steam doesn't answer this one
@@ -236,7 +264,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegisterStatusUpdate#1'] })
 ```
 
-### NotifyRegisterStatusUpdate
+### RemoteClientSteamClient.NotifyRegisterStatusUpdate [#notifyregisterstatusupdate]
 
 ```ts
 // 'RemoteClientSteamClient.NotifyRegisterStatusUpdate#1'
@@ -247,7 +275,7 @@ await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegister
 }
 ```
 
-### NotifyRemotePacket
+### RemoteClientSteamClient.NotifyRemotePacket [#notifyremotepacket]
 
 ```ts
 // 'RemoteClientSteamClient.NotifyRemotePacket#1'
@@ -258,7 +286,7 @@ await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegister
 }
 ```
 
-### NotifyRemotePlayTogetherPacket
+### RemoteClientSteamClient.NotifyRemotePlayTogetherPacket [#notifyremoteplaytogetherpacket]
 
 ```ts
 // 'RemoteClientSteamClient.NotifyRemotePlayTogetherPacket#1'
@@ -291,7 +319,7 @@ await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegister
 }
 ```
 
-### NotifySteamBroadcastPacket
+### RemoteClientSteamClient.NotifySteamBroadcastPacket [#notifysteambroadcastpacket]
 
 ```ts
 // 'RemoteClientSteamClient.NotifySteamBroadcastPacket#1'
@@ -302,7 +330,7 @@ await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegister
 }
 ```
 
-### NotifySteamToSteamPacket
+### RemoteClientSteamClient.NotifySteamToSteamPacket [#notifysteamtosteampacket]
 
 ```ts
 // 'RemoteClientSteamClient.NotifySteamToSteamPacket#1'
@@ -315,7 +343,7 @@ await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegister
 }
 ```
 
-### NotifyTaskList
+### RemoteClientSteamClient.NotifyTaskList [#notifytasklist]
 
 ```ts
 // 'RemoteClientSteamClient.NotifyTaskList#1'
@@ -330,7 +358,7 @@ await sgi.steam.listen({ notifications: ['RemoteClientSteamClient.NotifyRegister
 }
 ```
 
-### NotifyUnregisterStatusUpdate
+### RemoteClientSteamClient.NotifyUnregisterStatusUpdate [#notifyunregisterstatusupdate]
 
 ```ts
 // 'RemoteClientSteamClient.NotifyUnregisterStatusUpdate#1'

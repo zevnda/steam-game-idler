@@ -85,12 +85,16 @@ export const KIT_EXAMPLES = {
   <tr><td>Rust Garden</td><td>32</td></tr>
 </table>`,
 
-  badgesAndAvatars: `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+  badges: `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
   <span class="sgi-badge">Normal</span>
   <span class="sgi-badge success">Done</span>
   <span class="sgi-badge warning">Waiting</span>
   <span class="sgi-badge danger">Failed</span>
+</div>`,
+
+  avatars: `<div style="display: flex; align-items: center; gap: 8px">
   <span class="sgi-avatar">JU</span>
+  <img class="sgi-avatar" src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg" alt="" />
 </div>`,
 
   notices: `<div class="sgi-notice">New offers are checked every 5 minutes.</div>

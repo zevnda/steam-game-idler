@@ -1,0 +1,27 @@
+---
+title: sgi.background
+seoTitle: 'sgi.background - Steam Game Idler Plugin API'
+description: "Talks to your plugin's background script."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.background
+
+Talks to your plugin's background script. **Pages only.** For how to use it, read the [guide](/docs/plugins/background-scripts#talking-to-your-pages).
+
+```js
+// The background script answers this with sgi.ui.handle('get-count', ...)
+const count = await sgi.background.call('get-count')
+```
+
+## sgi.background.call() [#call]
+
+Asks the background script, which answers with `sgi.ui.handle`.
+
+**Since:** 6.7.0
+
+```ts
+call<T = any>(name: string, data?: unknown): Promise<T>
+```

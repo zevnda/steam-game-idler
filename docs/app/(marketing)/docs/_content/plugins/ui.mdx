@@ -37,7 +37,7 @@ A label on the left and its control on the right, like SGI's own settings.
 
 ## Icons
 
-All of SGI's icons are in `sgi.css` too. Use an empty `<i>` with `sgi-icon-` and the name as its class. An icon takes the size and color of the text around it, and moves a little when the button or link it's in is hovered.
+All of SGI's icons are in `sgi.css` too. Use an empty `<i>` with `sgi-icon-` and the name as its class. An icon takes the size and color of the text around it, and has a small animation when the button or link it's in is hovered.
 
 <KitPreview isCentered example='icons' />
 
@@ -47,7 +47,7 @@ Click one to copy it:
 
 A button with only an icon needs an `aria-label`.
 
-To stop an icon moving, add the class `sgi-still` to it. Add it to your `<body>` to stop them all. Users who turned off animations on their computer never see them move.
+To turn off an icon's animation, add the class `sgi-still` to it. Use `<body class="sgi-still">` to turn them all off. Users who turned off animations on their computer never see them.
 
 ## Text Fields
 
@@ -73,11 +73,15 @@ Rows that can be clicked. Put `aria-selected="true"` on the open one.
 
 <KitPreview example='tables' />
 
-## Badges and Avatars
+## Badges
 
-<KitPreview isCentered example='badgesAndAvatars' />
+<KitPreview isCentered example='badges' />
 
-An avatar can also be a picture: `<img class="sgi-avatar" src="..." alt="" />`.
+## Avatars
+
+Use a picture, or a few letters for someone without one.
+
+<KitPreview isCentered example='avatars' />
 
 ## Notices
 

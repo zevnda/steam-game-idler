@@ -8,13 +8,15 @@ noindex: true
 
 # Account Hardware
 
-Controllers and Steam Deck parts registered to the account.
+Controllers and Steam Deck parts registered to the account. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:AccountHardware` | 🟠 Risky | [AccountHardware](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_accounthardware.steamclient.proto) |
 
-## CompleteSteamControllerRegistration
+## AccountHardware.CompleteSteamControllerRegistration [#completesteamcontrollerregistration]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.CompleteSteamControllerRegistration#1', {
@@ -26,7 +28,9 @@ const reply = await sgi.steam.call('AccountHardware.CompleteSteamControllerRegis
 {}
 ```
 
-## DeRegisterSteamController
+## AccountHardware.DeRegisterSteamController [#deregistersteamcontroller]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.DeRegisterSteamController#1', {
@@ -39,7 +43,9 @@ const reply = await sgi.steam.call('AccountHardware.DeRegisterSteamController#1'
 {}
 ```
 
-## GetControllerPersonalizationFile
+## AccountHardware.GetControllerPersonalizationFile [#getcontrollerpersonalizationfile]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.GetControllerPersonalizationFile#1', {
@@ -53,7 +59,9 @@ const reply = await sgi.steam.call('AccountHardware.GetControllerPersonalization
 }
 ```
 
-## GetDesiredControllerConfigForApp
+## AccountHardware.GetDesiredControllerConfigForApp [#getdesiredcontrollerconfigforapp]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.GetDesiredControllerConfigForApp#1', {
@@ -77,7 +85,9 @@ const reply = await sgi.steam.call('AccountHardware.GetDesiredControllerConfigFo
 }
 ```
 
-## GetSteamDeckComponents
+## AccountHardware.GetSteamDeckComponents [#getsteamdeckcomponents]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.GetSteamDeckComponents#1', {
@@ -91,7 +101,9 @@ const reply = await sgi.steam.call('AccountHardware.GetSteamDeckComponents#1', {
 }
 ```
 
-## QueryAccountsRegisteredToController
+## AccountHardware.QueryAccountsRegisteredToController [#queryaccountsregisteredtocontroller]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.QueryAccountsRegisteredToController#1', {
@@ -108,7 +120,9 @@ const reply = await sgi.steam.call('AccountHardware.QueryAccountsRegisteredToCon
 }
 ```
 
-## RegisterSteamController
+## AccountHardware.RegisterSteamController [#registersteamcontroller]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.RegisterSteamController#1', {
@@ -120,7 +134,9 @@ const reply = await sgi.steam.call('AccountHardware.RegisterSteamController#1', 
 {}
 ```
 
-## RegisterValveIndexComponent
+## AccountHardware.RegisterValveIndexComponent [#registervalveindexcomponent]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.RegisterValveIndexComponent#1', {
@@ -135,7 +151,9 @@ const reply = await sgi.steam.call('AccountHardware.RegisterValveIndexComponent#
 {}
 ```
 
-## SetControllerPersonalizationFile
+## AccountHardware.SetControllerPersonalizationFile [#setcontrollerpersonalizationfile]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.SetControllerPersonalizationFile#1', {
@@ -148,7 +166,9 @@ const reply = await sgi.steam.call('AccountHardware.SetControllerPersonalization
 {}
 ```
 
-## SetDesiredControllerConfigForApp
+## AccountHardware.SetDesiredControllerConfigForApp [#setdesiredcontrollerconfigforapp]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.SetDesiredControllerConfigForApp#1', {
@@ -168,7 +188,9 @@ const reply = await sgi.steam.call('AccountHardware.SetDesiredControllerConfigFo
 {}
 ```
 
-## UpdateControllerUsageReport
+## AccountHardware.UpdateControllerUsageReport [#updatecontrollerusagereport]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.UpdateControllerUsageReport#1', {
@@ -182,7 +204,9 @@ const reply = await sgi.steam.call('AccountHardware.UpdateControllerUsageReport#
 {}
 ```
 
-## VRCompatibilityCheck
+## AccountHardware.VRCompatibilityCheck [#vrcompatibilitycheck]
+
+**Permission:** `steam:AccountHardware`
 
 ```ts
 const reply = await sgi.steam.call('AccountHardware.VRCompatibilityCheck#1', {

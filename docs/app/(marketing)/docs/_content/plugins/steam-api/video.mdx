@@ -8,14 +8,16 @@ noindex: true
 
 # Video
 
-Steam videos and where the user stopped watching.
+Steam videos and where the user stopped watching. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Video` | ⚪ Normal | [Video](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_video.steamclient.proto) |
 | `steam:Video:write`, to change things | 🟠 Risky | |
 
-## ClientGetVideoURL
+## Video.ClientGetVideoURL [#clientgetvideourl]
+
+**Permission:** `steam:Video`
 
 ```ts
 const reply = await sgi.steam.call('Video.ClientGetVideoURL#1', {
@@ -30,7 +32,9 @@ const reply = await sgi.steam.call('Video.ClientGetVideoURL#1', {
 }
 ```
 
-## GetVideoBookmarks
+## Video.GetVideoBookmarks [#getvideobookmarks]
+
+**Permission:** `steam:Video`
 
 ```ts
 const reply = await sgi.steam.call('Video.GetVideoBookmarks#1', {
@@ -53,9 +57,9 @@ const reply = await sgi.steam.call('Video.GetVideoBookmarks#1', {
 }
 ```
 
-## SetVideoBookmark
+## Video.SetVideoBookmark [#setvideobookmark]
 
-Needs `steam:Video:write`.
+**Permission:** `steam:Video:write`
 
 ```ts
 // Steam doesn't answer this one
@@ -82,7 +86,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['VideoClient.NotifyUnlockedH264#1'] })
 ```
 
-### NotifyUnlockedH264
+### VideoClient.NotifyUnlockedH264 [#notifyunlockedh264]
 
 ```ts
 // 'VideoClient.NotifyUnlockedH264#1'

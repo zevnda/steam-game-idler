@@ -56,6 +56,7 @@ export default {
     '/stripe/*',
     '/changelog/*',
     // Generated pages, noindex in their frontmatter (scripts/plugin-reference.mjs).
+    '/docs/plugins/api/*',
     '/docs/plugins/steam-api/*',
     '/llms-plugins.txt',
     '/llms-steam-api.txt',

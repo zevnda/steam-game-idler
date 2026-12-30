@@ -81,21 +81,25 @@ interface Sgi {
    * @see https://steamgameidler.com/docs/plugins/background-scripts#talking-to-your-pages */
   on(event: string, listener: (data: any) => void): () => void
 
-  /** @see https://steamgameidler.com/docs/plugins/steam */
+  /** Talks to Steam as the signed-in account.
+   * @see https://steamgameidler.com/docs/plugins/steam */
   steam: {
     /** Calls a service method, such as 'Player.GetOwnedGames#1'. Changing something with a service that's
      * otherwise read-only needs `steam:<Service>:write`.
-     * @permission steam:<Service> */
+     * @permission steam:<Service>
+     * @see https://steamgameidler.com/docs/plugins/steam#calling-a-service */
     call(method: string, message?: object | Uint8Array, options?: SteamOptions): Promise<SteamReply>
     /** Sends any other Steam message, by number. For 9330, `steam:Player` is enough.
-     * @permission steam-messages */
+     * @permission steam-messages
+     * @see https://steamgameidler.com/docs/plugins/steam#other-messages */
     send(
       msgType: number,
       message?: object | Uint8Array,
       options?: SteamOptions,
     ): Promise<SteamReply>
     /** Sends a message to a game's servers while it's idling.
-     * @permission steam-game-servers */
+     * @permission steam-game-servers
+     * @see https://steamgameidler.com/docs/plugins/steam#game-servers */
     sendToGame(
       appId: number,
       msgType: number,
@@ -103,16 +107,26 @@ interface Sgi {
       options?: SteamOptions,
     ): Promise<SteamReply>
     /** Chooses what to hear from Steam. Replaces the previous choice. Needs the same permissions as
-     * calling those services, `steam-messages` or `steam-game-servers`. */
-    listen(what: { notifications?: string[]; messages?: number[]; games?: number[] }): Promise<void>
+     * calling those services, `steam-messages` or `steam-game-servers`.
+     * @see https://steamgameidler.com/docs/plugins/steam#hearing-from-steam */
+    listen(what: {
+      /** Such as 'FriendMessagesClient.IncomingMessage#1'. They arrive as `steam-notification`. */
+      notifications?: string[]
+      /** Message numbers. They arrive as `steam-message`. */
+      messages?: number[]
+      /** App ids, to hear from those games' servers. They arrive as `steam-game-message`. */
+      games?: number[]
+    }): Promise<void>
     /** Reads a message that arrived as bytes, such as a game server's. `type` describes it, or is the
-     * name of one SGI knows. */
+     * name of one SGI knows.
+     * @see https://steamgameidler.com/docs/plugins/steam#messages-you-hear */
     decode(
       bytes: Uint8Array,
       type: string | SteamField[],
       types?: Record<string, SteamField[]>,
     ): Promise<any>
-    /** The other way around: turns an object into bytes. */
+    /** The other way around: turns an object into bytes.
+     * @see https://steamgameidler.com/docs/plugins/steam#messages-you-hear */
     encode(
       message: object,
       type: string | SteamField[],
@@ -120,7 +134,8 @@ interface Sgi {
     ): Promise<Uint8Array>
     /** Like fetch, for Steam's website and Web API, signed in as the user. Anything more than reading
      * needs `steam-web`.
-     * @permission steam-web-read */
+     * @permission steam-web-read
+     * @see https://steamgameidler.com/docs/plugins/steam#steams-website */
     fetch(url: string | URL, options?: SgiFetchOptions): Promise<SgiResponse>
     /** Whether the account has a Steam Web API key, never the key itself.
      * @permission steam-web-read */
@@ -135,14 +150,16 @@ interface Sgi {
    * @see https://steamgameidler.com/docs/plugins/web-requests#fetch */
   fetch(url: string | URL, options?: SgiFetchOptions): Promise<SgiResponse>
 
-  /** @see https://steamgameidler.com/docs/plugins/steam#the-users-games */
+  /** The games the user owns.
+   * @see https://steamgameidler.com/docs/plugins/steam#the-users-games */
   games: {
     /** The account's games, without hidden ones.
      * @permission steam:Player */
     list(): Promise<{ appId: number; name: string; playtimeMinutes: number; lastPlayed: number }[]>
   }
 
-  /** @see https://steamgameidler.com/docs/plugins/idling */
+  /** Idles games for the user.
+   * @see https://steamgameidler.com/docs/plugins/idling */
   idle: {
     /** Starts idling a game, or a list of them.
      * @permission idle */
@@ -160,7 +177,8 @@ interface Sgi {
     stop(): Promise<SgiIdling>
   }
 
-  /** @see https://steamgameidler.com/docs/plugins/sgi-features */
+  /** SGI's own features: Card Farming, the Achievement Unlocker and the Automatic Idler.
+   * @see https://steamgameidler.com/docs/plugins/sgi-features */
   features: {
     /** What SGI's own features are doing.
      * @permission features */
@@ -168,19 +186,23 @@ interface Sgi {
     /** Stops one of them.
      * @permission features */
     stop(feature: keyof SgiFeatures): Promise<void>
-    /** The same as the user pressing Start, with the same limits.
+    /** The same as the user pressing Start, with the same limits. Fails with the code `needs_cookies` if
+     * card farming isn't connected in SGI yet.
      * @permission features-start */
     start(feature: keyof SgiFeatures): Promise<void>
   }
 
-  /** @see https://steamgameidler.com/docs/plugins/sgi-features#statistics */
+  /** What SGI has done for the account, such as cards dropped and hours idled.
+   * @see https://steamgameidler.com/docs/plugins/sgi-features#statistics */
   history: {
     /** What SGI did for the account. `months` goes by the user's clock, such as '2027-01'.
      * @permission features */
     get(): Promise<{ today: SgiCounts; months: Record<string, SgiCounts> }>
   }
 
-  /** @see https://steamgameidler.com/docs/plugins/settings-and-storage#storage */
+  /** Saves your plugin's data between sessions. It's a normal file, so tokens and keys go in
+   * `sgi.secrets`.
+   * @see https://steamgameidler.com/docs/plugins/settings-and-storage#storage */
   storage: {
     /** Reads something you saved, or `fallback` if there's nothing. */
     get<T = any>(key: string, fallback?: T): Promise<T>
@@ -192,7 +214,8 @@ interface Sgi {
     keys(prefix?: string): Promise<string[]>
   }
 
-  /** @see https://steamgameidler.com/docs/plugins/settings-and-storage#settings */
+  /** The settings from your manifest, with what the user chose.
+   * @see https://steamgameidler.com/docs/plugins/settings-and-storage#settings */
   settings: {
     /** One of your plugin's settings. */
     get(key: string): Promise<any>
@@ -219,14 +242,18 @@ interface Sgi {
   files: {
     /** Asks the user to pick. Empty if they cancelled. */
     pick(options?: {
+      /** Pick a folder instead of a file. */
       folder?: boolean
+      /** Let the user pick more than one. */
       multiple?: boolean
+      /** Ask to change it too. Without this, `write` and `remove` fail. */
       write?: boolean
+      /** Which kinds of file to show, such as ['json', 'txt']. */
       extensions?: string[]
     }): Promise<SgiFile[]>
     /** Everything picked before and not forgotten. */
     picked(): Promise<SgiFile[]>
-    /** Lets go of something they picked. */
+    /** Lets go of something they picked, so your plugin can't use it any more. */
     forget(file: SgiFile): Promise<void>
     /** What's in a picked folder, or in a folder inside it. */
     list(folder: SgiFile, path?: string): Promise<{ name: string; folder: boolean; size: number }[]>
@@ -234,9 +261,10 @@ interface Sgi {
     read(file: SgiFile, path?: string): Promise<Uint8Array>
     /** Reads a file as text. */
     readText(file: SgiFile, path?: string): Promise<string>
-    /** Replaces a file's contents. */
+    /** Replaces a file's contents. `path` is for one inside a picked folder. It has to be picked with
+     * `write: true`. */
     write(file: SgiFile, data: string | Uint8Array | ArrayBuffer, path?: string): Promise<void>
-    /** Deletes a file inside a picked folder. */
+    /** Deletes a file inside a picked folder. It has to be picked with `write: true`. */
     remove(folder: SgiFile, path: string): Promise<void>
     /** Asks where to save. False if the user cancelled. */
     saveAs(name: string, data: string | Uint8Array | ArrayBuffer): Promise<boolean>
@@ -255,7 +283,8 @@ interface Sgi {
     clearStatus(): Promise<void>
   }
 
-  /** @permission clipboard
+  /** Reads and changes the text on the user's clipboard.
+   * @permission clipboard
    * @see https://steamgameidler.com/docs/plugins/files-and-notifications#clipboard */
   clipboard: {
     /** The text on the clipboard. Empty if there isn't any. */
@@ -273,7 +302,8 @@ interface Sgi {
    * @see https://steamgameidler.com/docs/plugins/files-and-notifications#links */
   openLink(url: string | URL): Promise<void>
 
-  /** Background only.
+  /** Background only. Talks to your plugin's pages, and changes how it looks in SGI's sidebar and on the
+   * Plugins page.
    * @see https://steamgameidler.com/docs/plugins/background-scripts */
   ui: {
     /** Answers `sgi.background.call(name, data)` from a page. */
@@ -298,7 +328,7 @@ interface Sgi {
     close(): Promise<void>
   }>
 
-  /** Pages only.
+  /** Pages only. Talks to your plugin's background script.
    * @see https://steamgameidler.com/docs/plugins/background-scripts#talking-to-your-pages */
   background: {
     /** Asks the background script, which answers with `sgi.ui.handle`. */
@@ -336,7 +366,9 @@ interface Sgi {
       /** The id of a page in the manifest. The first one unless you say. */
       page?: string
       title?: string
+      /** 420 unless you say. */
       width?: number
+      /** 600 unless you say. */
       height?: number
       /** What the page inside gets as `sgi.window.data`. */
       data?: unknown
@@ -455,7 +487,9 @@ interface SgiDiscordStatus {
 interface SgiFile {
   id: string
   name: string
+  /** It's a folder, not a file. */
   folder: boolean
+  /** Your plugin can change it. */
   write: boolean
 }
 
@@ -479,8 +513,11 @@ interface SteamOptions {
   timeoutMs?: number
   /** False to send without waiting for a reply. */
   awaitReply?: boolean
+  /** False for the few old messages that aren't in Steam's newer format (protobuf). */
   isProto?: boolean
+  /** What you send, field by field. Only for a message SGI doesn't know. */
   requestType?: SteamField[]
+  /** The same for what comes back. */
   replyType?: SteamField[]
   /** Messages those two mention that SGI doesn't know, by name. */
   types?: Record<string, SteamField[]>
@@ -495,8 +532,10 @@ interface SgiFetchOptions {
 }
 
 interface SgiResponse {
+  /** The status is 200 to 299. */
   ok: boolean
   status: number
+  /** Where it ended up, after any redirects. */
   url: string
   headers: Headers
   json(): Promise<any>

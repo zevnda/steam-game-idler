@@ -6,22 +6,39 @@ icon: Robot
 
 # Building with AI
 
-If you use an AI coding agent, such as Claude Code, Codex, Cursor or Copilot, it can do most of this for you: set up a plugin, write it, and help you test and submit it.
+**You don't need to know how to code.** An AI agent can build a plugin with you from start to finish: it sets everything up, writes the plugin, helps you try it, and shows you how to share it.
+
+## What You Need
+
+* **An AI agent that can work on your computer**, such as [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/) or [Cursor](https://cursor.com/). A chat on a website, like ChatGPT, can write the code too, but it can't install or run anything, so you'd have to do a lot more yourself
+* **About an hour the first time.** Plugins are tried out in a [development build](/docs/plugins/quick-start#what-you-need), a copy of SGI that's built on your computer. The agent sets it up for you, and most of the time is waiting for downloads
+* **About 15 GB of free space** for the tools and that copy of SGI
 
 ## The Prompt
 
-Copy this, and replace the last line with your idea:
+Copy this and fill in the last two lines:
 
 ```text
 Help me build a plugin for Steam Game Idler.
 
 First read https://raw.githubusercontent.com/zevnda/steam-game-idler-plugins/main/AGENTS.md
-and follow it. Ask me about anything that isn't clear before you start.
+and follow it.
 
 My plugin should: [describe what you want it to do]
+Have I coded before: [never / a little / yes]
 ```
 
-The more you say about what it should do and look like, the better the result.
+Your last answer decides how it helps you. If you've never coded, it explains things in plain words, does the technical parts itself and gives you one step at a time.
+
+The more you say about what your plugin should do and look like, the better the result. You don't have to get it right the first time: once it works, just tell the agent what to change.
+
+## What to Expect
+
+1. **It asks a few questions** about your idea. If you're not sure, go with what it suggests
+2. **It sets everything up.** It asks before it runs things, so you'll have to approve some steps. If Windows asks whether an app can make changes, click **Yes**
+3. **You close SGI and sign in to the development build.** Only one of them can run at a time
+4. **You try the plugin** and say what happens. If something's wrong, a picture of it helps
+5. **You share it, if you like.** It guides you through [submitting it](/docs/plugins/submitting), so everyone can install it
 
 ## What It Can Read
 

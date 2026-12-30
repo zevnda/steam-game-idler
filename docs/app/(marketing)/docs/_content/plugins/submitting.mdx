@@ -8,17 +8,17 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 
 # Submitting a Plugin
 
-Published plugins show up in SGI's **Browse** tab for everyone. Your code stays in your own repository, and you send us a link to the version you want published.
+Published plugins show up in SGI's **Browse** tab for everyone. Your code stays in your own repository. To publish it, you open a pull request that adds one small file to our [plugins repository](https://github.com/zevnda/steam-game-idler-plugins), saying where your code is and which version to publish.
 
 Every version is reviewed before it's published, including updates. This usually takes less than a day, but can take longer if your plugin is complex or asks for a lot of permissions or risky ones.
 
 ## Before You Submit
 
 Make sure your plugin is ready to be published. It should meet these requirements:
-* Your code is in a **public GitHub repository**, with `manifest.json` at the top or in one folder
+* Your code is in a **public GitHub repository**, with `manifest.json` in the root or in a subfolder
 * The repository's **issues are turned on**. SGI has a **Report a problem** button that sends your users there
 * You've **tested this version** in SGI, and fixed any bugs you know about
-* If it has pages, there are **1 to 5 screenshots** in a `screenshots` folder next to `manifest.json`. PNG, JPG or WebP, up to 10 MB each. 1300x850 looks best, and we make them smaller for you
+* If it has [pages](/docs/plugins/pages), there is **at least one screenshot** in a `screenshots` folder next to `manifest.json`. You can have up to 5, as PNG, JPG or WebP, up to 10 MB each. 1300x850 looks best, and we make them smaller for you
 * If it needs building, `package.json` has a **`build` script** that puts the finished plugin in `dist`, and your `package-lock.json` or `pnpm-lock.yaml` is in the repository
 
 ## Submit It
@@ -39,7 +39,7 @@ Make sure your plugin is ready to be published. It should meet these requirement
 
     * **`commit`** is the full 40-character id of the commit to publish. Run `git rev-parse HEAD` to get it
     * **`version`** is the same as in your `manifest.json`
-    * **`path`** is only needed if your plugin isn't at the top of your repository, such as `"path": "plugins/chat"`
+    * **`path`** is only needed if your plugin isn't in the root of your repository, such as `"path": "plugins/chat"`
   </Step>
 
   <Step>
@@ -65,11 +65,23 @@ Make sure your plugin is ready to be published. It should meet these requirement
 
 Raise the `version` in your manifest, then open a pull request that changes `version` and `commit` in your file. Add what's new to your [changelog](/docs/plugins/manifest#changelog), and SGI shows it to users.
 
-Most users get it by themselves within a few hours. If your update needs [new permissions](/docs/plugins/permissions), or your plugin has a red one, SGI tells them about it and they choose when to install it. Some users turn automatic updates off.
+SGI updates your plugin automatically for most users, usually within a few hours. Users have to install the update themselves if:
+
+* It adds new [permissions](/docs/plugins/permissions)
+* Your plugin has a 🔴 **Dangerous** permission
+* They've turned automatic updates off, or turned your plugin off
+
+## Remove Your Plugin
+
+If you no longer want your plugin in SGI, open a pull request that deletes its file from the `plugins` folder, using the GitHub account you submitted it with. If you can't use that account any more, ask on [Discord](https://discord.com/invite/5kY2ZbVnZ8).
+
+After that, your plugin no longer shows up in SGI for new users, but anyone who already has it can keep using it. The versions we've already published, and the copies of their source, stay in our repository.
+
+If it isn't safe to use any more, tell us and we'll turn it off for everyone.
 
 ## What Gets Approved
 
-Most things do. Your plugin doesn't have to be polished or popular, and it can do something completely new.
+We approve most plugins. Yours doesn't have to be polished or popular, and it can do something completely new. To give it the best chance of being approved, follow the lists below.
 
 ### Do
 
@@ -81,7 +93,8 @@ Most things do. Your plugin doesn't have to be polished or popular, and it can d
 
 ### Don't
 
-* **Show ads, track users or mine cryptocurrency**
+* **Show ads or track users**
+* **Do anything malicious**, such as stealing accounts or items, installing malware or mining cryptocurrency
 * **Hide what your code does**, by obfuscating it or by downloading code to run later
 * **Ask for Steam passwords or Steam Guard codes**, or imitate a Steam sign-in
 * **Collect or share data** the user wouldn't expect you to
@@ -94,7 +107,8 @@ Not sure about your idea? Ask on [Discord](https://discord.com/invite/5kY2ZbVnZ8
 
 ## Good to Know
 
-* By submitting a plugin, you confirm that you're allowed to share it. You also agree that we can build it, publish it, and keep a public copy of its source next to each version
+* By submitting a plugin, you confirm that you're its author, or that its author or license allows you to publish it. You also agree that we can build it, publish it, and keep a public copy of its source next to each version
+* If you stop maintaining your plugin, we'll only update it ourselves if its license allows it, or if you ticked the optional box in your pull request. Otherwise, we may make our own plugin that does the same thing
 * If a published plugin turns out to be harmful or broken, we can turn it off for everyone. We may not contact you about it, but you're welcome to submit a fixed version
 * SGI may add a feature that's similar to your plugin. We won't use your code without asking you first, and your plugin can stay
 * We can turn down or remove a plugin for a reason that isn't listed here

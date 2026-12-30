@@ -5,7 +5,7 @@
  *
  * - `_content/plugins/steam-api/`: a page for each Steam service, from the definitions the app
  *   translates messages with.
- * - `_content/plugins/api.mdx`: everything `sgi` can do, from the types plugin developers get. This also
+ * - `_content/plugins/api/`: everything `sgi` can do, from the types plugin developers get. This also
  *   fails if the app no longer has something in there.
  * - `public/plugins/sgi.css`: the stylesheet plugins get, for the previews on the UI page.
  *
@@ -19,7 +19,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { permissionProblems } from './lib/permissions.mjs'
-import { sgiApiPage } from './lib/sgiApi.mjs'
+import { sgiApiPages } from './lib/sgiApi.mjs'
 import { EXAMPLES, FILES, HELD_BACK, PAGES } from './lib/steamServices.mjs'
 
 const docs = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -34,10 +34,12 @@ const rules = fs.readFileSync(path.join(app, 'permissions.rs'), 'utf8')
 const normal = rules.match(/const NORMAL_SERVICES[^=]*= \[([^\]]*)\]/)[1].match(/\w+/g)
 
 /** `PlayerClient` is what Steam sends about `Player`, and has the same permission. */
+const baseOf = service =>
+  /^RemoteClient/.test(service) ? 'RemoteClient' : service.replace(/Client$/, '')
 const services = {}
 for (const [name, [request, reply]] of Object.entries(methods)) {
   const [service, method] = name.split('.')
-  const base = /^RemoteClient/.test(service) ? 'RemoteClient' : service.replace(/Client$/, '')
+  const base = baseOf(service)
   if (HELD_BACK.includes(base) || HELD_BACK.includes(service)) continue
   services[base] ??= { methods: [], events: [] }
   services[base][service === base ? 'methods' : 'events'].push({ service, method, request, reply })
@@ -92,13 +94,12 @@ function methodSection(call, about) {
   const code = reply
     ? `const reply = await ${start})\n\n// reply.message\n${shape(reply, '', [reply])}`
     : `// Steam doesn't answer this one\nawait ${start}${message === '{}' ? ', {}' : ''}, { awaitReply: false })`
-  const needs = writes(call) ? `Needs \`${permissionOf(service)}:write\`.` : ''
-  const text = [about, needs].filter(Boolean).join(' ')
-  return `## ${method}\n\n${text ? `${text}\n\n` : ''}\`\`\`ts\n${code}\n\`\`\`\n`
+  const needs = `**Permission:** \`${permissionOf(baseOf(service))}${writes(call) ? ':write' : ''}\``
+  return `## ${service}.${method} [#${method.toLowerCase()}]\n\n${about ? `${about}\n\n` : ''}${needs}\n\n\`\`\`ts\n${code}\n\`\`\`\n`
 }
 
 const eventSection = ({ service, method, request }, about) =>
-  `### ${method}\n\n${about ? `${about}\n\n` : ''}\`\`\`ts\n// '${service}.${method}#1'\n${shape(request, '', [request])}\n\`\`\`\n`
+  `### ${service}.${method} [#${method.toLowerCase()}]\n\n${about ? `${about}\n\n` : ''}\`\`\`ts\n// '${service}.${method}#1'\n${shape(request, '', [request])}\n\`\`\`\n`
 
 /** Described ones first, since those are the ones most people came for. */
 const sorted = (list, about = {}) =>
@@ -123,7 +124,7 @@ noindex: true
 
 # ${titleOf(name)}
 
-${about}
+${about} For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
@@ -207,7 +208,8 @@ Something newer than SGI isn't listed, but you can [still use it](/docs/plugins/
 }
 
 const GUIDES = 'app/(marketing)/docs/_content/plugins'
-const sgiApi = sgiApiPage({ app, pages: path.join(docs, GUIDES) })
+const API_DIR = `${GUIDES}/api`
+const sgiApi = sgiApiPages({ app, pages: path.join(docs, GUIDES) })
 const problems = [
   ...sgiApi.problems,
   ...permissionProblems(
@@ -222,7 +224,9 @@ if (problems.length > 0) {
 }
 
 const files = {
-  [`${GUIDES}/api.mdx`]: sgiApi.text,
+  ...Object.fromEntries(
+    Object.entries(sgiApi.files).map(([name, text]) => [`${API_DIR}/${name}`, text]),
+  ),
   'public/plugins/sgi.css': ['kit.css', 'icons.css']
     .map(file => fs.readFileSync(path.join(app, 'js', file), 'utf8'))
     .join('\n'),
@@ -238,10 +242,9 @@ const read = file =>
 const changed = Object.keys(files).filter(
   file => read(file) !== files[file].replaceAll('\r\n', '\n'),
 )
-const extra = (
-  fs.existsSync(path.join(docs, PAGES_DIR)) ? fs.readdirSync(path.join(docs, PAGES_DIR)) : []
-)
-  .map(name => `${PAGES_DIR}/${name}`)
+const extra = [PAGES_DIR, API_DIR]
+  .filter(folder => fs.existsSync(path.join(docs, folder)))
+  .flatMap(folder => fs.readdirSync(path.join(docs, folder)).map(name => `${folder}/${name}`))
   .filter(file => !files[file])
 
 if (process.argv.includes('--check')) {

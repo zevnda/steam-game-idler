@@ -117,3 +117,8 @@ export async function getLLMText(page: InferPageType<typeof source>) {
       `Names: ${Object.keys(PLUGIN_ICONS).join(', ')}`,
     )
 }
+
+/** The page of one Steam service. They're long, so they get a text file of their own. */
+export function isSteamApiPage({ slugs }: InferPageType<typeof source>) {
+  return slugs[1] === 'steam-api' && slugs.length > 2
+}

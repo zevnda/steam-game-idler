@@ -8,14 +8,16 @@ noindex: true
 
 # Parties
 
-Party beacons, for finding people to play with.
+Party beacons, for finding people to play with. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Parties` | ⚪ Normal | [Parties](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_parties.steamclient.proto) |
 | `steam:Parties:write`, to change things | 🟠 Risky | |
 
-## CancelReservation
+## Parties.CancelReservation [#cancelreservation]
+
+**Permission:** `steam:Parties`
 
 ```ts
 const reply = await sgi.steam.call('Parties.CancelReservation#1', {
@@ -29,9 +31,9 @@ const reply = await sgi.steam.call('Parties.CancelReservation#1', {
 }
 ```
 
-## ChangeNumOpenSlots
+## Parties.ChangeNumOpenSlots [#changenumopenslots]
 
-Needs `steam:Parties:write`.
+**Permission:** `steam:Parties:write`
 
 ```ts
 const reply = await sgi.steam.call('Parties.ChangeNumOpenSlots#1', {
@@ -45,9 +47,9 @@ const reply = await sgi.steam.call('Parties.ChangeNumOpenSlots#1', {
 }
 ```
 
-## CreateBeacon
+## Parties.CreateBeacon [#createbeacon]
 
-Needs `steam:Parties:write`.
+**Permission:** `steam:Parties:write`
 
 ```ts
 const reply = await sgi.steam.call('Parties.CreateBeacon#1', {
@@ -67,9 +69,9 @@ const reply = await sgi.steam.call('Parties.CreateBeacon#1', {
 }
 ```
 
-## DestroyBeacon
+## Parties.DestroyBeacon [#destroybeacon]
 
-Needs `steam:Parties:write`.
+**Permission:** `steam:Parties:write`
 
 ```ts
 const reply = await sgi.steam.call('Parties.DestroyBeacon#1', {
@@ -82,9 +84,9 @@ const reply = await sgi.steam.call('Parties.DestroyBeacon#1', {
 }
 ```
 
-## JoinParty
+## Parties.JoinParty [#joinparty]
 
-Needs `steam:Parties:write`.
+**Permission:** `steam:Parties:write`
 
 ```ts
 const reply = await sgi.steam.call('Parties.JoinParty#1', {
@@ -99,9 +101,9 @@ const reply = await sgi.steam.call('Parties.JoinParty#1', {
 }
 ```
 
-## OnReservationCompleted
+## Parties.OnReservationCompleted [#onreservationcompleted]
 
-Needs `steam:Parties:write`.
+**Permission:** `steam:Parties:write`
 
 ```ts
 const reply = await sgi.steam.call('Parties.OnReservationCompleted#1', {

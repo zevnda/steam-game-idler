@@ -8,13 +8,15 @@ noindex: true
 
 # Game Servers
 
-Looking up game servers by address or SteamID.
+Looking up game servers by address or SteamID. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:GameServers` | 🟠 Risky | [GameServers](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_gameservers.steamclient.proto) |
 
-## GetServerIPsBySteamID
+## GameServers.GetServerIPsBySteamID [#getserveripsbysteamid]
+
+**Permission:** `steam:GameServers`
 
 ```ts
 const reply = await sgi.steam.call('GameServers.GetServerIPsBySteamID#1', {
@@ -30,7 +32,9 @@ const reply = await sgi.steam.call('GameServers.GetServerIPsBySteamID#1', {
 }
 ```
 
-## GetServerSteamIDsByIP
+## GameServers.GetServerSteamIDsByIP [#getserversteamidsbyip]
+
+**Permission:** `steam:GameServers`
 
 ```ts
 const reply = await sgi.steam.call('GameServers.GetServerSteamIDsByIP#1', {
@@ -46,7 +50,9 @@ const reply = await sgi.steam.call('GameServers.GetServerSteamIDsByIP#1', {
 }
 ```
 
-## QueryByFakeIP
+## GameServers.QueryByFakeIP [#querybyfakeip]
+
+**Permission:** `steam:GameServers`
 
 ```ts
 const reply = await sgi.steam.call('GameServers.QueryByFakeIP#1', {
@@ -100,7 +106,9 @@ const reply = await sgi.steam.call('GameServers.QueryByFakeIP#1', {
 }
 ```
 
-## ReportServerPingReply
+## GameServers.ReportServerPingReply [#reportserverpingreply]
+
+**Permission:** `steam:GameServers`
 
 ```ts
 // Steam doesn't answer this one

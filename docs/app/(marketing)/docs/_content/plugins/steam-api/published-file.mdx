@@ -8,16 +8,18 @@ noindex: true
 
 # Published File
 
-The Steam Workshop: searching, subscribing, voting and publishing.
+The Steam Workshop: searching, subscribing, voting and publishing. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:PublishedFile` | ⚪ Normal | [PublishedFile](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_publishedfile.steamclient.proto) |
 | `steam:PublishedFile:write`, to change things | 🟠 Risky | |
 
-## Delete
+## PublishedFile.Delete [#delete]
 
-Deletes one of the user's items. Needs `steam:PublishedFile:write`.
+Deletes one of the user's items.
+
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.Delete#1', {
@@ -29,9 +31,11 @@ const reply = await sgi.steam.call('PublishedFile.Delete#1', {
 {}
 ```
 
-## GetChangeHistory
+## PublishedFile.GetChangeHistory [#getchangehistory]
 
 An item's change notes.
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetChangeHistory#1', {
@@ -58,9 +62,11 @@ const reply = await sgi.steam.call('PublishedFile.GetChangeHistory#1', {
 }
 ```
 
-## GetDetails
+## PublishedFile.GetDetails [#getdetails]
 
 Details for a list of Workshop items.
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetDetails#1', {
@@ -207,9 +213,11 @@ const reply = await sgi.steam.call('PublishedFile.GetDetails#1', {
 }
 ```
 
-## GetUserFiles
+## PublishedFile.GetUserFiles [#getuserfiles]
 
 Items someone has published, subscribed to or favorited.
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetUserFiles#1', {
@@ -388,9 +396,11 @@ const reply = await sgi.steam.call('PublishedFile.GetUserFiles#1', {
 }
 ```
 
-## Publish
+## PublishedFile.Publish [#publish]
 
-Publishes an item. Needs `steam:PublishedFile:write`.
+Publishes an item.
+
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.Publish#1', {
@@ -419,9 +429,11 @@ const reply = await sgi.steam.call('PublishedFile.Publish#1', {
 }
 ```
 
-## QueryFiles
+## PublishedFile.QueryFiles [#queryfiles]
 
 Searches a game's Workshop.
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.QueryFiles#1', {
@@ -604,9 +616,11 @@ const reply = await sgi.steam.call('PublishedFile.QueryFiles#1', {
 }
 ```
 
-## Subscribe
+## PublishedFile.Subscribe [#subscribe]
 
-Subscribes to an item. Needs `steam:PublishedFile:write`.
+Subscribes to an item.
+
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.Subscribe#1', {
@@ -621,9 +635,11 @@ const reply = await sgi.steam.call('PublishedFile.Subscribe#1', {
 {}
 ```
 
-## Unsubscribe
+## PublishedFile.Unsubscribe [#unsubscribe]
 
-Unsubscribes from an item. Needs `steam:PublishedFile:write`.
+Unsubscribes from an item.
+
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.Unsubscribe#1', {
@@ -637,9 +653,11 @@ const reply = await sgi.steam.call('PublishedFile.Unsubscribe#1', {
 {}
 ```
 
-## Update
+## PublishedFile.Update [#update]
 
-Changes one of the user's items. Needs `steam:PublishedFile:write`.
+Changes one of the user's items.
+
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.Update#1', {
@@ -661,9 +679,11 @@ const reply = await sgi.steam.call('PublishedFile.Update#1', {
 {}
 ```
 
-## Vote
+## PublishedFile.Vote [#vote]
 
-Votes an item up or down. Needs `steam:PublishedFile:write`.
+Votes an item up or down.
+
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.Vote#1', {
@@ -675,9 +695,9 @@ const reply = await sgi.steam.call('PublishedFile.Vote#1', {
 {}
 ```
 
-## AddAppRelationship
+## PublishedFile.AddAppRelationship [#addapprelationship]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.AddAppRelationship#1', {
@@ -690,9 +710,9 @@ const reply = await sgi.steam.call('PublishedFile.AddAppRelationship#1', {
 {}
 ```
 
-## AddChild
+## PublishedFile.AddChild [#addchild]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.AddChild#1', {
@@ -704,7 +724,9 @@ const reply = await sgi.steam.call('PublishedFile.AddChild#1', {
 {}
 ```
 
-## AreFilesInSubscriptionList
+## PublishedFile.AreFilesInSubscriptionList [#arefilesinsubscriptionlist]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.AreFilesInSubscriptionList#1', {
@@ -724,7 +746,9 @@ const reply = await sgi.steam.call('PublishedFile.AreFilesInSubscriptionList#1',
 }
 ```
 
-## CanSubscribe
+## PublishedFile.CanSubscribe [#cansubscribe]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.CanSubscribe#1', {
@@ -737,7 +761,9 @@ const reply = await sgi.steam.call('PublishedFile.CanSubscribe#1', {
 }
 ```
 
-## GetAppRelationships
+## PublishedFile.GetAppRelationships [#getapprelationships]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetAppRelationships#1', {
@@ -753,7 +779,9 @@ const reply = await sgi.steam.call('PublishedFile.GetAppRelationships#1', {
 }
 ```
 
-## GetAppRelationshipsBatched
+## PublishedFile.GetAppRelationshipsBatched [#getapprelationshipsbatched]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetAppRelationshipsBatched#1', {
@@ -774,7 +802,9 @@ const reply = await sgi.steam.call('PublishedFile.GetAppRelationshipsBatched#1',
 }
 ```
 
-## GetChangeHistoryEntry
+## PublishedFile.GetChangeHistoryEntry [#getchangehistoryentry]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetChangeHistoryEntry#1', {
@@ -795,7 +825,9 @@ const reply = await sgi.steam.call('PublishedFile.GetChangeHistoryEntry#1', {
 }
 ```
 
-## GetContentDescriptors
+## PublishedFile.GetContentDescriptors [#getcontentdescriptors]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetContentDescriptors#1', {
@@ -813,7 +845,9 @@ const reply = await sgi.steam.call('PublishedFile.GetContentDescriptors#1', {
 }
 ```
 
-## GetItemChanges
+## PublishedFile.GetItemChanges [#getitemchanges]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetItemChanges#1', {
@@ -840,7 +874,9 @@ const reply = await sgi.steam.call('PublishedFile.GetItemChanges#1', {
 }
 ```
 
-## GetItemInfo
+## PublishedFile.GetItemInfo [#getiteminfo]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetItemInfo#1', {
@@ -873,7 +909,9 @@ const reply = await sgi.steam.call('PublishedFile.GetItemInfo#1', {
 }
 ```
 
-## GetSubSectionData
+## PublishedFile.GetSubSectionData [#getsubsectiondata]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetSubSectionData#1', {
@@ -894,7 +932,9 @@ const reply = await sgi.steam.call('PublishedFile.GetSubSectionData#1', {
 }
 ```
 
-## GetUserFileCount
+## PublishedFile.GetUserFileCount [#getuserfilecount]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetUserFileCount#1', {
@@ -1073,7 +1113,9 @@ const reply = await sgi.steam.call('PublishedFile.GetUserFileCount#1', {
 }
 ```
 
-## GetUserVoteSummary
+## PublishedFile.GetUserVoteSummary [#getuservotesummary]
+
+**Permission:** `steam:PublishedFile`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.GetUserVoteSummary#1', {
@@ -1091,9 +1133,9 @@ const reply = await sgi.steam.call('PublishedFile.GetUserVoteSummary#1', {
 }
 ```
 
-## RefreshVotingQueue
+## PublishedFile.RefreshVotingQueue [#refreshvotingqueue]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.RefreshVotingQueue#1', {
@@ -1110,9 +1152,9 @@ const reply = await sgi.steam.call('PublishedFile.RefreshVotingQueue#1', {
 {}
 ```
 
-## RemoveAppRelationship
+## PublishedFile.RemoveAppRelationship [#removeapprelationship]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.RemoveAppRelationship#1', {
@@ -1125,9 +1167,9 @@ const reply = await sgi.steam.call('PublishedFile.RemoveAppRelationship#1', {
 {}
 ```
 
-## RemoveChild
+## PublishedFile.RemoveChild [#removechild]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.RemoveChild#1', {
@@ -1139,9 +1181,9 @@ const reply = await sgi.steam.call('PublishedFile.RemoveChild#1', {
 {}
 ```
 
-## SetCollectionChildren
+## PublishedFile.SetCollectionChildren [#setcollectionchildren]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.SetCollectionChildren#1', {
@@ -1154,9 +1196,9 @@ const reply = await sgi.steam.call('PublishedFile.SetCollectionChildren#1', {
 {}
 ```
 
-## SetPlaytimeForControllerConfigs
+## PublishedFile.SetPlaytimeForControllerConfigs [#setplaytimeforcontrollerconfigs]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.SetPlaytimeForControllerConfigs#1', {
@@ -1171,9 +1213,9 @@ const reply = await sgi.steam.call('PublishedFile.SetPlaytimeForControllerConfig
 {}
 ```
 
-## SetSubscriptionListFromCollection
+## PublishedFile.SetSubscriptionListFromCollection [#setsubscriptionlistfromcollection]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.SetSubscriptionListFromCollection#1', {
@@ -1187,9 +1229,9 @@ const reply = await sgi.steam.call('PublishedFile.SetSubscriptionListFromCollect
 {}
 ```
 
-## StartPlaytimeTracking
+## PublishedFile.StartPlaytimeTracking [#startplaytimetracking]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.StartPlaytimeTracking#1', {
@@ -1201,9 +1243,9 @@ const reply = await sgi.steam.call('PublishedFile.StartPlaytimeTracking#1', {
 {}
 ```
 
-## StopPlaytimeTracking
+## PublishedFile.StopPlaytimeTracking [#stopplaytimetracking]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.StopPlaytimeTracking#1', {
@@ -1215,9 +1257,9 @@ const reply = await sgi.steam.call('PublishedFile.StopPlaytimeTracking#1', {
 {}
 ```
 
-## StopPlaytimeTrackingForAllAppItems
+## PublishedFile.StopPlaytimeTrackingForAllAppItems [#stopplaytimetrackingforallappitems]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.StopPlaytimeTrackingForAllAppItems#1', {
@@ -1228,9 +1270,9 @@ const reply = await sgi.steam.call('PublishedFile.StopPlaytimeTrackingForAllAppI
 {}
 ```
 
-## UpdateContentDescriptors
+## PublishedFile.UpdateContentDescriptors [#updatecontentdescriptors]
 
-Needs `steam:PublishedFile:write`.
+**Permission:** `steam:PublishedFile:write`
 
 ```ts
 const reply = await sgi.steam.call('PublishedFile.UpdateContentDescriptors#1', {
@@ -1254,7 +1296,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['PublishedFileClient.NotifyFileDeleted#1'] })
 ```
 
-### NotifyFileDeleted
+### PublishedFileClient.NotifyFileDeleted [#notifyfiledeleted]
 
 ```ts
 // 'PublishedFileClient.NotifyFileDeleted#1'
@@ -1264,7 +1306,7 @@ await sgi.steam.listen({ notifications: ['PublishedFileClient.NotifyFileDeleted#
 }
 ```
 
-### NotifyFileSubscribed
+### PublishedFileClient.NotifyFileSubscribed [#notifyfilesubscribed]
 
 ```ts
 // 'PublishedFileClient.NotifyFileSubscribed#1'
@@ -1287,7 +1329,7 @@ await sgi.steam.listen({ notifications: ['PublishedFileClient.NotifyFileDeleted#
 }
 ```
 
-### NotifyFileUnsubscribed
+### PublishedFileClient.NotifyFileUnsubscribed [#notifyfileunsubscribed]
 
 ```ts
 // 'PublishedFileClient.NotifyFileUnsubscribed#1'

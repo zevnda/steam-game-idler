@@ -8,15 +8,17 @@ noindex: true
 
 # Inventory
 
-Items in games that use Steam's own inventory service.
+Items in games that use Steam's own inventory service. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Inventory` | 🟠 Risky | [Inventory](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_inventory.steamclient.proto) |
 
-## CombineItemStacks
+## Inventory.CombineItemStacks [#combineitemstacks]
 
 Joins two stacks of an item.
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.CombineItemStacks#1', {
@@ -38,9 +40,11 @@ const reply = await sgi.steam.call('Inventory.CombineItemStacks#1', {
 }
 ```
 
-## ConsumeItem
+## Inventory.ConsumeItem [#consumeitem]
 
 Uses up an item.
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.ConsumeItem#1', {
@@ -63,9 +67,11 @@ const reply = await sgi.steam.call('Inventory.ConsumeItem#1', {
 }
 ```
 
-## ExchangeItem
+## Inventory.ExchangeItem [#exchangeitem]
 
 Swaps items for another, like crafting.
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.ExchangeItem#1', {
@@ -87,9 +93,11 @@ const reply = await sgi.steam.call('Inventory.ExchangeItem#1', {
 }
 ```
 
-## GetInventory
+## Inventory.GetInventory [#getinventory]
 
 The user's items in one of these games.
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.GetInventory#1', {
@@ -108,9 +116,11 @@ const reply = await sgi.steam.call('Inventory.GetInventory#1', {
 }
 ```
 
-## SplitItemStack
+## Inventory.SplitItemStack [#splititemstack]
 
 Splits a stack of an item.
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.SplitItemStack#1', {
@@ -131,7 +141,9 @@ const reply = await sgi.steam.call('Inventory.SplitItemStack#1', {
 }
 ```
 
-## AddPromoItem
+## Inventory.AddPromoItem [#addpromoitem]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.AddPromoItem#1', {
@@ -157,7 +169,9 @@ const reply = await sgi.steam.call('Inventory.AddPromoItem#1', {
 }
 ```
 
-## ConsumePlaytime
+## Inventory.ConsumePlaytime [#consumeplaytime]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.ConsumePlaytime#1', {
@@ -176,7 +190,9 @@ const reply = await sgi.steam.call('Inventory.ConsumePlaytime#1', {
 }
 ```
 
-## DevGenerateItem
+## Inventory.DevGenerateItem [#devgenerateitem]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.DevGenerateItem#1', {
@@ -202,7 +218,9 @@ const reply = await sgi.steam.call('Inventory.DevGenerateItem#1', {
 }
 ```
 
-## DevSetNextDrop
+## Inventory.DevSetNextDrop [#devsetnextdrop]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.DevSetNextDrop#1', {
@@ -222,7 +240,9 @@ const reply = await sgi.steam.call('Inventory.DevSetNextDrop#1', {
 }
 ```
 
-## GetEligiblePromoItemDefIDs
+## Inventory.GetEligiblePromoItemDefIDs [#geteligiblepromoitemdefids]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.GetEligiblePromoItemDefIDs#1', {
@@ -236,7 +256,9 @@ const reply = await sgi.steam.call('Inventory.GetEligiblePromoItemDefIDs#1', {
 }
 ```
 
-## GetItemDefMeta
+## Inventory.GetItemDefMeta [#getitemdefmeta]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.GetItemDefMeta#1', {
@@ -250,7 +272,9 @@ const reply = await sgi.steam.call('Inventory.GetItemDefMeta#1', {
 }
 ```
 
-## GetUserPurchaseInfo
+## Inventory.GetUserPurchaseInfo [#getuserpurchaseinfo]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.GetUserPurchaseInfo#1')
@@ -261,7 +285,9 @@ const reply = await sgi.steam.call('Inventory.GetUserPurchaseInfo#1')
 }
 ```
 
-## InspectItem
+## Inventory.InspectItem [#inspectitem]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.InspectItem#1', {
@@ -281,7 +307,9 @@ const reply = await sgi.steam.call('Inventory.InspectItem#1', {
 }
 ```
 
-## PurchaseFinalize
+## Inventory.PurchaseFinalize [#purchasefinalize]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.PurchaseFinalize#1', {
@@ -301,7 +329,9 @@ const reply = await sgi.steam.call('Inventory.PurchaseFinalize#1', {
 }
 ```
 
-## PurchaseInit
+## Inventory.PurchaseInit [#purchaseinit]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.PurchaseInit#1', {
@@ -320,7 +350,9 @@ const reply = await sgi.steam.call('Inventory.PurchaseInit#1', {
 }
 ```
 
-## SafeModifyItems
+## Inventory.SafeModifyItems [#safemodifyitems]
+
+**Permission:** `steam:Inventory`
 
 ```ts
 const reply = await sgi.steam.call('Inventory.SafeModifyItems#1', {
@@ -358,7 +390,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['InventoryClient.NotifyNewItems#1'] })
 ```
 
-### NotifyNewItems
+### InventoryClient.NotifyNewItems [#notifynewitems]
 
 ```ts
 // 'InventoryClient.NotifyNewItems#1'

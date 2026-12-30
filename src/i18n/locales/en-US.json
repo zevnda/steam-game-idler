@@ -1488,6 +1488,7 @@
         "steamWrite": "Make changes with Steam's {{service}} service",
         "steamMessages": "Send and receive any Steam message",
         "steamGameServers": "Talk to your games' servers",
+        "steamGameServersHint": "This can delete items.",
         "steamWebRead": "Read Steam's website as you",
         "steamWeb": "Do anything on Steam's website as you",
         "steamWebHint": "This includes trading, selling and buying.",

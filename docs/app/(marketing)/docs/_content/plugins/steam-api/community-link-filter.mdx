@@ -8,13 +8,15 @@ noindex: true
 
 # Community Link Filter
 
-Steam's list of blocked links.
+Steam's list of blocked links. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:CommunityLinkFilter` | 🟠 Risky | [CommunityLinkFilter](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_linkfilter.steamclient.proto) |
 
-## GetLinkFilterHashPrefixes
+## CommunityLinkFilter.GetLinkFilterHashPrefixes [#getlinkfilterhashprefixes]
+
+**Permission:** `steam:CommunityLinkFilter`
 
 ```ts
 const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterHashPrefixes#1', {
@@ -29,7 +31,9 @@ const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterHashPrefixe
 }
 ```
 
-## GetLinkFilterHashes
+## CommunityLinkFilter.GetLinkFilterHashes [#getlinkfilterhashes]
+
+**Permission:** `steam:CommunityLinkFilter`
 
 ```ts
 const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterHashes#1', {
@@ -44,7 +48,9 @@ const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterHashes#1', 
 }
 ```
 
-## GetLinkFilterListVersion
+## CommunityLinkFilter.GetLinkFilterListVersion [#getlinkfilterlistversion]
+
+**Permission:** `steam:CommunityLinkFilter`
 
 ```ts
 const reply = await sgi.steam.call('CommunityLinkFilter.GetLinkFilterListVersion#1', {

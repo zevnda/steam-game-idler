@@ -8,13 +8,13 @@ icon: Language
 
 You can write your plugin in any language, and it doesn't have to be English. If you want it in more than one, you make the translations and include them in your plugin.
 
-You put each text in `t()`, and it's shown in the language SGI is set to:
+Wrap each string in `t()`, and it's shown in the language SGI is set to:
 
 ```js
 t('Most played') // "Meistgespielt" in German
 ```
 
-The English text itself is the key. Your code stays easy to read, and anything that isn't translated yet shows up in English.
+The English string itself is the key. Your code stays easy to read, and anything that isn't translated yet shows up in English.
 
 [Set it up](#set-it-up) once, then use it [in your pages](#using-it-in-a-page) and [in your background script](#using-it-in-a-background-script).
 
@@ -34,7 +34,7 @@ export default {
 }
 ```
 
-And one small function finds the right text:
+And one small function finds the right translation:
 
 ```js title="translate.js"
 import de from './locales/de.js'
@@ -172,7 +172,7 @@ show()
 sgi.on('language-changed', show)
 ```
 
-The language isn't known before `sgi.ready`. `language-changed` tells you when the user picks another one, so show your texts again.
+The language isn't known before `sgi.ready`. `language-changed` tells you when the user picks another one, so update your page then.
 
 </FrameworkTab>
 <FrameworkTab framework="react">
@@ -193,7 +193,7 @@ export function App() {
 }
 ```
 
-`useTranslation()` also shows the new texts when the user picks another language.
+`useTranslation()` also updates the page when the user picks another language.
 
 </FrameworkTab>
 <FrameworkTab framework="vue">
@@ -208,7 +208,7 @@ export function App() {
 </template>
 ```
 
-The texts change by themselves when the user picks another language.
+The page updates by itself when the user picks another language.
 
 </FrameworkTab>
 </FrameworkTabs>
@@ -293,7 +293,7 @@ There's no need to wait for `sgi.ready` here.
 
 ## Words After a Number
 
-"1 hour" and "2 hours" need different texts, and some languages have more than two. In a page, i18next picks the right one from keys that end in `_one` and `_other`. English needs a file of its own for this:
+"1 hour" and "2 hours" need different strings, and some languages have more than two. In a page, i18next picks the right one from keys that end in `_one` and `_other`. English needs a file of its own for this:
 
 ```json title="src/locales/en.json"
 {

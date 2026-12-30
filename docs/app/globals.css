@@ -3628,20 +3628,14 @@ button[aria-label='Copy Link'] {
   overflow: visible;
   /* Fumadocs clips the path to the active range; the trail instead runs up from the head
      whatever is active above it, so the inline clip goes and the mask does the cutting: the
-     trail fades in over --toc-trail and stops dead at the head, like the changelog's */
+     trail fades in over --toc-trail and stops dead at the head, like the changelog's. The mask is
+     as tall as the range, measured up from the head: with stops that began above the SVG instead,
+     Firefox drew nothing at all near the top of the list. */
   clip-path: none !important;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent calc(var(--track-bottom) - var(--toc-trail)),
-    #000 var(--track-bottom),
-    transparent var(--track-bottom)
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent calc(var(--track-bottom) - var(--toc-trail)),
-    #000 var(--track-bottom),
-    transparent var(--track-bottom)
-  );
+  -webkit-mask: linear-gradient(to top, #000, transparent var(--toc-trail)) top / 100%
+    var(--track-bottom) no-repeat;
+  mask: linear-gradient(to top, #000, transparent var(--toc-trail)) top / 100% var(--track-bottom)
+    no-repeat;
 }
 
 /* the trace in the site's rainbow (the changelog timeline's colours) - an SVG paint server from
@@ -4154,5 +4148,15 @@ button[aria-label='Copy Link'] {
   .pro-twinkle {
     animation: none;
     opacity: 0.5;
+  }
+}
+
+/* The first column of a docs table names things, so it stays on one line and the explanation beside it
+   wraps instead (TableCell.tsx). So does a name in code, which would otherwise split at a dash. Not on
+   phones, where there's too little room. */
+@media (min-width: 640px) {
+  td[data-short]:first-child,
+  td[data-short]:has(> code:only-child) {
+    white-space: nowrap;
   }
 }
