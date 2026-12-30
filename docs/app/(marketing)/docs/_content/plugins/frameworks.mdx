@@ -26,20 +26,21 @@ A plugin's pages are normal web pages, so you can build them with the tools you 
 
 <Steps>
   <Step>
-    ### Copy a starter project
+    ### Create your plugin
 
     ```bash
-    git clone https://github.com/zevnda/steam-game-idler-plugins.git
+    npm create sgi-plugin@latest
     ```
 
-    Copy `starters/react` or `starters/vue` to your own folder
+    Pick **React** or **Vue**, and let it install the packages
   </Step>
 
   <Step>
     ### Start it
 
+    In your plugin's new folder, run:
+
     ```bash
-    npm install
     npm run dev
     ```
 
@@ -102,7 +103,7 @@ Packages that need Node.js or a web page [won't work](/docs/plugins/background-s
 
 ## Setting Up Your Own
 
-If you'd rather not use a starter project, your build has to:
+If you'd rather not use a starter project, get SGI's types with [`npm create sgi-plugin@latest types`](/docs/plugins/quick-start#updating-the-types). Your build has to:
 
 * **Use relative paths.** In Vite, set `base: './'`
 * **Give the background script a fixed name**, because your manifest points to it. The starter projects' `vite.config.ts` shows how
