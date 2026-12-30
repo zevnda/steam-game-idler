@@ -55,7 +55,7 @@ export const COMPETITORS: Record<string, Competitor> = {
           { name: 'Automatic Free Game Claiming', steamGameIdler: true, alt: 'Plugin required' },
           {
             name: 'Plugin System',
-            steamGameIdler: 'In-app plugin store',
+            steamGameIdler: 'In-app plugin library',
             alt: 'Manual install',
           },
           { name: 'Reviewed Plugins With Permissions', steamGameIdler: true, alt: false },
