@@ -1,5 +1,5 @@
 import type { ProTier } from '@/shared/utils/subscriptionAccess'
-import type { Board, BoardMetric, RankedPlayer } from '../types'
+import type { Board, BoardMetric, Player, RankedPlayer } from '../types'
 
 // A player is a plain list to keep the boards small. The order is the server's (sgi-leaderboard,
 // src/boards.ts), and yesterday's boards have only the ID and the scores.
@@ -50,32 +50,30 @@ export const readBoard = ({ players, ...board }: RawBoard) => {
 // Less than this is nothing yet. A few minutes would show as 0 hours.
 const LEAST: Partial<Record<BoardMetric, number>> = { minutes: 6 }
 
-// Everyone with the same score shares a place, and the next one is as far down as there are people
-// above it: 1, 2, 2, 4.
-const placesOf = (metric: BoardMetric, scores: [string, number][]) => {
+// Everyone has a place of their own. With the same score, whoever idled the most goes first: names would
+// favor anyone called "AAA". The ID only keeps the order the same when even that is equal.
+const placesOf = (metric: BoardMetric, players: Pick<Player, 'id' | 'scores'>[]) => {
   const least = LEAST[metric] ?? 1
-  const sorted = scores.filter(([, value]) => value >= least).sort((a, b) => b[1] - a[1])
-  const places = new Map<string, number>()
-  let place = 1
-  sorted.forEach(([id, value], index) => {
-    if (index > 0 && value < sorted[index - 1][1]) place = index + 1
-    places.set(id, place)
-  })
-  return places
+  const sorted = players
+    .filter(({ scores }) => scores[metric] >= least)
+    .sort(
+      (a, b) =>
+        b.scores[metric] - a.scores[metric] ||
+        b.scores.minutes - a.scores.minutes ||
+        a.id.localeCompare(b.id),
+    )
+  return new Map(sorted.map(({ id }, index) => [id, index + 1]))
 }
 
 // The players who have any of this, best first. `earlier` is yesterday's board, which only says
 // something about today if it's for the same month.
 export const rank = (board: Board, metric: BoardMetric, earlier: RawEarlierBoard | null) => {
-  const places = placesOf(
-    metric,
-    board.players.map(({ id, scores }) => [id, scores[metric]]),
-  )
+  const places = placesOf(metric, board.players)
   const before =
     earlier?.period === board.period
       ? placesOf(
           metric,
-          earlier.players.map(([id, ...values]) => [id, scoresOf(values)[metric]]),
+          earlier.players.map(([id, ...values]) => ({ id, scores: scoresOf(values) })),
         )
       : null
   return board.players
@@ -91,7 +89,16 @@ export const rank = (board: Board, metric: BoardMetric, earlier: RawEarlierBoard
       }
       return [ranked]
     })
-    .sort((a, b) => a.place - b.place || a.name.localeCompare(b.name))
+    .sort((a, b) => a.place - b.place)
+}
+
+// What it takes to get past the player just above, or null in first place. With the same score the hours
+// decide, so somebody who has idled less needs one more than that.
+export const nextPlace = (ranked: RankedPlayer[], me: RankedPlayer) => {
+  const above = ranked.find(({ place }) => place === me.place - 1)
+  if (!above) return null
+  const winsTie = me.scores.minutes > above.scores.minutes
+  return { place: above.place, amount: above.value - me.value + (winsTie ? 0 : 1) }
 }
 
 // Who won last month. Nobody until its late scores are in.

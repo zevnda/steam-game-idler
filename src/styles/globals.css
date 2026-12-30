@@ -1482,12 +1482,13 @@ main:has(.page-toolbar)
 }
 
 .leaderboard-row {
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
   background-clip: padding-box;
+  background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
 .leaderboard-row:hover {
-  background-color: var(--surface-hover);
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 
 .leaderboard-row--gamer {
