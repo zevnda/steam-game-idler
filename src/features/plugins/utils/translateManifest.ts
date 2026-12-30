@@ -6,22 +6,31 @@ type Translations = Record<string, PluginTranslation>
 const pick = (translations: Translations, language: string) =>
   translations[language] ?? translations[language.split('-')[0]]
 
-// A listed plugin only has its description to translate.
-export const translateDescription = <T extends { description: string; translations: Translations }>(
-  plugin: T,
-  language: string,
-) => ({
-  ...plugin,
-  description: pick(plugin.translations, language)?.description ?? plugin.description,
-})
+interface Described {
+  name: string
+  originalName?: string
+  description: string
+  translations: Translations
+}
+
+// All there is to translate of a listed plugin.
+export const translateListed = <T extends Described>(plugin: T, language: string) => {
+  const { name, description } = pick(plugin.translations, language) ?? {}
+  return {
+    ...plugin,
+    name: name ?? plugin.name,
+    // So people can still tell which plugin somebody means who sees it in another language
+    originalName: name && name !== plugin.name ? plugin.name : undefined,
+    description: description ?? plugin.description,
+  }
+}
 
 // The parts of a plugin the app draws, in the user's language where its developer has translated them.
-// Its name stays as it is, since that's how people recognise it.
 export function translateManifest(manifest: PluginManifest, language: string) {
   const translation = pick(manifest.translations, language)
   if (!translation) return manifest
   return {
-    ...translateDescription(manifest, language),
+    ...translateListed(manifest, language),
     pages: manifest.pages.map(page => ({
       ...page,
       title: translation.pages[page.id] ?? page.title,

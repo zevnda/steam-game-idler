@@ -57,11 +57,12 @@ pub struct Manifest {
     pub translations: BTreeMap<String, Translation>,
 }
 
-/// Anything left out stays as the manifest has it. The name can't be translated: it's how people
-/// recognise the plugin.
+/// Anything left out stays as the manifest has it.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Translation {
+    /// The manifest's own is shown on the plugin's details page too, so people can still tell which it is.
+    pub name: Option<String>,
     pub description: Option<String>,
     /// Titles, by page id.
     pub pages: BTreeMap<String, String>,
@@ -205,6 +206,17 @@ impl Manifest {
         }
     }
 
+    /// What it's called in this language (`de-DE`). For what's shown outside the app's own page, which
+    /// picks its texts itself - see `translateManifest.ts`.
+    pub fn name_in(&self, language: &str) -> &str {
+        let anywhere = language.split('-').next().unwrap_or_default();
+        self.translations
+            .get(language)
+            .or_else(|| self.translations.get(anywhere))
+            .and_then(|translation| translation.name.as_deref())
+            .unwrap_or(&self.name)
+    }
+
     /// Whether somebody with this plan may use it.
     pub fn is_included_in(&self, tier: Option<ProTier>) -> bool {
         // `None` is less than every plan.
@@ -310,9 +322,13 @@ impl Manifest {
             let titles = translation.settings.values();
             check(
                 translation
-                    .description
+                    .name
                     .as_ref()
-                    .is_none_or(|text| is_label(text, 300))
+                    .is_none_or(|text| is_label(text, 40))
+                    && translation
+                        .description
+                        .as_ref()
+                        .is_none_or(|text| is_label(text, 300))
                     && translation.pages.values().all(|text| is_label(text, 24))
                     && titles
                         .filter_map(|setting| setting.title.as_ref())
@@ -464,6 +480,10 @@ pub(super) mod tests {
             ("settingsPage", json!("ui/settings.html")),
             (
                 "translations",
+                json!({ "de": { "name": "evil\u{202e}txt" } }),
+            ),
+            (
+                "translations",
                 json!({ "de": { "pages": { "chats": "x".repeat(25) } } }),
             ),
         ] {
@@ -487,6 +507,15 @@ pub(super) mod tests {
         let setting = &manifest.translations["de"].settings["reply"];
         assert_eq!(setting.title.as_deref(), Some("Antworten"));
         assert!(manifest.translations["de"].description.is_none());
+    }
+
+    #[test]
+    fn a_name_can_be_translated() {
+        let names = json!({ "de": { "name": "Chat" }, "fr-FR": { "description": "Chat." } });
+        let manifest = parse_with("translations", names).unwrap();
+        assert_eq!(manifest.name_in("de-DE"), "Chat");
+        assert_eq!(manifest.name_in("fr-FR"), manifest.name);
+        assert_eq!(manifest.name_in("en-US"), manifest.name);
     }
 
     #[test]

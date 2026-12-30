@@ -271,7 +271,7 @@ impl PluginHost {
         *lock(&self.tier)
     }
 
-    fn language(&self) -> String {
+    pub fn language(&self) -> String {
         lock(&self.language)
             .clone()
             .unwrap_or_else(|| DEFAULT_LANGUAGE.to_string())

@@ -117,7 +117,12 @@ fn describe(instance: &Instance, wanted: &Wanted) -> PluginResult<PluginWindow> 
             .map(|account| account.username.clone()),
         id: wanted.id.clone(),
         page: page.id.clone(),
-        title: short(wanted.title.as_deref().unwrap_or(&manifest.name)),
+        title: short(
+            &wanted
+                .title
+                .clone()
+                .unwrap_or_else(|| instance.shown_name()),
+        ),
         data: wanted.data.clone(),
     })
 }

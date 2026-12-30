@@ -26,8 +26,10 @@ interface BrowsePluginsProps {
   onUpdate: (pluginId: string) => void
 }
 
-const matches = ({ name, author, description }: ListedPlugin, query: string) =>
-  `${name} ${author} ${description}`.toLowerCase().includes(query.trim().toLowerCase())
+const matches = ({ name, originalName = '', author, description }: ListedPlugin, query: string) =>
+  `${name} ${originalName} ${author} ${description}`
+    .toLowerCase()
+    .includes(query.trim().toLowerCase())
 
 // The approved plugins. Each opens its details, which is where it's installed from. Only an update can be
 // installed from here, since the user already knows the plugin.

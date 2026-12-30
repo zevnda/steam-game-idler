@@ -25,6 +25,7 @@ export type PluginSetting = PluginSettingBase &
 
 // What the app shows of a plugin in another language. Anything missing stays as it is.
 export interface PluginTranslation {
+  name: string | null
   description: string | null
   pages: Record<string, string>
   settings: Record<
@@ -36,6 +37,8 @@ export interface PluginTranslation {
 export interface PluginManifest {
   id: string
   name: string
+  // The developer's own, while `name` is a translation of it (see translateManifest.ts)
+  originalName?: string
   version: string
   author: string
   description: string
@@ -88,6 +91,7 @@ export interface Plugin {
 export interface ListedPlugin {
   id: string
   name: string
+  originalName?: string
   author: string
   description: string
   changes: string | null

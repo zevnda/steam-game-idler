@@ -217,12 +217,12 @@ impl Instance {
             }
 
             "files.pick" => {
-                let name = &self.package.manifest.name;
+                let name = &self.shown_name();
                 let picked = self.files.pick(&self.app, name, read(params)?).await?;
                 Ok(json!(picked))
             }
             "files.saveAs" => {
-                let name = &self.package.manifest.name;
+                let name = &self.shown_name();
                 let saved = self.files.save_as(&self.app, name, read(params)?).await?;
                 Ok(json!(saved))
             }
@@ -893,6 +893,12 @@ impl Instance {
         Ok(format!("{}/{account}/{key}", self.id()))
     }
 
+    /// The plugin's name in the app's language.
+    pub fn shown_name(&self) -> String {
+        let language = self.app.state::<PluginHost>().language();
+        self.package.manifest.name_in(&language).to_string()
+    }
+
     /// Always headed by the plugin's name, so one can't pass its notifications off as the app's.
     fn notify(&self, params: Value) -> PluginResult<Value> {
         #[derive(Deserialize)]
@@ -911,7 +917,7 @@ impl Instance {
         self.app
             .notification()
             .builder()
-            .title(&self.package.manifest.name)
+            .title(self.shown_name())
             .body(text.chars().take(500).collect::<String>())
             .show()
             .map_err(|e| PluginError::RequestFailed(e.to_string()))?;

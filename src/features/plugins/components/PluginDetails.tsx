@@ -96,6 +96,11 @@ export const PluginDetails = ({
                 {listed.official && <OfficialBadge size={26} />}
                 {listed.pro && <TierBadge tier={listed.pro} />}
               </div>
+              {listed.originalName && (
+                <Typography className={HEADER_TEXT} type='body-sm' weight='semibold'>
+                  {listed.originalName}
+                </Typography>
+              )}
               <Typography className={HEADER_TEXT} type='body-sm'>
                 {t('dashboard.plugins.by', { author: listed.author })}
               </Typography>
