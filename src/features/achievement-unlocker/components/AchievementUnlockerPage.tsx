@@ -252,7 +252,11 @@ export const AchievementUnlockerPage = () => {
 
         {/* While running (or showing a finished session's summary) the running screen takes the
             page over, with its own toolbar and Overview/Details tabs. The page's tabs stay
-            mounted but hidden underneath, so their tab state keeps its tab list registered. */}
+            mounted but hidden underneath, so their tab state keeps its tab list registered.
+            Never set `isDisabled` on them for it: with every tab disabled, react-aria clears the
+            focused tab and sets it again after each render, and a run's rapid state updates (many
+            games skipped in a row) turn that into React's "Maximum update depth exceeded" crash.
+            `hidden` already keeps them from being clicked or focused. */}
         {!isShowingTabs && (
           <RunScreen
             actions={pageActions}
@@ -275,7 +279,6 @@ export const AchievementUnlockerPage = () => {
         )}
 
         <TabsRoot
-          isDisabled={!isShowingTabs}
           className={cn(
             'tabs-transition-area flex min-h-0 flex-1 flex-col',
             !isShowingTabs && 'hidden',
