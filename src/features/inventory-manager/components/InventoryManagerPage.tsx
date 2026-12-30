@@ -189,6 +189,13 @@ export const InventoryManagerPage = () => {
     }
   }, [account, router])
 
+  // Prices that were typed or picked are amounts of the currency they were in
+  const pricedIn = settings?.currency
+  useEffect(() => {
+    setPriceDrafts({})
+    setSelectedIds(new Set())
+  }, [pricedIn])
+
   // The Settings modal is an overlay (see useSettingsModalStore's doc comment), not a route change,
   // so this page never remounts while it's open - re-read this page's own settings copy on the
   // falling edge (modal just closed) so a price-adjustment/sell-limit/currency/sell-delay change

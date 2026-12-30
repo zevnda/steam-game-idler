@@ -60,6 +60,9 @@ pub struct InventorySettings {
     /// before this field existed deserializes to "1" (USD) rather than an empty string.
     #[serde(default = "default_currency")]
     pub currency: String,
+    /// `currency` came from the Steam Wallet, so it can't be anything else - see `currency.rs`.
+    #[serde(default)]
+    pub currency_from_wallet: bool,
 }
 
 fn default_currency() -> String {
@@ -79,6 +82,7 @@ impl Default for InventorySettings {
             },
             sell_delay: 10.0,
             currency: "1".to_string(),
+            currency_from_wallet: false,
         }
     }
 }
@@ -153,4 +157,21 @@ pub async fn set(
     cached.settings = settings;
     write_unlocked(app_handle, steam_id, &cached)?;
     Ok(cached.settings)
+}
+
+/// Changes the settings under one lock, so a save from the settings tab in between isn't lost.
+/// Returns them before and after, or `None` if `change` had nothing to do.
+pub async fn update(
+    app_handle: &AppHandle,
+    steam_id: &str,
+    change: impl FnOnce(&InventorySettings) -> Option<InventorySettings>,
+) -> AppResult<Option<(InventorySettings, InventorySettings)>> {
+    let _guard = WRITE_LOCK.lock().await;
+    let mut cached = read_unlocked(app_handle, steam_id)?;
+    let Some(after) = change(&cached.settings) else {
+        return Ok(None);
+    };
+    let before = std::mem::replace(&mut cached.settings, after.clone());
+    write_unlocked(app_handle, steam_id, &cached)?;
+    Ok(Some((before, after)))
 }

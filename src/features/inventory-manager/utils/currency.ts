@@ -41,8 +41,8 @@ export const STEAM_CURRENCY_ISO: Record<string, string> = {
   '41': 'UYU',
 }
 
-// Currency IDs Steam stores with no minor unit - must stay in sync with `is_zero_decimal_currency`
-// in src-tauri/src/inventory/market.rs (IDR is intentionally excluded there for the same reason).
+// Currency IDs shown without decimals, like `is_zero_decimal_currency` in
+// src-tauri/src/inventory/market.rs. Only how they look: Steam counts these in hundredths too.
 const ZERO_DECIMAL_CURRENCY_IDS = new Set(['8', '15', '16', '25'])
 
 // `{ id, label }` pairs for a currency picker, sorted by ISO code - mirrors `main`'s

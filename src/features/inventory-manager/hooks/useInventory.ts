@@ -6,8 +6,10 @@
   RemoveListingsResult,
   SteamCookies,
 } from '../types'
+import { listen } from '@tauri-apps/api/event'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { STEAM_CURRENCY_ISO } from '../utils/currency'
 import { errorMessageKey } from '../utils/errorMessageKey'
 import { toast } from '@heroui/react'
 import { useSavedSteamCookies } from '@/shared/hooks/useSavedSteamCookies'
@@ -144,6 +146,24 @@ export const useInventory = () => {
     }
   }, [account])
 
+  // The backend changed the currency to the Steam Wallet's (src-tauri/src/inventory/currency.rs).
+  // Usually that's while the settings below are first read, or else when connecting or listing. The
+  // prices on screen are in the old one then. The page clears what was typed.
+  useEffect(() => {
+    const unlisten = listen<{ currency: string }>('inventory-currency-changed', ({ payload }) => {
+      setItems(previous => previous.map(item => ({ ...item, priceData: undefined })))
+      refreshSettings()
+      toast.info(
+        t('dashboard.inventoryManager.toasts.currencyChanged', {
+          currency: STEAM_CURRENCY_ISO[payload.currency],
+        }),
+      )
+    })
+    return () => {
+      unlisten.then(fn => fn())
+    }
+  }, [refreshSettings, t])
+
   // Resolves this account's SteamID64 and reads back cache + this page's own copy of selling
   // preferences (see useInventorySettings.ts's doc comment for why the settings tab keeps a
   // separate, tab-gated copy rather than sharing this one).
@@ -160,10 +180,12 @@ export const useInventory = () => {
         if (cancelled) return
         setResolvedSteamId(steamId)
 
-        const [cached, loadedSettings] = await Promise.all([
-          invoke<InventoryItem[]>('get_inventory_cache', { steamId }),
-          invoke<InventorySettings>('get_inventory_settings', { account }),
-        ])
+        // In this order: reading the settings can change the currency, and the cache leaves out
+        // prices in any other one
+        const loadedSettings = await invoke<InventorySettings>('get_inventory_settings', {
+          account,
+        })
+        const cached = await invoke<InventoryItem[]>('get_inventory_cache', { steamId })
         if (cancelled) return
         setSettings(loadedSettings)
         if (cached.length > 0) {
@@ -269,12 +291,16 @@ export const useInventory = () => {
     // can distinguish a rate-limit error (and stop the batch) from any other failure (and just
     // skip that item), rather than every per-item failure surfacing its own toast during a bulk run.
     async (item: InventoryItem, options?: { silent?: boolean }) => {
-      if (!resolvedSteamId) return null
+      if (!resolvedSteamId || !account) return null
+      // Steam only answers in the wallet's currency abroad if it's asked signed in
+      const manualCookies = manualCookiesRef.current ?? savedCookies ?? undefined
+      if (!enforceCookieGate(manualCookies)) return null
       setPricePendingIds(prev => new Set(prev).add(item.marketHashName))
       try {
         const priceData = await invoke<PriceData>('get_item_price', {
+          account,
+          manualCookies: manualCookies ?? null,
           marketHashName: item.marketHashName,
-          currency: settings?.currency,
         })
         const updated = await invoke<InventoryItem[]>('update_item_price_data', {
           steamId: resolvedSteamId,
@@ -296,7 +322,7 @@ export const useInventory = () => {
         })
       }
     },
-    [resolvedSteamId, settings?.currency, toastActionError],
+    [resolvedSteamId, account, savedCookies, enforceCookieGate, toastActionError],
   )
 
   const listItems = useCallback(
@@ -326,7 +352,8 @@ export const useInventory = () => {
         return result
       } catch (error) {
         console.error('Error in (list_items):', error)
-        toastActionError(error)
+        // The currency's own toast already says why nothing was listed
+        if (String(error) !== 'market_currency_changed') toastActionError(error)
         return null
       } finally {
         setIsListing(false)

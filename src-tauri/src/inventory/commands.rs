@@ -1,4 +1,7 @@
+use std::time::{Duration, Instant};
+
 use tauri::{AppHandle, State};
+use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -12,6 +15,7 @@ use super::booster_list::{self, BoosterList};
 use super::boosters::{
     self, BoosterGames, BoosterPacks, MakeRequest, MakeResult, OpenRequest, OpenResult,
 };
+use super::currency;
 use super::gems::{
     self, Exchange, GemInventory, TurnInRequest, TurnInResult, ValueLookup, ValueRequest,
 };
@@ -20,6 +24,11 @@ use super::{
     RemoveListingsResult,
 };
 use settings::InventorySettings;
+
+/// Cookies for market prices, kept for a while because a bulk sale asks for one per item, and getting
+/// them takes a request of its own. Only for somebody who isn't in their wallet's country.
+static MARKET_SESSION: Mutex<Option<(String, Instant, SteamCookies)>> = Mutex::const_new(None);
+const MARKET_SESSION_AGE: Duration = Duration::from_secs(10 * 60);
 
 /// Fetches `account`'s full marketable inventory (trading cards + badge-eligible backgrounds/
 /// emoticons/boosters/sale items), enriches each item with its game's badge level via the Steam Web
@@ -48,6 +57,13 @@ pub async fn get_inventory(
     )
     .await?;
     let items = scraper::fetch_inventory_items(&steam_id, &cookies, api_key).await?;
+    // The first moment it can be known in local mode, and a second try in agent mode.
+    if currency::known(&steam_id).is_none() {
+        let wallet = market::fetch_wallet(&steam_id, &cookies).await;
+        if let Some(code) = wallet.and_then(|wallet| wallet.currency) {
+            currency::adopt(&app_handle, &steam_id, code).await?;
+        }
+    }
     cache::write(&app_handle, &steam_id, &items)?;
     tracing::info!(steam_id, count = items.len(), "fetched inventory");
     Ok(items)
@@ -57,11 +73,23 @@ pub async fn get_inventory(
 /// if nothing has been cached yet (not an error, same convention `get_owned_games_cache` already
 /// uses).
 #[tauri::command]
-pub fn get_inventory_cache(
+pub async fn get_inventory_cache(
     app_handle: AppHandle,
     steam_id: String,
 ) -> AppResult<Vec<InventoryItem>> {
-    cache::read(&app_handle, &steam_id)
+    let currency = settings::get(&app_handle, &steam_id).await?.currency;
+    Ok(without_other_prices(
+        cache::read(&app_handle, &steam_id)?,
+        &currency,
+    ))
+}
+
+/// Drops saved prices in another currency than the account's now, so nothing is listed by them.
+fn without_other_prices(mut items: Vec<InventoryItem>, currency: &str) -> Vec<InventoryItem> {
+    for item in &mut items {
+        item.price_data.take_if(|price| price.currency != currency);
+    }
+    items
 }
 
 #[tauri::command]
@@ -69,18 +97,59 @@ pub fn delete_inventory_cache(app_handle: AppHandle, steam_id: String) -> AppRes
     cache::delete(&app_handle, &steam_id)
 }
 
-/// The current market order-book snapshot for one item, by its `market_hash_name` - no `account`/
-/// `manual_cookies` needed, since Steam's market orderbook endpoint is anonymous and works for any
-/// marketable item (see `market.rs`'s doc comment). A rate-limited response (HTTP 429, retried up
+/// The current market order-book snapshot for one item, by its `market_hash_name`, in the account's
+/// currency. `manual_cookies` behaves exactly like [`get_inventory`]'s, but is only used by someone
+/// who isn't in their wallet's country (see `market::get_item_price`). A rate-limited response (HTTP 429, retried up
 /// to 3 times first) surfaces as the dedicated `market_price_rate_limited` code rather than the
 /// generic fetch-failed one, so the frontend can special-case it (e.g. a distinct "try again in a
 /// moment" message) the same way `main`'s frontend already does.
 #[tauri::command]
 pub async fn get_item_price(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+    manual_cookies: Option<SteamCookies>,
     market_hash_name: String,
-    currency: Option<String>,
 ) -> AppResult<PriceData> {
-    market::get_item_price(&market_hash_name, currency).await
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let wanted = settings::get(&app_handle, &steam_id).await?.currency;
+
+    let mut session = MARKET_SESSION.lock().await;
+    session.take_if(|(owner, since, _)| *owner != steam_id || since.elapsed() > MARKET_SESSION_AGE);
+    if session.is_none() {
+        let price = market::get_item_price(&market_hash_name, None).await?;
+        if price.currency == wanted {
+            return Ok(price);
+        }
+        tracing::info!(
+            steam_id,
+            wanted,
+            got = %price.currency,
+            "market: prices here are in another currency, asking signed in"
+        );
+        let cookies = session::resolve(
+            &app_handle,
+            &agent_manager,
+            &account,
+            &steam_id,
+            manual_cookies,
+        )
+        .await?;
+        *session = Some((steam_id.clone(), Instant::now(), cookies));
+    }
+    let cookies = session.as_ref().map(|(_, _, cookies)| cookies.clone());
+    drop(session);
+
+    let signed_in = cookies.as_ref().map(|cookies| (steam_id.as_str(), cookies));
+    let price = market::get_item_price(&market_hash_name, signed_in).await?;
+    if price.currency != wanted {
+        // Showing it anyway would mean listing in the wrong currency.
+        return Err(AppError::MarketPriceFetchFailed(format!(
+            "Steam answered in currency {}, not {wanted}",
+            price.currency
+        )));
+    }
+    Ok(price)
 }
 
 /// Lists `items` (`(assetid, price)` pairs, already adjusted/filtered by the caller - see
@@ -107,7 +176,22 @@ pub async fn list_items(
         manual_cookies,
     )
     .await?;
-    let result = market::list_items(&steam_id, &cookies, items, currency, delay).await?;
+    let currency_code: u32 = currency.as_deref().unwrap_or("1").parse().unwrap_or(1);
+    let wallet = market::fetch_wallet(&steam_id, &cookies).await;
+    if let Some(code) = wallet.and_then(|wallet| wallet.currency) {
+        currency::adopt(&app_handle, &steam_id, code).await?;
+        if code != currency_code {
+            tracing::warn!(
+                steam_id,
+                currency_code,
+                wallet = code,
+                "market: listed nothing, the prices aren't in the wallet's currency"
+            );
+            return Err(AppError::MarketCurrencyChanged);
+        }
+    }
+    let result =
+        market::list_items(&steam_id, &cookies, items, currency_code, wallet, delay).await?;
     let listed = result.successful as u64;
     let counts = Counts {
         items_listed: listed,
@@ -124,13 +208,14 @@ pub async fn list_items(
 /// at all, or no item in it matches `market_hash_name` (mirrors `main`'s same two failure cases,
 /// typed instead of a raw string).
 #[tauri::command]
-pub fn update_item_price_data(
+pub async fn update_item_price_data(
     app_handle: AppHandle,
     steam_id: String,
     market_hash_name: String,
     price_data: PriceData,
 ) -> AppResult<Vec<InventoryItem>> {
-    let mut items = cache::read(&app_handle, &steam_id)?;
+    let currency = settings::get(&app_handle, &steam_id).await?.currency;
+    let mut items = without_other_prices(cache::read(&app_handle, &steam_id)?, &currency);
     let mut updated = 0usize;
     for item in items.iter_mut() {
         if item.market_hash_name == market_hash_name {
@@ -167,7 +252,8 @@ pub async fn remove_market_listings(
 }
 
 /// This account's inventory selling preferences (`main`'s `tradingCards` settings category) -
-/// price preference, price adjustment, sell-price limits, delay between listings.
+/// price preference, price adjustment, sell-price limits, delay between listings. In agent mode the
+/// currency is made to match the Steam Wallet first, so nothing is ever shown in another one.
 #[tauri::command]
 pub async fn get_inventory_settings(
     app_handle: AppHandle,
@@ -175,6 +261,13 @@ pub async fn get_inventory_settings(
     account: GamesAccount,
 ) -> AppResult<InventorySettings> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let mut code = currency::known(&steam_id);
+    if let (None, GamesAccount::Agent { username }) = (code, &account) {
+        code = currency::ask_steam(&agent_manager, username, &steam_id).await;
+    }
+    if let Some(code) = code {
+        currency::adopt(&app_handle, &steam_id, code).await?;
+    }
     settings::get(&app_handle, &steam_id).await
 }
 
