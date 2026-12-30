@@ -20,10 +20,9 @@ import {
   StatTile,
   StatTiles,
 } from '@/shared/components/running/RunPanels'
+import { useActivePause } from '@/shared/hooks/useActivePause'
 import { useNow } from '@/shared/hooks/useNow'
 import { CheckIcon, ClockIcon } from '@/shared/icons'
-import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
-import { useSessionStore } from '@/shared/stores/sessionStore'
 import { achievementIconUrl } from '@/shared/utils/achievementIconUrl'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
@@ -69,10 +68,7 @@ const AchievementIcon = ({ appId, icon, size }: { appId: number; icon: string; s
   />
 )
 
-const useIsPaused = () => {
-  const activeKey = useSessionStore(state => state.activeAccountKey)
-  return usePlayingSessionStore(state => Boolean(activeKey && state.entries[activeKey]))
-}
+const useIsPaused = () => useActivePause() !== undefined
 
 const useClockTime = () => {
   const { i18n } = useTranslation()

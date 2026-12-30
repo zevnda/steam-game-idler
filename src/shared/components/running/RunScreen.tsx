@@ -2,6 +2,7 @@ import type { RunView, RunViewFeature } from '@/shared/stores/runViewStore'
 import type { ReactNode } from 'react'
 import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PausedBanner } from './PausedBanner'
 import {
   Button,
   Tab,
@@ -12,10 +13,9 @@ import {
   TabsRoot,
 } from '@heroui/react'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
+import { useActivePause } from '@/shared/hooks/useActivePause'
 import { useNow } from '@/shared/hooks/useNow'
-import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
 import { useRunViewStore } from '@/shared/stores/runViewStore'
-import { useSessionStore } from '@/shared/stores/sessionStore'
 import { formatDuration } from '@/shared/utils/formatDuration'
 import { switchViewWithTransition } from '@/shared/utils/pageTransition'
 
@@ -25,8 +25,7 @@ import { switchViewWithTransition } from '@/shared/utils/pageTransition'
 const RunStatus = ({ isRunning, startedAtMs }: { isRunning: boolean; startedAtMs: number }) => {
   const { t } = useTranslation()
   const now = useNow()
-  const activeKey = useSessionStore(state => state.activeAccountKey)
-  const isPaused = usePlayingSessionStore(state => Boolean(activeKey && state.entries[activeKey]))
+  const isPaused = useActivePause() !== undefined
   if (!isRunning) return <div />
   return (
     <div className='flex min-h-10 items-center gap-2.5'>
@@ -77,6 +76,9 @@ export const RunScreen = ({
   // A layout effect so a new run's first paint is already on Overview
   useLayoutEffect(() => syncRun(feature, startedAtMs), [feature, startedAtMs, syncRun])
 
+  const pause = useActivePause()
+  const pausedBanner = isRunning && pause && <PausedBanner appId={pause.appId} />
+
   const done = onDismissFinished && (
     <div className='flex justify-center pt-2'>
       <Button variant='secondary' onPress={onDismissFinished}>
@@ -111,6 +113,7 @@ export const RunScreen = ({
 
       <TabPanel className='min-h-0 flex-1 overflow-y-auto p-0' id='overview'>
         <div className='page-banner-area-below-toolbar flex flex-col gap-4 @container'>
+          {pausedBanner}
           {banner}
           {overview}
           {done}
@@ -118,6 +121,7 @@ export const RunScreen = ({
       </TabPanel>
       <TabPanel className='min-h-0 flex-1 overflow-y-auto p-0' id='details'>
         <div className='page-banner-area-below-toolbar flex flex-col gap-4 @container'>
+          {pausedBanner}
           {banner}
           {details}
           {done}
