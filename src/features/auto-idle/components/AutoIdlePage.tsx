@@ -29,6 +29,8 @@ import { CountChip, PageToolbar } from '@/shared/components/dashboard/PageToolba
 import { GameGridSkeleton } from '@/shared/components/GameGridSkeleton'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
 import { ManualAddGameModal } from '@/shared/components/ManualAddGameModal'
+import { PausedBanner } from '@/shared/components/running/PausedBanner'
+import { useActivePause } from '@/shared/hooks/useActivePause'
 import { useOwnedGameSort } from '@/shared/hooks/useOwnedGameSort'
 import { PlayIcon, PlusIcon, SearchIcon, SettingsIcon, StopIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
@@ -69,6 +71,7 @@ export const AutoIdlePage = () => {
     startNow,
     stop,
   } = useAutoIdleList()
+  const pause = useActivePause()
   const [activeTab, setActiveTab] = useState<AutoIdleTab>('browse')
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
   const [isManualAddOpen, setIsManualAddOpen] = useState(false)
@@ -235,6 +238,11 @@ export const AutoIdlePage = () => {
             )}
             {pageActions}
           </PageToolbar>
+          {pause && isRunning && (
+            <div className='page-notice'>
+              <PausedBanner appId={pause.appId} />
+            </div>
+          )}
 
           <TabPanel className='min-h-0 flex-1 overflow-y-auto p-0' id='browse'>
             {phase === 'loading' ? (

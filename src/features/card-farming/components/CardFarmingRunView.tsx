@@ -7,10 +7,9 @@ import { GamePosterCard } from '@/shared/components/GamePosterCard'
 import { GameThumbnail } from '@/shared/components/GameThumbnail'
 import { RunHero, RunHeroCard } from '@/shared/components/running/RunHero'
 import { RunSection, RunSummary, StatTile, StatTiles } from '@/shared/components/running/RunPanels'
+import { useActivePause } from '@/shared/hooks/useActivePause'
 import { useNow } from '@/shared/hooks/useNow'
 import { CheckIcon } from '@/shared/icons'
-import { usePlayingSessionStore } from '@/shared/stores/playingSessionStore'
-import { useSessionStore } from '@/shared/stores/sessionStore'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
 // Card Farming's running screen content - the Overview and Details tabs RunScreen hosts (see
@@ -167,6 +166,7 @@ export const CardFarmingOverview = ({ state, hoursUntilFarmable }: CardFarmingRu
   const { t } = useTranslation()
   const isBuildingPlaytime = state.phase === 'bulkIdle'
   const { dropped, left } = totals(state)
+  const isPaused = useActivePause() !== undefined
 
   let banner: ReactNode = null
   if (state.active.length === 1) {
@@ -210,8 +210,9 @@ export const CardFarmingOverview = ({ state, hoursUntilFarmable }: CardFarmingRu
         </div>
       </div>
     )
-  } else if (state.isFarming && state.completed.length === 0) {
-    // The first pass is still reading the badge pages - the banner's space, held for it
+  } else if (state.isFarming && !isPaused && state.completed.length === 0) {
+    // The first pass is still reading the badge pages - the banner's space, held for it. Paused, that
+    // hasn't started, and RunScreen says so in the same place.
     banner = <Skeleton className='h-78 rounded-2xl @max-3xl:h-64' />
   }
 
@@ -296,8 +297,7 @@ const CompletedList = ({ games }: { games: CompletedFarm[] }) => (
 const NextCheckValue = ({ nextCheckAtMs }: { nextCheckAtMs: number | null }) => {
   const { t } = useTranslation()
   const now = useNow()
-  const activeKey = useSessionStore(state => state.activeAccountKey)
-  const isPaused = usePlayingSessionStore(state => Boolean(activeKey && state.entries[activeKey]))
+  const isPaused = useActivePause() !== undefined
   if (isPaused) return <>{t('common.status.paused')}</>
   if (nextCheckAtMs === null) return <>—</>
   return <span className='font-mono'>{formatDuration((nextCheckAtMs - now) / 1000)}</span>

@@ -12,7 +12,7 @@ import { headerImageUrl } from '@/shared/utils/heroArt'
 // portrait art), with a sharp copy beside the name; a small card is close enough to the header's
 // own shape to show it sharp, as is. `blur` on an image is fine on WebKitGTK; only a filtered
 // <video> breaks there.
-const HeroBackdrop = ({
+export const HeroBackdrop = ({
   appId,
   art,
   size,

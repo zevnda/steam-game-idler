@@ -14,6 +14,8 @@ import { BackToTopButton } from '@/shared/components/BackToTopButton'
 import { PageBannerArea } from '@/shared/components/dashboard/PageBanner'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageTitle, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
+import { PausedBanner } from '@/shared/components/running/PausedBanner'
+import { useActivePause } from '@/shared/hooks/useActivePause'
 import { useBackToTop } from '@/shared/hooks/useBackToTop'
 import { StopIcon } from '@/shared/icons'
 import { usePluginsStore } from '@/shared/stores/pluginsStore'
@@ -54,6 +56,7 @@ export const IdlingPage = () => {
     stopSection,
   } = useIdling(games)
   const { setScrollElement, isVisible, scrollToTop } = useBackToTop()
+  const pause = useActivePause()
   const plugins = usePluginsStore(state => state.plugins)
 
   useEffect(() => {
@@ -89,6 +92,11 @@ export const IdlingPage = () => {
               {t('dashboard.idling.stopAll')}
             </Button>
           </PageToolbar>
+        )}
+        {pause && appIds.length > 0 && (
+          <div className='page-notice'>
+            <PausedBanner appId={pause.appId} />
+          </div>
         )}
 
         {phase === 'loading' && appIds.length > 0 ? (
