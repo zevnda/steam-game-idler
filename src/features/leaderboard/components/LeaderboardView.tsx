@@ -1,17 +1,18 @@
-import type { ReactNode, Ref } from 'react'
+import type { ReactNode } from 'react'
 import type { Board, BoardMetric, BoardPeriod } from '../types'
+import type { BoardStyle } from '../utils/metrics'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBoards } from '../hooks/useBoards'
-import { useHasReached } from '../hooks/useHasReached'
 import { useMembership } from '../hooks/useMembership'
-import { rank, winnersOf } from '../utils/boards'
+import { nextPlace, rank, winnersOf } from '../utils/boards'
 import { BOARD_STYLES, formatScore } from '../utils/metrics'
 import { formatBoardMonth, monthName, timeUntil } from '../utils/time'
 import { BoardTile } from './BoardTile'
 import { EveryonePanel } from './EveryonePanel'
+import { JoinBar } from './JoinBar'
 import { LeaderboardSetting } from './LeaderboardSetting'
-import { MyBar } from './MyBar'
+import { MyCard } from './MyCard'
 import { PlayerRow } from './PlayerRow'
 import { Podium } from './Podium'
 import { WelcomeModal } from './WelcomeModal'
@@ -30,12 +31,12 @@ import { metricColors } from '@/features/stats/utils/metrics'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
-import { ClockIcon, SettingsIcon, TrophyIcon } from '@/shared/icons'
+import { ClockIcon, HashIcon, SettingsIcon, TrophyIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { switchViewWithTransition } from '@/shared/utils/pageTransition'
 
-// Nobody scrolls further, and somebody below this still has their own place at the bottom
+// Nobody scrolls further, and somebody below this still sees their own place beside the list
 const MOST_ROWS = 100
 
 const PERIODS: BoardPeriod[] = ['month', 'last', 'all']
@@ -78,24 +79,21 @@ const Countdown = ({ endsAt }: { endsAt: number }) => {
 
 interface BoardContentProps {
   board: Board
-  metric: BoardMetric
+  style: BoardStyle
   ranked: ReturnType<typeof rank>
   winners: Set<string>
   myId: string | null
-  myRowRef: Ref<HTMLLIElement>
+  myCard: ReactNode
 }
 
-const BoardContent = ({ board, metric, ranked, winners, myId, myRowRef }: BoardContentProps) => {
+const BoardContent = ({ board, style, ranked, winners, myId, myCard }: BoardContentProps) => {
   const { t, i18n } = useTranslation()
+  const metric = style.id
   const format = (value: number) => formatScore(metric, value, i18n.language)
 
   return (
     <>
-      <section
-        // So that it plays again for another board
-        key={`${metric}-${board.period}`}
-        className='leaderboard-stage relative min-h-72 shrink-0 overflow-hidden rounded-3xl'
-      >
+      <section className='leaderboard-stage relative min-h-72 shrink-0 overflow-hidden rounded-3xl'>
         <span aria-hidden className='leaderboard-rays' />
         {board.isFinal && (
           <span className='absolute top-4 left-5 z-1 flex items-center gap-1.5 rounded-full bg-black/30 px-3 py-1 text-xs font-bold text-[#ffe28a]'>
@@ -104,7 +102,8 @@ const BoardContent = ({ board, metric, ranked, winners, myId, myRowRef }: BoardC
           </span>
         )}
         {ranked.length > 0 ? (
-          <div className='flex min-h-72 items-end'>
+          // So that they go up again for another board. Not the whole section, or the rays would start over.
+          <div key={`${metric}-${board.period}`} className='flex min-h-72 items-end'>
             <Podium format={format} players={ranked.slice(0, 3)} />
           </div>
         ) : (
@@ -115,26 +114,41 @@ const BoardContent = ({ board, metric, ranked, winners, myId, myRowRef }: BoardC
       </section>
       <div className='flex flex-col items-start gap-4 @4xl:flex-row'>
         {ranked.length > 0 && (
-          <ol className='flex w-full min-w-0 flex-1 flex-col gap-1 rounded-3xl border border-border bg-surface p-2.5'>
-            {ranked.slice(0, MOST_ROWS).map(player => (
-              <PlayerRow
-                key={player.id}
-                ref={player.id === myId ? myRowRef : undefined}
-                best={ranked[0].value}
-                format={format}
-                isMe={player.id === myId}
-                isWinner={winners.has(player.id)}
-                player={player}
-              />
-            ))}
-          </ol>
+          <div className='w-full min-w-0 flex-1 rounded-3xl border border-border bg-surface p-2.5'>
+            {/* Lines up with PlayerRow's columns */}
+            <div className='flex items-center gap-3 px-4 pt-1.5 pb-2.5 text-xs font-semibold text-muted'>
+              <span
+                aria-label='Rank'
+                className='mr-12 flex w-10 shrink-0 justify-center'
+                role='img'
+              >
+                <HashIcon fontSize={14} />
+              </span>
+              <span className='min-w-0 flex-1 truncate'>{t('common.manualAdd.nameLabel')}</span>
+              <span className='shrink-0'>{t(style.labelKey)}</span>
+            </div>
+            <ol className='flex flex-col gap-1'>
+              {ranked.slice(0, MOST_ROWS).map(player => (
+                <PlayerRow
+                  key={player.id}
+                  best={ranked[0].value}
+                  format={format}
+                  isMe={player.id === myId}
+                  isWinner={winners.has(player.id)}
+                  player={player}
+                />
+              ))}
+            </ol>
+          </div>
         )}
         <aside
           className={cn(
-            'flex w-full shrink-0 flex-col gap-3',
+            // In a small window it dissolves, so that the user's own card can go above the list
+            'contents shrink-0 flex-col gap-3 @4xl:flex @4xl:w-full',
             ranked.length > 0 && '@4xl:sticky @4xl:top-0 @4xl:w-72',
           )}
         >
+          {myCard}
           <EveryonePanel board={board} isAlone={ranked.length === 0} />
           {!board.isFinal && (
             <p className='flex items-start gap-2 px-2 text-xs text-muted'>
@@ -163,7 +177,6 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const { boards, failed, retry } = useBoards()
   const { id, canJoin, isBusy, join } = useMembership()
-  const [myRowRef, hasReachedMe] = useHasReached()
   const board = boards?.current[period] ?? null
   const last = boards?.current.last ?? null
   const earlier = (period !== 'last' && boards?.earlier[period]) || null
@@ -189,9 +202,10 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
 
   const current = ranked.get(metric) ?? []
   const me = current.find(player => player.id === id) ?? null
-  const next = me ? (current.findLast(({ value }) => value > me.value) ?? null) : null
+  const next = me && nextPlace(current, me)
   const style = BOARD_STYLES.find(other => other.id === metric) ?? BOARD_STYLES[0]
-  const isFirstVisit = id === null && canJoin && !welcomed.includes(accountKey)
+  const isInvited = id === null && canJoin
+  const isFirstVisit = isInvited && !welcomed.includes(accountKey)
 
   return (
     <div
@@ -244,7 +258,12 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
 
         <div className='relative min-h-0 flex-1'>
           {/* A little further down than on other pages, since the selected tile glows */}
-          <div className='page-content @container flex h-full flex-col gap-4 overflow-y-auto pt-[calc(var(--page-toolbar-height)+0.75rem)]! pb-28!'>
+          <div
+            className={cn(
+              'page-content @container flex h-full flex-col gap-4 overflow-y-auto pt-[calc(var(--page-toolbar-height)+0.75rem)]!',
+              isInvited && 'pb-28!',
+            )}
+          >
             <div className='grid shrink-0 grid-cols-2 gap-2.5 @2xl:grid-cols-4 @6xl:grid-cols-8'>
               {BOARD_STYLES.map(option => (
                 <BoardTile
@@ -264,9 +283,20 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
             {board && boards ? (
               <BoardContent
                 board={board}
-                metric={metric}
+                style={style}
                 myId={id ?? null}
-                myRowRef={myRowRef}
+                myCard={
+                  id !== undefined &&
+                  !isInvited && (
+                    <MyCard
+                      format={value => formatScore(metric, value, i18n.language)}
+                      hasJoined={id !== null}
+                      isOver={board.isFinal}
+                      me={me}
+                      next={next}
+                    />
+                  )
+                }
                 ranked={current}
                 winners={winners}
               />
@@ -283,18 +313,7 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
               <Skeleton className='h-72 shrink-0 rounded-3xl' />
             )}
           </div>
-          {id !== undefined && (
-            <MyBar
-              canJoin={canJoin}
-              format={value => formatScore(metric, value, i18n.language)}
-              hasJoined={id !== null}
-              isHidden={hasReachedMe}
-              isOver={board?.isFinal ?? false}
-              me={me}
-              next={next}
-              onJoin={() => setIsWelcomeOpen(true)}
-            />
-          )}
+          {isInvited && <JoinBar onJoin={() => setIsWelcomeOpen(true)} />}
         </div>
       </PageBody>
 

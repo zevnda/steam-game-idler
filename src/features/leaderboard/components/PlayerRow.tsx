@@ -1,4 +1,3 @@
-import type { Ref } from 'react'
 import type { RankedPlayer } from '../types'
 import { Moved, PlayerName, PlayerPicture, Streak, tierRing } from './PlayerParts'
 import { cn } from '@heroui/react'
@@ -6,7 +5,6 @@ import { TierBadge } from '@/shared/components/TierBadge'
 import { CrownIcon } from '@/shared/icons'
 
 interface PlayerRowProps {
-  ref?: Ref<HTMLLIElement>
   player: RankedPlayer
   // The first place's, for the bar
   best: number
@@ -16,9 +14,8 @@ interface PlayerRowProps {
   format: (value: number) => string
 }
 
-export const PlayerRow = ({ ref, player, best, isWinner, isMe, format }: PlayerRowProps) => (
+export const PlayerRow = ({ player, best, isWinner, isMe, format }: PlayerRowProps) => (
   <li
-    ref={ref}
     className={cn(
       'leaderboard-row flex items-center gap-3 rounded-2xl px-3 py-2',
       player.tier && `leaderboard-row--${player.tier}`,

@@ -1286,6 +1286,24 @@ export const HammerIcon = /* @__PURE__ */ createIcon('sgi-icon--hammer', () => (
   </>
 ))
 
+export const HashIcon = /* @__PURE__ */ createIcon('sgi-icon--hash sgi-hop', () => (
+  <>
+    <path
+      className='sgi-back'
+      stroke='currentColor'
+      strokeWidth='3.2'
+      strokeLinecap='round'
+      d='M3.8 8.6h17M3.2 15.4h17'
+    />
+    <path
+      stroke='currentColor'
+      strokeWidth='3.2'
+      strokeLinecap='round'
+      d='M9.6 3.6 7.2 20.4M16.8 3.6 14.4 20.4'
+    />
+  </>
+))
+
 export const HelpIcon = /* @__PURE__ */ createIcon('sgi-icon--help sgi-hop', id => (
   <>
     <mask id={id}>

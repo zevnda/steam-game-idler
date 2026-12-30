@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="hop">
+  <path class="back" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M3.8 8.6h17M3.2 15.4h17"/>
+  <path stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M9.6 3.6 7.2 20.4M16.8 3.6 14.4 20.4"/>
+</svg>

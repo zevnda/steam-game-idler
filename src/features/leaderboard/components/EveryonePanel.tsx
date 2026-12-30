@@ -23,7 +23,7 @@ export const EveryonePanel = ({ board, isAlone }: EveryonePanelProps) => {
   if (totals.length === 0) return null
 
   return (
-    <section className='recap-night overflow-hidden rounded-3xl p-5 text-white'>
+    <section className='recap-night w-full overflow-hidden rounded-3xl p-5 text-white'>
       <h3 className='flex items-center gap-2 text-base font-extrabold'>
         <UsersIcon fontSize={19} />
         {t('dashboard.leaderboard.everyone')}
