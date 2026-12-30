@@ -1,6 +1,6 @@
 ---
 title: Quick Start
-description: Make your first Steam Game Idler plugin. Copy the starter project, install it in a development build of SGI, and change it.
+description: Make your first Steam Game Idler plugin. Create it with one command, load it in a development build of SGI, and change it.
 icon: Rocket
 ---
 
@@ -10,7 +10,7 @@ import { File, Folder, Files } from 'fumadocs-ui/components/files';
 
 # Quick Start
 
-You'll copy a small working plugin, load it in SGI, and change it.
+You'll create a small working plugin with one command, load it in SGI, and change it.
 
 Want an AI agent to build it for you? See [Building with AI](/docs/plugins/ai-agents), which also works if you don't know how to code.
 
@@ -23,13 +23,15 @@ Want an AI agent to build it for you? See [Building with AI](/docs/plugins/ai-ag
 
 <Steps>
   <Step>
-    ### Get the starter project
+    ### Create it
+
+    Open a terminal where you keep your projects, outside the folder you cloned SGI into, and run:
 
     ```bash
-    git clone https://github.com/zevnda/steam-game-idler-plugins.git
+    npm create sgi-plugin@latest
     ```
 
-    Copy the `starters/javascript` folder to where you keep your projects, and name it after your plugin. Prefer React or Vue? Follow [Using a Framework](/docs/plugins/frameworks) instead
+    It asks a few short questions, then makes a folder with a small working plugin. This page uses **JavaScript**, which has nothing to install or build. If you pick React or Vue, continue with [Using a Framework](/docs/plugins/frameworks#set-it-up)
 
     <Files>
       <Folder name="my-plugin" defaultOpen>
@@ -66,7 +68,7 @@ Want an AI agent to build it for you? See [Building with AI](/docs/plugins/ai-ag
 
     Go to the <MockButton type='content' content='Installed' /> tab, click <MockButton type='content' content='Load from folder' /> and pick your plugin's folder
 
-    Accept the permissions, and **My Plugin** appears in the sidebar
+    Accept the permissions, and your plugin appears in the sidebar
   </Step>
 
   <Step>
@@ -78,7 +80,7 @@ Want an AI agent to build it for you? See [Building with AI](/docs/plugins/ai-ag
   </Step>
 </Steps>
 
-## How the Starter Project Works
+## How It Works
 
 The background script answers a question by name:
 
@@ -94,6 +96,16 @@ const games = await sgi.background.call('most-played')
 
 Most plugins are built this way. The background script does the work, and the page shows it.
 
+## Updating the Types
+
+When a new version of SGI adds something for plugins, your `sgi.d.ts` doesn't know about it yet. Get the newest one by running this in your plugin's folder:
+
+```bash
+npm create sgi-plugin@latest types
+```
+
+It also works for a plugin you started from scratch, and adds the file if it isn't there.
+
 ## Finding Problems
 
 * **Pages:** press `Ctrl + Shift + I` in the development build to open the developer tools
@@ -102,9 +114,11 @@ Most plugins are built this way. The background script does the work, and the pa
 
 ## Packing It into a File
 
-You don't need this while you're building your plugin, or to submit it. To give it to someone else with a development build, pack it into one `.sgi` file. In the folder you cloned the plugins repository into, run:
+You don't need this while you're building your plugin, or to submit it. To give it to someone else with a development build, pack it into one `.sgi` file. The tool for that is in our plugins repository:
 
 ```bash
+git clone https://github.com/zevnda/steam-game-idler-plugins.git
+cd steam-game-idler-plugins
 node scripts/pack.mjs path/to/my-plugin my-plugin.sgi
 ```
 
