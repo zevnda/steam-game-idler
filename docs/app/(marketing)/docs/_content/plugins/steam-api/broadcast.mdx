@@ -8,13 +8,15 @@ noindex: true
 
 # Broadcast
 
-Watching and managing Steam broadcasts.
+Watching and managing Steam broadcasts. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Broadcast` | 🟠 Risky | [Broadcast](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_broadcast.steamclient.proto) |
 
-## BeginBroadcastSession
+## Broadcast.BeginBroadcastSession [#beginbroadcastsession]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.BeginBroadcastSession#1', {
@@ -39,7 +41,9 @@ const reply = await sgi.steam.call('Broadcast.BeginBroadcastSession#1', {
 }
 ```
 
-## EndBroadcastSession
+## Broadcast.EndBroadcastSession [#endbroadcastsession]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.EndBroadcastSession#1', {
@@ -50,7 +54,9 @@ const reply = await sgi.steam.call('Broadcast.EndBroadcastSession#1', {
 {}
 ```
 
-## GetBroadcastChatInfo
+## Broadcast.GetBroadcastChatInfo [#getbroadcastchatinfo]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBroadcastChatInfo#1', {
@@ -68,7 +74,9 @@ const reply = await sgi.steam.call('Broadcast.GetBroadcastChatInfo#1', {
 }
 ```
 
-## GetBroadcastChatUserNames
+## Broadcast.GetBroadcastChatUserNames [#getbroadcastchatusernames]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBroadcastChatUserNames#1', {
@@ -85,7 +93,9 @@ const reply = await sgi.steam.call('Broadcast.GetBroadcastChatUserNames#1', {
 }
 ```
 
-## GetBroadcastStatus
+## Broadcast.GetBroadcastStatus [#getbroadcaststatus]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBroadcastStatus#1', {
@@ -112,7 +122,9 @@ const reply = await sgi.steam.call('Broadcast.GetBroadcastStatus#1', {
 }
 ```
 
-## GetBroadcastThumbnail
+## Broadcast.GetBroadcastThumbnail [#getbroadcastthumbnail]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBroadcastThumbnail#1', {
@@ -129,7 +141,9 @@ const reply = await sgi.steam.call('Broadcast.GetBroadcastThumbnail#1', {
 }
 ```
 
-## GetBroadcastUploadStats
+## Broadcast.GetBroadcastUploadStats [#getbroadcastuploadstats]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBroadcastUploadStats#1', {
@@ -167,7 +181,9 @@ const reply = await sgi.steam.call('Broadcast.GetBroadcastUploadStats#1', {
 }
 ```
 
-## GetBroadcastViewerStats
+## Broadcast.GetBroadcastViewerStats [#getbroadcastviewerstats]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBroadcastViewerStats#1', {
@@ -188,7 +204,9 @@ const reply = await sgi.steam.call('Broadcast.GetBroadcastViewerStats#1', {
 }
 ```
 
-## GetBuildClipStatus
+## Broadcast.GetBuildClipStatus [#getbuildclipstatus]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetBuildClipStatus#1', {
@@ -199,7 +217,9 @@ const reply = await sgi.steam.call('Broadcast.GetBuildClipStatus#1', {
 {}
 ```
 
-## GetClipDetails
+## Broadcast.GetClipDetails [#getclipdetails]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetClipDetails#1', {
@@ -221,7 +241,9 @@ const reply = await sgi.steam.call('Broadcast.GetClipDetails#1', {
 }
 ```
 
-## GetRTMPInfo
+## Broadcast.GetRTMPInfo [#getrtmpinfo]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.GetRTMPInfo#1', {
@@ -247,7 +269,9 @@ const reply = await sgi.steam.call('Broadcast.GetRTMPInfo#1', {
 }
 ```
 
-## HeartbeatBroadcast
+## Broadcast.HeartbeatBroadcast [#heartbeatbroadcast]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 // Steam doesn't answer this one
@@ -259,7 +283,9 @@ await sgi.steam.call('Broadcast.HeartbeatBroadcast#1', {
 }, { awaitReply: false })
 ```
 
-## InviteToBroadcast
+## Broadcast.InviteToBroadcast [#invitetobroadcast]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.InviteToBroadcast#1', {
@@ -273,7 +299,9 @@ const reply = await sgi.steam.call('Broadcast.InviteToBroadcast#1', {
 }
 ```
 
-## MuteBroadcastChatUser
+## Broadcast.MuteBroadcastChatUser [#mutebroadcastchatuser]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.MuteBroadcastChatUser#1', {
@@ -286,7 +314,9 @@ const reply = await sgi.steam.call('Broadcast.MuteBroadcastChatUser#1', {
 {}
 ```
 
-## NotifyBroadcastSessionHeartbeat
+## Broadcast.NotifyBroadcastSessionHeartbeat [#notifybroadcastsessionheartbeat]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 // Steam doesn't answer this one
@@ -295,7 +325,9 @@ await sgi.steam.call('Broadcast.NotifyBroadcastSessionHeartbeat#1', {
 }, { awaitReply: false })
 ```
 
-## NotifyBroadcastUploadStop
+## Broadcast.NotifyBroadcastUploadStop [#notifybroadcastuploadstop]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 // Steam doesn't answer this one
@@ -305,7 +337,9 @@ await sgi.steam.call('Broadcast.NotifyBroadcastUploadStop#1', {
 }, { awaitReply: false })
 ```
 
-## NotifyWebRTCHaveTURNServer
+## Broadcast.NotifyWebRTCHaveTURNServer [#notifywebrtchaveturnserver]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 // Steam doesn't answer this one
@@ -315,7 +349,9 @@ await sgi.steam.call('Broadcast.NotifyWebRTCHaveTURNServer#1', {
 }, { awaitReply: false })
 ```
 
-## PostChatMessage
+## Broadcast.PostChatMessage [#postchatmessage]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.PostChatMessage#1', {
@@ -335,7 +371,9 @@ const reply = await sgi.steam.call('Broadcast.PostChatMessage#1', {
 }
 ```
 
-## RemoveUserChatText
+## Broadcast.RemoveUserChatText [#removeuserchattext]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.RemoveUserChatText#1', {
@@ -347,7 +385,9 @@ const reply = await sgi.steam.call('Broadcast.RemoveUserChatText#1', {
 {}
 ```
 
-## SendBroadcastStateToServer
+## Broadcast.SendBroadcastStateToServer [#sendbroadcaststatetoserver]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.SendBroadcastStateToServer#1', {
@@ -361,7 +401,9 @@ const reply = await sgi.steam.call('Broadcast.SendBroadcastStateToServer#1', {
 {}
 ```
 
-## SetClipDetails
+## Broadcast.SetClipDetails [#setclipdetails]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.SetClipDetails#1', {
@@ -375,7 +417,9 @@ const reply = await sgi.steam.call('Broadcast.SetClipDetails#1', {
 {}
 ```
 
-## SetRTMPInfo
+## Broadcast.SetRTMPInfo [#setrtmpinfo]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.SetRTMPInfo#1', {
@@ -397,7 +441,9 @@ const reply = await sgi.steam.call('Broadcast.SetRTMPInfo#1', {
 {}
 ```
 
-## StartBroadcastUpload
+## Broadcast.StartBroadcastUpload [#startbroadcastupload]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.StartBroadcastUpload#1', {
@@ -421,7 +467,9 @@ const reply = await sgi.steam.call('Broadcast.StartBroadcastUpload#1', {
 }
 ```
 
-## StartBuildClip
+## Broadcast.StartBuildClip [#startbuildclip]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.StartBuildClip#1', {
@@ -438,7 +486,9 @@ const reply = await sgi.steam.call('Broadcast.StartBuildClip#1', {
 }
 ```
 
-## StopWatchingBroadcast
+## Broadcast.StopWatchingBroadcast [#stopwatchingbroadcast]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 // Steam doesn't answer this one
@@ -449,7 +499,9 @@ await sgi.steam.call('Broadcast.StopWatchingBroadcast#1', {
 }, { awaitReply: false })
 ```
 
-## UpdateChatMessageFlair
+## Broadcast.UpdateChatMessageFlair [#updatechatmessageflair]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.UpdateChatMessageFlair#1', {
@@ -465,7 +517,9 @@ const reply = await sgi.steam.call('Broadcast.UpdateChatMessageFlair#1', {
 }
 ```
 
-## WatchBroadcast
+## Broadcast.WatchBroadcast [#watchbroadcast]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WatchBroadcast#1', {
@@ -502,7 +556,9 @@ const reply = await sgi.steam.call('Broadcast.WatchBroadcast#1', {
 }
 ```
 
-## WebRTCAddHostCandidate
+## Broadcast.WebRTCAddHostCandidate [#webrtcaddhostcandidate]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCAddHostCandidate#1', {
@@ -518,7 +574,9 @@ const reply = await sgi.steam.call('Broadcast.WebRTCAddHostCandidate#1', {
 {}
 ```
 
-## WebRTCAddViewerCandidate
+## Broadcast.WebRTCAddViewerCandidate [#webrtcaddviewercandidate]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCAddViewerCandidate#1', {
@@ -535,7 +593,9 @@ const reply = await sgi.steam.call('Broadcast.WebRTCAddViewerCandidate#1', {
 {}
 ```
 
-## WebRTCGetHostCandidates
+## Broadcast.WebRTCGetHostCandidates [#webrtcgethostcandidates]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCGetHostCandidates#1', {
@@ -555,7 +615,9 @@ const reply = await sgi.steam.call('Broadcast.WebRTCGetHostCandidates#1', {
 }
 ```
 
-## WebRTCLookupTURNServer
+## Broadcast.WebRTCLookupTURNServer [#webrtclookupturnserver]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCLookupTURNServer#1', {
@@ -568,7 +630,9 @@ const reply = await sgi.steam.call('Broadcast.WebRTCLookupTURNServer#1', {
 }
 ```
 
-## WebRTCSetAnswer
+## Broadcast.WebRTCSetAnswer [#webrtcsetanswer]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCSetAnswer#1', {
@@ -581,7 +645,9 @@ const reply = await sgi.steam.call('Broadcast.WebRTCSetAnswer#1', {
 {}
 ```
 
-## WebRTCStartResult
+## Broadcast.WebRTCStartResult [#webrtcstartresult]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCStartResult#1', {
@@ -597,7 +663,9 @@ const reply = await sgi.steam.call('Broadcast.WebRTCStartResult#1', {
 {}
 ```
 
-## WebRTCStopped
+## Broadcast.WebRTCStopped [#webrtcstopped]
+
+**Permission:** `steam:Broadcast`
 
 ```ts
 const reply = await sgi.steam.call('Broadcast.WebRTCStopped#1', {
@@ -617,7 +685,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannelLive#1'] })
 ```
 
-### NotifyBroadcastChannelLive
+### BroadcastClient.NotifyBroadcastChannelLive [#notifybroadcastchannellive]
 
 ```ts
 // 'BroadcastClient.NotifyBroadcastChannelLive#1'
@@ -628,7 +696,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyBroadcastStatus
+### BroadcastClient.NotifyBroadcastStatus [#notifybroadcaststatus]
 
 ```ts
 // 'BroadcastClient.NotifyBroadcastStatus#1'
@@ -638,7 +706,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyBroadcastUploadStarted
+### BroadcastClient.NotifyBroadcastUploadStarted [#notifybroadcastuploadstarted]
 
 ```ts
 // 'BroadcastClient.NotifyBroadcastUploadStarted#1'
@@ -653,7 +721,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyBroadcastViewerState
+### BroadcastClient.NotifyBroadcastViewerState [#notifybroadcastviewerstate]
 
 ```ts
 // 'BroadcastClient.NotifyBroadcastViewerState#1'
@@ -663,7 +731,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifySessionClosed
+### BroadcastClient.NotifySessionClosed [#notifysessionclosed]
 
 ```ts
 // 'BroadcastClient.NotifySessionClosed#1'
@@ -672,7 +740,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyStopBroadcastUpload
+### BroadcastClient.NotifyStopBroadcastUpload [#notifystopbroadcastupload]
 
 ```ts
 // 'BroadcastClient.NotifyStopBroadcastUpload#1'
@@ -684,7 +752,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyViewerBroadcastInvite
+### BroadcastClient.NotifyViewerBroadcastInvite [#notifyviewerbroadcastinvite]
 
 ```ts
 // 'BroadcastClient.NotifyViewerBroadcastInvite#1'
@@ -693,7 +761,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyWaitingBroadcastViewer
+### BroadcastClient.NotifyWaitingBroadcastViewer [#notifywaitingbroadcastviewer]
 
 ```ts
 // 'BroadcastClient.NotifyWaitingBroadcastViewer#1'
@@ -702,7 +770,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyWebRTCAddViewerCandidate
+### BroadcastClient.NotifyWebRTCAddViewerCandidate [#notifywebrtcaddviewercandidate]
 
 ```ts
 // 'BroadcastClient.NotifyWebRTCAddViewerCandidate#1'
@@ -717,7 +785,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyWebRTCNeedTURNServer
+### BroadcastClient.NotifyWebRTCNeedTURNServer [#notifywebrtcneedturnserver]
 
 ```ts
 // 'BroadcastClient.NotifyWebRTCNeedTURNServer#1'
@@ -726,7 +794,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyWebRTCSetAnswer
+### BroadcastClient.NotifyWebRTCSetAnswer [#notifywebrtcsetanswer]
 
 ```ts
 // 'BroadcastClient.NotifyWebRTCSetAnswer#1'
@@ -737,7 +805,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### NotifyWebRTCStart
+### BroadcastClient.NotifyWebRTCStart [#notifywebrtcstart]
 
 ```ts
 // 'BroadcastClient.NotifyWebRTCStart#1'
@@ -749,7 +817,7 @@ await sgi.steam.listen({ notifications: ['BroadcastClient.NotifyBroadcastChannel
 }
 ```
 
-### SendThumbnailToRelay
+### BroadcastClient.SendThumbnailToRelay [#sendthumbnailtorelay]
 
 ```ts
 // 'BroadcastClient.SendThumbnailToRelay#1'

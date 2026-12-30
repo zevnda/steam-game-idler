@@ -25,7 +25,10 @@ const FIXED: Record<string, PermissionText> = {
   'steam:Econ': { key: 'dashboard.plugins.permissions.steamEcon' },
   'steam:*': { key: 'dashboard.plugins.permissions.steamAny' },
   'steam-messages': { key: 'dashboard.plugins.permissions.steamMessages' },
-  'steam-game-servers': { key: 'dashboard.plugins.permissions.steamGameServers' },
+  'steam-game-servers': {
+    key: 'dashboard.plugins.permissions.steamGameServers',
+    hintKey: 'dashboard.plugins.permissions.steamGameServersHint',
+  },
   'steam-web-read': { key: 'dashboard.plugins.permissions.steamWebRead' },
   'steam-web': {
     key: 'dashboard.plugins.permissions.steamWeb',

@@ -6,7 +6,9 @@ icon: Globe
 
 # Web Requests
 
-You need a `net:` permission for each site you connect to:
+Your plugin can connect to other websites and services, to load data from an API or send something to Discord, for example. Use `sgi.fetch` for normal requests, a [WebSocket](#websockets) to stay connected, or a [raw connection](#raw-connections) for anything else.
+
+Each site you connect to needs its own `net:` permission in your manifest:
 
 ```json title="manifest.json"
 "permissions": ["net:api.example.com"]
@@ -26,7 +28,7 @@ if (!response.ok) throw new Error(`The site answered ${response.status}`)
 const data = await response.json()
 ```
 
-It works like the browser's `fetch`, and the normal `fetch` does the same thing. A few differences:
+`sgi.fetch` works like `fetch` in a browser. In a plugin you can also just write `fetch`, which is the same thing. There are a few differences from the one in a browser:
 
 * Sites can't block it with CORS rules
 * `timeoutMs` sets how long to wait. 30 seconds by default, 2 minutes at most

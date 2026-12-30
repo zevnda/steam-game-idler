@@ -8,15 +8,17 @@ noindex: true
 
 # Cloud
 
-Steam Cloud saves.
+Steam Cloud saves. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Cloud` | 🟠 Risky | [Cloud](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_cloud.steamclient.proto) |
 
-## ClientGetAppQuotaUsage
+## Cloud.ClientGetAppQuotaUsage [#clientgetappquotausage]
 
 How much cloud space a game uses.
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ClientGetAppQuotaUsage#1', {
@@ -32,9 +34,11 @@ const reply = await sgi.steam.call('Cloud.ClientGetAppQuotaUsage#1', {
 }
 ```
 
-## Delete
+## Cloud.Delete [#delete]
 
 Deletes a cloud file.
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.Delete#1', {
@@ -47,9 +51,11 @@ const reply = await sgi.steam.call('Cloud.Delete#1', {
 {}
 ```
 
-## EnumerateUserFiles
+## Cloud.EnumerateUserFiles [#enumerateuserfiles]
 
 The user's cloud files for a game.
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.EnumerateUserFiles#1', {
@@ -78,9 +84,11 @@ const reply = await sgi.steam.call('Cloud.EnumerateUserFiles#1', {
 }
 ```
 
-## GetFileDetails
+## Cloud.GetFileDetails [#getfiledetails]
 
 Details of one shared file.
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.GetFileDetails#1', {
@@ -107,7 +115,9 @@ const reply = await sgi.steam.call('Cloud.GetFileDetails#1', {
 }
 ```
 
-## BeginAppUploadBatch
+## Cloud.BeginAppUploadBatch [#beginappuploadbatch]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.BeginAppUploadBatch#1', {
@@ -126,7 +136,9 @@ const reply = await sgi.steam.call('Cloud.BeginAppUploadBatch#1', {
 }
 ```
 
-## BeginHTTPUpload
+## Cloud.BeginHTTPUpload [#beginhttpupload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.BeginHTTPUpload#1', {
@@ -155,7 +167,9 @@ const reply = await sgi.steam.call('Cloud.BeginHTTPUpload#1', {
 }
 ```
 
-## BeginUGCUpload
+## Cloud.BeginUGCUpload [#beginugcupload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.BeginUGCUpload#1', {
@@ -181,7 +195,9 @@ const reply = await sgi.steam.call('Cloud.BeginUGCUpload#1', {
 }
 ```
 
-## CDNReport
+## Cloud.CDNReport [#cdnreport]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -196,7 +212,9 @@ await sgi.steam.call('Cloud.CDNReport#1', {
 }, { awaitReply: false })
 ```
 
-## ClientBeginFileUpload
+## Cloud.ClientBeginFileUpload [#clientbeginfileupload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ClientBeginFileUpload#1', {
@@ -234,7 +252,9 @@ const reply = await sgi.steam.call('Cloud.ClientBeginFileUpload#1', {
 }
 ```
 
-## ClientCommitFileUpload
+## Cloud.ClientCommitFileUpload [#clientcommitfileupload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ClientCommitFileUpload#1', {
@@ -250,7 +270,9 @@ const reply = await sgi.steam.call('Cloud.ClientCommitFileUpload#1', {
 }
 ```
 
-## ClientConflictResolution
+## Cloud.ClientConflictResolution [#clientconflictresolution]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -260,7 +282,9 @@ await sgi.steam.call('Cloud.ClientConflictResolution#1', {
 }, { awaitReply: false })
 ```
 
-## ClientDeleteFile
+## Cloud.ClientDeleteFile [#clientdeletefile]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ClientDeleteFile#1', {
@@ -274,7 +298,9 @@ const reply = await sgi.steam.call('Cloud.ClientDeleteFile#1', {
 {}
 ```
 
-## ClientFileDownload
+## Cloud.ClientFileDownload [#clientfiledownload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ClientFileDownload#1', {
@@ -303,7 +329,9 @@ const reply = await sgi.steam.call('Cloud.ClientFileDownload#1', {
 }
 ```
 
-## ClientLogUploadCheck
+## Cloud.ClientLogUploadCheck [#clientloguploadcheck]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -312,7 +340,9 @@ await sgi.steam.call('Cloud.ClientLogUploadCheck#1', {
 }, { awaitReply: false })
 ```
 
-## ClientLogUploadComplete
+## Cloud.ClientLogUploadComplete [#clientloguploadcomplete]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -322,7 +352,9 @@ await sgi.steam.call('Cloud.ClientLogUploadComplete#1', {
 }, { awaitReply: false })
 ```
 
-## CommitHTTPUpload
+## Cloud.CommitHTTPUpload [#commithttpupload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.CommitHTTPUpload#1', {
@@ -338,7 +370,9 @@ const reply = await sgi.steam.call('Cloud.CommitHTTPUpload#1', {
 }
 ```
 
-## CommitUGCUpload
+## Cloud.CommitUGCUpload [#commitugcupload]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.CommitUGCUpload#1', {
@@ -353,7 +387,9 @@ const reply = await sgi.steam.call('Cloud.CommitUGCUpload#1', {
 }
 ```
 
-## CompleteAppUploadBatch
+## Cloud.CompleteAppUploadBatch [#completeappuploadbatch]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -364,7 +400,9 @@ await sgi.steam.call('Cloud.CompleteAppUploadBatch#1', {
 }, { awaitReply: false })
 ```
 
-## CompleteAppUploadBatchBlocking
+## Cloud.CompleteAppUploadBatchBlocking [#completeappuploadbatchblocking]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.CompleteAppUploadBatchBlocking#1', {
@@ -377,7 +415,9 @@ const reply = await sgi.steam.call('Cloud.CompleteAppUploadBatchBlocking#1', {
 {}
 ```
 
-## ExternalStorageTransferReport
+## Cloud.ExternalStorageTransferReport [#externalstoragetransferreport]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -401,7 +441,9 @@ await sgi.steam.call('Cloud.ExternalStorageTransferReport#1', {
 }, { awaitReply: false })
 ```
 
-## GetAppFileChangelist
+## Cloud.GetAppFileChangelist [#getappfilechangelist]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.GetAppFileChangelist#1', {
@@ -429,7 +471,9 @@ const reply = await sgi.steam.call('Cloud.GetAppFileChangelist#1', {
 }
 ```
 
-## GetClientEncryptionKey
+## Cloud.GetClientEncryptionKey [#getclientencryptionkey]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.GetClientEncryptionKey#1')
@@ -441,7 +485,9 @@ const reply = await sgi.steam.call('Cloud.GetClientEncryptionKey#1')
 }
 ```
 
-## GetSingleFileInfo
+## Cloud.GetSingleFileInfo [#getsinglefileinfo]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.GetSingleFileInfo#1', {
@@ -460,7 +506,9 @@ const reply = await sgi.steam.call('Cloud.GetSingleFileInfo#1', {
 }
 ```
 
-## ResumeAppSession
+## Cloud.ResumeAppSession [#resumeappsession]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ResumeAppSession#1', {
@@ -472,7 +520,9 @@ const reply = await sgi.steam.call('Cloud.ResumeAppSession#1', {
 {}
 ```
 
-## ShareFile
+## Cloud.ShareFile [#sharefile]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.ShareFile#1', {
@@ -486,7 +536,9 @@ const reply = await sgi.steam.call('Cloud.ShareFile#1', {
 }
 ```
 
-## SignalAppExitSyncDone
+## Cloud.SignalAppExitSyncDone [#signalappexitsyncdone]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 // Steam doesn't answer this one
@@ -498,7 +550,9 @@ await sgi.steam.call('Cloud.SignalAppExitSyncDone#1', {
 }, { awaitReply: false })
 ```
 
-## SignalAppLaunchIntent
+## Cloud.SignalAppLaunchIntent [#signalapplaunchintent]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.SignalAppLaunchIntent#1', {
@@ -523,7 +577,9 @@ const reply = await sgi.steam.call('Cloud.SignalAppLaunchIntent#1', {
 }
 ```
 
-## SuspendAppSession
+## Cloud.SuspendAppSession [#suspendappsession]
+
+**Permission:** `steam:Cloud`
 
 ```ts
 const reply = await sgi.steam.call('Cloud.SuspendAppSession#1', {
@@ -546,7 +602,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['CloudClient.ClientLogUploadRequest#1'] })
 ```
 
-### ClientLogUploadRequest
+### CloudClient.ClientLogUploadRequest [#clientloguploadrequest]
 
 ```ts
 // 'CloudClient.ClientLogUploadRequest#1'
@@ -555,7 +611,7 @@ await sgi.steam.listen({ notifications: ['CloudClient.ClientLogUploadRequest#1']
 }
 ```
 
-### NotifyAppStateChange
+### CloudClient.NotifyAppStateChange [#notifyappstatechange]
 
 ```ts
 // 'CloudClient.NotifyAppStateChange#1'

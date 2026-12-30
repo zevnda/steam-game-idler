@@ -1,0 +1,22 @@
+{
+  "title": "Plugin API",
+  "icon": "Book",
+  "pages": [
+    "general",
+    "events",
+    "steam",
+    "games",
+    "idle",
+    "features",
+    "history",
+    "storage",
+    "settings",
+    "secrets",
+    "files",
+    "discord",
+    "clipboard",
+    "ui",
+    "background",
+    "windows"
+  ]
+}

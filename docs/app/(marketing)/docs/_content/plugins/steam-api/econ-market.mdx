@@ -8,13 +8,15 @@ noindex: true
 
 # Econ Market
 
-Whether the account can use the Community Market.
+Whether the account can use the Community Market. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:EconMarket` | 🟠 Risky | [EconMarket](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_market.steamclient.proto) |
 
-## IsMarketplaceAllowed
+## EconMarket.IsMarketplaceAllowed [#ismarketplaceallowed]
+
+**Permission:** `steam:EconMarket`
 
 ```ts
 const reply = await sgi.steam.call('EconMarket.IsMarketplaceAllowed#1', {

@@ -8,7 +8,7 @@ noindex: true
 
 # Steam Notification
 
-The notifications behind Steam's bell icon.
+The notifications behind Steam's bell icon. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
@@ -24,7 +24,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['SteamNotificationClient.NotificationsReceived#1'] })
 ```
 
-### NotificationsReceived
+### SteamNotificationClient.NotificationsReceived [#notificationsreceived]
 
 A new notification arrived.
 
@@ -48,7 +48,7 @@ A new notification arrived.
 }
 ```
 
-### PreferencesUpdated
+### SteamNotificationClient.PreferencesUpdated [#preferencesupdated]
 
 ```ts
 // 'SteamNotificationClient.PreferencesUpdated#1'

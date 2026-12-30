@@ -1,0 +1,43 @@
+---
+title: sgi.windows
+seoTitle: 'sgi.windows - Steam Game Idler Plugin API'
+description: "Small windows, each showing one of the plugin's pages."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.windows
+
+Small windows, each showing one of the plugin's pages. **Pages only.** For how to use it, read the [guide](/docs/plugins/pages#small-windows).
+
+```js
+await sgi.windows.open({
+  id: 'chat',
+  title: 'Chat',
+  width: 400,
+  height: 600,
+  data: { friend: 'Juno' }, // sgi.window.data on the page inside
+})
+```
+
+## sgi.windows.open() [#open]
+
+Opens one. Opening the same `id` again brings that window to the front.
+
+**Since:** 6.7.0
+
+```ts
+open(options: {
+  id: string
+  /** The id of a page in the manifest. The first one unless you say. */
+  page?: string
+  title?: string
+  /** 420 unless you say. */
+  width?: number
+  /** 600 unless you say. */
+  height?: number
+  /** What the page inside gets as `sgi.window.data`. */
+  data?: unknown
+}): Promise<void>
+```

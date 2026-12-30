@@ -1,0 +1,83 @@
+---
+title: sgi.features
+seoTitle: 'sgi.features - Steam Game Idler Plugin API'
+description: "SGI's own features: Card Farming, the Achievement Unlocker and the Automatic Idler."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.features
+
+SGI's own features: Card Farming, the Achievement Unlocker and the Automatic Idler. For how to use it, read the [guide](/docs/plugins/sgi-features).
+
+```js
+const { cardFarming } = await sgi.features.get()
+
+if (cardFarming.running) {
+  console.log(`${cardFarming.cardsDropped} cards so far`)
+}
+```
+
+## sgi.features.get() [#get]
+
+What SGI's own features are doing.
+
+**Permission:** `features` · **Since:** 6.7.0
+
+```ts
+get(): Promise<SgiFeatures>
+```
+
+## sgi.features.stop() [#stop]
+
+Stops one of them.
+
+**Permission:** `features` · **Since:** 6.7.0
+
+```ts
+stop(feature: keyof SgiFeatures): Promise<void>
+```
+
+## sgi.features.start() [#start]
+
+The same as the user pressing Start, with the same limits. Fails with the code `needs_cookies` if card farming isn't connected in SGI yet.
+
+**Permission:** `features-start` · **Since:** 6.7.0
+
+```ts
+start(feature: keyof SgiFeatures): Promise<void>
+```
+
+## Events
+
+| Event | When |
+|---|---|
+| [`features-changed`](/docs/plugins/api/events#features-changed) | What `sgi.features.get()` answers with changed. |
+| [`activity`](/docs/plugins/api/events#activity) | SGI just did something for this account, such as a card dropping. |
+
+## Types
+
+### SgiFeatures
+
+```ts
+interface SgiFeatures {
+  cardFarming: {
+    running: boolean
+    /** Unix milliseconds, 0 if it isn't running. */
+    startedAt: number
+    cardsDropped: number
+    games: { appId: number; name: string; dropsLeft: number }[]
+    /** How many more games are in line. */
+    waiting: number
+  }
+  achievementUnlocker: {
+    running: boolean
+    startedAt: number
+    unlocked: number
+    games: { appId: number; name: string; achievementsLeft: number }[]
+    waiting: number
+  }
+  autoIdle: { running: boolean; games: number[] }
+}
+```

@@ -8,7 +8,7 @@ noindex: true
 
 # Player
 
-Profiles, games, playtime, badges, achievements, nicknames and friend requests.
+Profiles, games, playtime, badges, achievements, nicknames and friend requests. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
@@ -23,9 +23,11 @@ const [account] = reply.message.accounts
 console.log(account.public_data.persona_name)
 ```
 
-## AddFriend
+## Player.AddFriend [#addfriend]
 
-Sends or accepts a friend request. Needs `steam:Player:write`.
+Sends or accepts a friend request.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.AddFriend#1', {
@@ -40,9 +42,11 @@ const reply = await sgi.steam.call('Player.AddFriend#1', {
 }
 ```
 
-## ClientGetLastPlayedTimes
+## Player.ClientGetLastPlayedTimes [#clientgetlastplayedtimes]
 
 When the user last played each game, and for how long.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.ClientGetLastPlayedTimes#1', {
@@ -74,9 +78,11 @@ const reply = await sgi.steam.call('Player.ClientGetLastPlayedTimes#1', {
 }
 ```
 
-## GetAchievementsProgress
+## Player.GetAchievementsProgress [#getachievementsprogress]
 
 How many achievements the account has in each game.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetAchievementsProgress#1', {
@@ -100,9 +106,11 @@ const reply = await sgi.steam.call('Player.GetAchievementsProgress#1', {
 }
 ```
 
-## GetCommunityBadgeProgress
+## Player.GetCommunityBadgeProgress [#getcommunitybadgeprogress]
 
 Progress towards one of Steam's own badges.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetCommunityBadgeProgress#1', {
@@ -119,9 +127,11 @@ const reply = await sgi.steam.call('Player.GetCommunityBadgeProgress#1', {
 }
 ```
 
-## GetEmoticonList
+## Player.GetEmoticonList [#getemoticonlist]
 
 Emoticons and stickers the user can use in chat.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetEmoticonList#1')
@@ -139,9 +149,11 @@ const reply = await sgi.steam.call('Player.GetEmoticonList#1')
 }
 ```
 
-## GetFavoriteBadge
+## Player.GetFavoriteBadge [#getfavoritebadge]
 
 The badge shown on an account's profile.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetFavoriteBadge#1', {
@@ -160,9 +172,11 @@ const reply = await sgi.steam.call('Player.GetFavoriteBadge#1', {
 }
 ```
 
-## GetFriendsGameplayInfo
+## Player.GetFriendsGameplayInfo [#getfriendsgameplayinfo]
 
 Which friends own, play or have played a game.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetFriendsGameplayInfo#1', {
@@ -206,9 +220,11 @@ const reply = await sgi.steam.call('Player.GetFriendsGameplayInfo#1', {
 }
 ```
 
-## GetGameAchievements
+## Player.GetGameAchievements [#getgameachievements]
 
 A game's achievements, with names, icons and how rare they are.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetGameAchievements#1', {
@@ -230,9 +246,11 @@ const reply = await sgi.steam.call('Player.GetGameAchievements#1', {
 }
 ```
 
-## GetGameBadgeLevels
+## Player.GetGameBadgeLevels [#getgamebadgelevels]
 
 The account's Steam level and its badge for one game.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetGameBadgeLevels#1', {
@@ -250,9 +268,11 @@ const reply = await sgi.steam.call('Player.GetGameBadgeLevels#1', {
 }
 ```
 
-## GetNicknameList
+## Player.GetNicknameList [#getnicknamelist]
 
 The nicknames the user has given to friends.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetNicknameList#1')
@@ -266,9 +286,11 @@ const reply = await sgi.steam.call('Player.GetNicknameList#1')
 }
 ```
 
-## GetOwnedGames
+## Player.GetOwnedGames [#getownedgames]
 
 An account's games and playtime. For the user's own, `sgi.games.list()` is simpler.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetOwnedGames#1', {
@@ -309,9 +331,11 @@ const reply = await sgi.steam.call('Player.GetOwnedGames#1', {
 }
 ```
 
-## GetPlayerLinkDetails
+## Player.GetPlayerLinkDetails [#getplayerlinkdetails]
 
 Names, avatars, status and current game for a list of accounts.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPlayerLinkDetails#1', {
@@ -361,9 +385,11 @@ const reply = await sgi.steam.call('Player.GetPlayerLinkDetails#1', {
 }
 ```
 
-## GetPrivacySettings
+## Player.GetPrivacySettings [#getprivacysettings]
 
 The user's profile privacy settings.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPrivacySettings#1')
@@ -381,9 +407,11 @@ const reply = await sgi.steam.call('Player.GetPrivacySettings#1')
 }
 ```
 
-## GetProfileItemsEquipped
+## Player.GetProfileItemsEquipped [#getprofileitemsequipped]
 
 Backgrounds, frames and avatars on an account's profile.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetProfileItemsEquipped#1', {
@@ -522,9 +550,11 @@ const reply = await sgi.steam.call('Player.GetProfileItemsEquipped#1', {
 }
 ```
 
-## GetProfileItemsOwned
+## Player.GetProfileItemsOwned [#getprofileitemsowned]
 
 Backgrounds, frames and avatars the user owns.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetProfileItemsOwned#1', {
@@ -684,9 +714,11 @@ const reply = await sgi.steam.call('Player.GetProfileItemsOwned#1', {
 }
 ```
 
-## GetTopAchievementsForGames
+## Player.GetTopAchievementsForGames [#gettopachievementsforgames]
 
 The rarest achievements an account has in each game.
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetTopAchievementsForGames#1', {
@@ -715,9 +747,11 @@ const reply = await sgi.steam.call('Player.GetTopAchievementsForGames#1', {
 }
 ```
 
-## IgnoreFriend
+## Player.IgnoreFriend [#ignorefriend]
 
-Ignores or stops ignoring someone. Needs `steam:Player:write`.
+Ignores or stops ignoring someone.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.IgnoreFriend#1', {
@@ -731,9 +765,11 @@ const reply = await sgi.steam.call('Player.IgnoreFriend#1', {
 }
 ```
 
-## PostStatusToFriends
+## Player.PostStatusToFriends [#poststatustofriends]
 
-Posts a status to the activity feed. Needs `steam:Player:write`.
+Posts a status to the activity feed.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.PostStatusToFriends#1', {
@@ -745,9 +781,11 @@ const reply = await sgi.steam.call('Player.PostStatusToFriends#1', {
 {}
 ```
 
-## RemoveFriend
+## Player.RemoveFriend [#removefriend]
 
-Removes a friend. Needs `steam:Player:write`.
+Removes a friend.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.RemoveFriend#1', {
@@ -760,9 +798,11 @@ const reply = await sgi.steam.call('Player.RemoveFriend#1', {
 }
 ```
 
-## SetAnimatedAvatar
+## Player.SetAnimatedAvatar [#setanimatedavatar]
 
-Changes the user's animated avatar. Needs `steam:Player:write`.
+Changes the user's animated avatar.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetAnimatedAvatar#1', {
@@ -773,9 +813,11 @@ const reply = await sgi.steam.call('Player.SetAnimatedAvatar#1', {
 {}
 ```
 
-## SetAvatarFrame
+## Player.SetAvatarFrame [#setavatarframe]
 
-Changes the user's avatar frame. Needs `steam:Player:write`.
+Changes the user's avatar frame.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetAvatarFrame#1', {
@@ -786,9 +828,11 @@ const reply = await sgi.steam.call('Player.SetAvatarFrame#1', {
 {}
 ```
 
-## SetProfileBackground
+## Player.SetProfileBackground [#setprofilebackground]
 
-Changes the user's profile background. Needs `steam:Player:write`.
+Changes the user's profile background.
+
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetProfileBackground#1', {
@@ -799,9 +843,9 @@ const reply = await sgi.steam.call('Player.SetProfileBackground#1', {
 {}
 ```
 
-## AcceptSSA
+## Player.AcceptSSA [#acceptssa]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.AcceptSSA#1', {
@@ -813,9 +857,9 @@ const reply = await sgi.steam.call('Player.AcceptSSA#1', {
 {}
 ```
 
-## DeletePostedStatus
+## Player.DeletePostedStatus [#deletepostedstatus]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.DeletePostedStatus#1', {
@@ -826,7 +870,9 @@ const reply = await sgi.steam.call('Player.DeletePostedStatus#1', {
 {}
 ```
 
-## GetAnimatedAvatar
+## Player.GetAnimatedAvatar [#getanimatedavatar]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetAnimatedAvatar#1', {
@@ -860,7 +906,9 @@ const reply = await sgi.steam.call('Player.GetAnimatedAvatar#1', {
 }
 ```
 
-## GetAvatarFrame
+## Player.GetAvatarFrame [#getavatarframe]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetAvatarFrame#1', {
@@ -894,7 +942,9 @@ const reply = await sgi.steam.call('Player.GetAvatarFrame#1', {
 }
 ```
 
-## GetCommunityPreferences
+## Player.GetCommunityPreferences [#getcommunitypreferences]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetCommunityPreferences#1')
@@ -917,7 +967,9 @@ const reply = await sgi.steam.call('Player.GetCommunityPreferences#1')
 }
 ```
 
-## GetDurationControl
+## Player.GetDurationControl [#getdurationcontrol]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetDurationControl#1', {
@@ -937,7 +989,9 @@ const reply = await sgi.steam.call('Player.GetDurationControl#1', {
 }
 ```
 
-## GetMiniProfileBackground
+## Player.GetMiniProfileBackground [#getminiprofilebackground]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetMiniProfileBackground#1', {
@@ -971,7 +1025,9 @@ const reply = await sgi.steam.call('Player.GetMiniProfileBackground#1', {
 }
 ```
 
-## GetMutualFriendsForIncomingInvites
+## Player.GetMutualFriendsForIncomingInvites [#getmutualfriendsforincominginvites]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetMutualFriendsForIncomingInvites#1')
@@ -985,7 +1041,9 @@ const reply = await sgi.steam.call('Player.GetMutualFriendsForIncomingInvites#1'
 }
 ```
 
-## GetNewSteamAnnouncementState
+## Player.GetNewSteamAnnouncementState [#getnewsteamannouncementstate]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetNewSteamAnnouncementState#1', {
@@ -1002,7 +1060,9 @@ const reply = await sgi.steam.call('Player.GetNewSteamAnnouncementState#1', {
 }
 ```
 
-## GetPerFriendPreferences
+## Player.GetPerFriendPreferences [#getperfriendpreferences]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPerFriendPreferences#1')
@@ -1023,7 +1083,9 @@ const reply = await sgi.steam.call('Player.GetPerFriendPreferences#1')
 }
 ```
 
-## GetPlayNext
+## Player.GetPlayNext [#getplaynext]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPlayNext#1', {
@@ -1038,7 +1100,9 @@ const reply = await sgi.steam.call('Player.GetPlayNext#1', {
 }
 ```
 
-## GetPostedStatus
+## Player.GetPostedStatus [#getpostedstatus]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPostedStatus#1', {
@@ -1056,7 +1120,9 @@ const reply = await sgi.steam.call('Player.GetPostedStatus#1', {
 }
 ```
 
-## GetProfileBackground
+## Player.GetProfileBackground [#getprofilebackground]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetProfileBackground#1', {
@@ -1090,7 +1156,9 @@ const reply = await sgi.steam.call('Player.GetProfileBackground#1', {
 }
 ```
 
-## GetProfileCustomization
+## Player.GetProfileCustomization [#getprofilecustomization]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetProfileCustomization#1', {
@@ -1141,7 +1209,9 @@ const reply = await sgi.steam.call('Player.GetProfileCustomization#1', {
 }
 ```
 
-## GetProfileThemesAvailable
+## Player.GetProfileThemesAvailable [#getprofilethemesavailable]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetProfileThemesAvailable#1')
@@ -1155,7 +1225,9 @@ const reply = await sgi.steam.call('Player.GetProfileThemesAvailable#1')
 }
 ```
 
-## GetPurchasedAndUpgradedProfileCustomizations
+## Player.GetPurchasedAndUpgradedProfileCustomizations [#getpurchasedandupgradedprofilecustomizations]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPurchasedAndUpgradedProfileCustomizations#1', {
@@ -1175,7 +1247,9 @@ const reply = await sgi.steam.call('Player.GetPurchasedAndUpgradedProfileCustomi
 }
 ```
 
-## GetPurchasedProfileCustomizations
+## Player.GetPurchasedProfileCustomizations [#getpurchasedprofilecustomizations]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetPurchasedProfileCustomizations#1', {
@@ -1191,7 +1265,9 @@ const reply = await sgi.steam.call('Player.GetPurchasedProfileCustomizations#1',
 }
 ```
 
-## GetRecentPlaytimeSessionsForChild
+## Player.GetRecentPlaytimeSessionsForChild [#getrecentplaytimesessionsforchild]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetRecentPlaytimeSessionsForChild#1', {
@@ -1210,7 +1286,9 @@ const reply = await sgi.steam.call('Player.GetRecentPlaytimeSessionsForChild#1',
 }
 ```
 
-## GetSteamDeckKeyboardSkin
+## Player.GetSteamDeckKeyboardSkin [#getsteamdeckkeyboardskin]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetSteamDeckKeyboardSkin#1', {
@@ -1244,7 +1322,9 @@ const reply = await sgi.steam.call('Player.GetSteamDeckKeyboardSkin#1', {
 }
 ```
 
-## GetTextFilterWords
+## Player.GetTextFilterWords [#gettextfilterwords]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetTextFilterWords#1')
@@ -1259,7 +1339,9 @@ const reply = await sgi.steam.call('Player.GetTextFilterWords#1')
 }
 ```
 
-## GetTimeSSAAccepted
+## Player.GetTimeSSAAccepted [#gettimessaaccepted]
+
+**Permission:** `steam:Player`
 
 ```ts
 const reply = await sgi.steam.call('Player.GetTimeSSAAccepted#1')
@@ -1272,9 +1354,9 @@ const reply = await sgi.steam.call('Player.GetTimeSSAAccepted#1')
 }
 ```
 
-## RecordDisconnectedPlaytime
+## Player.RecordDisconnectedPlaytime [#recorddisconnectedplaytime]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.RecordDisconnectedPlaytime#1', {
@@ -1291,9 +1373,9 @@ const reply = await sgi.steam.call('Player.RecordDisconnectedPlaytime#1', {
 {}
 ```
 
-## SetCommunityPreferences
+## Player.SetCommunityPreferences [#setcommunitypreferences]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetCommunityPreferences#1', {
@@ -1310,9 +1392,9 @@ const reply = await sgi.steam.call('Player.SetCommunityPreferences#1', {
 {}
 ```
 
-## SetEquippedProfileItemFlags
+## Player.SetEquippedProfileItemFlags [#setequippedprofileitemflags]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetEquippedProfileItemFlags#1', {
@@ -1324,9 +1406,9 @@ const reply = await sgi.steam.call('Player.SetEquippedProfileItemFlags#1', {
 {}
 ```
 
-## SetFavoriteBadge
+## Player.SetFavoriteBadge [#setfavoritebadge]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetFavoriteBadge#1', {
@@ -1338,9 +1420,9 @@ const reply = await sgi.steam.call('Player.SetFavoriteBadge#1', {
 {}
 ```
 
-## SetMiniProfileBackground
+## Player.SetMiniProfileBackground [#setminiprofilebackground]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetMiniProfileBackground#1', {
@@ -1351,9 +1433,9 @@ const reply = await sgi.steam.call('Player.SetMiniProfileBackground#1', {
 {}
 ```
 
-## SetPerFriendPreferences
+## Player.SetPerFriendPreferences [#setperfriendpreferences]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetPerFriendPreferences#1', {
@@ -1374,9 +1456,9 @@ const reply = await sgi.steam.call('Player.SetPerFriendPreferences#1', {
 {}
 ```
 
-## SetProfilePreferences
+## Player.SetProfilePreferences [#setprofilepreferences]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetProfilePreferences#1', {
@@ -1389,9 +1471,9 @@ const reply = await sgi.steam.call('Player.SetProfilePreferences#1', {
 {}
 ```
 
-## SetProfileTheme
+## Player.SetProfileTheme [#setprofiletheme]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetProfileTheme#1', {
@@ -1402,9 +1484,9 @@ const reply = await sgi.steam.call('Player.SetProfileTheme#1', {
 {}
 ```
 
-## SetSteamDeckKeyboardSkin
+## Player.SetSteamDeckKeyboardSkin [#setsteamdeckkeyboardskin]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.SetSteamDeckKeyboardSkin#1', {
@@ -1415,9 +1497,9 @@ const reply = await sgi.steam.call('Player.SetSteamDeckKeyboardSkin#1', {
 {}
 ```
 
-## UpdateSteamAnnouncementLastRead
+## Player.UpdateSteamAnnouncementLastRead [#updatesteamannouncementlastread]
 
-Needs `steam:Player:write`.
+**Permission:** `steam:Player:write`
 
 ```ts
 const reply = await sgi.steam.call('Player.UpdateSteamAnnouncementLastRead#1', {
@@ -1438,7 +1520,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreferencesChanged#1'] })
 ```
 
-### NotifyCommunityPreferencesChanged
+### PlayerClient.NotifyCommunityPreferencesChanged [#notifycommunitypreferenceschanged]
 
 ```ts
 // 'PlayerClient.NotifyCommunityPreferencesChanged#1'
@@ -1459,7 +1541,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyFriendEquippedProfileItemsChanged
+### PlayerClient.NotifyFriendEquippedProfileItemsChanged [#notifyfriendequippedprofileitemschanged]
 
 ```ts
 // 'PlayerClient.NotifyFriendEquippedProfileItemsChanged#1'
@@ -1468,7 +1550,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyFriendNicknameChanged
+### PlayerClient.NotifyFriendNicknameChanged [#notifyfriendnicknamechanged]
 
 ```ts
 // 'PlayerClient.NotifyFriendNicknameChanged#1'
@@ -1479,7 +1561,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyLastPlayedTimes
+### PlayerClient.NotifyLastPlayedTimes [#notifylastplayedtimes]
 
 ```ts
 // 'PlayerClient.NotifyLastPlayedTimes#1'
@@ -1507,7 +1589,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyNewSteamAnnouncementState
+### PlayerClient.NotifyNewSteamAnnouncementState [#notifynewsteamannouncementstate]
 
 ```ts
 // 'PlayerClient.NotifyNewSteamAnnouncementState#1'
@@ -1520,7 +1602,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyPerFriendPreferencesChanged
+### PlayerClient.NotifyPerFriendPreferencesChanged [#notifyperfriendpreferenceschanged]
 
 ```ts
 // 'PlayerClient.NotifyPerFriendPreferencesChanged#1'
@@ -1540,7 +1622,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyPrivacyPrivacySettingsChanged
+### PlayerClient.NotifyPrivacyPrivacySettingsChanged [#notifyprivacyprivacysettingschanged]
 
 ```ts
 // 'PlayerClient.NotifyPrivacyPrivacySettingsChanged#1'
@@ -1556,7 +1638,7 @@ await sgi.steam.listen({ notifications: ['PlayerClient.NotifyCommunityPreference
 }
 ```
 
-### NotifyTextFilterWordsChanged
+### PlayerClient.NotifyTextFilterWordsChanged [#notifytextfilterwordschanged]
 
 ```ts
 // 'PlayerClient.NotifyTextFilterWordsChanged#1'

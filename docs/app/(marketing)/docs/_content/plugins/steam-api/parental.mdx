@@ -8,13 +8,15 @@ noindex: true
 
 # Parental
 
-Parental controls: settings, playtime and requests.
+Parental controls: settings, playtime and requests. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Parental` | 🟠 Risky | [Parental](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_parental.steamclient.proto) |
 
-## ApproveFeatureAccess
+## Parental.ApproveFeatureAccess [#approvefeatureaccess]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.ApproveFeatureAccess#1', {
@@ -29,7 +31,9 @@ const reply = await sgi.steam.call('Parental.ApproveFeatureAccess#1', {
 {}
 ```
 
-## ApprovePlaytime
+## Parental.ApprovePlaytime [#approveplaytime]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.ApprovePlaytime#1', {
@@ -49,7 +53,9 @@ const reply = await sgi.steam.call('Parental.ApprovePlaytime#1', {
 {}
 ```
 
-## DisableParentalSettings
+## Parental.DisableParentalSettings [#disableparentalsettings]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.DisableParentalSettings#1', {
@@ -61,7 +67,9 @@ const reply = await sgi.steam.call('Parental.DisableParentalSettings#1', {
 {}
 ```
 
-## EnableParentalSettings
+## Parental.EnableParentalSettings [#enableparentalsettings]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.EnableParentalSettings#1', {
@@ -108,7 +116,9 @@ const reply = await sgi.steam.call('Parental.EnableParentalSettings#1', {
 {}
 ```
 
-## GetParentalSettings
+## Parental.GetParentalSettings [#getparentalsettings]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.GetParentalSettings#1', {
@@ -153,7 +163,9 @@ const reply = await sgi.steam.call('Parental.GetParentalSettings#1', {
 }
 ```
 
-## GetRequests
+## Parental.GetRequests [#getrequests]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.GetRequests#1', {
@@ -194,7 +206,9 @@ const reply = await sgi.steam.call('Parental.GetRequests#1', {
 }
 ```
 
-## GetSignedParentalSettings
+## Parental.GetSignedParentalSettings [#getsignedparentalsettings]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.GetSignedParentalSettings#1', {
@@ -208,7 +222,9 @@ const reply = await sgi.steam.call('Parental.GetSignedParentalSettings#1', {
 }
 ```
 
-## LockClient
+## Parental.LockClient [#lockclient]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.LockClient#1', {
@@ -219,7 +235,9 @@ const reply = await sgi.steam.call('Parental.LockClient#1', {
 {}
 ```
 
-## ReportPlaytimeAndNotify
+## Parental.ReportPlaytimeAndNotify [#reportplaytimeandnotify]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.ReportPlaytimeAndNotify#1', {
@@ -232,7 +250,9 @@ const reply = await sgi.steam.call('Parental.ReportPlaytimeAndNotify#1', {
 {}
 ```
 
-## RequestFeatureAccess
+## Parental.RequestFeatureAccess [#requestfeatureaccess]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.RequestFeatureAccess#1', {
@@ -246,7 +266,9 @@ const reply = await sgi.steam.call('Parental.RequestFeatureAccess#1', {
 }
 ```
 
-## RequestPlaytime
+## Parental.RequestPlaytime [#requestplaytime]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.RequestPlaytime#1', {
@@ -264,7 +286,9 @@ const reply = await sgi.steam.call('Parental.RequestPlaytime#1', {
 }
 ```
 
-## RequestRecoveryCode
+## Parental.RequestRecoveryCode [#requestrecoverycode]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.RequestRecoveryCode#1')
@@ -273,7 +297,9 @@ const reply = await sgi.steam.call('Parental.RequestRecoveryCode#1')
 {}
 ```
 
-## SetParentalSettings
+## Parental.SetParentalSettings [#setparentalsettings]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.SetParentalSettings#1', {
@@ -320,7 +346,9 @@ const reply = await sgi.steam.call('Parental.SetParentalSettings#1', {
 {}
 ```
 
-## ValidatePassword
+## Parental.ValidatePassword [#validatepassword]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.ValidatePassword#1', {
@@ -335,7 +363,9 @@ const reply = await sgi.steam.call('Parental.ValidatePassword#1', {
 }
 ```
 
-## ValidateToken
+## Parental.ValidateToken [#validatetoken]
+
+**Permission:** `steam:Parental`
 
 ```ts
 const reply = await sgi.steam.call('Parental.ValidateToken#1', {
@@ -355,7 +385,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['ParentalClient.NotifyLock#1'] })
 ```
 
-### NotifyLock
+### ParentalClient.NotifyLock [#notifylock]
 
 ```ts
 // 'ParentalClient.NotifyLock#1'
@@ -364,7 +394,7 @@ await sgi.steam.listen({ notifications: ['ParentalClient.NotifyLock#1'] })
 }
 ```
 
-### NotifyPlaytimeUsed
+### ParentalClient.NotifyPlaytimeUsed [#notifyplaytimeused]
 
 ```ts
 // 'ParentalClient.NotifyPlaytimeUsed#1'
@@ -374,7 +404,7 @@ await sgi.steam.listen({ notifications: ['ParentalClient.NotifyLock#1'] })
 }
 ```
 
-### NotifySettingsChange
+### ParentalClient.NotifySettingsChange [#notifysettingschange]
 
 ```ts
 // 'ParentalClient.NotifySettingsChange#1'
@@ -386,7 +416,7 @@ await sgi.steam.listen({ notifications: ['ParentalClient.NotifyLock#1'] })
 }
 ```
 
-### NotifyUnlock
+### ParentalClient.NotifyUnlock [#notifyunlock]
 
 ```ts
 // 'ParentalClient.NotifyUnlock#1'

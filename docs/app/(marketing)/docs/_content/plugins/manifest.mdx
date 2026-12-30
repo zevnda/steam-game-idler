@@ -6,7 +6,7 @@ icon: Document
 
 # Manifest
 
-`manifest.json` describes your plugin. It goes at the top of your plugin's folder.
+`manifest.json` describes your plugin. It goes in the root of your plugin's folder.
 
 ```json title="manifest.json"
 {
@@ -29,7 +29,7 @@ icon: Document
 |---|---|---|
 | `id` | Yes | 3 to 40 characters of a-z, 0-9 and single dashes. Never change it after publishing |
 | `name` | Yes | Up to 40 characters |
-| `version` | Yes | Three numbers, like `1.2.0` |
+| `version` | Yes | A [semantic version](https://semver.org) like `1.2.0`, without a suffix such as `-beta` |
 | `author` | Yes | Up to 60 characters |
 | `description` | Yes | What it does, up to 300 characters |
 | `icon` | Yes | See [Icon](#icon) |
@@ -46,7 +46,7 @@ icon: Document
 
 ## Changelog
 
-Put a `CHANGELOG.md` at the top of your repository, with a heading for each version:
+Put a `CHANGELOG.md` in the root of your repository, with a heading for each version:
 
 ```md title="CHANGELOG.md"
 ## 1.2.0

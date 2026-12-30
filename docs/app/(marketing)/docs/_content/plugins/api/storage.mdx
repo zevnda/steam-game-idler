@@ -1,0 +1,58 @@
+---
+title: sgi.storage
+seoTitle: 'sgi.storage - Steam Game Idler Plugin API'
+description: "Saves your plugin's data between sessions. It's a normal file, so tokens and keys go in sgi.secrets."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.storage
+
+Saves your plugin's data between sessions. It's a normal file, so tokens and keys go in `sgi.secrets`. For how to use it, read the [guide](/docs/plugins/settings-and-storage#storage).
+
+```js
+await sgi.storage.set('seen', ['a', 'b'])
+
+const seen = await sgi.storage.get('seen', []) // [] if nothing is saved yet
+```
+
+## sgi.storage.get() [#get]
+
+Reads something you saved, or `fallback` if there's nothing.
+
+**Since:** 6.7.0
+
+```ts
+get<T = any>(key: string, fallback?: T): Promise<T>
+```
+
+## sgi.storage.set() [#set]
+
+Saves anything that works in JSON.
+
+**Since:** 6.7.0
+
+```ts
+set(key: string, value: unknown): Promise<void>
+```
+
+## sgi.storage.remove() [#remove]
+
+Deletes something you saved.
+
+**Since:** 6.7.0
+
+```ts
+remove(key: string): Promise<void>
+```
+
+## sgi.storage.keys() [#keys]
+
+The keys of everything you saved, or only the ones that begin with `prefix`.
+
+**Since:** 6.7.0
+
+```ts
+keys(prefix?: string): Promise<string[]>
+```

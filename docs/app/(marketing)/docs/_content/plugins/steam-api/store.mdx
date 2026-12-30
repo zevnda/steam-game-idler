@@ -8,15 +8,17 @@ noindex: true
 
 # Store
 
-The user's store preferences, tags and discovery queue.
+The user's store preferences, tags and discovery queue. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:Store` | 🟠 Risky | [Store](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_store.steamclient.proto) |
 
-## GetDiscoveryQueue
+## Store.GetDiscoveryQueue [#getdiscoveryqueue]
 
 The user's discovery queue.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetDiscoveryQueue#1', {
@@ -399,9 +401,11 @@ const reply = await sgi.steam.call('Store.GetDiscoveryQueue#1', {
 }
 ```
 
-## GetGamesFollowed
+## Store.GetGamesFollowed [#getgamesfollowed]
 
 Games an account follows.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetGamesFollowed#1', {
@@ -414,9 +418,11 @@ const reply = await sgi.steam.call('Store.GetGamesFollowed#1', {
 }
 ```
 
-## GetLocalizedNameForTags
+## Store.GetLocalizedNameForTags [#getlocalizednamefortags]
 
 Tag names in one language.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetLocalizedNameForTags#1', {
@@ -435,9 +441,11 @@ const reply = await sgi.steam.call('Store.GetLocalizedNameForTags#1', {
 }
 ```
 
-## GetMostPopularTags
+## Store.GetMostPopularTags [#getmostpopulartags]
 
 The most used store tags.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetMostPopularTags#1', {
@@ -453,9 +461,11 @@ const reply = await sgi.steam.call('Store.GetMostPopularTags#1', {
 }
 ```
 
-## GetTagList
+## Store.GetTagList [#gettaglist]
 
 Every store tag and its name.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetTagList#1', {
@@ -473,9 +483,11 @@ const reply = await sgi.steam.call('Store.GetTagList#1', {
 }
 ```
 
-## GetTrendingAppsAmongFriends
+## Store.GetTrendingAppsAmongFriends [#gettrendingappsamongfriends]
 
 What friends are playing the most.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetTrendingAppsAmongFriends#1', {
@@ -493,9 +505,11 @@ const reply = await sgi.steam.call('Store.GetTrendingAppsAmongFriends#1', {
 }
 ```
 
-## RegisterCDKey
+## Store.RegisterCDKey [#registercdkey]
 
 Activates a product key on the account.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.RegisterCDKey#1', {
@@ -534,9 +548,11 @@ const reply = await sgi.steam.call('Store.RegisterCDKey#1', {
 }
 ```
 
-## SkipDiscoveryQueueItem
+## Store.SkipDiscoveryQueueItem [#skipdiscoveryqueueitem]
 
 Skips a game in the discovery queue.
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.SkipDiscoveryQueueItem#1', {
@@ -565,7 +581,9 @@ const reply = await sgi.steam.call('Store.SkipDiscoveryQueueItem#1', {
 {}
 ```
 
-## DeleteReservationPositionMessage
+## Store.DeleteReservationPositionMessage [#deletereservationpositionmessage]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.DeleteReservationPositionMessage#1', {
@@ -578,7 +596,9 @@ const reply = await sgi.steam.call('Store.DeleteReservationPositionMessage#1', {
 {}
 ```
 
-## GetAllReservationPositionMessages
+## Store.GetAllReservationPositionMessages [#getallreservationpositionmessages]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetAllReservationPositionMessages#1')
@@ -597,7 +617,9 @@ const reply = await sgi.steam.call('Store.GetAllReservationPositionMessages#1')
 }
 ```
 
-## GetDiscoveryQueueSettings
+## Store.GetDiscoveryQueueSettings [#getdiscoveryqueuesettings]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetDiscoveryQueueSettings#1', {
@@ -642,7 +664,9 @@ const reply = await sgi.steam.call('Store.GetDiscoveryQueueSettings#1', {
 }
 ```
 
-## GetDiscoveryQueueSkippedApps
+## Store.GetDiscoveryQueueSkippedApps [#getdiscoveryqueueskippedapps]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetDiscoveryQueueSkippedApps#1', {
@@ -673,7 +697,9 @@ const reply = await sgi.steam.call('Store.GetDiscoveryQueueSkippedApps#1', {
 }
 ```
 
-## GetGamesFollowedCount
+## Store.GetGamesFollowedCount [#getgamesfollowedcount]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetGamesFollowedCount#1', {
@@ -686,7 +712,9 @@ const reply = await sgi.steam.call('Store.GetGamesFollowedCount#1', {
 }
 ```
 
-## GetRecommendedTagsForUser
+## Store.GetRecommendedTagsForUser [#getrecommendedtagsforuser]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetRecommendedTagsForUser#1', {
@@ -705,7 +733,9 @@ const reply = await sgi.steam.call('Store.GetRecommendedTagsForUser#1', {
 }
 ```
 
-## GetStorePreferences
+## Store.GetStorePreferences [#getstorepreferences]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetStorePreferences#1', {
@@ -743,7 +773,9 @@ const reply = await sgi.steam.call('Store.GetStorePreferences#1', {
 }
 ```
 
-## GetUserGameInterestState
+## Store.GetUserGameInterestState [#getusergameintereststate]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetUserGameInterestState#1', {
@@ -775,7 +807,9 @@ const reply = await sgi.steam.call('Store.GetUserGameInterestState#1', {
 }
 ```
 
-## GetWishlistDemoEmailStatus
+## Store.GetWishlistDemoEmailStatus [#getwishlistdemoemailstatus]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.GetWishlistDemoEmailStatus#1', {
@@ -792,7 +826,9 @@ const reply = await sgi.steam.call('Store.GetWishlistDemoEmailStatus#1', {
 }
 ```
 
-## MigratePartnerLinkTracking
+## Store.MigratePartnerLinkTracking [#migratepartnerlinktracking]
+
+**Permission:** `steam:Store`
 
 ```ts
 // Steam doesn't answer this one
@@ -803,7 +839,9 @@ await sgi.steam.call('Store.MigratePartnerLinkTracking#1', {
 }, { awaitReply: false })
 ```
 
-## QueueWishlistDemoEmailToFire
+## Store.QueueWishlistDemoEmailToFire [#queuewishlistdemoemailtofire]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.QueueWishlistDemoEmailToFire#1', {
@@ -816,14 +854,18 @@ const reply = await sgi.steam.call('Store.QueueWishlistDemoEmailToFire#1', {
 {}
 ```
 
-## ReloadAllReservationPositionMessages
+## Store.ReloadAllReservationPositionMessages [#reloadallreservationpositionmessages]
+
+**Permission:** `steam:Store`
 
 ```ts
 // Steam doesn't answer this one
 await sgi.steam.call('Store.ReloadAllReservationPositionMessages#1', {}, { awaitReply: false })
 ```
 
-## ReportApp
+## Store.ReportApp [#reportapp]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.ReportApp#1', {
@@ -836,7 +878,9 @@ const reply = await sgi.steam.call('Store.ReportApp#1', {
 {}
 ```
 
-## SetCompatibilityFeedback
+## Store.SetCompatibilityFeedback [#setcompatibilityfeedback]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.SetCompatibilityFeedback#1', {
@@ -848,7 +892,9 @@ const reply = await sgi.steam.call('Store.SetCompatibilityFeedback#1', {
 {}
 ```
 
-## SetReservationPositionMessage
+## Store.SetReservationPositionMessage [#setreservationpositionmessage]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.SetReservationPositionMessage#1', {
@@ -867,7 +913,9 @@ const reply = await sgi.steam.call('Store.SetReservationPositionMessage#1', {
 {}
 ```
 
-## ShouldPromptForCompatibilityFeedback
+## Store.ShouldPromptForCompatibilityFeedback [#shouldpromptforcompatibilityfeedback]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.ShouldPromptForCompatibilityFeedback#1', {
@@ -882,7 +930,9 @@ const reply = await sgi.steam.call('Store.ShouldPromptForCompatibilityFeedback#1
 }
 ```
 
-## UpdatePackageReservations
+## Store.UpdatePackageReservations [#updatepackagereservations]
+
+**Permission:** `steam:Store`
 
 ```ts
 const reply = await sgi.steam.call('Store.UpdatePackageReservations#1', {
@@ -919,7 +969,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['StoreClient.NotifyStorePreferencesChanged#1'] })
 ```
 
-### NotifyStorePreferencesChanged
+### StoreClient.NotifyStorePreferencesChanged [#notifystorepreferenceschanged]
 
 ```ts
 // 'StoreClient.NotifyStorePreferencesChanged#1'

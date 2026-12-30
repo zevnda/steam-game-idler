@@ -1,0 +1,54 @@
+---
+title: sgi.settings
+seoTitle: 'sgi.settings - Steam Game Idler Plugin API'
+description: "The settings from your manifest, with what the user chose."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.settings
+
+The settings from your manifest, with what the user chose. For how to use it, read the [guide](/docs/plugins/settings-and-storage#settings).
+
+```js
+const { notify, minutes } = await sgi.settings.all()
+
+if (notify) console.log(`Checking every ${minutes} minutes`)
+```
+
+## sgi.settings.get() [#get]
+
+One of your plugin's settings.
+
+**Since:** 6.7.0
+
+```ts
+get(key: string): Promise<any>
+```
+
+## sgi.settings.all() [#all]
+
+All of them.
+
+**Since:** 6.7.0
+
+```ts
+all(): Promise<Record<string, any>>
+```
+
+## sgi.settings.set() [#set]
+
+Changes one.
+
+**Since:** 6.7.0
+
+```ts
+set(key: string, value: unknown): Promise<void>
+```
+
+## Events
+
+| Event | When |
+|---|---|
+| [`settings-changed`](/docs/plugins/api/events#settings-changed) | The user changed a setting. You get all of them. |

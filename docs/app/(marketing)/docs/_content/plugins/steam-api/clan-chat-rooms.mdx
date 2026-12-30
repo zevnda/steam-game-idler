@@ -8,13 +8,15 @@ noindex: true
 
 # Clan Chat Rooms
 
-Steam groups' chat rooms.
+Steam groups' chat rooms. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:ClanChatRooms` | 🟠 Risky | [ClanChatRooms](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_chat.steamclient.proto) |
 
-## GetClanChatRoomInfo
+## ClanChatRooms.GetClanChatRoomInfo [#getclanchatroominfo]
+
+**Permission:** `steam:ClanChatRooms`
 
 ```ts
 const reply = await sgi.steam.call('ClanChatRooms.GetClanChatRoomInfo#1', {
@@ -78,7 +80,9 @@ const reply = await sgi.steam.call('ClanChatRooms.GetClanChatRoomInfo#1', {
 }
 ```
 
-## SetClanChatRoomPrivate
+## ClanChatRooms.SetClanChatRoomPrivate [#setclanchatroomprivate]
+
+**Permission:** `steam:ClanChatRooms`
 
 ```ts
 const reply = await sgi.steam.call('ClanChatRooms.SetClanChatRoomPrivate#1', {

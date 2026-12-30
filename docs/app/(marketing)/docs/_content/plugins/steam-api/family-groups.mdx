@@ -8,7 +8,7 @@ noindex: true
 
 # Family Groups
 
-The user's Steam Family: members, shared games, playtime and purchase requests.
+The user's Steam Family: members, shared games, playtime and purchase requests. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
@@ -23,9 +23,11 @@ const { message } = await sgi.steam.call('FamilyGroups.GetFamilyGroupForUser#1',
 for (const member of message.family_group?.members ?? []) console.log(member.steamid)
 ```
 
-## GetChangeLog
+## FamilyGroups.GetChangeLog [#getchangelog]
 
 What has changed in the family.
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetChangeLog#1', {
@@ -44,9 +46,11 @@ const reply = await sgi.steam.call('FamilyGroups.GetChangeLog#1', {
 }
 ```
 
-## GetFamilyGroup
+## FamilyGroups.GetFamilyGroup [#getfamilygroup]
 
 A family's members and details.
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetFamilyGroup#1', {
@@ -77,9 +81,11 @@ const reply = await sgi.steam.call('FamilyGroups.GetFamilyGroup#1', {
 }
 ```
 
-## GetFamilyGroupForUser
+## FamilyGroups.GetFamilyGroupForUser [#getfamilygroupforuser]
 
 The user's family, or their invites to one.
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetFamilyGroupForUser#1', {
@@ -133,9 +139,11 @@ const reply = await sgi.steam.call('FamilyGroups.GetFamilyGroupForUser#1', {
 }
 ```
 
-## GetPlaytimeSummary
+## FamilyGroups.GetPlaytimeSummary [#getplaytimesummary]
 
 How much each member has played the shared games.
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetPlaytimeSummary#1', {
@@ -161,9 +169,11 @@ const reply = await sgi.steam.call('FamilyGroups.GetPlaytimeSummary#1', {
 }
 ```
 
-## GetPurchaseRequests
+## FamilyGroups.GetPurchaseRequests [#getpurchaserequests]
 
 Children's requests to buy something.
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetPurchaseRequests#1', {
@@ -191,9 +201,11 @@ const reply = await sgi.steam.call('FamilyGroups.GetPurchaseRequests#1', {
 }
 ```
 
-## GetSharedLibraryApps
+## FamilyGroups.GetSharedLibraryApps [#getsharedlibraryapps]
 
 Every game the family shares, and who owns it.
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetSharedLibraryApps#1', {
@@ -226,9 +238,11 @@ const reply = await sgi.steam.call('FamilyGroups.GetSharedLibraryApps#1', {
 }
 ```
 
-## RespondToRequestedPurchase
+## FamilyGroups.RespondToRequestedPurchase [#respondtorequestedpurchase]
 
-Approves or declines a purchase request. Needs `steam:FamilyGroups:write`.
+Approves or declines a purchase request.
+
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.RespondToRequestedPurchase#1', {
@@ -241,9 +255,11 @@ const reply = await sgi.steam.call('FamilyGroups.RespondToRequestedPurchase#1', 
 {}
 ```
 
-## SetPreferredLender
+## FamilyGroups.SetPreferredLender [#setpreferredlender]
 
-Chooses whose copy of a game is borrowed. Needs `steam:FamilyGroups:write`.
+Chooses whose copy of a game is borrowed.
+
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.SetPreferredLender#1', {
@@ -256,7 +272,9 @@ const reply = await sgi.steam.call('FamilyGroups.SetPreferredLender#1', {
 {}
 ```
 
-## CancelFamilyGroupInvite
+## FamilyGroups.CancelFamilyGroupInvite [#cancelfamilygroupinvite]
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.CancelFamilyGroupInvite#1', {
@@ -268,9 +286,9 @@ const reply = await sgi.steam.call('FamilyGroups.CancelFamilyGroupInvite#1', {
 {}
 ```
 
-## ClearCooldownSkip
+## FamilyGroups.ClearCooldownSkip [#clearcooldownskip]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.ClearCooldownSkip#1', {
@@ -282,9 +300,9 @@ const reply = await sgi.steam.call('FamilyGroups.ClearCooldownSkip#1', {
 {}
 ```
 
-## ConfirmInviteToFamilyGroup
+## FamilyGroups.ConfirmInviteToFamilyGroup [#confirminvitetofamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.ConfirmInviteToFamilyGroup#1', {
@@ -297,9 +315,9 @@ const reply = await sgi.steam.call('FamilyGroups.ConfirmInviteToFamilyGroup#1', 
 {}
 ```
 
-## ConfirmJoinFamilyGroup
+## FamilyGroups.ConfirmJoinFamilyGroup [#confirmjoinfamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.ConfirmJoinFamilyGroup#1', {
@@ -312,9 +330,9 @@ const reply = await sgi.steam.call('FamilyGroups.ConfirmJoinFamilyGroup#1', {
 {}
 ```
 
-## CreateFamilyGroup
+## FamilyGroups.CreateFamilyGroup [#createfamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.CreateFamilyGroup#1', {
@@ -329,9 +347,9 @@ const reply = await sgi.steam.call('FamilyGroups.CreateFamilyGroup#1', {
 }
 ```
 
-## DeleteFamilyGroup
+## FamilyGroups.DeleteFamilyGroup [#deletefamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.DeleteFamilyGroup#1', {
@@ -342,9 +360,9 @@ const reply = await sgi.steam.call('FamilyGroups.DeleteFamilyGroup#1', {
 {}
 ```
 
-## ForceAcceptInvite
+## FamilyGroups.ForceAcceptInvite [#forceacceptinvite]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.ForceAcceptInvite#1', {
@@ -356,7 +374,9 @@ const reply = await sgi.steam.call('FamilyGroups.ForceAcceptInvite#1', {
 {}
 ```
 
-## GetInviteCheckResults
+## FamilyGroups.GetInviteCheckResults [#getinvitecheckresults]
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetInviteCheckResults#1', {
@@ -372,7 +392,9 @@ const reply = await sgi.steam.call('FamilyGroups.GetInviteCheckResults#1', {
 }
 ```
 
-## GetPreferredLenders
+## FamilyGroups.GetPreferredLenders [#getpreferredlenders]
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetPreferredLenders#1', {
@@ -388,7 +410,9 @@ const reply = await sgi.steam.call('FamilyGroups.GetPreferredLenders#1', {
 }
 ```
 
-## GetUsersSharingDevice
+## FamilyGroups.GetUsersSharingDevice [#getuserssharingdevice]
+
+**Permission:** `steam:FamilyGroups`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.GetUsersSharingDevice#1', {
@@ -402,9 +426,9 @@ const reply = await sgi.steam.call('FamilyGroups.GetUsersSharingDevice#1', {
 }
 ```
 
-## InviteToFamilyGroup
+## FamilyGroups.InviteToFamilyGroup [#invitetofamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.InviteToFamilyGroup#1', {
@@ -420,9 +444,9 @@ const reply = await sgi.steam.call('FamilyGroups.InviteToFamilyGroup#1', {
 }
 ```
 
-## JoinFamilyGroup
+## FamilyGroups.JoinFamilyGroup [#joinfamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.JoinFamilyGroup#1', {
@@ -439,9 +463,9 @@ const reply = await sgi.steam.call('FamilyGroups.JoinFamilyGroup#1', {
 }
 ```
 
-## ModifyFamilyGroupDetails
+## FamilyGroups.ModifyFamilyGroupDetails [#modifyfamilygroupdetails]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.ModifyFamilyGroupDetails#1', {
@@ -453,9 +477,9 @@ const reply = await sgi.steam.call('FamilyGroups.ModifyFamilyGroupDetails#1', {
 {}
 ```
 
-## RemoveFromFamilyGroup
+## FamilyGroups.RemoveFromFamilyGroup [#removefromfamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.RemoveFromFamilyGroup#1', {
@@ -467,9 +491,9 @@ const reply = await sgi.steam.call('FamilyGroups.RemoveFromFamilyGroup#1', {
 {}
 ```
 
-## RequestPurchase
+## FamilyGroups.RequestPurchase [#requestpurchase]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.RequestPurchase#1', {
@@ -486,9 +510,9 @@ const reply = await sgi.steam.call('FamilyGroups.RequestPurchase#1', {
 }
 ```
 
-## ResendInvitationToFamilyGroup
+## FamilyGroups.ResendInvitationToFamilyGroup [#resendinvitationtofamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.ResendInvitationToFamilyGroup#1', {
@@ -500,9 +524,9 @@ const reply = await sgi.steam.call('FamilyGroups.ResendInvitationToFamilyGroup#1
 {}
 ```
 
-## RollbackFamilyGroup
+## FamilyGroups.RollbackFamilyGroup [#rollbackfamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.RollbackFamilyGroup#1', {
@@ -514,9 +538,9 @@ const reply = await sgi.steam.call('FamilyGroups.RollbackFamilyGroup#1', {
 {}
 ```
 
-## SetFamilyCooldownOverrides
+## FamilyGroups.SetFamilyCooldownOverrides [#setfamilycooldownoverrides]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.SetFamilyCooldownOverrides#1', {
@@ -528,9 +552,9 @@ const reply = await sgi.steam.call('FamilyGroups.SetFamilyCooldownOverrides#1', 
 {}
 ```
 
-## UndeleteFamilyGroup
+## FamilyGroups.UndeleteFamilyGroup [#undeletefamilygroup]
 
-Needs `steam:FamilyGroups:write`.
+**Permission:** `steam:FamilyGroups:write`
 
 ```ts
 const reply = await sgi.steam.call('FamilyGroups.UndeleteFamilyGroup#1', {
@@ -550,7 +574,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['FamilyGroupsClient.NotifyGroupChanged#1'] })
 ```
 
-### NotifyGroupChanged
+### FamilyGroupsClient.NotifyGroupChanged [#notifygroupchanged]
 
 Something about the family changed.
 
@@ -561,7 +585,7 @@ Something about the family changed.
 }
 ```
 
-### NotifyRunningApps
+### FamilyGroupsClient.NotifyRunningApps [#notifyrunningapps]
 
 What family members are playing now.
 
@@ -579,7 +603,7 @@ What family members are playing now.
 }
 ```
 
-### NotifyInviteStatus
+### FamilyGroupsClient.NotifyInviteStatus [#notifyinvitestatus]
 
 ```ts
 // 'FamilyGroupsClient.NotifyInviteStatus#1'

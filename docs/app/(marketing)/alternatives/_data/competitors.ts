@@ -43,7 +43,7 @@ export const COMPETITORS: Record<string, Competitor> = {
         features: [
           { name: 'No Local Steam Client Required', steamGameIdler: true, alt: true },
           { name: 'Multiple Account Support', steamGameIdler: true, alt: true },
-          { name: 'QR Code Sign-In', steamGameIdler: true, alt: false },
+          { name: 'QR Code Sign-In', steamGameIdler: true, alt: true },
           { name: 'Automated Card Farming', steamGameIdler: true, alt: true },
           { name: 'Simultaneous Account Farming', steamGameIdler: true, alt: true },
           { name: 'Custom Queue Order', steamGameIdler: true, alt: false },
@@ -53,6 +53,12 @@ export const COMPETITORS: Record<string, Competitor> = {
           { name: 'Playtime Boosting', steamGameIdler: true, alt: true },
           { name: 'Marketplace Integration', steamGameIdler: true, alt: false },
           { name: 'Automatic Free Game Claiming', steamGameIdler: true, alt: 'Plugin required' },
+          {
+            name: 'Plugin System',
+            steamGameIdler: 'In-app plugin store',
+            alt: 'Manual install',
+          },
+          { name: 'Reviewed Plugins With Permissions', steamGameIdler: true, alt: false },
           { name: 'Favorites / Quick Access List', steamGameIdler: true, alt: false },
           { name: 'Native Notifications', steamGameIdler: true, alt: false },
         ],

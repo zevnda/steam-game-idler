@@ -1,0 +1,47 @@
+---
+title: sgi.history
+seoTitle: 'sgi.history - Steam Game Idler Plugin API'
+description: "What SGI has done for the account, such as cards dropped and hours idled."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.history
+
+What SGI has done for the account, such as cards dropped and hours idled. For how to use it, read the [guide](/docs/plugins/sgi-features#statistics).
+
+```js
+const { today, months } = await sgi.history.get()
+
+console.log(`${today.cards} cards today, ${months['2027-01']?.cards ?? 0} in January`)
+```
+
+## sgi.history.get() [#get]
+
+What SGI did for the account. `months` goes by the user's clock, such as '2027-01'.
+
+**Permission:** `features` · **Since:** 6.7.0
+
+```ts
+get(): Promise<{ today: SgiCounts; months: Record<string, SgiCounts> }>
+```
+
+## Types
+
+### SgiCounts
+
+```ts
+interface SgiCounts {
+  /** Two games idling for an hour count as two hours. */
+  idleSeconds: number
+  cards: number
+  achievements: number
+  freeGames: number
+  /** Badge levels. */
+  badges: number
+  boosters: number
+  gems: number
+  itemsListed: number
+}
+```

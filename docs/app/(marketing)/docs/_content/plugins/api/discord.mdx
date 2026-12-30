@@ -1,0 +1,73 @@
+---
+title: sgi.discord
+seoTitle: 'sgi.discord - Steam Game Idler Plugin API'
+description: "A status on the user's Discord profile, under your own Discord application. Also needs discordAppId in the manifest."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.discord
+
+A status on the user's Discord profile, under your own Discord application. Also needs `discordAppId` in the manifest. For how to use it, read the [guide](/docs/plugins/discord-status).
+
+```js
+await sgi.discord.setStatus({
+  details: 'Portal 2',
+  state: '3 cards left',
+  startedAt: Date.now(),
+})
+```
+
+## sgi.discord.setStatus() [#setStatus]
+
+Replaces the previous one, and stays until it's cleared or the plugin stops. Resolves with whether it's showing now. False means Discord isn't running, and SGI shows it once it is.
+
+**Permission:** `discord-status` · **Since:** 6.7.1
+
+```ts
+setStatus(status: SgiDiscordStatus): Promise<boolean>
+```
+
+## sgi.discord.clearStatus() [#clearStatus]
+
+Takes the status down.
+
+**Permission:** `discord-status` · **Since:** 6.7.1
+
+```ts
+clearStatus(): Promise<void>
+```
+
+## Events
+
+| Event | When |
+|---|---|
+| [`discord-connected`, `discord-disconnected`](/docs/plugins/api/events#discord-connected) | Discord started or closed. Only sent once there's been a status to show. |
+
+## Types
+
+### SgiDiscordStatus
+
+```ts
+interface SgiDiscordStatus {
+  /** 'playing' unless you change it. */
+  type?: 'playing' | 'listening' | 'watching' | 'competing'
+  /** The first line under your application's name. Cut off after 128 characters, like all text here. */
+  details?: string
+  /** The second line. */
+  state?: string
+  /** Shows how long it's been, from a time like `Date.now()`. */
+  startedAt?: number
+  /** Shows how long is left. */
+  endsAt?: number
+  /** `image` is the name of a picture you uploaded to your Discord application, or an https link. */
+  large?: { image: string; text?: string }
+  /** A small round one in the corner of the large one. */
+  small?: { image: string; text?: string }
+  /** Up to 2. Only other people can see and click them. */
+  buttons?: { label: string; url: string }[]
+  /** What to show beside the user's name in lists. Your application's name unless you change it. */
+  shortText?: 'name' | 'details' | 'state'
+}
+```

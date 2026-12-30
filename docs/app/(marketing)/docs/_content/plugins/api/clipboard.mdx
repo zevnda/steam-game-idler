@@ -1,0 +1,38 @@
+---
+title: sgi.clipboard
+seoTitle: 'sgi.clipboard - Steam Game Idler Plugin API'
+description: "Reads and changes the text on the user's clipboard."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.clipboard
+
+Reads and changes the text on the user's clipboard. For how to use it, read the [guide](/docs/plugins/files-and-notifications#clipboard).
+
+```js
+await sgi.clipboard.write('Copied!')
+
+const text = await sgi.clipboard.read()
+```
+
+## sgi.clipboard.read() [#read]
+
+The text on the clipboard. Empty if there isn't any.
+
+**Permission:** `clipboard` · **Since:** 6.7.0
+
+```ts
+read(): Promise<string>
+```
+
+## sgi.clipboard.write() [#write]
+
+Copies text.
+
+**Permission:** `clipboard` · **Since:** 6.7.0
+
+```ts
+write(text: string): Promise<void>
+```

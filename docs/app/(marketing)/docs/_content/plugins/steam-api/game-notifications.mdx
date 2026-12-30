@@ -8,14 +8,16 @@ noindex: true
 
 # Game Notifications
 
-Turn notifications from games that take turns, like chess.
+Turn notifications from games that take turns, like chess. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:GameNotifications` | ⚪ Normal | [GameNotifications](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_gamenotifications.steamclient.proto) |
 | `steam:GameNotifications:write`, to change things | 🟠 Risky | |
 
-## EnumerateSessions
+## GameNotifications.EnumerateSessions [#enumeratesessions]
+
+**Permission:** `steam:GameNotifications`
 
 ```ts
 const reply = await sgi.steam.call('GameNotifications.EnumerateSessions#1', {
@@ -48,7 +50,9 @@ const reply = await sgi.steam.call('GameNotifications.EnumerateSessions#1', {
 }
 ```
 
-## GetSessionDetails
+## GameNotifications.GetSessionDetails [#getsessiondetails]
+
+**Permission:** `steam:GameNotifications`
 
 ```ts
 const reply = await sgi.steam.call('GameNotifications.GetSessionDetails#1', {
@@ -83,9 +87,9 @@ const reply = await sgi.steam.call('GameNotifications.GetSessionDetails#1', {
 }
 ```
 
-## UpdateNotificationSettings
+## GameNotifications.UpdateNotificationSettings [#updatenotificationsettings]
 
-Needs `steam:GameNotifications:write`.
+**Permission:** `steam:GameNotifications:write`
 
 ```ts
 const reply = await sgi.steam.call('GameNotifications.UpdateNotificationSettings#1', {
@@ -99,9 +103,9 @@ const reply = await sgi.steam.call('GameNotifications.UpdateNotificationSettings
 {}
 ```
 
-## UserCreateSession
+## GameNotifications.UserCreateSession [#usercreatesession]
 
-Needs `steam:GameNotifications:write`.
+**Permission:** `steam:GameNotifications:write`
 
 ```ts
 const reply = await sgi.steam.call('GameNotifications.UserCreateSession#1', {
@@ -138,9 +142,9 @@ const reply = await sgi.steam.call('GameNotifications.UserCreateSession#1', {
 }
 ```
 
-## UserDeleteSession
+## GameNotifications.UserDeleteSession [#userdeletesession]
 
-Needs `steam:GameNotifications:write`.
+**Permission:** `steam:GameNotifications:write`
 
 ```ts
 const reply = await sgi.steam.call('GameNotifications.UserDeleteSession#1', {
@@ -153,9 +157,9 @@ const reply = await sgi.steam.call('GameNotifications.UserDeleteSession#1', {
 {}
 ```
 
-## UserUpdateSession
+## GameNotifications.UserUpdateSession [#userupdatesession]
 
-Needs `steam:GameNotifications:write`.
+**Permission:** `steam:GameNotifications:write`
 
 ```ts
 const reply = await sgi.steam.call('GameNotifications.UserUpdateSession#1', {
@@ -199,7 +203,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['GameNotificationsClient.OnNotificationsRequested#1'] })
 ```
 
-### OnNotificationsRequested
+### GameNotificationsClient.OnNotificationsRequested [#onnotificationsrequested]
 
 ```ts
 // 'GameNotificationsClient.OnNotificationsRequested#1'
@@ -209,7 +213,7 @@ await sgi.steam.listen({ notifications: ['GameNotificationsClient.OnNotification
 }
 ```
 
-### OnUserStatusChanged
+### GameNotificationsClient.OnUserStatusChanged [#onuserstatuschanged]
 
 ```ts
 // 'GameNotificationsClient.OnUserStatusChanged#1'

@@ -1,0 +1,100 @@
+---
+title: sgi.idle
+seoTitle: 'sgi.idle - Steam Game Idler Plugin API'
+description: "Idles games for the user."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.idle
+
+Idles games for the user. For how to use it, read the [guide](/docs/plugins/idling).
+
+```js
+await sgi.idle.add({ appId: 440, name: 'Team Fortress 2' })
+
+const { idling } = await sgi.idle.get()
+console.log(idling.includes(440) ? 'Idling' : 'Waiting for a free place')
+```
+
+## sgi.idle.add() [#add]
+
+Starts idling a game, or a list of them.
+
+**Permission:** `idle` · **Since:** 6.7.0
+
+```ts
+add(games: SgiIdleGame | SgiIdleGame[]): Promise<SgiIdling>
+```
+
+## sgi.idle.remove() [#remove]
+
+Stops idling a game, or a list of them.
+
+**Permission:** `idle` · **Since:** 6.7.0
+
+```ts
+remove(appIds: number | number[]): Promise<SgiIdling>
+```
+
+## sgi.idle.set() [#set]
+
+Replaces this plugin's whole list.
+
+**Permission:** `idle` · **Since:** 6.7.0
+
+```ts
+set(games: SgiIdleGame[]): Promise<SgiIdling>
+```
+
+## sgi.idle.get() [#get]
+
+What's idling now.
+
+**Since:** 6.7.0
+
+```ts
+get(): Promise<SgiIdling>
+```
+
+## sgi.idle.stop() [#stop]
+
+Stops all of this plugin's games.
+
+**Permission:** `idle` · **Since:** 6.7.0
+
+```ts
+stop(): Promise<SgiIdling>
+```
+
+## Events
+
+| Event | When |
+|---|---|
+| [`idle-changed`](/docs/plugins/api/events#idle-changed) | What `sgi.idle.get()` answers with changed. |
+| [`idle-stopped`](/docs/plugins/api/events#idle-stopped) | The user stopped this plugin's games from the Idling page. |
+
+## Types
+
+### SgiIdleGame
+
+```ts
+interface SgiIdleGame {
+  appId: number
+  name: string
+}
+```
+
+### SgiIdling
+
+```ts
+interface SgiIdling {
+  /** App ids this plugin asked for. */
+  mine: number[]
+  /** App ids that are idling, for the whole account. */
+  idling: number[]
+  /** The user is playing on another device, so nothing counts until they stop. */
+  paused: boolean
+}
+```

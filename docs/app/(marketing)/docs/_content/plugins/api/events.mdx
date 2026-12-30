@@ -1,0 +1,252 @@
+---
+title: Events
+seoTitle: 'Events - Steam Game Idler Plugin API'
+description: "Every event a Steam Game Idler plugin can listen for."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# Events
+
+Listen with `sgi.on(event, listener)`. It returns a function that stops listening.
+
+```js
+const stop = sgi.on('idle-changed', ({ idling }) => console.log(idling))
+
+stop() // when you don't need it any more
+```
+
+## language-changed [#language-changed]
+
+The user picked another language in SGI. Every `on` returns a function that stops listening.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/translations)
+
+```ts
+on(event: 'language-changed', listener: (language: string) => void): () => void
+```
+
+## settings-changed [#settings-changed]
+
+The user changed a setting. You get all of them.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/settings-and-storage#settings)
+
+```ts
+on(event: 'settings-changed', listener: (settings: Record<string, any>) => void): () => void
+```
+
+## idle-changed [#idle-changed]
+
+What `sgi.idle.get()` answers with changed.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/idling#when-something-changes)
+
+```ts
+on(event: 'idle-changed', listener: (idling: SgiIdling) => void): () => void
+```
+
+## features-changed [#features-changed]
+
+What `sgi.features.get()` answers with changed.
+
+**Permission:** `features` · **Since:** 6.7.0 · [Guide](/docs/plugins/sgi-features#when-something-changes)
+
+```ts
+on(event: 'features-changed', listener: (features: SgiFeatures) => void): () => void
+```
+
+## activity [#activity]
+
+SGI just did something for this account, such as a card dropping.
+
+**Permission:** `features` · **Since:** 6.7.0 · [Guide](/docs/plugins/sgi-features#hearing-what-sgi-does)
+
+```ts
+on(event: 'activity', listener: (activity: SgiActivity) => void): () => void
+```
+
+## stopping [#stopping]
+
+SGI is closing or the account signed out. You have 3 seconds to finish up.
+
+**Background only** · **Since:** 6.7.0 · [Guide](/docs/plugins/background-scripts#finishing-up)
+
+```ts
+on(
+  event: 'stopping',
+  listener: (event: { reason: 'closing' | 'signed-out' }) => void | Promise<void>,
+): () => void
+```
+
+## steam-disconnected, steam-connected [#steam-disconnected]
+
+Steam's connection dropped, or came back after that. What happened in between isn't sent.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/steam#when-the-connection-drops)
+
+```ts
+on(event: 'steam-disconnected' | 'steam-connected', listener: () => void): () => void
+```
+
+## discord-connected, discord-disconnected [#discord-connected]
+
+Discord started or closed. Only sent once there's been a status to show.
+
+**Permission:** `discord-status` · **Background only** · **Since:** 6.7.1 · [Guide](/docs/plugins/discord-status#when-discord-isnt-running)
+
+```ts
+on(event: 'discord-connected' | 'discord-disconnected', listener: () => void): () => void
+```
+
+## idle-stopped [#idle-stopped]
+
+The user stopped this plugin's games from the Idling page.
+
+**Background only** · **Since:** 6.7.0 · [Guide](/docs/plugins/idling#when-the-user-stops-it)
+
+```ts
+on(event: 'idle-stopped', listener: () => void): () => void
+```
+
+## steam-notification [#steam-notification]
+
+Steam sent a notification you chose with `sgi.steam.listen`.
+
+**Background only** · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#hearing-from-steam)
+
+```ts
+on(
+  event: 'steam-notification',
+  listener: (event: SteamMessage & { method: string }) => void,
+): () => void
+```
+
+## steam-message [#steam-message]
+
+Steam sent a message you chose with `sgi.steam.listen`.
+
+**Background only** · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#hearing-from-steam)
+
+```ts
+on(
+  event: 'steam-message',
+  listener: (event: SteamMessage & { msgType: number }) => void,
+): () => void
+```
+
+## steam-game-message [#steam-game-message]
+
+A game's servers sent something, and you chose that game with `sgi.steam.listen`.
+
+**Background only** · **Since:** 6.7.0 · [Guide](/docs/plugins/steam#game-servers)
+
+```ts
+on(
+  event: 'steam-game-message',
+  listener: (event: SteamMessage & { appId: number; msgType: number }) => void,
+): () => void
+```
+
+## theme-changed [#theme-changed]
+
+The user picked another theme.
+
+**Pages only** · **Since:** 6.7.0 · [Guide](/docs/plugins/ui#theme-colors)
+
+```ts
+on(event: 'theme-changed', listener: (theme: SgiTheme) => void): () => void
+```
+
+## Your own events [#your-own]
+
+Whatever the background script sent with `sgi.ui.send`.
+
+**Pages only** · **Since:** 6.7.0 · [Guide](/docs/plugins/background-scripts#talking-to-your-pages)
+
+```ts
+on(event: string, listener: (data: any) => void): () => void
+```
+
+## Types
+
+### SgiTheme
+
+```ts
+interface SgiTheme {
+  scheme: 'light' | 'dark'
+  variables: Record<string, string>
+}
+```
+
+### SgiIdling
+
+```ts
+interface SgiIdling {
+  /** App ids this plugin asked for. */
+  mine: number[]
+  /** App ids that are idling, for the whole account. */
+  idling: number[]
+  /** The user is playing on another device, so nothing counts until they stop. */
+  paused: boolean
+}
+```
+
+### SgiFeatures
+
+```ts
+interface SgiFeatures {
+  cardFarming: {
+    running: boolean
+    /** Unix milliseconds, 0 if it isn't running. */
+    startedAt: number
+    cardsDropped: number
+    games: { appId: number; name: string; dropsLeft: number }[]
+    /** How many more games are in line. */
+    waiting: number
+  }
+  achievementUnlocker: {
+    running: boolean
+    startedAt: number
+    unlocked: number
+    games: { appId: number; name: string; achievementsLeft: number }[]
+    waiting: number
+  }
+  autoIdle: { running: boolean; games: number[] }
+}
+```
+
+### SgiActivity
+
+```ts
+interface SgiActivity {
+  /** More can be added, so ignore the ones you don't know. */
+  type:
+    | 'cards'
+    | 'achievements'
+    | 'freeGames'
+    | 'badges'
+    | 'boosters'
+    | 'gems'
+    | 'itemsListed'
+    | 'gamesRotated'
+    | (string & {})
+  /** Null when it isn't about one game. */
+  appId: number | null
+  count: number
+  /** For `achievements`: their names in Steam's own data. */
+  achievementIds?: string[]
+}
+```
+
+### SteamMessage
+
+```ts
+interface SteamMessage {
+  /** The message as an object, if SGI has a definition of it. */
+  message?: any
+  /** The same thing as bytes. */
+  body: Uint8Array
+}
+```

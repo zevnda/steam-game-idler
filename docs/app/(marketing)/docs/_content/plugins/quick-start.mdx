@@ -12,12 +12,12 @@ import { File, Folder, Files } from 'fumadocs-ui/components/files';
 
 You'll copy a small working plugin, load it in SGI, and change it.
 
-Using an AI agent? See [Building with AI](/docs/plugins/ai-agents) for a prompt that does this for you.
+Want an AI agent to build it for you? See [Building with AI](/docs/plugins/ai-agents), which also works if you don't know how to code.
 
 ## What You Need
 
 * [Node.js](https://nodejs.org/) 24 or newer
-* A development build of SGI, because the normal app only installs plugins that have been [reviewed](/docs/plugins/submitting). Follow [Build It Yourself](/docs/get-started/build-it-yourself) once, then start it with `pnpm td`
+* A development build of SGI, because the normal app only installs plugins that have been [reviewed](/docs/plugins/submitting). Follow [Build It Yourself](/docs/get-started/build-it-yourself) once, then start it with `pnpm td`. You can skip the step about the `.env` file, because plugins don't need a Steam Web API key
 
 ## Make a Plugin
 
@@ -54,7 +54,9 @@ Using an AI agent? See [Building with AI](/docs/plugins/ai-agents) for a prompt 
   <Step>
     ### Load it
 
-    In your copy of SGI's code, start the development build and leave it running. The first start takes a few minutes:
+    Close your normal SGI first, because only one can run at a time. Right-click its icon in the system tray (the menu bar on macOS) and click **Quit**, since closing the window can leave it running in the background
+
+    In the folder you cloned SGI into, start the development build and leave it running. The first start takes a few minutes:
 
     ```bash
     pnpm td
@@ -62,7 +64,7 @@ Using an AI agent? See [Building with AI](/docs/plugins/ai-agents) for a prompt 
 
     When SGI opens, sign in with [Steam Sign-in](/docs/get-started/how-to-sign-in#steam-sign-in), then click <MockButton type='content' content='Plugins' /> in the sidebar
 
-    Go to the <MockButton type='content' content='Installed' /> tab, click <MockButton type='content' content='Load from folder' /> and pick your plugin's folder. That button is only in development builds
+    Go to the <MockButton type='content' content='Installed' /> tab, click <MockButton type='content' content='Load from folder' /> and pick your plugin's folder
 
     Accept the permissions, and **My Plugin** appears in the sidebar
   </Step>
@@ -100,7 +102,7 @@ Most plugins are built this way. The background script does the work, and the pa
 
 ## Packing It into a File
 
-You don't need this while you're building your plugin, or to submit it. To give it to someone else with a development build, pack it into one `.sgi` file. In your copy of the plugins repository:
+You don't need this while you're building your plugin, or to submit it. To give it to someone else with a development build, pack it into one `.sgi` file. In the folder you cloned the plugins repository into, run:
 
 ```bash
 node scripts/pack.mjs path/to/my-plugin my-plugin.sgi

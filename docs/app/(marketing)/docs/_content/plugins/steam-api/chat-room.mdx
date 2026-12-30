@@ -8,15 +8,17 @@ noindex: true
 
 # Chat Room
 
-Group chats: messages, members, roles and invites.
+Group chats: messages, members, roles and invites. For how to use it, read the [guide](/docs/plugins/steam).
 
 | Permission | Level | Steam's definition |
 |---|---|---|
 | `steam:ChatRoom` | 🟠 Risky | [ChatRoom](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_chat.steamclient.proto) |
 
-## AckChatMessage
+## ChatRoom.AckChatMessage [#ackchatmessage]
 
 Marks a group chat as read.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 // Steam doesn't answer this one
@@ -27,9 +29,11 @@ await sgi.steam.call('ChatRoom.AckChatMessage#1', {
 }, { awaitReply: false })
 ```
 
-## CreateInviteLink
+## ChatRoom.CreateInviteLink [#createinvitelink]
 
 Makes a link to join a group chat.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.CreateInviteLink#1', {
@@ -45,9 +49,11 @@ const reply = await sgi.steam.call('ChatRoom.CreateInviteLink#1', {
 }
 ```
 
-## GetMessageHistory
+## ChatRoom.GetMessageHistory [#getmessagehistory]
 
 Older messages in a group chat.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetMessageHistory#1', {
@@ -84,9 +90,11 @@ const reply = await sgi.steam.call('ChatRoom.GetMessageHistory#1', {
 }
 ```
 
-## GetMyChatRoomGroups
+## ChatRoom.GetMyChatRoomGroups [#getmychatroomgroups]
 
 The user's group chats.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetMyChatRoomGroups#1')
@@ -132,9 +140,11 @@ const reply = await sgi.steam.call('ChatRoom.GetMyChatRoomGroups#1')
 }
 ```
 
-## InviteFriendToChatRoomGroup
+## ChatRoom.InviteFriendToChatRoomGroup [#invitefriendtochatroomgroup]
 
 Invites a friend to a group chat.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.InviteFriendToChatRoomGroup#1', {
@@ -148,9 +158,11 @@ const reply = await sgi.steam.call('ChatRoom.InviteFriendToChatRoomGroup#1', {
 {}
 ```
 
-## JoinChatRoomGroup
+## ChatRoom.JoinChatRoomGroup [#joinchatroomgroup]
 
 Joins a group chat.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.JoinChatRoomGroup#1', {
@@ -230,9 +242,11 @@ const reply = await sgi.steam.call('ChatRoom.JoinChatRoomGroup#1', {
 }
 ```
 
-## LeaveChatRoomGroup
+## ChatRoom.LeaveChatRoomGroup [#leavechatroomgroup]
 
 Leaves a group chat.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.LeaveChatRoomGroup#1', {
@@ -243,9 +257,11 @@ const reply = await sgi.steam.call('ChatRoom.LeaveChatRoomGroup#1', {
 {}
 ```
 
-## SendChatMessage
+## ChatRoom.SendChatMessage [#sendchatmessage]
 
 Sends a message to a group chat.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SendChatMessage#1', {
@@ -264,9 +280,11 @@ const reply = await sgi.steam.call('ChatRoom.SendChatMessage#1', {
 }
 ```
 
-## UpdateMessageReaction
+## ChatRoom.UpdateMessageReaction [#updatemessagereaction]
 
 Adds or removes a reaction.
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.UpdateMessageReaction#1', {
@@ -285,7 +303,9 @@ const reply = await sgi.steam.call('ChatRoom.UpdateMessageReaction#1', {
 }
 ```
 
-## AddRoleToUser
+## ChatRoom.AddRoleToUser [#addroletouser]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.AddRoleToUser#1', {
@@ -298,7 +318,9 @@ const reply = await sgi.steam.call('ChatRoom.AddRoleToUser#1', {
 {}
 ```
 
-## CreateChatRoom
+## ChatRoom.CreateChatRoom [#createchatroom]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.CreateChatRoom#1', {
@@ -322,7 +344,9 @@ const reply = await sgi.steam.call('ChatRoom.CreateChatRoom#1', {
 }
 ```
 
-## CreateChatRoomGroup
+## ChatRoom.CreateChatRoomGroup [#createchatroomgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.CreateChatRoomGroup#1', {
@@ -404,7 +428,9 @@ const reply = await sgi.steam.call('ChatRoom.CreateChatRoomGroup#1', {
 }
 ```
 
-## CreateRole
+## ChatRoom.CreateRole [#createrole]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.CreateRole#1', {
@@ -431,7 +457,9 @@ const reply = await sgi.steam.call('ChatRoom.CreateRole#1', {
 }
 ```
 
-## DeleteChatMessages
+## ChatRoom.DeleteChatMessages [#deletechatmessages]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.DeleteChatMessages#1', {
@@ -447,7 +475,9 @@ const reply = await sgi.steam.call('ChatRoom.DeleteChatMessages#1', {
 {}
 ```
 
-## DeleteChatRoom
+## ChatRoom.DeleteChatRoom [#deletechatroom]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.DeleteChatRoom#1', {
@@ -459,7 +489,9 @@ const reply = await sgi.steam.call('ChatRoom.DeleteChatRoom#1', {
 {}
 ```
 
-## DeleteInviteLink
+## ChatRoom.DeleteInviteLink [#deleteinvitelink]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.DeleteInviteLink#1', {
@@ -471,7 +503,9 @@ const reply = await sgi.steam.call('ChatRoom.DeleteInviteLink#1', {
 {}
 ```
 
-## DeleteRole
+## ChatRoom.DeleteRole [#deleterole]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.DeleteRole#1', {
@@ -483,7 +517,9 @@ const reply = await sgi.steam.call('ChatRoom.DeleteRole#1', {
 {}
 ```
 
-## DeleteRoleFromUser
+## ChatRoom.DeleteRoleFromUser [#deleterolefromuser]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.DeleteRoleFromUser#1', {
@@ -496,7 +532,9 @@ const reply = await sgi.steam.call('ChatRoom.DeleteRoleFromUser#1', {
 {}
 ```
 
-## EndMiniGameForChatRoomGroup
+## ChatRoom.EndMiniGameForChatRoomGroup [#endminigameforchatroomgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.EndMiniGameForChatRoomGroup#1', {
@@ -509,7 +547,9 @@ const reply = await sgi.steam.call('ChatRoom.EndMiniGameForChatRoomGroup#1', {
 {}
 ```
 
-## GetBanList
+## ChatRoom.GetBanList [#getbanlist]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetBanList#1', {
@@ -527,7 +567,9 @@ const reply = await sgi.steam.call('ChatRoom.GetBanList#1', {
 }
 ```
 
-## GetChatRoomGroupState
+## ChatRoom.GetChatRoomGroupState [#getchatroomgroupstate]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetChatRoomGroupState#1', {
@@ -584,7 +626,9 @@ const reply = await sgi.steam.call('ChatRoom.GetChatRoomGroupState#1', {
 }
 ```
 
-## GetInviteInfo
+## ChatRoom.GetInviteInfo [#getinviteinfo]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetInviteInfo#1', {
@@ -652,7 +696,9 @@ const reply = await sgi.steam.call('ChatRoom.GetInviteInfo#1', {
 }
 ```
 
-## GetInviteLinkInfo
+## ChatRoom.GetInviteLinkInfo [#getinvitelinkinfo]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetInviteLinkInfo#1', {
@@ -739,7 +785,9 @@ const reply = await sgi.steam.call('ChatRoom.GetInviteLinkInfo#1', {
 }
 ```
 
-## GetInviteLinksForGroup
+## ChatRoom.GetInviteLinksForGroup [#getinvitelinksforgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetInviteLinksForGroup#1', {
@@ -757,7 +805,9 @@ const reply = await sgi.steam.call('ChatRoom.GetInviteLinksForGroup#1', {
 }
 ```
 
-## GetInviteList
+## ChatRoom.GetInviteList [#getinvitelist]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetInviteList#1', {
@@ -774,7 +824,9 @@ const reply = await sgi.steam.call('ChatRoom.GetInviteList#1', {
 }
 ```
 
-## GetMessageReactionReactors
+## ChatRoom.GetMessageReactionReactors [#getmessagereactionreactors]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetMessageReactionReactors#1', {
@@ -793,7 +845,9 @@ const reply = await sgi.steam.call('ChatRoom.GetMessageReactionReactors#1', {
 }
 ```
 
-## GetRoleActions
+## ChatRoom.GetRoleActions [#getroleactions]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetRoleActions#1', {
@@ -820,7 +874,9 @@ const reply = await sgi.steam.call('ChatRoom.GetRoleActions#1', {
 }
 ```
 
-## GetRoles
+## ChatRoom.GetRoles [#getroles]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetRoles#1', {
@@ -837,7 +893,9 @@ const reply = await sgi.steam.call('ChatRoom.GetRoles#1', {
 }
 ```
 
-## GetRolesForUser
+## ChatRoom.GetRolesForUser [#getrolesforuser]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.GetRolesForUser#1', {
@@ -851,7 +909,9 @@ const reply = await sgi.steam.call('ChatRoom.GetRolesForUser#1', {
 }
 ```
 
-## JoinMiniGameForChatRoomGroup
+## ChatRoom.JoinMiniGameForChatRoomGroup [#joinminigameforchatroomgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.JoinMiniGameForChatRoomGroup#1', {
@@ -865,7 +925,9 @@ const reply = await sgi.steam.call('ChatRoom.JoinMiniGameForChatRoomGroup#1', {
 }
 ```
 
-## JoinVoiceChat
+## ChatRoom.JoinVoiceChat [#joinvoicechat]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.JoinVoiceChat#1', {
@@ -879,7 +941,9 @@ const reply = await sgi.steam.call('ChatRoom.JoinVoiceChat#1', {
 }
 ```
 
-## KickUserFromGroup
+## ChatRoom.KickUserFromGroup [#kickuserfromgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.KickUserFromGroup#1', {
@@ -892,7 +956,9 @@ const reply = await sgi.steam.call('ChatRoom.KickUserFromGroup#1', {
 {}
 ```
 
-## LeaveVoiceChat
+## ChatRoom.LeaveVoiceChat [#leavevoicechat]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.LeaveVoiceChat#1', {
@@ -904,7 +970,9 @@ const reply = await sgi.steam.call('ChatRoom.LeaveVoiceChat#1', {
 {}
 ```
 
-## MuteUserInGroup
+## ChatRoom.MuteUserInGroup [#muteuseringroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.MuteUserInGroup#1', {
@@ -917,7 +985,9 @@ const reply = await sgi.steam.call('ChatRoom.MuteUserInGroup#1', {
 {}
 ```
 
-## RenameChatRoom
+## ChatRoom.RenameChatRoom [#renamechatroom]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.RenameChatRoom#1', {
@@ -930,7 +1000,9 @@ const reply = await sgi.steam.call('ChatRoom.RenameChatRoom#1', {
 {}
 ```
 
-## RenameChatRoomGroup
+## ChatRoom.RenameChatRoomGroup [#renamechatroomgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.RenameChatRoomGroup#1', {
@@ -944,7 +1016,9 @@ const reply = await sgi.steam.call('ChatRoom.RenameChatRoomGroup#1', {
 }
 ```
 
-## RenameRole
+## ChatRoom.RenameRole [#renamerole]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.RenameRole#1', {
@@ -957,7 +1031,9 @@ const reply = await sgi.steam.call('ChatRoom.RenameRole#1', {
 {}
 ```
 
-## ReorderChatRoom
+## ChatRoom.ReorderChatRoom [#reorderchatroom]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.ReorderChatRoom#1', {
@@ -970,7 +1046,9 @@ const reply = await sgi.steam.call('ChatRoom.ReorderChatRoom#1', {
 {}
 ```
 
-## ReorderRole
+## ChatRoom.ReorderRole [#reorderrole]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.ReorderRole#1', {
@@ -983,7 +1061,9 @@ const reply = await sgi.steam.call('ChatRoom.ReorderRole#1', {
 {}
 ```
 
-## ReplaceRoleActions
+## ChatRoom.ReplaceRoleActions [#replaceroleactions]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.ReplaceRoleActions#1', {
@@ -1009,7 +1089,9 @@ const reply = await sgi.steam.call('ChatRoom.ReplaceRoleActions#1', {
 {}
 ```
 
-## ReportMessage
+## ChatRoom.ReportMessage [#reportmessage]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.ReportMessage#1', {
@@ -1028,7 +1110,9 @@ const reply = await sgi.steam.call('ChatRoom.ReportMessage#1', {
 {}
 ```
 
-## ResolveReport
+## ChatRoom.ResolveReport [#resolvereport]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.ResolveReport#1', {
@@ -1046,7 +1130,9 @@ const reply = await sgi.steam.call('ChatRoom.ResolveReport#1', {
 {}
 ```
 
-## RevokeInviteToGroup
+## ChatRoom.RevokeInviteToGroup [#revokeinvitetogroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.RevokeInviteToGroup#1', {
@@ -1058,7 +1144,9 @@ const reply = await sgi.steam.call('ChatRoom.RevokeInviteToGroup#1', {
 {}
 ```
 
-## SaveChatRoomGroup
+## ChatRoom.SaveChatRoomGroup [#savechatroomgroup]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SaveChatRoomGroup#1', {
@@ -1070,7 +1158,9 @@ const reply = await sgi.steam.call('ChatRoom.SaveChatRoomGroup#1', {
 {}
 ```
 
-## SearchMembers
+## ChatRoom.SearchMembers [#searchmembers]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SearchMembers#1', {
@@ -1125,7 +1215,9 @@ const reply = await sgi.steam.call('ChatRoom.SearchMembers#1', {
 }
 ```
 
-## SetAppChatRoomGroupForceActive
+## ChatRoom.SetAppChatRoomGroupForceActive [#setappchatroomgroupforceactive]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetAppChatRoomGroupForceActive#1', {
@@ -1140,7 +1232,9 @@ const reply = await sgi.steam.call('ChatRoom.SetAppChatRoomGroupForceActive#1', 
 }
 ```
 
-## SetAppChatRoomGroupStopForceActive
+## ChatRoom.SetAppChatRoomGroupStopForceActive [#setappchatroomgroupstopforceactive]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 // Steam doesn't answer this one
@@ -1150,7 +1244,9 @@ await sgi.steam.call('ChatRoom.SetAppChatRoomGroupStopForceActive#1', {
 }, { awaitReply: false })
 ```
 
-## SetChatRoomGroupAvatar
+## ChatRoom.SetChatRoomGroupAvatar [#setchatroomgroupavatar]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupAvatar#1', {
@@ -1162,7 +1258,9 @@ const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupAvatar#1', {
 {}
 ```
 
-## SetChatRoomGroupTagline
+## ChatRoom.SetChatRoomGroupTagline [#setchatroomgrouptagline]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupTagline#1', {
@@ -1174,7 +1272,9 @@ const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupTagline#1', {
 {}
 ```
 
-## SetChatRoomGroupWatchingBroadcast
+## ChatRoom.SetChatRoomGroupWatchingBroadcast [#setchatroomgroupwatchingbroadcast]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupWatchingBroadcast#1', {
@@ -1187,7 +1287,9 @@ const reply = await sgi.steam.call('ChatRoom.SetChatRoomGroupWatchingBroadcast#1
 {}
 ```
 
-## SetSessionActiveChatRoomGroups
+## ChatRoom.SetSessionActiveChatRoomGroups [#setsessionactivechatroomgroups]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetSessionActiveChatRoomGroups#1', {
@@ -1247,7 +1349,9 @@ const reply = await sgi.steam.call('ChatRoom.SetSessionActiveChatRoomGroups#1', 
 }
 ```
 
-## SetUserBanState
+## ChatRoom.SetUserBanState [#setuserbanstate]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetUserBanState#1', {
@@ -1260,7 +1364,9 @@ const reply = await sgi.steam.call('ChatRoom.SetUserBanState#1', {
 {}
 ```
 
-## SetUserChatGroupPreferences
+## ChatRoom.SetUserChatGroupPreferences [#setuserchatgrouppreferences]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 const reply = await sgi.steam.call('ChatRoom.SetUserChatGroupPreferences#1', {
@@ -1283,7 +1389,9 @@ const reply = await sgi.steam.call('ChatRoom.SetUserChatGroupPreferences#1', {
 {}
 ```
 
-## UpdateMemberListView
+## ChatRoom.UpdateMemberListView [#updatememberlistview]
+
+**Permission:** `steam:ChatRoom`
 
 ```ts
 // Steam doesn't answer this one
@@ -1308,7 +1416,7 @@ sgi.on('steam-notification', ({ method, message }) => console.log(method, messag
 await sgi.steam.listen({ notifications: ['ChatRoomClient.NotifyIncomingChatMessage#1'] })
 ```
 
-### NotifyIncomingChatMessage
+### ChatRoomClient.NotifyIncomingChatMessage [#notifyincomingchatmessage]
 
 Someone sent a message in a group chat.
 
@@ -1337,7 +1445,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyAckChatMessageEcho
+### ChatRoomClient.NotifyAckChatMessageEcho [#notifyackchatmessageecho]
 
 ```ts
 // 'ChatRoomClient.NotifyAckChatMessageEcho#1'
@@ -1348,7 +1456,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyChatGroupUserStateChanged
+### ChatRoomClient.NotifyChatGroupUserStateChanged [#notifychatgroupuserstatechanged]
 
 ```ts
 // 'ChatRoomClient.NotifyChatGroupUserStateChanged#1'
@@ -1428,7 +1536,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyChatMessageModified
+### ChatRoomClient.NotifyChatMessageModified [#notifychatmessagemodified]
 
 ```ts
 // 'ChatRoomClient.NotifyChatMessageModified#1'
@@ -1443,7 +1551,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyChatRoomDisconnect
+### ChatRoomClient.NotifyChatRoomDisconnect [#notifychatroomdisconnect]
 
 ```ts
 // 'ChatRoomClient.NotifyChatRoomDisconnect#1'
@@ -1452,7 +1560,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyChatRoomGroupRoomsChange
+### ChatRoomClient.NotifyChatRoomGroupRoomsChange [#notifychatroomgrouproomschange]
 
 ```ts
 // 'ChatRoomClient.NotifyChatRoomGroupRoomsChange#1'
@@ -1472,7 +1580,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyChatRoomHeaderStateChange
+### ChatRoomClient.NotifyChatRoomHeaderStateChange [#notifychatroomheaderstatechange]
 
 ```ts
 // 'ChatRoomClient.NotifyChatRoomHeaderStateChange#1'
@@ -1520,7 +1628,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyMemberListViewUpdated
+### ChatRoomClient.NotifyMemberListViewUpdated [#notifymemberlistviewupdated]
 
 ```ts
 // 'ChatRoomClient.NotifyMemberListViewUpdated#1'
@@ -1628,7 +1736,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyMemberStateChange
+### ChatRoomClient.NotifyMemberStateChange [#notifymemberstatechange]
 
 ```ts
 // 'ChatRoomClient.NotifyMemberStateChange#1'
@@ -1645,7 +1753,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyMessageReaction
+### ChatRoomClient.NotifyMessageReaction [#notifymessagereaction]
 
 ```ts
 // 'ChatRoomClient.NotifyMessageReaction#1'
@@ -1661,7 +1769,7 @@ Someone sent a message in a group chat.
 }
 ```
 
-### NotifyShouldRejoinChatRoomVoiceChat
+### ChatRoomClient.NotifyShouldRejoinChatRoomVoiceChat [#notifyshouldrejoinchatroomvoicechat]
 
 ```ts
 // 'ChatRoomClient.NotifyShouldRejoinChatRoomVoiceChat#1'

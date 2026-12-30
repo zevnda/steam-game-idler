@@ -1,0 +1,134 @@
+---
+title: sgi.files
+seoTitle: 'sgi.files - Steam Game Idler Plugin API'
+description: "Files and folders the user picks."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.files
+
+Files and folders the user picks. For how to use it, read the [guide](/docs/plugins/files-and-notifications#files).
+
+```js
+const [file] = await sgi.files.pick({ extensions: ['json'] })
+
+if (file) {
+  const data = JSON.parse(await sgi.files.readText(file))
+}
+```
+
+## sgi.files.pick() [#pick]
+
+Asks the user to pick. Empty if they cancelled.
+
+**Since:** 6.7.0
+
+```ts
+pick(options?: {
+  /** Pick a folder instead of a file. */
+  folder?: boolean
+  /** Let the user pick more than one. */
+  multiple?: boolean
+  /** Ask to change it too. Without this, `write` and `remove` fail. */
+  write?: boolean
+  /** Which kinds of file to show, such as ['json', 'txt']. */
+  extensions?: string[]
+}): Promise<SgiFile[]>
+```
+
+## sgi.files.picked() [#picked]
+
+Everything picked before and not forgotten.
+
+**Since:** 6.7.0
+
+```ts
+picked(): Promise<SgiFile[]>
+```
+
+## sgi.files.forget() [#forget]
+
+Lets go of something they picked, so your plugin can't use it any more.
+
+**Since:** 6.7.0
+
+```ts
+forget(file: SgiFile): Promise<void>
+```
+
+## sgi.files.list() [#list]
+
+What's in a picked folder, or in a folder inside it.
+
+**Since:** 6.7.0
+
+```ts
+list(folder: SgiFile, path?: string): Promise<{ name: string; folder: boolean; size: number }[]>
+```
+
+## sgi.files.read() [#read]
+
+Reads a file as bytes. `path` is for one inside a picked folder.
+
+**Since:** 6.7.0
+
+```ts
+read(file: SgiFile, path?: string): Promise<Uint8Array>
+```
+
+## sgi.files.readText() [#readText]
+
+Reads a file as text.
+
+**Since:** 6.7.0
+
+```ts
+readText(file: SgiFile, path?: string): Promise<string>
+```
+
+## sgi.files.write() [#write]
+
+Replaces a file's contents. `path` is for one inside a picked folder. It has to be picked with `write: true`.
+
+**Since:** 6.7.0
+
+```ts
+write(file: SgiFile, data: string | Uint8Array | ArrayBuffer, path?: string): Promise<void>
+```
+
+## sgi.files.remove() [#remove]
+
+Deletes a file inside a picked folder. It has to be picked with `write: true`.
+
+**Since:** 6.7.0
+
+```ts
+remove(folder: SgiFile, path: string): Promise<void>
+```
+
+## sgi.files.saveAs() [#saveAs]
+
+Asks where to save. False if the user cancelled.
+
+**Since:** 6.7.0
+
+```ts
+saveAs(name: string, data: string | Uint8Array | ArrayBuffer): Promise<boolean>
+```
+
+## Types
+
+### SgiFile
+
+```ts
+interface SgiFile {
+  id: string
+  name: string
+  /** It's a folder, not a file. */
+  folder: boolean
+  /** Your plugin can change it. */
+  write: boolean
+}
+```

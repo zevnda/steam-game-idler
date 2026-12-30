@@ -4,6 +4,8 @@ description: Call Steam services, hear live events, and use Steam's website and 
 icon: Steam
 ---
 
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
 # Using Steam
 
 Plugins use the account's own connection to Steam, the same one SGI uses. You don't need an API key, and SGI handles signing in. Looking for a specific method? Go to the [Steam API](/docs/plugins/steam-api).
@@ -18,16 +20,15 @@ There are three ways to reach Steam. Start with the first, and only go down the 
 
 ## Calling a Service
 
-Steam is split into **services**, and each service has **methods**. `Player` is a service, and `GetOwnedGames` is one of its methods. It's a lot like a REST API, except you use a name instead of a web address.
+Steam is split into **services**, and each service has **methods**. For example, `Player` is a service, and `GetOwnedGames` is one of its methods. It's a lot like a REST API, except you use a name instead of a web address.
 
 Say you want to list someone's games:
 
-| | |
-|---|---|
-| **Service** | `Player` |
-| **Method** | `GetOwnedGames` |
-| **You call** | `Player.GetOwnedGames#1` |
-| **Permission** | `steam:Player` |
+| Service | Method | You call | Permission |
+|---|---|---|---|
+| `Player` | `GetOwnedGames` | `Player.GetOwnedGames#1` | `steam:Player` |
+
+The `#1` is a version number, and it's the same for all methods. The permission is always `steam:` and the name of the service.
 
 ```json title="manifest.json"
 "permissions": ["steam:Player"]
@@ -43,8 +44,6 @@ if (reply.eResult === 1) {
   for (const game of reply.message.games) console.log(game.name)
 }
 ```
-
-So the permission is always `steam:` and the name of the service. The `#1` is a version number, and it's the same for all of them.
 
 * **`eResult`** is Steam's answer. `1` means it worked, and [the others](https://partner.steamgames.com/doc/api/steam_api#EResult) are different errors
 * **`message`** is the reply as an object. Fields Steam didn't fill in are missing, so check for them before using them
@@ -78,7 +77,7 @@ These files are updated whenever Steam changes, so they can have fields SGI does
 
 ### Changing Things
 
-A few services, `Player` included, are split in two. `steam:Player` only covers reading, and adding or removing a friend needs `steam:Player:write`. The [Steam API](/docs/plugins/steam-api) pages say which methods need it.
+Some services, like `Player`, have two permissions. `steam:Player` lets you read things, like a list of games. To change things, like adding a friend, you need `steam:Player:write`. The [Steam API](/docs/plugins/steam-api) pages say which methods need it.
 
 <Callout type='info'>
   SteamIDs and other very large numbers are text, not numbers, because JavaScript would round them. Pass them as text too.
@@ -91,7 +90,7 @@ const games = await sgi.games.list()
 // [{ appId, name, playtimeMinutes, lastPlayed }]
 ```
 
-This is SGI's own list. It includes family-shared games and leaves out games the user has hidden. It needs `steam:Player`, and it's empty until the user has opened the Games page once.
+This is SGI's own list. It includes family-shared games and leaves out games the user has hidden. It needs `steam:Player`. Right after the user signs in to an account for the first time, it's empty until SGI has finished loading their games.
 
 ## Hearing from Steam
 
@@ -110,7 +109,7 @@ await sgi.steam.listen({
 | In `listen` | Event | You get | Permission |
 |---|---|---|---|
 | `notifications` | `steam-notification` | `method`, `message`, `body` | The service's, here `steam:FriendMessages` |
-| `messages` | `steam-message` | `msgType`, `message`, `body` | `steam-messages`, except for [stickers](#emoticons-and-stickers) |
+| `messages` | `steam-message` | `msgType`, `message`, `body` | `steam-messages`, except for [stickers](#when-the-answer-isnt-a-reply) |
 | `games` | `steam-game-message` | `appId`, `msgType`, `body` | `steam-game-servers` |
 
 Each `listen` call replaces the last one, so list everything in one call.
@@ -154,45 +153,78 @@ It works with `steamcommunity.com`, `store.steampowered.com` and `api.steampower
 
 * **The Web API** needs no key. A service such as `IEconService` needs the permission for that service, `steam:Econ`. You can browse it at [steamapi.xpaw.me](https://steamapi.xpaw.me/)
 * **Sending a picture in Steam Chat** also goes through the website, but only needs `steam:FriendMessages`. See [Steam Chat's code](https://github.com/zevnda/steam-game-idler-plugins/tree/main/official/steam-chat) for how it works
-* **Sign-in pages** and the user's API key page can't be opened. To check for a key, use [`sgi.steam.apiKey()`](#account-security)
+* **Sign-in pages** and the user's API key page can't be opened. To check for a key, use [`sgi.steam.apiKey()`](#devices-and-api-key)
 
 Steam limits how often you can load its pages, so check every few minutes rather than every few seconds.
 
-## Account Security
+## Devices and API Key
 
-Two calls help you warn users about an account that somebody else got into. Both need `steam-web-read`.
+You can see where the account is signed in, and whether it has a Steam Web API key. Both need `steam-web-read`.
 
 ```js
-const { exists, domain } = await sgi.steam.apiKey()
 const devices = await sgi.steam.devices()
+// [{ id, name, isCurrent, firstSeen, lastSeen, country, city }]
+
+const { exists, domain } = await sgi.steam.apiKey()
+// domain is the site the key was made for
 ```
 
-* **`apiKey`** says whether the account has a Steam Web API key, and the site it was made for. Scammers make one to watch and swap trade offers, so a key the user doesn't know about is a bad sign
-* **`devices`** is a list of where the account is signed in: `id`, `name`, `isCurrent` (the one SGI uses), `firstSeen` and `lastSeen` in Unix seconds, `country` and `city`
+* `isCurrent` is the device SGI is using
+* `firstSeen` and `lastSeen` are in Unix seconds
+* You never get the key itself, only whether there is one
 
-<Callout type='warn'>
-  A plugin can't read the API key itself. `apiKey` only tells you that there is one and its site, SGI never passes the key on, and the page that shows it can't be opened with `sgi.steam.fetch`.
-</Callout>
-
-Both read from Steam's website, so check every few hours rather than every few minutes. If a call fails, that doesn't mean there's no key.
+Both read from Steam's website, so check every few hours rather than every few minutes.
 
 ## Other Messages
 
-Anything else the Steam client can send, by its number. Needs `steam-messages`.
+Not everything in Steam is part of a service. Some older features, like stats and achievements, use **messages** instead. A message has a number instead of a name, and you send it with `sgi.steam.send`. This needs the `steam-messages` permission, which is 🟠, so look for a [service](/docs/plugins/steam-api) that does the same first.
 
-```js
-// The account's stats and achievements for a game
-const reply = await sgi.steam.send(818, {
-  game_id: '440',
-  steam_id_for_user: sgi.account.steamId,
-})
-```
+Say you want the user's achievements in a game:
 
-Numbers are in [Steam's message list](https://github.com/SteamTracking/Protobufs/blob/master/steam/enums_clientserver.proto).
+<Steps>
+  <Step>
+    ### Find the number
 
-### Emoticons and Stickers
+    Search [Steam's list of messages](https://github.com/SteamTracking/Protobufs/blob/master/steam/enums_clientserver.proto) for what you need. Most come in pairs, one to ask and one with the answer:
 
-Steam only lists the user's stickers this way. These two messages need `steam:Player` instead of `steam-messages`:
+    ```protobuf
+    k_EMsgClientGetUserStats = 818;
+    k_EMsgClientGetUserStatsResponse = 819;
+    ```
+  </Step>
+  <Step>
+    ### See what to send
+
+    The fields are in one of the files that start with [`steammessages_clientserver`](https://github.com/SteamTracking/Protobufs/tree/master/steam), under the same name with `CMsg` in front. This one is in [steammessages_clientserver_userstats.proto](https://github.com/SteamTracking/Protobufs/blob/master/steam/steammessages_clientserver_userstats.proto):
+
+    ```protobuf
+    message CMsgClientGetUserStats {
+      optional fixed64 game_id = 1;
+      optional fixed64 steam_id_for_user = 4;
+    }
+    ```
+  </Step>
+  <Step>
+    ### Send it
+
+    ```js title="background.js"
+    const reply = await sgi.steam.send(818, {
+      game_id: '440',
+      steam_id_for_user: sgi.account.steamId,
+    })
+
+    for (const block of reply.message.achievement_blocks) {
+      console.log(block.achievement_id, block.unlock_time)
+    }
+    ```
+  </Step>
+</Steps>
+
+You send the first number and get the second one back as the reply, with `eResult` and `message` just like [calling a service](#calling-a-service). If a message has no answer, add [`awaitReply: false`](#options), or the call fails after waiting 10 seconds.
+
+### When the Answer Isn't a Reply
+
+Steam sends some answers as a separate message. Then you send yours without waiting, and [listen](#hearing-from-steam) for the answer. The user's emoticons and stickers work this way:
 
 ```js title="background.js"
 sgi.on('steam-message', ({ msgType, message }) => {
@@ -203,6 +235,8 @@ await sgi.steam.listen({ messages: [9331] })
 await sgi.steam.send(9330, {}, { awaitReply: false })
 ```
 
+These two are an exception: they only need `steam:Player`, not `steam-messages`.
+
 ## Game Servers
 
 Some games, like CS2, TF2 and Dota 2, have their own servers behind Steam. With `steam-game-servers`, you can talk to them. It takes three steps, in this order:
@@ -210,6 +244,10 @@ Some games, like CS2, TF2 and Dota 2, have their own servers behind Steam. With 
 1. **[Idle the game](/docs/plugins/idling)** with your plugin. The account needs to own it, and free games have to be in its library
 2. **Say hello**, which is message `4006` for most games. The server ignores everything else until you do
 3. **Wait for its welcome**, message `4004`. Then send what you want
+
+<Callout type='warn'>
+  Messages to a game's servers can use up or delete the user's items, and there's no undo. Ask the user before sending one that does.
+</Callout>
 
 Answers usually arrive as events, not as replies to what you sent. This gets the user's CS2 profile:
 

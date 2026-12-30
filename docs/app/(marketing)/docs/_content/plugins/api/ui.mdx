@@ -1,0 +1,69 @@
+---
+title: sgi.ui
+seoTitle: 'sgi.ui - Steam Game Idler Plugin API'
+description: "Talks to your plugin's pages, and changes how it looks in SGI's sidebar and on the Plugins page."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# sgi.ui
+
+Talks to your plugin's pages, and changes how it looks in SGI's sidebar and on the Plugins page. **Background only.** For how to use it, read the [guide](/docs/plugins/background-scripts).
+
+```js
+sgi.ui.handle('get-count', () => 3) // for sgi.background.call('get-count')
+
+await sgi.ui.setBadge(3)
+await sgi.ui.setStatus('3 new messages')
+```
+
+## sgi.ui.handle() [#handle]
+
+Answers `sgi.background.call(name, data)` from a page.
+
+**Since:** 6.7.0
+
+```ts
+handle(name: string, handler: (data: any) => unknown): void
+```
+
+## sgi.ui.send() [#send]
+
+Sends an event to the plugin's open pages.
+
+**Since:** 6.7.0
+
+```ts
+send(event: string, data?: unknown): Promise<void>
+```
+
+## sgi.ui.setBadge() [#setBadge]
+
+The number beside the plugin in the sidebar. 0 hides it.
+
+**Since:** 6.7.0
+
+```ts
+setBadge(count: number): Promise<void>
+```
+
+## sgi.ui.setRunning() [#setRunning]
+
+The dot that shows it's doing something.
+
+**Since:** 6.7.0
+
+```ts
+setRunning(running: boolean): Promise<void>
+```
+
+## sgi.ui.setStatus() [#setStatus]
+
+One line under the plugin's name on the Plugins page.
+
+**Since:** 6.7.0
+
+```ts
+setStatus(text: string | null): Promise<void>
+```

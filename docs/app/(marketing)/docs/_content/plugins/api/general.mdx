@@ -1,0 +1,225 @@
+---
+title: General
+seoTitle: 'General - Steam Game Idler Plugin API'
+description: "Web requests, notifications, links, and information about SGI and the account."
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# General
+
+Web requests, notifications, links, and information about SGI and the account.
+
+```js
+const response = await sgi.fetch('https://api.example.com/status')
+const { message } = await response.json()
+
+await sgi.notify('New status', message)
+```
+
+## sgi.fetch() [#fetch]
+
+Like the browser's fetch, for the sites in your permissions.
+
+**Permission:** `net:<host>` · **Since:** 6.7.0 · [Guide](/docs/plugins/web-requests#fetch)
+
+```ts
+fetch(url: string | URL, options?: SgiFetchOptions): Promise<SgiResponse>
+```
+
+## sgi.notify() [#notify]
+
+Shows a notification, with your plugin's name at the top.
+
+**Permission:** `notifications` · **Since:** 6.7.0 · [Guide](/docs/plugins/files-and-notifications#notifications)
+
+```ts
+notify(title: string, body?: string): Promise<void>
+```
+
+## sgi.openLink() [#openLink]
+
+Opens an https link in the user's browser.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/files-and-notifications#links)
+
+```ts
+openLink(url: string | URL): Promise<void>
+```
+
+## sgi.connect() [#connect]
+
+A raw connection.
+
+**Permission:** `net:<host>` · **Background only** · **Since:** 6.7.0 · [Guide](/docs/plugins/web-requests#raw-connections)
+
+```ts
+connect(options: { host: string; port: number; type?: 'tcp' | 'tls' | 'udp' }): Promise<{
+  ondata: ((data: Uint8Array) => void) | null
+  onclose: ((error?: string) => void) | null
+  write(data: string | Uint8Array | ArrayBuffer): Promise<void>
+  close(): Promise<void>
+}>
+```
+
+## sgi.openPage() [#openPage]
+
+Shows one of SGI's own pages.
+
+**Pages only, in SGI's main window** · **Since:** 6.7.0 · [Guide](/docs/plugins/pages#opening-sgis-pages)
+
+```ts
+openPage(
+  page:
+    | 'games'
+    | 'idling'
+    | 'favorites'
+    | 'free-games'
+    | 'card-farming'
+    | 'achievement-unlocker'
+    | 'auto-idle'
+    | 'inventory-manager'
+    | 'leaderboard',
+): Promise<void>
+```
+
+## sgi.openPage() [#openPage-2]
+
+A game's achievements. The account has to have the game.
+
+**Pages only, in SGI's main window** · **Since:** 6.7.0 · [Guide](/docs/plugins/pages#opening-sgis-pages)
+
+```ts
+openPage(page: 'achievements', options: { appId: number }): Promise<void>
+```
+
+## sgi.id [#id]
+
+Your plugin's id.
+
+**Since:** 6.7.0
+
+```ts
+id: string
+```
+
+## sgi.version [#version]
+
+Your plugin's version.
+
+**Since:** 6.7.0
+
+```ts
+version: string
+```
+
+## sgi.appVersion [#appVersion]
+
+SGI's version.
+
+**Since:** 6.7.0
+
+```ts
+appVersion: string
+```
+
+## sgi.platform [#platform]
+
+Which system SGI is running on.
+
+**Since:** 6.7.0
+
+```ts
+platform: 'windows' | 'linux' | 'macos'
+```
+
+## sgi.language [#language]
+
+SGI's language, such as 'en-US' or 'de-DE'.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/translations)
+
+```ts
+language: string
+```
+
+## sgi.account [#account]
+
+The account it's running for. Null for a plugin with `"scope": "app"`.
+
+**Since:** 6.7.0 · [Guide](/docs/plugins/manifest#scope)
+
+```ts
+account: { steamId: string } | null
+```
+
+## sgi.ready [#ready]
+
+A promise that resolves once `sgi.account`, `sgi.theme` and the rest are filled in.
+
+**Pages only** · **Since:** 6.7.0 · [Guide](/docs/plugins/pages)
+
+```ts
+ready: Promise<Sgi>
+```
+
+## sgi.theme [#theme]
+
+SGI's colors, and whether it's light or dark.
+
+**Pages only** · **Since:** 6.7.0 · [Guide](/docs/plugins/ui#theme-colors)
+
+```ts
+theme: SgiTheme
+```
+
+## sgi.window [#window]
+
+The small window this page is in, or null in SGI's main one.
+
+**Pages only** · **Since:** 6.7.0 · [Guide](/docs/plugins/pages#small-windows)
+
+```ts
+window: { id: string; data: any } | null
+```
+
+## Types
+
+### SgiTheme
+
+```ts
+interface SgiTheme {
+  scheme: 'light' | 'dark'
+  variables: Record<string, string>
+}
+```
+
+### SgiFetchOptions
+
+```ts
+interface SgiFetchOptions {
+  method?: string
+  headers?: Record<string, string>
+  body?: string | URLSearchParams | Uint8Array | ArrayBuffer
+  /** 30 seconds unless you change it, 2 minutes at most. */
+  timeoutMs?: number
+}
+```
+
+### SgiResponse
+
+```ts
+interface SgiResponse {
+  /** The status is 200 to 299. */
+  ok: boolean
+  status: number
+  /** Where it ended up, after any redirects. */
+  url: string
+  headers: Headers
+  json(): Promise<any>
+  text(): Promise<string>
+  bytes(): Promise<Uint8Array>
+  arrayBuffer(): Promise<ArrayBuffer>
+}
+```

@@ -14,17 +14,17 @@ Your plugin can only do what it asks for in `permissions`, and the user has to a
 
 If an update adds permissions, SGI only asks the user about the new ones.
 
-Permissions also decide how your updates arrive. Most install by themselves, but one that adds permissions waits until the user accepts them, and so does every update of a plugin with a 🔴 permission.
+Permissions also decide how your updates arrive. Most plugins update automatically, but an update that adds permissions waits until the user accepts them, and so does every update of a plugin with a 🔴 permission.
 
 <Callout type='warn'>
-  Only add permissions your plugin needs right now, in this version. A plugin that asks for ones it doesn't use may not be approved, and more permissions can make the review take longer.
+  Only add permissions your plugin needs right now, in its current version. A plugin that asks for ones it doesn't use may not be approved, and more permissions can make the review take longer.
 </Callout>
 
 ## How Users See Them
 
 | Level | Meaning |
 |---|---|
-| ⚪ **Normal** | Can't do much harm |
+| ⚪ **Normal** | Little or no risk to the user's account or items. Some can see things like the clipboard |
 | 🟠 **Risky** | Could cost the user items or money, or act in their name |
 | 🔴 **Dangerous** | Could cost the user their account. They have to tick an extra box to accept it |
 
@@ -42,12 +42,13 @@ Permissions also decide how your updates arrive. Most install by themselves, but
 | `net:api.example.com` | [Connecting to one site](/docs/plugins/web-requests) | ⚪ |
 | `net:*.example.com` | Connecting to all of a site's subdomains, but not the site itself | ⚪ |
 | `net:*` | Connecting to any site, but not to the user's own network | ⚪ |
-| `steam:Player` | [Calling one Steam service](#steam-services), here `Player` | ⚪ or 🟠 |
-| `steam:Player:write` | Changing things with a service that's otherwise read-only | 🟠 |
+| `steam:Player` | Reading from [one of the read-only Steam services](#steam-services), such as `Player` | ⚪ |
+| `steam:Player:write` | Changing things with one of those too | 🟠 |
+| `steam:Econ` | Reading and changing things with any other Steam service, such as `Econ` | 🟠 |
 | `steam:*` | Calling any Steam service | 🟠 |
 | `steam-messages` | [Sending and hearing any other Steam message](/docs/plugins/steam#other-messages) | 🟠 |
-| `steam-game-servers` | [Talking to a game's servers](/docs/plugins/steam#game-servers) | ⚪ |
-| `steam-web-read` | [Reading Steam's website](/docs/plugins/steam#steams-website) as the user, and [checking the account's security](/docs/plugins/steam#account-security) | ⚪ |
+| `steam-game-servers` | [Talking to a game's servers](/docs/plugins/steam#game-servers), which includes using and deleting items | 🟠 |
+| `steam-web-read` | [Reading Steam's website](/docs/plugins/steam#steams-website) as the user, and [seeing where the account is signed in](/docs/plugins/steam#devices-and-api-key) | ⚪ |
 | `steam-web` | Doing anything on Steam's website as the user, including trading and selling | 🟠 |
 | `steam-guard` | Setting up or removing the account's authenticator | 🔴 |
 
@@ -68,7 +69,7 @@ Your own storage and settings, files the user picks, [small windows](/docs/plugi
 
 ## When Something Isn't Allowed
 
-The call fails with the code `permission_denied`:
+When your plugin tries to do something it doesn't have permission for, the call fails with the code `permission_denied`:
 
 ```js
 try {
@@ -83,6 +84,6 @@ try {
 Some things aren't available with any permission:
 
 * Signing in or out, or changing the account's password or email
-* Reading passwords, tokens or cookies
+* Reading Steam passwords, tokens, cookies or API keys
 * Reading the user's SGI Pro plan or license key, or connecting to `steamgameidler.com`
 * Telling Steam directly which games are being played. Use [`sgi.idle`](/docs/plugins/idling), so you don't stop what the user is already idling

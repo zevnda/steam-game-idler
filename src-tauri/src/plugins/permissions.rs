@@ -44,7 +44,7 @@ pub enum Permission {
     SteamServiceWrite(String),
     /// Send and hear any other Steam message.
     SteamMessages,
-    /// Talk to a game's own servers.
+    /// Talk to a game's own servers. Risky because that includes deleting and crafting its items.
     SteamGameServers,
     /// Read Steam's website as the signed-in user.
     SteamWebRead,
@@ -133,6 +133,7 @@ impl Permission {
             Self::SteamGuard => RiskLevel::Dangerous,
             Self::SteamWeb
             | Self::SteamMessages
+            | Self::SteamGameServers
             | Self::FeaturesStart
             | Self::SteamServiceWrite(_) => RiskLevel::Risky,
             Self::SteamService(service) if !is_normal_service(service) => RiskLevel::Risky,
@@ -569,6 +570,7 @@ mod tests {
         assert_eq!(risk("steam:Econ"), RiskLevel::Risky);
         assert_eq!(risk("steam:SomethingNew"), RiskLevel::Risky);
         assert_eq!(risk("steam:*"), RiskLevel::Risky);
+        assert_eq!(risk("steam-game-servers"), RiskLevel::Risky);
         assert_eq!(risk("steam-guard"), RiskLevel::Dangerous);
     }
 }

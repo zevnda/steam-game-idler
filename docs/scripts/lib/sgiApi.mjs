@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
+import { SGI_EXAMPLES } from './sgiExamples.mjs'
 import ts from 'typescript'
 
 const DOCS = 'https://steamgameidler.com/docs/plugins/'
@@ -160,46 +161,122 @@ const slug = text =>
     .trim()
     .replace(/\s+/g, '-')
 
-export function sgiApiPage({ app, pages }) {
+/** The section an event is about, so its page can mention it. */
+const sectionOf = event =>
+  ({ activity: 'features', settings: 'settings' })[event.split('-')[0]] ?? event.split('-')[0]
+
+const ONLY = /^(Background only|Pages only, in SGI's main window|Pages only)[.:] ?/
+const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** Every page of the Plugin API, by file name, and what doesn't match the app. */
+export function sgiApiPages({ app, pages }) {
   const read = readTypes(app)
   const problems = problemsWith(read, app, pages)
   const { entries, types } = read
-
-  // `<Service>` would be read as a component outside of code, and a | would end the cell.
-  const cell = text => (text ?? '').replaceAll('|', '\\|')
-  const permission = ({ permission: needed }) => (needed ? `\`${needed}\`` : '')
-  const guide = see => (see ? `[Guide](${see.replace('https://steamgameidler.com', '')})` : '')
-  const row = entry => {
-    const shown = `\`sgi.${entry.name}${entry.kind === 'call' ? `(${entry.parameters.join(', ')})` : ''}\``
-    return `| ${shown} | ${cell(entry.about)} | ${permission(entry)} | ${entry.since ?? FIRST} |`
-  }
-  const table = list => `| Call | What it does | Permission | Since |
-|---|---|---|---|
-${list.map(row).join('\n')}`
-  const code = list => `\`\`\`ts\n${list.map(entry => entry.code).join('\n')}\n\`\`\``
-
+  const groups = entries.filter(({ kind }) => kind === 'group')
   const alone = kind => entries.filter(entry => entry.kind === kind && !entry.group)
-  const group = ({ name, about, see }) => {
-    const inside = entries.filter(entry => entry.group === name)
-    const intro = [about, see && `See the ${guide(see).replace('[Guide]', '[guide]')}.`]
-    return `## sgi.${name}
 
-${intro.filter(Boolean).join(' ')}
-
-${table(inside)}
-
-${code(inside)}
-`
+  const cell = text => (text ?? '').replaceAll('|', '\\|')
+  const link = see => see.replace('https://steamgameidler.com', '')
+  const short = entry => `sgi.${entry.name}${entry.kind === 'call' ? '()' : ''}`
+  const anchor = entry => {
+    const own = entry.name.split('.').pop()
+    const twins = entries.filter(({ kind, name }) => kind === entry.kind && name === entry.name)
+    return twins.indexOf(entry) > 0 ? `${own}-${twins.indexOf(entry) + 1}` : own
   }
-  const withGuide = entry => ({ ...entry, about: `${entry.about} ${guide(entry.see)}`.trim() })
-  const events = alone('event').map(entry => {
-    const names = entry.events.length
-      ? entry.events.map(name => `\`${name}\``).join(', ')
-      : 'Your own'
-    return `| ${names} | ${cell(withGuide(entry).about)} | ${permission(entry)} | ${entry.since ?? FIRST} |`
-  })
 
-  const text = `---
+  /** What it needs, in one line under its heading. */
+  const needs = ({ permission, since, about, see }) =>
+    [
+      permission && `**Permission:** \`${permission}\``,
+      ONLY.test(about) && `**${about.match(ONLY)[1]}**`,
+      `**Since:** ${since ?? FIRST}`,
+      see && `[Guide](${link(see)})`,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  const aboutOf = ({ about }) => capital(about.replace(ONLY, ''))
+  const section = (entry, group) => `## ${short(entry)} [#${anchor(entry)}]
+
+${aboutOf(entry)}
+
+${needs(entry.see === group?.see ? { ...entry, see: null } : entry)}
+
+\`\`\`ts
+${entry.code}
+\`\`\`
+`
+
+  /** The types a page's code mentions, and the ones those mention. */
+  const typesIn = list => {
+    const found = new Set()
+    const look = code => {
+      for (const node of types)
+        if (!found.has(node) && new RegExp(`\\b${node.name.text}\\b`).test(code)) {
+          found.add(node)
+          look(node.getText())
+        }
+    }
+    for (const { code } of list) look(code)
+    if (found.size === 0) return ''
+    return `
+## Types
+
+${types
+  .filter(node => found.has(node))
+  .map(node => `### ${node.name.text}\n\n\`\`\`ts\n${node.getText()}\n\`\`\`\n`)
+  .join('\n')}`
+  }
+
+  const example = name => {
+    if (!SGI_EXAMPLES[name]) problems.push(`sgiExamples.mjs has no example for ${name}`)
+    return `\`\`\`js\n${SGI_EXAMPLES[name]}\n\`\`\`\n\n`
+  }
+
+  const page = ({ title, heading = title, description, body }) => `---
+title: ${title}
+seoTitle: '${title} - Steam Game Idler Plugin API'
+description: ${JSON.stringify(description.replaceAll('`', ''))}
+noindex: true
+---
+
+{/* Written by docs/scripts/plugin-reference.mjs from src-tauri/src/plugins/js/sgi.d.ts. Change that, not this file. */}
+
+# ${heading}
+
+${body.trim()}
+`
+
+  const eventName = event => (event.events.length ? event.events.join(', ') : 'Your own events')
+  const eventAnchor = event => event.events[0] ?? 'your-own'
+
+  const groupPage = group => {
+    const inside = entries.filter(entry => entry.group === group.name)
+    const events = alone('event').filter(
+      ({ events }) => events[0] && sectionOf(events[0]) === group.name,
+    )
+    const only = group.about.match(ONLY)?.[1]
+    return page({
+      title: `sgi.${group.name}`,
+      description: aboutOf(group),
+      body: `${aboutOf(group)}${only ? ` **${only}.**` : ''} For how to use it, read the [guide](${link(group.see)}).
+
+${example(group.name)}${inside.map(entry => section(entry, group)).join('\n')}${
+        events.length > 0
+          ? `
+## Events
+
+| Event | When |
+|---|---|
+${events.map(event => `| [${event.events.map(name => `\`${name}\``).join(', ')}](/docs/plugins/api/events#${eventAnchor(event)}) | ${cell(aboutOf(event))} |`).join('\n')}
+`
+          : ''
+      }${typesIn(inside)}`,
+    })
+  }
+
+  const general = [...alone('call'), ...alone('value')]
+  const index = `---
 title: Plugin API
 seoTitle: 'Plugin API Reference - Steam Game Idler'
 description: Every call and event a Steam Game Idler plugin can use, with its permission, types and the version that added it.
@@ -210,38 +287,108 @@ icon: Book
 
 # Plugin API
 
-Everything \`sgi\` can do, in one place. The guides explain each part with examples. For Steam's own services, see the [Steam API](/docs/plugins/steam-api).
+Everything the \`sgi\` object can do. The guides explain each part with examples. For Steam's own services, see the [Steam API](/docs/plugins/steam-api).
 
-* **Permission** is what your [manifest](/docs/plugins/permissions) needs for it. Empty means it needs none
-* **Since** is the version of SGI that added it, for your [\`minAppVersion\`](/docs/plugins/api-versions)
-* It all works in background scripts and pages, unless it says otherwise
+## Sections
+
+| Section | What it's for |
+|---|---|
+| [General](/docs/plugins/api/general) | Web requests, notifications, links, and information about SGI and the account |
+| [Events](/docs/plugins/api/events) | Hearing when something happens, with \`sgi.on\` |
+${groups.map(group => `| [\`sgi.${group.name}\`](/docs/plugins/api/${group.name}) | ${cell(aboutOf(group))}${ONLY.test(group.about) ? ` **${group.about.match(ONLY)[1]}**` : ''} |`).join('\n')}
+
+## Reading These Pages
+
+* **Permission** is what your [manifest](/docs/plugins/permissions) needs for it. If there isn't one, it needs none
+* **Since** is the version of SGI that added it. Set your [\`minAppVersion\`](/docs/plugins/api-versions) to the highest one you use. For example, if your plugin uses something from 6.7.0 and something from 6.7.1, set it to \`6.7.1\`
+* It all works in background scripts and pages, unless it says **Background only** or **Pages only**
 
 The starter projects have the same list as \`sgi.d.ts\`, so your editor can suggest and explain all of this while you type.
 
-## General
+## When Something Fails
 
-${table([...alone('call'), ...alone('value')].map(withGuide))}
+A call that fails throws an error. Its \`message\` says what went wrong, and its \`code\` is one you can check for:
 
-${code([...alone('call'), ...alone('value')])}
+\`\`\`js
+try {
+  await sgi.features.start('cardFarming')
+} catch (error) {
+  if (error.code === 'needs_cookies') console.log('Connect card farming in SGI first')
+  else console.error(error.message)
+}
+\`\`\`
 
-## Events
+| Code | What it means |
+|---|---|
+| \`permission_denied\` | Your plugin doesn't have the permission, or the user picked a file without \`write\` |
+| \`invalid_argument\` | Something you passed isn't right. The message says what |
+| \`request_failed\` | A website or another program didn't answer, or it couldn't be done right now |
+| \`storage_failed\` | Something couldn't be read or saved, or it's too big |
+| \`needs_cookies\` | Card farming isn't connected in SGI yet |
+| \`not_logged_on\` | The account isn't connected to Steam right now |
+| \`steam_request_timeout\` | Steam didn't answer in time |
+| \`steam_request_failed\` | Steam couldn't handle the request |
+| \`steam_message_not_allowed\` | SGI never lets plugins send this to Steam |
 
-Listen with \`sgi.on(event, listener)\`. It returns a function that stops listening.
+There are a few rarer ones, so always handle a code you don't know.
 
-| Event | When | Permission | Since |
-|---|---|---|---|
-${events.join('\n')}
+An answer you didn't want isn't a failure. \`sgi.fetch\` doesn't throw for a page that wasn't found, so check \`response.ok\`. After \`sgi.steam.call\`, check that \`reply.eResult\` is 1.
 
-${code(alone('event'))}
+## All Calls
 
-${entries
-  .filter(({ kind }) => kind === 'group')
-  .map(group)
+${[
+  { name: null, title: 'General', slug: 'general', list: general },
+  ...groups.map(({ name }) => ({
+    title: `\`sgi.${name}\``,
+    slug: name,
+    list: entries.filter(entry => entry.group === name),
+  })),
+]
+  .map(
+    ({ title, slug, list }) =>
+      `* **${title}:** ${list.map(entry => `[${entry.name.split('.').pop()}](/docs/plugins/api/${slug}#${anchor(entry)})`).join(', ')}`,
+  )
   .join('\n')}
-## Types
+`
 
-What the calls above take and give back.
+  const files = {
+    'index.mdx': index,
+    'general.mdx': page({
+      title: 'General',
+      description: 'Web requests, notifications, links, and information about SGI and the account.',
+      body: `Web requests, notifications, links, and information about SGI and the account.
 
-${types.map(node => `### ${node.name.text}\n\n\`\`\`ts\n${node.getText()}\n\`\`\`\n`).join('\n')}`
-  return { text, problems }
+${example('general')}${general.map(entry => section(entry)).join('\n')}${typesIn(general)}`,
+    }),
+    'events.mdx': page({
+      title: 'Events',
+      description: 'Every event a Steam Game Idler plugin can listen for.',
+      body: `Listen with \`sgi.on(event, listener)\`. It returns a function that stops listening.
+
+\`\`\`js
+const stop = sgi.on('idle-changed', ({ idling }) => console.log(idling))
+
+stop() // when you don't need it any more
+\`\`\`
+
+${alone('event')
+  .map(
+    event => `## ${eventName(event)} [#${eventAnchor(event)}]
+
+${aboutOf(event)}
+
+${needs(event)}
+
+\`\`\`ts
+${event.code}
+\`\`\`
+`,
+  )
+  .join('\n')}${typesIn(alone('event'))}`,
+    }),
+    ...Object.fromEntries(groups.map(group => [`${group.name}.mdx`, groupPage(group)])),
+  }
+  files['meta.json'] =
+    `${JSON.stringify({ title: 'Plugin API', icon: 'Book', pages: ['general', 'events', ...groups.map(({ name }) => name)] }, null, 2)}\n`
+  return { files, problems }
 }
