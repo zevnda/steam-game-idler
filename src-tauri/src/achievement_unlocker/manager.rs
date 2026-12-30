@@ -433,11 +433,12 @@ enum ScanOutcome {
     /// Read successfully (or failed in a way that drops the game) - an empty `achievements`
     /// list means "nothing to unlock, remove it from the queue".
     Scanned(ScannedGame),
-    /// Steam won't load this one game right now (a Steam Families lock) - stays queued for the
-    /// next pass. Carries the error code, for [`WaitingForSteam::reason`].
+    /// Steam won't load this one game right now (a Steam Families lock, or no answer in time) -
+    /// stays queued for the next pass. Carries the error code, for [`WaitingForSteam::reason`].
     Deferred(String),
-    /// The local Steam client can't serve any game right now - stays queued, and the rest of
-    /// this pass's scan stops too, since every remaining game would fail the same way.
+    /// Steam can't serve any game right now (the local client, or agent mode's connection) -
+    /// stays queued, and the rest of this pass's scan stops too, since every remaining game would
+    /// fail the same way.
     SteamUnavailable(String),
 }
 
@@ -727,7 +728,8 @@ async fn set_game_idling(
 ///
 /// The one exception is a fetch failure that clears on its own (see
 /// `steam_utility_exe::is_temporary_failure`): CLI mode's local Steam client being closed,
-/// signed out or still starting, or a family-shared game locked while its owner plays it. Those
+/// signed out or still starting, or a family-shared game locked while its owner plays it, and agent
+/// mode's connection dropping or timing out (see `steam_agent::is_unavailable`/`is_timeout`). Those
 /// return [`ScanOutcome::Deferred`]/[`ScanOutcome::SteamUnavailable`] instead, keeping the game
 /// queued - dropping it as "nothing to unlock" would silently empty the user's queue just
 /// because Steam was briefly unavailable.
@@ -774,11 +776,12 @@ async fn scan_game(
         Ok(d) => d,
         Err(e) => {
             let code = e.code();
-            if steam_utility_exe::is_steam_unavailable(&code) {
-                tracing::warn!(app_id = entry.app_id, name = %entry.name, error = %code, "achievement unlocker: local Steam client unavailable, keeping the queue for the next pass");
+            if steam_utility_exe::is_steam_unavailable(&code) || steam_agent::is_unavailable(&code)
+            {
+                tracing::warn!(app_id = entry.app_id, name = %entry.name, error = %code, "achievement unlocker: Steam unavailable, keeping the queue for the next pass");
                 return ScanOutcome::SteamUnavailable(code);
             }
-            if steam_utility_exe::is_temporary_failure(&code) {
+            if steam_utility_exe::is_temporary_failure(&code) || steam_agent::is_timeout(&code) {
                 tracing::warn!(app_id = entry.app_id, name = %entry.name, error = %code, "achievement unlocker: Steam won't load this game right now, keeping it queued for the next pass");
                 return ScanOutcome::Deferred(code);
             }
@@ -1372,6 +1375,11 @@ async fn unlock_game(
                         temporary_failure = Some(code);
                         break;
                     }
+                    // Agent mode reconnects by itself, often within seconds, so a lost connection
+                    // gets every attempt before it ends this game's run.
+                    if attempt + 1 == MAX_UNLOCK_ATTEMPTS && steam_agent::is_unavailable(&code) {
+                        temporary_failure = Some(code);
+                    }
                 }
             }
             // `None` after the final attempt (see RETRY_BACKOFF's length), so no pointless wait.
@@ -1710,9 +1718,8 @@ async fn run_loop(
         }
 
         // Don't start a scan pass while another session is playing - a scan request landing in
-        // the brief reconnect window right after a "playing elsewhere" kick fails, and
-        // `scan_game` treats any failure as "nothing to unlock", which would silently drop that
-        // game from the queue. See `steam_agent::playing`'s module doc.
+        // the brief reconnect window right after a "playing elsewhere" kick fails, which would hold
+        // the whole queue for `DEFERRED_RESCAN_DELAY`. See `steam_agent::playing`'s module doc.
         if steam_agent::wait_while_playing_blocked(&app_handle, &account, &stopped).await {
             end_reason = EndReason::Stopped;
             break;

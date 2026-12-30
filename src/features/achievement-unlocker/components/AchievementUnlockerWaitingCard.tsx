@@ -9,9 +9,9 @@ interface AchievementUnlockerWaitingCardProps {
   waiting: AchievementUnlockerWaiting
 }
 
-// Shown while a running session holds its queue because CLI mode's local Steam client couldn't
-// load any queued game - Steam closed, signed out or still starting, or a family-shared game locked
-// while its owner plays it. The games are still queued and get re-checked on the countdown (see
+// Shown while a running session holds its queue because Steam couldn't load any queued game - the
+// connection dropped (Steam Sign-in), the local Steam client is closed, signed out or still starting,
+// or a family-shared game is locked while its owner plays it (Local Sign-in). The games are still queued and get re-checked on the countdown (see
 // achievement_unlocker::manager's DEFERRED_RESCAN_DELAY). Without this card the running screen sat
 // on an unexplained "0 of 0". Same centred panel as the scan-progress card it takes the place of.
 export const AchievementUnlockerWaitingCard = ({

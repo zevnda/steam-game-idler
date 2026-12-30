@@ -183,8 +183,8 @@ pub struct AchievementUnlockerState {
     pub recent: Vec<RecentUnlock>,
     /// Games scanned this pass and waiting for a free worker, in run order - see [`QueuedUnlock`].
     pub queued: Vec<QueuedUnlock>,
-    /// Set only while the session sits between passes because CLI mode's local Steam client
-    /// couldn't serve any queued game - see [`WaitingForSteam`].
+    /// Set only while the session sits between passes because Steam couldn't serve any
+    /// queued game - see [`WaitingForSteam`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub waiting: Option<WaitingForSteam>,
 }
@@ -195,7 +195,7 @@ pub struct AchievementUnlockerState {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WaitingForSteam {
-    /// The SteamUtility error code that held the games back (e.g. `steam_game_unavailable`) - the
+    /// The error code that held the games back (e.g. `steam_game_unavailable`) - the
     /// frontend shows the same message it shows for that code anywhere else.
     pub reason: String,
     /// The games held back for a reason specific to them (a Steam Families lock). Empty when the

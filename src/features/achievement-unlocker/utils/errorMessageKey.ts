@@ -12,6 +12,11 @@ const KNOWN_ERROR_KEYS: Record<string, TranslationKey> = {
   agent_steam_id_unknown: 'common.errors.steamIdUnknown',
   agent_request_timeout: 'common.errors.timeout',
   agent_process_exited: 'common.errors.processExited',
+  // Steam Sign-in failures a running session waits out (see steam_agent::is_unavailable). A request
+  // to a SteamUtility process that already closed fails as a spawn error.
+  agent_process_spawn_failed: 'common.errors.processExited',
+  not_logged_on: 'common.errors.timeout',
+  steam_request_timeout: 'common.errors.timeout',
   achievement_unlocker_queue_cache_io_failed:
     'dashboard.achievementUnlocker.errors.queueCacheIoFailed',
   achievement_unlocker_settings_io_failed: 'dashboard.achievementUnlocker.errors.settingsIoFailed',

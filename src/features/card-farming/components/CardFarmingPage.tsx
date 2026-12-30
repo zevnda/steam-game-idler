@@ -328,7 +328,9 @@ export const CardFarmingPage = () => {
         {/* While farming (or showing a finished session's summary) the running screen takes the
             page over, with its own toolbar and Overview/Details tabs. The page's tabs stay
             mounted but hidden underneath, for the same reason as during the credentials prompt
-            below: their tab state needs the tab list to stay registered. */}
+            below: their tab state needs the tab list to stay registered. They're not disabled
+            while hidden for a run: disabled tabs add an extra render to every update, which can
+            crash the page when a run's updates come in fast (see AchievementUnlockerPage). */}
         {isShowingProgress && (
           <RunScreen
             actions={pageActions}
@@ -344,7 +346,7 @@ export const CardFarmingPage = () => {
         )}
 
         <TabsRoot
-          isDisabled={!isShowingTabs}
+          isDisabled={!isShowingTabs && !isShowingProgress}
           className={cn(
             'tabs-transition-area',
             'flex flex-col',
