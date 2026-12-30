@@ -61,6 +61,7 @@ Everything is optional:
 | `buttons` | Up to 2 links: `{ label, url }`. Labels can be up to 32 characters, and only `https://` links work |
 | `type` | `playing` (the default), `listening`, `watching` or `competing` |
 | `shortText` | What to show beside the user's name in lists: `name` (the default), `details` or `state` |
+| `appId` | Another Discord application than the one in your manifest. See [below](#letting-users-use-their-own-application) |
 
 An `image` is an `https://` link, or the name of a picture you uploaded under **Rich Presence** in your Discord application. Text longer than 128 characters is cut off.
 
@@ -77,6 +78,30 @@ await sgi.discord.clearStatus()
 ```
 
 SGI clears it for you when your plugin is turned off, the account signs out, or SGI closes.
+
+## Letting Users Use Their Own Application
+
+People always see the name of the Discord application, so a user who wants another name there needs their own. From SGI 6.7.2 on, you can let them enter its Application ID in your [settings](/docs/plugins/settings-and-storage#settings) and pass it along:
+
+```json title="manifest.json"
+"settings": [
+  {
+    "key": "discordApp",
+    "title": "Your own Discord Application ID",
+    "type": "text",
+    "default": ""
+  }
+]
+```
+
+```js title="background.js"
+await sgi.discord.setStatus({
+  appId: await sgi.settings.get('discordApp'),
+  details: 'Portal 2',
+})
+```
+
+If it's empty, SGI uses the `discordAppId` from your manifest, so you still need that one. Older versions of SGI always use it. Pictures you uploaded to your own application don't work under theirs, so use `https://` links for those.
 
 ## When Discord Isn't Running
 

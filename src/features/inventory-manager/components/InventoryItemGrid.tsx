@@ -13,6 +13,7 @@ interface CardCallbacks {
   isFetchingPriceFor: (marketHashName: string) => boolean
   isListing: boolean
   isBusy: boolean
+  getSellerAmount: (price: number) => Promise<number | null>
   onToggleLock: (assetid: string) => void
   onToggleSelect: (assetid: string) => void
   onPriceChange: (assetid: string, value: number) => void
@@ -27,6 +28,7 @@ interface InventoryItemGridProps extends CardCallbacks {
 const renderCard = (item: InventoryItem, callbacks: CardCallbacks) => (
   <InventoryItemCard
     currency={callbacks.currency}
+    getSellerAmount={callbacks.getSellerAmount}
     isFetchingPrice={callbacks.isFetchingPriceFor(item.marketHashName)}
     isListing={callbacks.isListing}
     isBusy={callbacks.isBusy}

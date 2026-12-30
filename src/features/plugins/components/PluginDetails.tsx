@@ -40,12 +40,19 @@ interface PluginDetailsProps {
   listed: ListedPlugin
   isInstalled: boolean
   action: ReactNode
+  notice: ReactNode
   onBack: () => void
 }
 
 // Everything about one approved plugin. The only place to install one from, so that people have seen
 // what it does and asks for first.
-export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDetailsProps) => {
+export const PluginDetails = ({
+  listed,
+  isInstalled,
+  action,
+  notice,
+  onBack,
+}: PluginDetailsProps) => {
   const { t, i18n } = useTranslation()
   const { source, isGitHub, issues } = sourceLinks(listed.source)
   const { icon } = listed
@@ -60,6 +67,7 @@ export const PluginDetails = ({ listed, isInstalled, action, onBack }: PluginDet
           </Button>
         }
       />
+      {notice}
       <div className='page-content flex flex-1 flex-col gap-6 overflow-y-auto'>
         <header className='relative shrink-0 overflow-hidden rounded-3xl bg-surface p-7'>
           {/* The icon's own colours, blurred until only they are left. */}

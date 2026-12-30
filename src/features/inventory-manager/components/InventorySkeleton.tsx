@@ -68,14 +68,14 @@ export const InventorySkeleton = ({ tab = 'items' }: { tab?: 'items' | 'gems' | 
         <ItemGridSkeleton className='pt-1 pb-6' />
       </div>
     ) : (
-      <ItemGridSkeleton className={INVENTORY_GRID_PADDING_CLASSNAME} />
+      <ItemGridSkeleton hasPrice className={INVENTORY_GRID_PADDING_CLASSNAME} />
     )}
   </div>
 )
 
 // Same column count and spacing as InventoryItemGrid. The real grid is react-window's, with
 // a PADDING spacer and the scrollbar on the right.
-const ItemGridSkeleton = ({ className }: { className: string }) => {
+const ItemGridSkeleton = ({ className, hasPrice }: { className: string; hasPrice?: boolean }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const { height, columnCount } = useResponsiveColumnCount(containerRef, {
     max: 10,
@@ -97,7 +97,7 @@ const ItemGridSkeleton = ({ className }: { className: string }) => {
       >
         {height > 0 &&
           Array.from({ length: columnCount * rowCount }, (_, index) => (
-            <ItemCardSkeleton key={index} />
+            <ItemCardSkeleton key={index} hasPrice={hasPrice} />
           ))}
       </div>
     </div>
@@ -107,7 +107,7 @@ const ItemGridSkeleton = ({ className }: { className: string }) => {
 // InventoryItemCard's layout, each line kept at the real element's height so the card is the same
 // size: the checkbox/action row, the 96px image beside its name, game and type chip, then the
 // price footer (its 28px "Get market price" row, the price field and the List button).
-const ItemCardSkeleton = () => (
+const ItemCardSkeleton = ({ hasPrice }: { hasPrice?: boolean }) => (
   <div className='flex flex-col rounded-xl border border-border bg-surface'>
     <div className='flex h-10 items-center gap-2 px-3 pt-3'>
       <Skeleton className='size-4 rounded-md' />
@@ -128,6 +128,8 @@ const ItemCardSkeleton = () => (
         <Skeleton className='h-10 min-w-0 flex-1 rounded-full' />
         <Skeleton className='h-10 w-18 shrink-0 rounded-full' />
       </div>
+      {/* "You receive", which is empty until there's a price */}
+      {hasPrice && <div className='h-4' />}
     </div>
   </div>
 )

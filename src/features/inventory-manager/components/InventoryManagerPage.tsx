@@ -117,6 +117,7 @@ export const InventoryManagerPage = () => {
     refresh,
     refreshSettings,
     fetchItemPrice,
+    getSellerAmount,
     listItems,
     removeListings,
     reloadInventory,
@@ -873,6 +874,7 @@ export const InventoryManagerPage = () => {
                     <div className='min-h-0 flex-1 overflow-hidden'>
                       <InventoryItemGrid
                         currency={currency}
+                        getSellerAmount={getSellerAmount}
                         isBusy={isBusy}
                         isFetchingPriceFor={marketHashName => pricePendingIds.has(marketHashName)}
                         isListing={isListing}

@@ -19,7 +19,7 @@ export const CARD_TARGET_WIDTH = 260
 // One frame's fallback before the hidden measurer below reports the card's real rendered height -
 // avoids a 0-height Grid flash on first paint. Also InventorySkeleton's row height. Roughly
 // InventoryItemCard's: action row + image + footer.
-export const ESTIMATED_CARD_HEIGHT = 275
+export const ESTIMATED_CARD_HEIGHT = 299
 // The part of a card with the image and name. Tall enough for a name and chips of two lines each.
 export const CARD_BODY_CLASSNAME = 'flex min-h-31 items-center gap-3 px-3 pt-1 pb-3'
 // Top/bottom padding on the scrollable grid - shared with InventorySkeleton so its first row lands

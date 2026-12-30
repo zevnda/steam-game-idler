@@ -1007,6 +1007,17 @@ main:has(.page-toolbar)
   padding: var(--page-toolbar-height) 1.5rem 1.5rem;
 }
 
+/* A notice between a page's bar and its content. It takes the room below the bar, so the content
+   after it only needs a small gap, and it lines up with content that leaves room for a scrollbar. */
+.page-notice {
+  flex-shrink: 0;
+  padding: var(--page-toolbar-height) calc(1.5rem + var(--scrollbar-size)) 0 1.5rem;
+}
+
+.page-notice ~ * {
+  --page-toolbar-height: 14px;
+}
+
 /* PageBanner.tsx - the large banner on an empty page. The rim and glow are the Go Pro card's, using
    the same gradient-border trick. The fill is the theme's own --background so it works on every
    preset, with soft colour washes from the rim's hues gathered behind the illustration on the right,
