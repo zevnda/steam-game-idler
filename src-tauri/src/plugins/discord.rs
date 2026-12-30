@@ -1,5 +1,6 @@
 //! Shows a status on the user's Discord profile ("Rich Presence"), through the Discord app running on
-//! this computer. It appears under the plugin's own Discord application, named in its manifest.
+//! this computer. It appears under the plugin's own Discord application, named in its manifest, or one
+//! the user has made and entered in the plugin.
 //!
 //! The same local connection can do more, so the plugin never gets it: only the fields of [`Status`] go
 //! out, and all that comes back is whether Discord shows it. Discord also says who's signed in, which
@@ -10,6 +11,7 @@
 
 use std::collections::HashMap;
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -88,6 +90,8 @@ struct Picture {
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Status {
+    /// Instead of the manifest's. Empty is the same as none, for a setting nobody filled in.
+    app_id: Option<String>,
     r#type: Activity,
     details: Option<String>,
     state: Option<String>,
@@ -101,6 +105,20 @@ pub struct Status {
 }
 
 impl Status {
+    /// The application to show it under: its own, or else the manifest's.
+    pub fn application(&self, manifest: Option<&str>) -> PluginResult<String> {
+        let own = self.app_id.as_deref().map(str::trim);
+        match own.filter(|id| !id.is_empty()) {
+            Some(id) if is_application_id(id) => Ok(id.to_string()),
+            Some(_) => Err(PluginError::InvalidArgument(
+                "appId must be a Discord application's id, as text".to_string(),
+            )),
+            None => manifest
+                .map(str::to_string)
+                .ok_or_else(|| PluginError::InvalidManifest("discordAppId is missing".to_string())),
+        }
+    }
+
     /// As Discord wants it. Text that's too long is cut, because it's often a game's name the plugin's
     /// developer never saw.
     fn into_activity(self) -> PluginResult<Value> {
@@ -177,6 +195,10 @@ impl Status {
     }
 }
 
+pub fn is_application_id(id: &str) -> bool {
+    (17..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
+}
+
 /// `None` when there's nothing to show, which Discord would refuse.
 fn fit(text: String) -> Option<String> {
     let text = text.trim();
@@ -202,31 +224,63 @@ struct Ask {
 
 /// One plugin's status. Dropping it takes the status down.
 #[derive(Default)]
-pub struct Discord(Mutex<Option<mpsc::Sender<Ask>>>);
+pub struct Discord(Mutex<Option<Showing>>);
+
+/// A connection belongs to one application, so another one needs a connection of its own.
+struct Showing {
+    app_id: String,
+    asks: mpsc::Sender<Ask>,
+    /// Set when another application takes over. Its connection ends then, but Discord is still there.
+    is_replaced: Arc<AtomicBool>,
+}
 
 impl Discord {
     /// Shows a status, and keeps it up: also when Discord starts later, or restarts. Answers whether
     /// it's showing now.
     pub async fn show(
         &self,
-        app_id: &str,
+        app_id: String,
         status: Status,
         on_connection: OnConnection,
     ) -> PluginResult<bool> {
         let activity = status.into_activity()?;
-        let asks = lock(&self.0)
-            .get_or_insert_with(|| {
-                let (asks, asked) = mpsc::channel(16);
-                let keeper = Keeper::new(app_id.to_string(), Arc::new(dial), on_connection);
-                tokio::spawn(keeper.run(asked));
-                asks
-            })
-            .clone();
+        let asks = self.connection(app_id, Arc::new(dial), on_connection);
         ask(asks, Some(activity)).await
     }
 
+    fn connection(
+        &self,
+        app_id: String,
+        dial: Dial,
+        on_connection: OnConnection,
+    ) -> mpsc::Sender<Ask> {
+        let mut showing = lock(&self.0);
+        if let Some(old) = showing.take_if(|showing| showing.app_id != app_id) {
+            old.is_replaced.store(true, Ordering::Relaxed);
+        }
+        showing
+            .get_or_insert_with(|| {
+                let (asks, asked) = mpsc::channel(16);
+                let is_replaced = Arc::new(AtomicBool::new(false));
+                let told = is_replaced.clone();
+                let on_connection = Arc::new(move |is_connected| {
+                    if !told.load(Ordering::Relaxed) {
+                        on_connection(is_connected);
+                    }
+                });
+                tokio::spawn(Keeper::new(app_id.clone(), dial, on_connection).run(asked));
+                Showing {
+                    app_id,
+                    asks,
+                    is_replaced,
+                }
+            })
+            .asks
+            .clone()
+    }
+
     pub async fn clear(&self) -> PluginResult<()> {
-        let asks = lock(&self.0).clone();
+        let asks = lock(&self.0).as_ref().map(|showing| showing.asks.clone());
         match asks {
             Some(asks) => ask(asks, None).await.map(drop),
             None => Ok(()),
@@ -452,7 +506,7 @@ async fn connect(dial: &Dial, app_id: &str) -> Result<(Stream, Vec<u8>), End> {
 fn closed(body: &[u8]) -> End {
     let reason: Value = serde_json::from_slice(body).unwrap_or_default();
     if reason["code"] == INVALID_CLIENT_ID {
-        End::Refused("Discord doesn't know the discordAppId in the manifest".to_string())
+        End::Refused("Discord doesn't know this application id".to_string())
     } else {
         tracing::debug!(%reason, "plugins: Discord closed the connection");
         End::Lost
@@ -643,6 +697,13 @@ mod tests {
             self.say(op::FRAME, json!({ "evt": "READY" })).await;
         }
 
+        /// The same for any application. Gives back which.
+        async fn greet_any(&mut self) -> Value {
+            let (_, hello) = self.hear().await.unwrap();
+            self.say(op::FRAME, json!({ "evt": "READY" })).await;
+            hello["client_id"].clone()
+        }
+
         /// Hears a status and says it's fine. Gives back its first line.
         async fn accept(&mut self) -> Value {
             let (_, command) = self.hear().await.unwrap();
@@ -717,6 +778,62 @@ mod tests {
             [json!("one"), json!("three"), json!(null)]
         );
         assert_eq!(*lock(&told), [true, false]);
+    }
+
+    #[test]
+    fn a_status_can_name_its_own_application() {
+        let manifest = Some("111111111111111111");
+        let of = |status: Value| {
+            let status: Status = serde_json::from_value(status).unwrap();
+            status.application(manifest)
+        };
+        assert_eq!(of(json!({})).unwrap(), "111111111111111111");
+        // A setting nobody filled in.
+        assert_eq!(of(json!({ "appId": " " })).unwrap(), "111111111111111111");
+        let own = json!({ "appId": " 222222222222222222 " });
+        assert_eq!(of(own).unwrap(), "222222222222222222");
+        for wrong in ["123", "abcdefghijklmnopqr", "2222222222222222222222"] {
+            assert!(of(json!({ "appId": wrong })).is_err(), "{wrong}");
+        }
+    }
+
+    #[tokio::test]
+    async fn another_application_takes_over() {
+        let (made, mut connections) = mpsc::unbounded_channel();
+        let dial: Dial = Arc::new(move || {
+            let (ours, stream) = tokio::io::duplex(1024);
+            let received = Vec::new();
+            let _ = made.send(Pretend { stream, received });
+            Box::pin(async move { Ok(Box::new(ours) as Stream) })
+        });
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let on_connection: OnConnection = {
+            let told = told.clone();
+            Arc::new(move |connected| lock(&told).push(connected))
+        };
+        let plugin = Discord::default();
+        let show = |id: &str| {
+            let asks = plugin.connection(id.to_string(), dial.clone(), on_connection.clone());
+            ask(asks, named(id))
+        };
+
+        let discord = tokio::spawn(async move {
+            let mut first = connections.recv().await.unwrap();
+            assert_eq!(first.greet_any().await, "one");
+            assert_eq!(first.accept().await, "one");
+            let mut second = connections.recv().await.unwrap();
+            assert_eq!(second.greet_any().await, "two");
+            assert_eq!(second.accept().await, "two");
+            // The first one's status is gone with its connection.
+            assert!(first.hear().await.is_none());
+            second
+        });
+        assert_eq!(show("one").await, Ok(true));
+        assert_eq!(show("two").await, Ok(true));
+        let _second = discord.await.unwrap();
+        tokio::time::sleep(SPACING).await;
+        // Discord was there all along, so nobody hears that it closed.
+        assert_eq!(*lock(&told), [true, true]);
     }
 
     #[tokio::test]

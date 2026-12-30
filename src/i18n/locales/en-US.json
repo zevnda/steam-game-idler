@@ -956,6 +956,7 @@
     "inventoryManager": {
       "fetchPrice": "Get market price",
       "fetchingPrice": "Fetching price…",
+      "youReceive": "You receive <0>{{amount}}</0>",
       "unlockHint": "Click to unlock and list it",
       "badgeLevel": "Badge level {{level}}",
       "noBadge": "No badge crafted",

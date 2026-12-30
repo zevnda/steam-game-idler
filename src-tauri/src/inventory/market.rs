@@ -8,7 +8,8 @@
 //! Steam counts every currency in hundredths, also the ones without a smaller coin: 100 yen is
 //! 10000. Its own scripts multiply by 100 to sell and cut off two digits to show, without exceptions.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
 use reqwest::Client;
@@ -66,6 +67,17 @@ struct FeeRules {
 pub struct Wallet {
     pub currency: Option<u32>,
     fees: FeeRules,
+}
+
+/// The last wallet read for each account, by SteamID64, to work out fees without asking Steam again.
+static WALLETS: LazyLock<Mutex<HashMap<String, Wallet>>> = LazyLock::new(Default::default);
+
+/// What the seller gets of a listing at `price`, with the fees and the rounding [`list_items`] uses.
+/// `None` until the wallet has been read: a guess could be wrong for cheap items.
+pub fn seller_receives(steam_id: &str, price: f64) -> Option<f64> {
+    let wallets = WALLETS.lock().unwrap_or_else(|e| e.into_inner());
+    let fees = wallets.get(steam_id)?.fees;
+    (price > 0.0).then(|| fees.seller_price((price * UNITS).round() as u64) as f64 / UNITS)
 }
 
 impl Default for FeeRules {
@@ -217,13 +229,18 @@ pub async fn fetch_wallet(steam_id: &str, cookies: &SteamCookies) -> Option<Wall
         "market: loaded wallet fees"
     );
     let currency = &wallet["wallet_currency"];
-    Some(Wallet {
+    let wallet = Wallet {
         currency: currency
             .as_u64()
             .or_else(|| currency.as_str()?.parse().ok())
             .and_then(|code| u32::try_from(code).ok()),
         fees,
-    })
+    };
+    WALLETS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(steam_id.to_string(), wallet);
+    Some(wallet)
 }
 
 fn parse_order_graph(entries: &[Value], currency_code: u32) -> Vec<OrderGraphEntry> {
@@ -796,6 +813,22 @@ mod tests {
 
         let graph = parse_order_graph(&[json!(500), json!(3)], 8);
         assert_eq!(graph, vec![(5.0, 3, "3 orders at 5".to_string())]);
+    }
+
+    #[test]
+    fn shows_what_a_listing_brings_in() {
+        assert_eq!(seller_receives("nobody", 1.0), None);
+        let wallet = Wallet {
+            currency: Some(21),
+            fees: rules(2, 1),
+        };
+        WALLETS.lock().unwrap().insert("aud".to_string(), wallet);
+        assert_eq!(seller_receives("aud", 1.19), Some(1.04));
+        assert_eq!(seller_receives("aud", 0.07), Some(0.03));
+        // Goes up for A$0.06, the lowest Steam allows.
+        assert_eq!(seller_receives("aud", 0.01), Some(0.02));
+        assert_eq!(seller_receives("aud", 0.0), None);
+        assert_eq!(seller_receives("aud", -1.0), None);
     }
 
     #[test]

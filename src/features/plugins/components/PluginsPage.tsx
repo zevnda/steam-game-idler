@@ -13,6 +13,7 @@ import { PluginDetails } from './PluginDetails'
 import { PluginsEmptyBanner } from './PluginsEmptyBanner'
 import { RemoveAllPlugins } from './RemoveAllPlugins'
 import {
+  Alert,
   Button,
   InputGroup,
   Tab,
@@ -22,13 +23,13 @@ import {
   TabPanel,
   TabsRoot,
   toast,
-  Typography,
 } from '@heroui/react'
 import { useRouter } from 'next/router'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { CountChip, PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { GameSortSelect } from '@/shared/components/GameSortSelect'
 import { FolderIcon, PlusIcon, RefreshIcon, SearchIcon, XIcon } from '@/shared/icons'
+import { useAddAccountModalStore } from '@/shared/stores/addAccountModalStore'
 import { pluginUpdateFor, usePluginsStore } from '@/shared/stores/pluginsStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSortPreferencesStore } from '@/shared/stores/sortPreferencesStore'
@@ -42,6 +43,7 @@ export const PluginsPage = () => {
   const { t } = useTranslation()
   const router = useRouter()
   const account = useSessionStore(state => state.account)
+  const openAddAccount = useAddAccountModalStore(state => state.open)
   const plugins = usePluginsStore(state => state.plugins)
   const list = usePluginsStore(state => state.list)
   const { inspection, downloading, installFile, installFolder, installListed, closeInspection } =
@@ -87,10 +89,19 @@ export const PluginsPage = () => {
     }
   }
 
+  // Also above a plugin's details: that's where it's installed, and it would do nothing
   const agentOnlyNote = account.mode === 'local' && (
-    <Typography className='px-6 pb-3' color='muted' type='body-sm'>
-      {t('dashboard.plugins.agentOnly')}
-    </Typography>
+    <div className='page-notice'>
+      <Alert className='items-center' status='warning'>
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Title>{t('dashboard.plugins.agentOnly')}</Alert.Title>
+        </Alert.Content>
+        <Button className='shrink-0' size='sm' onPress={openAddAccount}>
+          {t('auth.landing.agentButton')}
+        </Button>
+      </Alert>
+    </div>
   )
 
   return (
@@ -98,6 +109,7 @@ export const PluginsPage = () => {
       <PageBody>
         {details ? (
           <PluginDetails
+            notice={agentOnlyNote}
             action={
               <PluginAction
                 installed={installed}

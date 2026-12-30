@@ -51,6 +51,9 @@ clearStatus(): Promise<void>
 
 ```ts
 interface SgiDiscordStatus {
+  /** Since 6.7.2, and ignored before that. The user's own Discord application, if they've entered one in
+   * your settings. Yours from the manifest if it's empty or left out. */
+  appId?: string
   /** 'playing' unless you change it. */
   type?: 'playing' | 'listening' | 'watching' | 'competing'
   /** The first line under your application's name. Cut off after 128 characters, like all text here. */

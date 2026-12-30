@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, HashSet};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::discord::is_application_id;
 use super::permissions::Permission;
 use super::{PluginError, PluginResult};
 
@@ -271,9 +272,7 @@ impl Manifest {
         check(self.pages.len() <= 8, "a plugin can have up to 8 pages")?;
 
         check(
-            self.discord_app_id.as_ref().is_none_or(|id| {
-                (17..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
-            }),
+            self.discord_app_id.as_deref().is_none_or(is_application_id),
             "discordAppId must be a Discord application's id, as text",
         )?;
         check(

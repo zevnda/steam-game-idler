@@ -1,6 +1,7 @@
 import type { TranslationKey } from '@/i18n'
 import type { InventoryItem } from '../types'
-import { useTranslation } from 'react-i18next'
+import { useEffect, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { getCurrencyNumberFormatOptions, getCurrencyStep } from '../utils/currency'
 import { shortItemName } from '../utils/itemFilters'
 import { CARD_BODY_CLASSNAME } from './VirtualizedCardGrid'
@@ -33,8 +34,9 @@ export const ITEM_TYPE_LABEL_KEYS: Record<string, TranslationKey> = {
 // The footer's fixed content height, shared by its two states (price controls / locked notice) -
 // the virtualized grid gives every card one measured height (see InventoryItemGrid.tsx's
 // measurer, which renders the first item's card), so a footer that changed height with its state
-// would overflow or leave gaps in the other cards. 28px price button + 8px gap + 40px price row.
-const FOOTER_HEIGHT_CLASS = 'h-19'
+// would overflow or leave gaps in the other cards. 28px price button + 40px price row + 16px line,
+// with 8px between them.
+const FOOTER_HEIGHT_CLASS = 'h-25'
 
 interface InventoryItemCardProps {
   item: InventoryItem
@@ -49,6 +51,7 @@ interface InventoryItemCardProps {
   // `isPending` spinner stays tied to `isListing` alone) - see InventoryPageHeader.tsx's `isBusy`
   // doc comment for why per-action flags alone don't prevent an overlapping click.
   isBusy: boolean
+  getSellerAmount: (price: number) => Promise<number | null>
   onToggleLock: () => void
   onToggleSelect: () => void
   onPriceChange: (value: number) => void
@@ -72,18 +75,34 @@ export const InventoryItemCard = ({
   isFetchingPrice,
   isListing,
   isBusy,
+  getSellerAmount,
   onToggleLock,
   onToggleSelect,
   onPriceChange,
   onListSingle,
   onOpenPriceModal,
 }: InventoryItemCardProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isTradingCard = item.itemType === 'item_class_2'
   const typeLabelKey = ITEM_TYPE_LABEL_KEYS[item.itemType]
   const hasBadge = isTradingCard && item.badgeLevel > 0
   const isChecked = !isLocked && isSelected
   const forceReducedMotion = usePlatformStore(state => state.forceReducedMotion) === true
+
+  const [sellerAmount, setSellerAmount] = useState<number | null>(null)
+  useEffect(() => {
+    if (priceValue <= 0) {
+      setSellerAmount(null)
+      return
+    }
+    let cancelled = false
+    getSellerAmount(priceValue).then(amount => {
+      if (!cancelled) setSellerAmount(amount)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [priceValue, getSellerAmount])
 
   const iconButtonClass =
     'flex size-7 cursor-pointer items-center justify-center rounded-full text-muted outline-none duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus'
@@ -275,6 +294,22 @@ export const InventoryItemCard = ({
                   {t('dashboard.inventoryManager.actions.listOne')}
                 </Button>
               </div>
+
+              {/* No currency sign, like the price field above it: with one, prices in the millions don't fit */}
+              <p className='h-4 truncate px-1 text-[11px] leading-4 text-muted tabular-nums'>
+                {sellerAmount !== null && (
+                  <Trans
+                    components={[<span key='0' className='font-medium text-foreground' />]}
+                    i18nKey='dashboard.inventoryManager.youReceive'
+                    values={{
+                      amount: sellerAmount.toLocaleString(
+                        i18n.language,
+                        getCurrencyNumberFormatOptions(currency),
+                      ),
+                    }}
+                  />
+                )}
+              </p>
             </div>
           )}
         </div>

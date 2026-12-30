@@ -199,7 +199,8 @@ function createSgi(info, call) {
       saveAs: (name, data) => call('files.saveAs', { name, bodyB64: contentsOf(data) }),
     },
 
-    // A status on the user's Discord profile, under the application in the manifest's `discordAppId`.
+    // A status on the user's Discord profile, under the application in the manifest's `discordAppId`, or in
+    // the status's `appId` if the user has their own.
     discord: {
       // Stays until it's cleared or the plugin stops, also when Discord starts later. Replaces the
       // previous one. Resolves with whether it's showing now: false if Discord isn't running.

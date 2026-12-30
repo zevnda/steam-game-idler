@@ -145,9 +145,12 @@ export const BrowsePlugins = ({
                   </div>
                 </div>
               </div>
-              <Typography className='line-clamp-3 flex-1' color='muted' type='body-sm'>
-                {listed.description}
-              </Typography>
+              {/* The space is filled around the text, not by it: stretched, it shows part of a fourth line */}
+              <div className='flex-1'>
+                <Typography className='line-clamp-3' color='muted' type='body-sm'>
+                  {listed.description}
+                </Typography>
+              </div>
               <div className='flex flex-wrap justify-end gap-2'>
                 <Button
                   isIconOnly

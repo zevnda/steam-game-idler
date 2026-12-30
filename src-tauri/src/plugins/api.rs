@@ -434,12 +434,7 @@ impl Instance {
     }
 
     async fn show_in_discord(&self, status: Status) -> PluginResult<bool> {
-        let app_id = self
-            .package
-            .manifest
-            .discord_app_id
-            .as_deref()
-            .ok_or_else(|| PluginError::InvalidManifest("discordAppId is missing".to_string()))?;
+        let app_id = status.application(self.package.manifest.discord_app_id.as_deref())?;
         let connected = self.reporter("discord-connected");
         let disconnected = self.reporter("discord-disconnected");
         let on_connection = Arc::new(move |is_connected: bool| {

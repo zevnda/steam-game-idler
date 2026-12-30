@@ -325,6 +325,19 @@ export const useInventory = () => {
     [resolvedSteamId, account, savedCookies, enforceCookieGate, toastActionError],
   )
 
+  // What's left of a price after Steam's fees. Null until the wallet has been read, which happens along
+  // with the items: `isFetching` is only here so the cards ask again once it has.
+  const getSellerAmount = useCallback(
+    async (price: number) => {
+      if (!resolvedSteamId || isFetching) return null
+      return invoke<number | null>('get_seller_amount', {
+        steamId: resolvedSteamId,
+        price: price + (settings?.priceAdjustment ?? 0),
+      }).catch(() => null)
+    },
+    [resolvedSteamId, isFetching, settings?.priceAdjustment],
+  )
+
   const listItems = useCallback(
     async (pairs: [string, string][], delay?: number, dupes = false) => {
       if (!account || pairs.length === 0) return null
@@ -420,6 +433,7 @@ export const useInventory = () => {
     forgetItems,
     refreshSettings,
     fetchItemPrice,
+    getSellerAmount,
     listItems,
     removeListings,
     resolvedSteamId,

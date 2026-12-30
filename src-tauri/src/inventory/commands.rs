@@ -56,13 +56,15 @@ pub async fn get_inventory(
         manual_cookies,
     )
     .await?;
-    let items = scraper::fetch_inventory_items(&steam_id, &cookies, api_key).await?;
-    // The first moment it can be known in local mode, and a second try in agent mode.
-    if currency::known(&steam_id).is_none() {
-        let wallet = market::fetch_wallet(&steam_id, &cookies).await;
-        if let Some(code) = wallet.and_then(|wallet| wallet.currency) {
-            currency::adopt(&app_handle, &steam_id, code).await?;
-        }
+    // The wallet has the fees for `get_seller_amount`. For its currency, this is the first moment it can
+    // be known in local mode, and a second try in agent mode.
+    let (items, wallet) = tokio::join!(
+        scraper::fetch_inventory_items(&steam_id, &cookies, api_key),
+        market::fetch_wallet(&steam_id, &cookies),
+    );
+    let items = items?;
+    if let Some(code) = wallet.and_then(|wallet| wallet.currency) {
+        currency::adopt(&app_handle, &steam_id, code).await?;
     }
     cache::write(&app_handle, &steam_id, &items)?;
     tracing::info!(steam_id, count = items.len(), "fetched inventory");
@@ -150,6 +152,12 @@ pub async fn get_item_price(
         )));
     }
     Ok(price)
+}
+
+/// What the seller gets of a listing at `price`, or `None` if that can't be told yet.
+#[tauri::command]
+pub fn get_seller_amount(steam_id: String, price: f64) -> Option<f64> {
+    market::seller_receives(&steam_id, price)
 }
 
 /// Lists `items` (`(assetid, price)` pairs, already adjusted/filtered by the caller - see

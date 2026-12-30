@@ -304,6 +304,7 @@ pub fn run() {
             inventory::commands::get_inventory_cache,
             inventory::commands::delete_inventory_cache,
             inventory::commands::get_item_price,
+            inventory::commands::get_seller_amount,
             inventory::commands::list_items,
             inventory::commands::update_item_price_data,
             inventory::commands::remove_market_listings,
