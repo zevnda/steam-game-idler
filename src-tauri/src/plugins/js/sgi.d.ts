@@ -270,8 +270,8 @@ interface Sgi {
     saveAs(name: string, data: string | Uint8Array | ArrayBuffer): Promise<boolean>
   }
 
-  /** A status on the user's Discord profile, under your own Discord application. Also needs `discordAppId`
-   * in the manifest.
+  /** A status on the user's Discord profile. It needs a Discord application: yours, as `discordAppId` in the
+   * manifest, or the user's own, as the status's `appId`.
    * @permission discord-status
    * @since 6.7.1
    * @see https://steamgameidler.com/docs/plugins/discord-status */
@@ -464,8 +464,8 @@ interface SgiDevice {
 }
 
 interface SgiDiscordStatus {
-  /** Since 6.7.2, and ignored before that. The user's own Discord application, if they've entered one in
-   * your settings. Yours from the manifest if it's empty or left out. */
+  /** Since 6.7.2, and ignored before that. The user's own Discord application, which they enter in your
+   * settings. If it's empty or left out, SGI uses the manifest's `discordAppId`, and fails if there's none. */
   appId?: string
   /** 'playing' unless you change it. */
   type?: 'playing' | 'listening' | 'watching' | 'competing'
