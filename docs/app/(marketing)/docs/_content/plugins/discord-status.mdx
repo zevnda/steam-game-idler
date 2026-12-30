@@ -8,20 +8,30 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 
 # Discord Status
 
-Your plugin can show a status on the user's Discord profile, also called Rich Presence. It shows the name and pictures of a Discord application you create for your plugin.
+Your plugin can show a status on the user's Discord profile, also called Rich Presence.
 
 This needs [SGI 6.7.1 or newer](/docs/plugins/api-versions), and the Discord app running on the same computer. Discord in a browser doesn't work.
 
-## Set It Up
+## Choose an Application
+
+Every status belongs to a Discord application, and shows its name and pictures. You decide whose:
+
+| | What people see | Needs |
+|---|---|---|
+| [**Yours**](#use-your-own-application) | "Playing **My Plugin**", as soon as your plugin is installed | SGI 6.7.1 |
+| [**The user's**](#letting-users-use-their-own-application) | A name the user picks, once they've made an application and entered its ID | SGI 6.7.2 |
+| [**Both**](#use-both) | Yours, until the user enters their own | SGI 6.7.1 |
+
+### Use Your Own Application
 
 <Steps>
   <Step>
-    ### Make a Discord application
+    #### Make a Discord application
 
-    Open the [Discord Developer Portal](https://discord.com/developers/applications) and click **New Application**. Give it the same name as your plugin, because that's what people see in the status. If your plugin is called My Plugin, they see "Playing **My Plugin**". Don't use SGI's name or anyone else's.
+    Open the [Discord Developer Portal](https://discord.com/developers/applications) and click **New Application**. Give it the same name as your plugin, because that's what people see in the status. Don't use SGI's name or anyone else's.
   </Step>
   <Step>
-    ### Add it to your manifest
+    #### Add it to your manifest
 
     Copy the **Application ID** from the application's **General Information** page:
 
@@ -32,27 +42,80 @@ This needs [SGI 6.7.1 or newer](/docs/plugins/api-versions), and the Discord app
     ```
   </Step>
   <Step>
-    ### Show a status
+    #### Show a status
 
     ```js title="background.js"
-    await sgi.discord.setStatus({
-      details: 'Portal 2',
-      state: '3 cards left',
-      startedAt: Date.now(),
-      large: { image: 'https://example.com/logo.png', text: 'My Plugin' },
-      buttons: [{ label: 'Get the plugin', url: 'https://example.com' }],
-    })
+    await sgi.discord.setStatus({ details: 'Portal 2' })
     ```
   </Step>
 </Steps>
+
+### Let Users Use Their Own [#letting-users-use-their-own-application]
+
+<Steps>
+  <Step>
+    #### Add a setting for it
+
+    You don't need a `discordAppId`, only a [setting](/docs/plugins/settings-and-storage#settings) where users enter theirs:
+
+    ```json title="manifest.json"
+    "permissions": ["discord-status"],
+    "minAppVersion": "6.7.2",
+    "settings": [
+      {
+        "key": "discordApp",
+        "title": "Your Discord Application ID",
+        "type": "text",
+        "default": ""
+      }
+    ]
+    ```
+  </Step>
+  <Step>
+    #### Show a status
+
+    Pass their ID along as `appId`. Without one there's nothing to show it under, and `setStatus` fails:
+
+    ```js title="background.js"
+    const appId = await sgi.settings.get('discordApp')
+    if (appId) await sgi.discord.setStatus({ appId, details: 'Portal 2' })
+    else await sgi.discord.clearStatus()
+    ```
+  </Step>
+</Steps>
+
+Tell users how to get an ID, for example in the setting's `description`: make an application in the [Discord Developer Portal](https://discord.com/developers/applications), and copy its **Application ID**.
+
+### Use Both
+
+Add a `discordAppId` and the setting, and always pass `appId`. If it's empty, SGI uses yours:
+
+```js title="background.js"
+await sgi.discord.setStatus({
+  appId: await sgi.settings.get('discordApp'),
+  details: 'Portal 2',
+})
+```
+
+SGI 6.7.1 always uses yours. Pictures you uploaded to your application don't work under theirs, so use `https://` links for those.
 
 ## What You Can Show
 
 Everything is optional:
 
+```js
+await sgi.discord.setStatus({
+  details: 'Portal 2',
+  state: '3 cards left',
+  startedAt: Date.now(),
+  large: { image: 'https://example.com/logo.png', text: 'My Plugin' },
+  buttons: [{ label: 'Get the plugin', url: 'https://example.com' }],
+})
+```
+
 | Option | Description |
 |---|---|
-| `details` | The first line under your application's name |
+| `details` | The first line under the application's name |
 | `state` | The second line |
 | `startedAt` | Shows how long it's been, from a time like `Date.now()` |
 | `endsAt` | Shows how long is left |
@@ -61,9 +124,9 @@ Everything is optional:
 | `buttons` | Up to 2 links: `{ label, url }`. Labels can be up to 32 characters, and only `https://` links work |
 | `type` | `playing` (the default), `listening`, `watching` or `competing` |
 | `shortText` | What to show beside the user's name in lists: `name` (the default), `details` or `state` |
-| `appId` | Another Discord application than the one in your manifest. See [below](#letting-users-use-their-own-application) |
+| `appId` | The user's own Discord application, instead of [the one in your manifest](#choose-an-application) |
 
-An `image` is an `https://` link, or the name of a picture you uploaded under **Rich Presence** in your Discord application. Text longer than 128 characters is cut off.
+An `image` is an `https://` link, or the name of a picture you uploaded under **Rich Presence** in the Discord application. Text longer than 128 characters is cut off.
 
 <Callout>
   Discord doesn't let people click the buttons in their own status, so ask a friend to check yours.
@@ -78,30 +141,6 @@ await sgi.discord.clearStatus()
 ```
 
 SGI clears it for you when your plugin is turned off, the account signs out, or SGI closes.
-
-## Letting Users Use Their Own Application
-
-People always see the name of the Discord application, so a user who wants another name there needs their own. From SGI 6.7.2 on, you can let them enter its Application ID in your [settings](/docs/plugins/settings-and-storage#settings) and pass it along:
-
-```json title="manifest.json"
-"settings": [
-  {
-    "key": "discordApp",
-    "title": "Your own Discord Application ID",
-    "type": "text",
-    "default": ""
-  }
-]
-```
-
-```js title="background.js"
-await sgi.discord.setStatus({
-  appId: await sgi.settings.get('discordApp'),
-  details: 'Portal 2',
-})
-```
-
-If it's empty, SGI uses the `discordAppId` from your manifest, so you still need that one. Older versions of SGI always use it. Pictures you uploaded to your own application don't work under theirs, so use `https://` links for those.
 
 ## When Discord Isn't Running
 

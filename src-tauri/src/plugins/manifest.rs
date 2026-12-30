@@ -275,10 +275,6 @@ impl Manifest {
             self.discord_app_id.as_deref().is_none_or(is_application_id),
             "discordAppId must be a Discord application's id, as text",
         )?;
-        check(
-            self.discord_app_id.is_some() || !self.permissions.contains(&Permission::DiscordStatus),
-            "the \"discord-status\" permission needs a discordAppId",
-        )?;
 
         let mut page_ids = HashSet::new();
         for page in &self.pages {
@@ -459,7 +455,6 @@ pub(super) mod tests {
             ("icon", json!({ "symbol": "icon.svg", "color": "red;}" })),
             ("background", json!("../../app.js")),
             ("permissions", json!(["everything"])),
-            ("permissions", json!(["discord-status"])),
             ("discordAppId", json!("my app")),
             ("discordAppId", json!(123_456_789_012_345_678_u64)),
             (
@@ -477,6 +472,12 @@ pub(super) mod tests {
                 "{field}: {value} was accepted"
             );
         }
+    }
+
+    #[test]
+    fn a_discord_status_can_be_left_to_the_users_own_application() {
+        let manifest = parse_with("permissions", json!(["discord-status"])).unwrap();
+        assert!(manifest.discord_app_id.is_none());
     }
 
     #[test]

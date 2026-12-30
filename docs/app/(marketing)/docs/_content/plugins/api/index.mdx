@@ -26,7 +26,7 @@ Everything the `sgi` object can do. The guides explain each part with examples. 
 | [`sgi.settings`](/docs/plugins/api/settings) | The settings from your manifest, with what the user chose. |
 | [`sgi.secrets`](/docs/plugins/api/secrets) | The system's secure storage, for tokens and keys. |
 | [`sgi.files`](/docs/plugins/api/files) | Files and folders the user picks. |
-| [`sgi.discord`](/docs/plugins/api/discord) | A status on the user's Discord profile, under your own Discord application. Also needs `discordAppId` in the manifest. |
+| [`sgi.discord`](/docs/plugins/api/discord) | A status on the user's Discord profile. It needs a Discord application: yours, as `discordAppId` in the manifest, or the user's own, as the status's `appId`. |
 | [`sgi.clipboard`](/docs/plugins/api/clipboard) | Reads and changes the text on the user's clipboard. |
 | [`sgi.ui`](/docs/plugins/api/ui) | Talks to your plugin's pages, and changes how it looks in SGI's sidebar and on the Plugins page. **Background only** |
 | [`sgi.background`](/docs/plugins/api/background) | Talks to your plugin's background script. **Pages only** |

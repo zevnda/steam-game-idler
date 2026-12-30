@@ -113,9 +113,11 @@ impl Status {
             Some(_) => Err(PluginError::InvalidArgument(
                 "appId must be a Discord application's id, as text".to_string(),
             )),
-            None => manifest
-                .map(str::to_string)
-                .ok_or_else(|| PluginError::InvalidManifest("discordAppId is missing".to_string())),
+            None => manifest.map(str::to_string).ok_or_else(|| {
+                PluginError::InvalidArgument(
+                    "a status needs an appId, or a discordAppId in the manifest".to_string(),
+                )
+            }),
         }
     }
 
