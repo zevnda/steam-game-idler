@@ -24,6 +24,11 @@
          bump step regex-replaces this value directly instead of the old AssemblyInfo.cs, which an
          SDK-style csproj doesn't use. -->
     <Version>2.0.0</Version>
+    <!-- Shown in the file's properties on Windows, the same as Steam Game Idler.exe's (its come from
+         tauri.conf.json). -->
+    <Product>Steam Game Idler</Product>
+    <Company>zevnda</Company>
+    <Copyright>Copyright © 2024-2027 zevnda</Copyright>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <!-- Deliberately NOT src-tauri/libs (the dotnet publish -o destination used by release.yml and
          local publish testing) - dotnet publish runs a plain Build as a dependency first, and that
