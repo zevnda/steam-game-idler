@@ -185,7 +185,7 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
           )}
 
           {!isMac && (
-            <>
+            <div className='window-buttons flex'>
               <Button
                 isIconOnly
                 className={cn('h-14 w-12 rounded-none', overArt && 'titlebar-frosted')}
@@ -218,7 +218,7 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
               >
                 <WindowCloseIcon fontSize={16} />
               </Button>
-            </>
+            </div>
           )}
         </div>
       </div>

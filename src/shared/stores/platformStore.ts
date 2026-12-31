@@ -3,11 +3,9 @@ import { create } from 'zustand'
 export type CurrentOs = 'windows' | 'linux' | 'macos'
 
 interface PlatformStore {
-  // `null` means "not yet checked" (see usePlatform, mounted once at root in `_app.tsx`). Every
-  // consumer treats `null` the same as "windows" (the only OS this app shipped on before Linux
-  // support existed) - a gate here only ever hides/rewords something for a confirmed non-Windows
-  // read, never for an unresolved one, so a slow/failed check fails open onto pre-existing
-  // Windows-only behavior instead of flashing Linux-only UI at everyone for a frame.
+  // `null` only while the exported HTML is hydrated (see usePlatform, mounted once at root in
+  // `_app.tsx`), and in an ordinary browser. Every consumer treats `null` the same as "windows" (the
+  // only OS this app shipped on before Linux support existed).
   currentOs: CurrentOs | null
   setCurrentOs: (os: CurrentOs) => void
   // Whether the webview is too slow for the app's ambient animations (`needs_reduced_motion` in

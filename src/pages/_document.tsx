@@ -2,6 +2,7 @@ import { Head, Html, Main, NextScript } from 'next/document'
 import { FONT_VARIABLE_CLASSNAME } from '@/shared/theme/font'
 import { buildFontInitScript } from '@/shared/theme/fontInitScript'
 import { buildThemeInitScript } from '@/shared/theme/themeInitScript'
+import { buildOsInitScript } from '@/shared/utils/osInitScript'
 
 // Static fallback is `data-theme="dark"` - every preset except `white` is a dark-background variant
 // (see `presets.ts`'s `LIGHT_THEME_PRESETS`), so dark is the right default before the persisted
@@ -11,7 +12,9 @@ import { buildThemeInitScript } from '@/shared/theme/themeInitScript'
 // `theme.css`) from a flash of `default`.
 const Document = () => {
   return (
-    <Html className={FONT_VARIABLE_CLASSNAME} data-theme='dark' lang='en'>
+    // Without `spellCheck`, macOS autocorrects what's typed anywhere in the app: game names in the search,
+    // Steam usernames, keys. Every field inherits it.
+    <Html className={FONT_VARIABLE_CLASSNAME} data-theme='dark' lang='en' spellCheck={false}>
       <Head>
         {/* Runs before hydration so the first frame already shows the persisted theme instead of
             flashing `default` - see `themeInitScript.ts`'s doc comment for why this is only
@@ -20,6 +23,7 @@ const Document = () => {
         {/* Same provisional-application pattern as the theme script above, for the app-wide font
             choice - see `fontInitScript.ts`/`useFont.ts`. */}
         <script dangerouslySetInnerHTML={{ __html: buildFontInitScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: buildOsInitScript() }} />
       </Head>
       <body>
         <Main />

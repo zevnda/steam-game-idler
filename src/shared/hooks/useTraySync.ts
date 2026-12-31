@@ -13,7 +13,7 @@ export function useTraySync() {
     invoke('update_tray_menu', {
       show: t('tray.show'),
       recenter: t('tray.recenter'),
-      update: t('tray.update'),
+      update: t('menu.update'),
       quit: t('tray.quit'),
       // Not a menu label: the text of the tray's "no updates" notification (`tray::TrayStrings`).
       noUpdates: t('tray.noUpdates'),

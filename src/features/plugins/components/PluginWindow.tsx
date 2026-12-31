@@ -111,7 +111,7 @@ export const PluginWindow = () => {
             {isPinned ? <PinnedIcon fontSize={17} /> : <PinIcon fontSize={17} />}
           </Button>
           {!isMac && (
-            <>
+            <div className='window-buttons flex h-full'>
               <Button
                 isIconOnly
                 aria-label='Minimize'
@@ -130,7 +130,7 @@ export const PluginWindow = () => {
               >
                 <WindowCloseIcon fontSize={16} />
               </Button>
-            </>
+            </div>
           )}
         </div>
       </header>

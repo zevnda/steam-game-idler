@@ -195,7 +195,7 @@ Pick your operating system below. Your choice is remembered across the docs.
   <OsTab os="macos">
     <Accordions multiple>
       <Accordion title="macOS says SGI can't be opened, or can't verify it" id="macos-gatekeeper">
-        SGI isn't notarized by Apple, so macOS blocks the first launch after you download it. This is expected. Open **System Settings** → **Privacy & Security**, scroll down to the message about Steam Game Idler and click **Open Anyway** (on macOS 12 Monterey: **System Preferences** → **Security & Privacy** → **General**), or remove the quarantine flag in Terminal:
+        SGI isn't notarized by Apple, so macOS blocks the first launch after you download it. This is expected. Click **Done** on the warning (not **Move to Bin**), then open **System Settings** → **Privacy & Security**, scroll down to the message about Steam Game Idler and click **Open Anyway** (on macOS 12 Monterey: **System Preferences** → **Security & Privacy** → **General**), or remove the quarantine flag in Terminal:
 
         ```bash
         xattr -dr com.apple.quarantine "/Applications/Steam Game Idler.app"

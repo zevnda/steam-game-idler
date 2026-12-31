@@ -162,6 +162,7 @@ impl AgentProcess {
                 family_locked_app_ids: family_locked_app_ids.clone(),
                 playing_session: playing_session.clone(),
                 is_online: is_online.clone(),
+                has_signed_in: false,
                 instance,
             },
         );
@@ -194,6 +195,11 @@ impl AgentProcess {
     /// field doc comment.
     pub fn steam_id(&self) -> Option<String> {
         self.steam_id.lock().unwrap().clone()
+    }
+
+    /// For a process that replaces one that ended, whose account is known before it has signed in.
+    pub(super) fn remember_steam_id(&self, steam_id: &str) {
+        *self.steam_id.lock().unwrap() = Some(steam_id.to_string());
     }
 
     /// The daemon's last-reported idling set - see the `idle_app_ids` field doc comment.
@@ -308,6 +314,9 @@ struct ProcessState {
     family_locked_app_ids: Arc<StdMutex<Vec<u32>>>,
     playing_session: Arc<StdMutex<PlayingSession>>,
     is_online: Arc<AtomicBool>,
+    /// Whether this process itself ever was. `steam_id` can't tell, see
+    /// [`remember_steam_id`](AgentProcess::remember_steam_id).
+    has_signed_in: bool,
     instance: u64,
 }
 
@@ -316,7 +325,7 @@ fn spawn_stdout_reader(
     pending: PendingMap,
     app_handle: AppHandle,
     account_key: Arc<StdMutex<String>>,
-    process_state: ProcessState,
+    mut process_state: ProcessState,
 ) {
     tokio::spawn(async move {
         let mut lines = BufReader::new(stdout).lines();
@@ -326,7 +335,14 @@ fn spawn_stdout_reader(
                     if line.trim().is_empty() {
                         continue;
                     }
-                    handle_line(&line, &pending, &app_handle, &account_key, &process_state).await;
+                    handle_line(
+                        &line,
+                        &pending,
+                        &app_handle,
+                        &account_key,
+                        &mut process_state,
+                    )
+                    .await;
                 }
                 Ok(None) => break,
                 Err(e) => {
@@ -340,13 +356,17 @@ fn spawn_stdout_reader(
         let key = account_key.lock().unwrap().clone();
         tracing::info!(account = %key, "steam agent stdout closed, process has exited");
         process_state.is_online.store(false, Ordering::Relaxed);
-        let mut pending = pending.lock().unwrap();
-        for (_, tx) in pending.drain() {
+        for (_, tx) in pending.lock().unwrap().drain() {
             let _ = tx.send(IpcResponse {
                 ok: false,
                 result: None,
                 error: Some("agent_process_exited".to_string()),
             });
+        }
+        // Only one that had signed in: a sign-in that fails is reported to whoever asked for it.
+        let steam_id = process_state.steam_id.lock().unwrap().clone();
+        if let Some(steam_id) = steam_id.filter(|_| process_state.has_signed_in) {
+            super::recovery::process_ended(&app_handle, key, process_state.instance, steam_id);
         }
     });
 }
@@ -363,7 +383,7 @@ async fn handle_line(
     pending: &PendingMap,
     app_handle: &AppHandle,
     account_key: &Arc<StdMutex<String>>,
-    process_state: &ProcessState,
+    process_state: &mut ProcessState,
 ) {
     let ProcessState {
         steam_id,
@@ -371,6 +391,7 @@ async fn handle_line(
         family_locked_app_ids,
         playing_session,
         is_online,
+        has_signed_in,
         instance,
     } = process_state;
     let message: IpcMessage = match serde_json::from_str(line) {
@@ -508,6 +529,7 @@ async fn handle_line(
                 }
 
                 is_online.store(resolved.is_some(), Ordering::Relaxed);
+                *has_signed_in |= resolved.is_some();
                 if should_update_steam_id(resolved, reconnecting) {
                     *steam_id.lock().unwrap() = resolved.map(|s| s.to_string());
                     let plugins = app_handle.state::<crate::plugins::host::PluginHost>();
@@ -655,7 +677,7 @@ async fn handle_line(
 /// an IPC response from that same process. Awaiting here would deadlock, since that response can
 /// only be read by the loop blocked on this call (observed as a real 30s REQUEST_TIMEOUT stall in
 /// testing, which also delayed the generic AGENT_EVENT emit by the same 30s).
-fn spawn_session_lost(
+pub(super) fn spawn_session_lost(
     app_handle: &AppHandle,
     account_key: &str,
     last_steam_id: Option<String>,

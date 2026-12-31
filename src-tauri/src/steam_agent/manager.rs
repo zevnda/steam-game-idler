@@ -87,6 +87,15 @@ pub struct AgentManager {
     /// stops, which is how a restore that's waiting finds out it's outdated. Held while the status is
     /// sent, so two changes can't arrive at Steam in the wrong order.
     invisible_for_idling: Mutex<HashMap<String, u64>>,
+    /// How often SteamUtility had to be started again lately, see [`recovery`](super::recovery).
+    pub(super) recoveries: Mutex<HashMap<String, super::recovery::Tries>>,
+}
+
+/// What signing in with a saved token needs.
+struct SavedSignIn {
+    username: String,
+    token_b64: String,
+    persona_state: Option<&'static str>,
 }
 
 /// How long an account stays invisible after its last game stopped. Card Farming stops everything
@@ -131,6 +140,7 @@ impl AgentManager {
             pending_qr: Mutex::new(HashMap::new()),
             resume_locks: Mutex::new(HashMap::new()),
             invisible_for_idling: Mutex::new(HashMap::new()),
+            recoveries: Mutex::new(HashMap::new()),
         }
     }
 
@@ -366,23 +376,9 @@ impl AgentManager {
             }
         }
 
-        let settings = settings::load(app_handle).map_err(AppError::Agent)?;
-        let saved_username = settings
-            .agent_accounts
-            .get(&key)
-            .cloned()
-            .ok_or(AppError::NoSavedAccount)?;
-
-        let token_b64 =
-            credential_store::load_refresh_token(&key)?.ok_or(AppError::NoSavedAccount)?;
-        let initial_persona_state = self.cached_persona_state(app_handle, &key).await;
-
+        let saved = self.saved_sign_in(app_handle, &key).await?;
         let process = self.get_or_spawn(app_handle, &key).await?;
-        let response = process
-            .send_request(move |id| {
-                IpcRequest::login_with_token(id, saved_username, token_b64, initial_persona_state)
-            })
-            .await;
+        let response = send_saved_sign_in(&process, saved).await;
 
         // A resume that didn't succeed must not leave its daemon running. The frontend already
         // treats the account as not signed in (`useSessionBootstrap` never hydrates it), so a
@@ -414,6 +410,88 @@ impl AgentManager {
                 Err(e)
             }
         }
+    }
+
+    async fn saved_sign_in(&self, app_handle: &AppHandle, key: &str) -> AppResult<SavedSignIn> {
+        let username = settings::load(app_handle)
+            .map_err(AppError::Agent)?
+            .agent_accounts
+            .get(key)
+            .cloned()
+            .ok_or(AppError::NoSavedAccount)?;
+        let token_b64 =
+            credential_store::load_refresh_token(key)?.ok_or(AppError::NoSavedAccount)?;
+        Ok(SavedSignIn {
+            username,
+            token_b64,
+            persona_state: self.cached_persona_state(app_handle, key).await,
+        })
+    }
+
+    /// Whether `instance` is still the process in use for this account.
+    pub(super) async fn is_current(&self, key: &str, instance: u64) -> bool {
+        self.sessions
+            .lock()
+            .await
+            .get(key)
+            .is_some_and(|process| process.instance() == instance)
+    }
+
+    /// Puts a new, signed in process in the place of one that ended by itself (see
+    /// [`recovery`](super::recovery)). `instance` becomes the new one's, also when signing in failed, so
+    /// the next try replaces that. False if the account signed out or got another process meanwhile.
+    pub(super) async fn restart_ended(
+        &self,
+        app_handle: &AppHandle,
+        key: &str,
+        instance: &mut u64,
+        steam_id: &str,
+    ) -> AppResult<bool> {
+        let lock = self.resume_lock(key).await;
+        let _resume_guard = lock.lock().await;
+
+        let saved = self.saved_sign_in(app_handle, key).await?;
+        self.forget_idle_presence(key).await;
+        let process = {
+            let mut sessions = self.sessions.lock().await;
+            let Some(ended) = sessions
+                .get(key)
+                .filter(|process| process.instance() == *instance)
+                .cloned()
+            else {
+                return Ok(false);
+            };
+            let process = Arc::new(AgentProcess::spawn(app_handle.clone(), key.to_string())?);
+            // Known already, and looked up all the time by everything that's waiting for this
+            process.remember_steam_id(steam_id);
+            sessions.insert(key.to_string(), process.clone());
+            // Still running if it was a try that couldn't sign in
+            ended.kill().await;
+            process
+        };
+        *instance = process.instance();
+
+        ok_or_agent_error(send_saved_sign_in(&process, saved).await?)?;
+        self.apply_saved_persona_state(app_handle, key).await;
+        Ok(true)
+    }
+
+    /// Drops a process that couldn't be brought back. False if it isn't the one in use anymore.
+    pub(super) async fn forget_ended(&self, key: &str, instance: u64) -> bool {
+        let ended = {
+            let mut sessions = self.sessions.lock().await;
+            if !sessions
+                .get(key)
+                .is_some_and(|process| process.instance() == instance)
+            {
+                return false;
+            }
+            sessions.remove(key)
+        };
+        if let Some(ended) = ended {
+            ended.kill().await;
+        }
+        true
     }
 
     /// Kills `process` and drops it from `sessions` - but only while it's still the process
@@ -1161,6 +1239,14 @@ impl AgentManager {
             process.kill().await;
         }
     }
+}
+
+async fn send_saved_sign_in(process: &AgentProcess, saved: SavedSignIn) -> AppResult<IpcResponse> {
+    process
+        .send_request(move |id| {
+            IpcRequest::login_with_token(id, saved.username, saved.token_b64, saved.persona_state)
+        })
+        .await
 }
 
 fn parse_login_response(response: IpcResponse) -> AppResult<LoginOutcome> {

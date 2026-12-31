@@ -1,10 +1,18 @@
 ---
 title: 6.7.3
 date: 2026-12-31
-tags: ['Improved']
+tags: ['Improved', 'Fixed']
 ---
 
 ### Improved 🚀
 - The boards on the **Leaderboard** now always show who's in the lead, also when you're on them yourself
 - Removed the Free Games, Badges, Booster packs and Gems boards from the **Leaderboard** for now, since they were nearly empty. They're still counted
 - Removed the **Help Desk** <TierBadge tier='casual' />. For support, open a ticket on our Discord server instead, from **Menu → Join our Discord**
+- On macOS, the download now opens in a clear install window that shows where to drag SGI, without having to agree to a license first
+
+### Fixed 🐛
+- Fixed games no longer idling while SGI still showed them as idling, after its connection to Steam had crashed in the background <SignInBadge type='steam' />. SGI now starts it again and picks up where it left off
+- On macOS:
+  - Fixed Windows-style buttons showing next to the normal window buttons after an update
+  - Fixed the window buttons being in the wrong place when zoomed in or out
+  - Fixed macOS autocorrecting game names and other things you type in SGI

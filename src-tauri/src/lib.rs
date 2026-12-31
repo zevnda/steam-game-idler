@@ -172,7 +172,6 @@ pub fn run() {
             steam_agent::commands::agent_set_ownership_settings,
             platform::is_portable,
             platform::is_dev,
-            platform::current_os,
             platform::can_auto_update,
             platform::needs_reduced_motion,
             updater::kill_all_steam_utility_processes,
@@ -455,6 +454,7 @@ fn build_main_window(app_handle: &tauri::AppHandle) -> tauri::Result<tauri::Webv
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true);
     builder
+        .initialization_script(platform::os_script())
         .initialization_script_for_all_frames(FRAME_GUARD)
         .initialization_script_for_all_frames(include_str!("iframe_link_bridge.js"))
         .on_new_window(move |url, _features| {

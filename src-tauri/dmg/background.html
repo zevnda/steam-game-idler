@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Source of background.png and background@2x.png, the picture behind the icons in the macOS install
+     window. The window shows the top left 660x400 (settings.py). The rest is there for when somebody makes
+     it bigger, where Finder would otherwise leave it white. Light, because Finder draws the icons' names in
+     black on top of it. Rendered with, and the same with factor 1 for background.png:
+     msedge --headless --hide-scrollbars --window-size=1800,1100 --force-device-scale-factor=2 --screenshot=background@2x.png background.html -->
+<meta charset="utf-8" />
+<style>
+  html,
+  body {
+    margin: 0;
+    width: 1800px;
+    height: 1100px;
+    overflow: hidden;
+  }
+  body {
+    background: linear-gradient(180deg, #fafafb, #e9e9ee 400px);
+    font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+    color: #1b1b1f;
+    text-align: center;
+  }
+  main {
+    position: relative;
+    width: 660px;
+    height: 400px;
+  }
+  h1 {
+    position: absolute;
+    top: 34px;
+    width: 100%;
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  svg {
+    position: absolute;
+    left: 266px;
+    top: 158px;
+  }
+  p {
+    position: absolute;
+    bottom: 24px;
+    width: 100%;
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: #5d5d66;
+  }
+  b {
+    color: #2f2f36;
+    font-weight: 600;
+  }
+</style>
+<main>
+  <h1>Drag SGI onto the Applications folder</h1>
+  <svg width="128" height="44" viewBox="0 0 128 44" fill="none">
+    <defs>
+      <linearGradient id="g" x1="0" x2="128" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#2fb7cf" />
+        <stop offset=".55" stop-color="#7c6cf0" />
+        <stop offset="1" stop-color="#e0559f" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M4 22h112M98 5l19 17-19 17"
+      stroke="url(#g)"
+      stroke-width="7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <p>
+    macOS blocks SGI the first time you open it. Click <b>Done</b>, then go to<br />
+    <b>System Settings &gt; Privacy &amp; Security</b> and click <b>Open Anyway</b>.
+  </p>
+</main>

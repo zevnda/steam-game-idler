@@ -45,7 +45,7 @@ impl Default for TrayStrings {
 /// The only way to recover the window once `close_to_tray`/`start_minimized` has hidden it (see
 /// `settings::Settings` and `lib.rs::setup_window`) - a frameless/custom-chrome window has no OS
 /// taskbar entry to click once hidden. Tray menu (`Show`/`Reset Window Position`/
-/// `Check for updates..`/`Quit`), with the update item dropped for builds that can't self-update
+/// `Check for updates`/`Quit`), with the update item dropped for builds that can't self-update
 /// (see `platform::can_auto_update`'s doc comment - not the same thing as `is_portable`).
 pub fn setup(app_handle: &AppHandle) -> tauri::Result<()> {
     let show = MenuItem::with_id(app_handle, "show", "Show", true, None::<&str>)?;
@@ -64,7 +64,7 @@ pub fn setup(app_handle: &AppHandle) -> tauri::Result<()> {
         let update = MenuItem::with_id(
             app_handle,
             "update",
-            "Check for updates..",
+            "Check for updates",
             true,
             None::<&str>,
         )?;
