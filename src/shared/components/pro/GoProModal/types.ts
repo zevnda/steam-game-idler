@@ -9,7 +9,7 @@ export interface CardDef {
   title: string
   description: string
   learnMoreUrl: string
-  // Two columns wide when there are three
+  // Has a row to itself
   isWide?: boolean
   imgBg: string
 }

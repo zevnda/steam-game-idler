@@ -44,9 +44,7 @@ const KeybindRow = ({ label, keys, altKeys }: KeybindRowProps) => (
 // Every shortcut this rewrite actually implements - see `useZoomControls.ts` (mounted at the app
 // root) and `useDashboardShortcuts.ts` (mounted in DashboardShell) for the real listeners this list
 // documents. Read-only reference, not a remapping UI - matches `main`'s own `KeybindsSettings.tsx`,
-// which is display-only too (no hotkey library on either side supports rebinding). `main`'s 9th
-// shortcut, Ctrl+Shift+H (a Chatway help-desk widget toggle), is deliberately not listed - that
-// widget is a `main`-only third-party embed with no equivalent here.
+// which is display-only too (no hotkey library on either side supports rebinding).
 //
 // Rows render as a bordered, alternating-shade table (`divide-y` + odd-row tint) rather than
 // reusing `SettingsRow` (the divider-per-editable-row shell every other tab uses) - this list has

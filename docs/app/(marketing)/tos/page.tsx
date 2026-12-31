@@ -19,7 +19,7 @@ export default function TermsOfService() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> December 29,
+              <span className='text-text-primary font-semibold'>Last Updated:</span> December 31,
               2026
             </p>
             <p className='text-text-muted leading-relaxed'>
@@ -328,7 +328,7 @@ export default function TermsOfService() {
               <li>Other exceptional circumstances</li>
             </ul>
             <p className='text-text-muted leading-relaxed mb-6'>
-              To request a refund, contact us through the in-app help desk or email
+              To request a refund, contact us through our Discord server or email
               contact@steamgameidler.com within 14 days of the charge.
             </p>
 
@@ -341,8 +341,7 @@ export default function TermsOfService() {
             </p>
             <p className='text-text-muted leading-relaxed mb-6'>
               If you believe a charge was made in error, please contact us first at
-              contact@steamgameidler.com or through the in-app help desk so we can resolve the
-              issue.
+              contact@steamgameidler.com or through our Discord server so we can resolve the issue.
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>
@@ -587,8 +586,15 @@ export default function TermsOfService() {
                 contact@steamgameidler.com (for billing and subscription inquiries)
               </li>
               <li>
-                <span className='text-text-primary font-medium'>In-App Help Desk:</span> Available
-                in the application&apos;s title bar menu under &quot;Help Desk&quot;
+                <span className='text-text-primary font-medium'>Discord:</span>{' '}
+                <a
+                  href='https://discord.com/invite/5kY2ZbVnZ8'
+                  className='text-accent hover:opacity-80 transition-opacity duration-150 underline underline-offset-2'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  Open a support ticket
+                </a>
               </li>
               <li>
                 <span className='text-text-primary font-medium'>GitHub Issues:</span>{' '}

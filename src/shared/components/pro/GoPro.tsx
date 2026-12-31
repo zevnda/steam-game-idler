@@ -30,7 +30,6 @@ const PERK_KEYS = [
   'proMode.cards.freeGames.title',
   'proMode.cards.themes.title',
   'proMode.cards.sellDupes.title',
-  'proMode.cards.liveSupport.title',
   'proMode.cards.customPresence.title',
 ] as const satisfies readonly TranslationKey[]
 

@@ -24,10 +24,7 @@ const DASHBOARD_ROUTES = [
 
 // Mounted once in DashboardShell, not the app root - unlike `useZoomControls`/
 // `useGlobalSearchShortcut`, every shortcut here (tab-cycling, settings toggle, sidebar collapse)
-// only makes sense once a dashboard is actually on screen. Reaches parity with `main`'s
-// `useKeyboardShortcuts.ts` minus the Ctrl+Shift+H Chatway help-desk shortcut - that widget is a
-// `main`-only third-party embed with no equivalent in this rewrite, so it's deliberately dropped
-// rather than ported to nothing.
+// only makes sense once a dashboard is actually on screen.
 export const useDashboardShortcuts = () => {
   const router = useRouter()
 

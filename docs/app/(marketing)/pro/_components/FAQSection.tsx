@@ -18,7 +18,7 @@ const faqItems = [
   {
     icon: KeyIcon,
     q: 'I purchased PRO but my subscription is not activated?',
-    a: "Paste the license key from your confirmation email into Settings → Subscription, then click Activate. If that doesn't work, contact us via the help desk or at contact@steamgameidler.com.",
+    a: "Paste the license key from your confirmation email into Settings → Subscription, then click Activate. If that doesn't work, contact us on Discord or at contact@steamgameidler.com.",
   },
   {
     icon: DevicesIcon,

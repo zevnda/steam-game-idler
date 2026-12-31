@@ -18,7 +18,7 @@ export function FeatureCard({
 }) {
   return (
     <div
-      className={`pro-fade-in-up group relative min-h-87.5 overflow-hidden rounded-4xl bg-[#131313] ${card.isWide ? 'lg:col-span-2' : ''} ${className}`}
+      className={`pro-fade-in-up group relative min-h-87.5 overflow-hidden rounded-4xl bg-[#131313] ${card.isWide ? 'col-span-full' : ''} ${className}`}
       style={{ animationDelay: `${index * 55}ms` }}
     >
       {/* Drawn for a 300x350 card, with the top kept plain for the text. A wider card crops the

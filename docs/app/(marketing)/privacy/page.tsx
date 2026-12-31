@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> December 29,
+              <span className='text-text-primary font-semibold'>Last Updated:</span> December 31,
               2026
             </p>
             <p className='text-text-muted leading-relaxed'>
@@ -414,13 +414,14 @@ export default function PrivacyPolicy() {
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>
-              4.4 In-App Help Desk (Chatway)
+              4.4 In-App Help Desk (Version 6.7.2 and Earlier)
             </h3>
             <p className='text-text-muted leading-relaxed'>
-              The application&apos;s in-app help desk is provided by a third-party live chat
-              service, Chatway. If you open the help desk, Chatway may collect your Steam username,
-              Steam ID, application version, PRO subscription tier, installation type, and license
-              key (if applicable) to help us assist you. This data is subject to{' '}
+              Versions up to 6.7.2 have an in-app help desk, provided by a third-party live chat
+              service, Chatway. Later versions don&apos;t include it. If you open the help desk,
+              Chatway may collect your Steam username, Steam ID, application version, PRO
+              subscription tier, installation type, and license key (if applicable) to help us
+              assist you. This data is subject to{' '}
               <a
                 href='https://chatway.app/privacy-policy'
                 className='text-accent hover:opacity-80 transition-opacity duration-150 underline underline-offset-2'
@@ -501,9 +502,9 @@ export default function PrivacyPolicy() {
                 <span className='text-text-primary font-medium'>
                   Support and Verification Services:
                 </span>{' '}
-                If you use the in-app help desk or hold a PRO subscription, limited data is shared
-                with our help desk provider (Chatway) and our subscription verification service, as
-                described in sections 4.4 and 4.5
+                If you use the in-app help desk in version 6.7.2 or earlier, or hold a PRO
+                subscription, limited data is shared with our help desk provider (Chatway) and our
+                subscription verification service, as described in sections 4.4 and 4.5
               </li>
               <li>
                 <span className='text-text-primary font-medium'>Legal Requirements:</span> If
@@ -552,7 +553,9 @@ export default function PrivacyPolicy() {
               <li>
                 Cancel your subscription and request data deletion by contacting us (see section 9)
               </li>
-              <li>Submit a data deletion request through the in-app help desk</li>
+              <li>
+                Submit a data deletion request by opening a support ticket on our Discord server
+              </li>
             </ul>
             <p className='text-text-muted leading-relaxed mb-6'>
               Please note that we may retain certain information as required by law or for

@@ -288,7 +288,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         id: 'subscriptionNotActivated',
         question: 'I purchased PRO but my subscription is not activated?',
         answer:
-          'After checking out, you will receive an email containing your license key. Open the app, go to Settings → Subscription, paste your license key into the input field, and click Activate. If you are still experiencing issues, contact us via the help desk at the top-right of the app or at contact@steamgameidler.com.',
+          'After checking out, you will receive an email containing your license key. Open the app, go to Settings → Subscription, paste your license key into the input field, and click Activate. If you are still experiencing issues, contact us on Discord (Menu → Join our Discord) or at contact@steamgameidler.com.',
       },
       {
         id: 'transferDevice',
@@ -318,13 +318,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         id: 'refund',
         question: 'What is the refund policy?',
         answer:
-          'PRO subscriptions are treated as donations and are generally non-refundable. Refunds are considered on a case-by-case basis. Contact us via the help desk at the top-right of the app or at contact@steamgameidler.com.',
+          'PRO subscriptions are treated as donations and are generally non-refundable. Refunds are considered on a case-by-case basis. Contact us on Discord (Menu → Join our Discord) or at contact@steamgameidler.com.',
       },
       {
         id: 'chargeback',
         question: 'What happens if I file a chargeback?',
         answer:
-          'Fraudulent chargebacks significantly impact this small independent project. Filing one without prior communication may result in your access to this app being permanently revoked. If there was a billing error, we are always happy to work with you to get it sorted as fast as possible, so please contact us via the help desk at the top-right of the app or at contact@steamgameidler.com.',
+          'Fraudulent chargebacks significantly impact this small independent project. Filing one without prior communication may result in your access to this app being permanently revoked. If there was a billing error, we are always happy to work with you to get it sorted as fast as possible, so please contact us on Discord (Menu → Join our Discord) or at contact@steamgameidler.com.',
       },
     ],
   },

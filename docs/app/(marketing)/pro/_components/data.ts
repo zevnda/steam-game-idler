@@ -16,7 +16,6 @@ import {
   PaletteIcon,
   RefreshIcon,
   StatisticsIcon,
-  SupportIcon,
   TrophyIcon,
   UserIcon,
   UsersIcon,
@@ -31,7 +30,7 @@ export interface Feature {
   imgBg: string
   id: string
   cta?: { label: string; url: string }
-  // Its feature card is two columns wide when there are three
+  // Its feature card has a row to itself
   isWide?: boolean
   // Overrides the tick/cross in the comparison table's tier columns with a literal value (e.g. an
   // account count) - for a feature both tiers get, but at a different quantity.
@@ -241,17 +240,6 @@ export const allFeatures: Feature[] = [
     id: 'automatic-games-list-updates',
   },
   {
-    icon: SupportIcon,
-    title: 'Real-Time Live Support',
-    description:
-      'Skip the queue — chat directly with the developer via the in-app help desk and get support in real time.',
-    detail:
-      'Open the in-app help desk and talk to the developer directly — no ticket queues, no waiting days for an email reply. Get help in real time.',
-    tier: 'casual',
-    imgBg: '/pro-modal/live-support.svg',
-    id: 'real-time-live-support',
-  },
-  {
     icon: DiscordIcon,
     title: 'Discord PRO Role',
     description: 'Stand out in the community with an exclusive Discord role for PRO subscribers.',
@@ -313,7 +301,6 @@ export const comparisonRows: ComparisonRow[] = [
   },
   { label: 'Ad-Free Experience', icon: AdsIcon, tier: 'casual' },
   { label: 'Automatic Games List Updates', icon: RefreshIcon, tier: 'casual' },
-  { label: 'Real-Time Live Support', icon: SupportIcon, tier: 'casual' },
   { label: 'Exclusive Themes', icon: PaletteIcon, tier: 'casual' },
   { label: 'Custom Background Image', icon: ImageIcon, tier: 'casual' },
   { label: 'Custom Fonts', icon: FontIcon, tier: 'casual' },
@@ -345,7 +332,6 @@ const FEATURE_DETAILS_ORDER = [
   'unlock-achievements-for-multiple-games',
   'ad-free-experience',
   'automatic-games-list-updates',
-  'real-time-live-support',
   'exclusive-themes',
   'custom-background-image',
   'custom-fonts',

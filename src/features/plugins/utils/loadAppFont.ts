@@ -26,7 +26,7 @@ export function loadAppFont() {
   return files
 }
 
-// Empty for a stylesheet from another site (the help desk widget's), which can't be read.
+// Empty for a stylesheet from another site, which can't be read.
 function rulesOf(sheet: CSSStyleSheet) {
   try {
     return [...sheet.cssRules]

@@ -189,7 +189,6 @@
   },
   "titlebar": {
     "closeToTrayNotification": "Steam Game Idler will continue to run in the background",
-    "helpDesk": "Help Desk",
     "updateReady": "Update ready"
   },
   "tray": {
@@ -228,10 +227,6 @@
       "customFont": {
         "title": "Custom Fonts",
         "description": "Choose from a selection of fonts for the app."
-      },
-      "liveSupport": {
-        "title": "Real-Time Live Support",
-        "description": "Skip the queue — chat directly with the developer via the in-app help desk and get support in real time."
       },
       "credentials": {
         "title": "Automatic Steam Credentials Retrieval",

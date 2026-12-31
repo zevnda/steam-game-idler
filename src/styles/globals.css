@@ -559,8 +559,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .pro-fade-in,
-  .pro-fade-in-up,
-  .overlay-fade-in {
+  .pro-fade-in-up {
     animation: none;
     opacity: 1;
     translate: 0 0;
@@ -584,8 +583,7 @@ body {
    this isn't a motion-sensitivity accommodation. Mirrors the ruleset above, except for the twinkling
    stars, which are cheap enough to keep at a low frame rate. */
 .force-reduced-motion .pro-fade-in,
-.force-reduced-motion .pro-fade-in-up,
-.force-reduced-motion .overlay-fade-in {
+.force-reduced-motion .pro-fade-in-up {
   animation: none;
   opacity: 1;
   translate: 0 0;
@@ -611,15 +609,6 @@ body {
 
 .force-reduced-motion .pro-card-button:hover {
   background-color: rgb(0 0 0 / 0.65);
-}
-
-/* Generic overlay backdrop fade (HelpDesk's dim backdrop, and any future plain-div overlay that
-   isn't HeroUI's own Modal/AlertDialog) - reuses `pro-fade-in`'s keyframe but at HeroUI's own real
-   Modal backdrop entrance duration (150ms ease-out, see `.modal__backdrop[data-entering=true]` in
-   `@heroui/styles`) rather than the 500ms `pro-fade-in`/`pro-fade-in-up` use for GoProModal's much
-   larger, more deliberate reveal. */
-.overlay-fade-in {
-  animation: pro-fade-in 150ms ease-out both;
 }
 
 /* Foil items (InventoryItemCard / InventoryEmptyBanner's preview, when `item.foil` is true): the
@@ -662,23 +651,6 @@ body {
 .holo-card.force-reduced-motion,
 .holo-glow.force-reduced-motion {
   animation: none;
-}
-
-/* Chatway - forces the widget's own popup frame to open on the right, under the titlebar's
-   button cluster (HelpDesk.tsx's trigger among them), instead of Chatway's own default left-side
-   placement. `right: 36px` is ported verbatim from `main` (confirmed live via CDP: viewport width
-   minus 36px minus the frame's own 550px width lines up exactly with the frame's observed left
-   edge) - the frame's right edge sits near the window's top-right corner rather than literally
-   centered under any one icon, matching main's own placement (HelpDesk isn't the rightmost button
-   there either - Notifications/Menu/the 3 window controls sit to its right in both codebases).
-   `top: 40px` is NOT copied verbatim - main's titlebar is 48px tall (`h-12`), this rewrite's is
-   40px (`h-10`, confirmed via the HelpDesk button's own bounding box), so 40px is what actually
-   sits the frame flush under this titlebar instead of leaving main's tuned 48px as an 8px gap. */
-.chatway--frame-container {
-  min-width: 550px !important;
-  top: 64px !important;
-  right: 36px !important;
-  left: auto !important;
 }
 
 /* FAQItem's expand/collapse - a pure-CSS grid-rows trick (0fr -> 1fr) rather than `main`'s
