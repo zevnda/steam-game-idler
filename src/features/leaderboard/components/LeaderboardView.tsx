@@ -264,7 +264,7 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
               isInvited && 'pb-28!',
             )}
           >
-            <div className='grid shrink-0 grid-cols-2 gap-2.5 @2xl:grid-cols-4 @6xl:grid-cols-8'>
+            <div className='grid shrink-0 grid-cols-2 gap-2.5 @2xl:grid-cols-4'>
               {BOARD_STYLES.map(option => (
                 <BoardTile
                   key={option.id}
