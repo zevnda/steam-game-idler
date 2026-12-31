@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <!-- Default/dev-build RID - unchanged, so a plain `dotnet build`/`dotnet publish` with no `-r`
          flag keeps producing the exact win-x64 output it always has. A Linux/macOS daemon-only
          publish overrides this from the command line (`dotnet publish -r linux-x64 ...`, or
@@ -97,7 +97,8 @@
        means no .pdb ever ships (nothing for DiaSymReader to read), mscordaccore/mscordbi/createdump
        only matter if an external debugger attaches or the process hard-crashes natively, and
        clretwrc/coreclrtraceptprovider only feed an external ETW/LTTng profiler (PerfView/
-       dotnet-trace). Trims ~6.5MB (Windows) with no functional loss. The Linux entries include
+       dotnet-trace). clrgcexp is .NET's experimental garbage collector, only loaded when a setting
+       asks for it by name. Trims ~7MB (Windows) with no functional loss. The Linux entries include
        libcoreclrtraceptprovider.so specifically because it's not just dead weight there - as a
        loose multi-file-publish output, linuxdeploy scans it like every other .so and fails the
        whole AppImage bundle when it can't resolve libcoreclrtraceptprovider's own
@@ -108,13 +109,23 @@
        RuntimeIdentifier split. -->
   <Target Name="RemoveDiagnosticOnlyPublishFiles" AfterTargets="Publish" Condition="'$(PublishSingleFile)' != 'true'">
     <ItemGroup>
-      <DiagnosticOnlyFiles Include="$(PublishDir)mscordaccore.dll;$(PublishDir)mscordaccore_*.dll;$(PublishDir)mscordbi.dll;$(PublishDir)createdump.exe;$(PublishDir)Microsoft.DiaSymReader.Native.amd64.dll;$(PublishDir)clretwrc.dll;$(PublishDir)libmscordaccore.so;$(PublishDir)libmscordbi.so;$(PublishDir)createdump;$(PublishDir)libcoreclrtraceptprovider.so;$(PublishDir)libmscordaccore.dylib;$(PublishDir)libmscordbi.dylib" />
+      <DiagnosticOnlyFiles Include="$(PublishDir)mscordaccore.dll;$(PublishDir)mscordaccore_*.dll;$(PublishDir)mscordbi.dll;$(PublishDir)createdump.exe;$(PublishDir)Microsoft.DiaSymReader.Native.amd64.dll;$(PublishDir)clretwrc.dll;$(PublishDir)libmscordaccore.so;$(PublishDir)libmscordbi.so;$(PublishDir)createdump;$(PublishDir)libcoreclrtraceptprovider.so;$(PublishDir)libmscordaccore.dylib;$(PublishDir)libmscordbi.dylib;$(PublishDir)clrgcexp.dll;$(PublishDir)libclrgcexp.so;$(PublishDir)libclrgcexp.dylib" />
     </ItemGroup>
     <Delete Files="@(DiagnosticOnlyFiles)" />
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="SteamKit2" Version="3.4.0" />
+    <PackageReference Include="SteamKit2" Version="4.0.0-Beta.2" />
+  </ItemGroup>
+
+  <!-- SteamKit2 4 marks itself as trimmable, so PublishTrimmed would strip every message type it
+       can't see being used. The overloads called here (`ClientMsgProtobuf`, `CreateService`) build
+       their protobuf-net contracts by reflection, which the trimmer can't follow, so a stripped type
+       would only fail at runtime. Keeping these three whole is what SteamKit2 3 did by default. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="SteamKit2" />
+    <TrimmerRootAssembly Include="protobuf-net" />
+    <TrimmerRootAssembly Include="protobuf-net.Core" />
   </ItemGroup>
 
   <!-- The Steamworks.NET NuGet package (2024.8.0, the latest published there) turned out to be
