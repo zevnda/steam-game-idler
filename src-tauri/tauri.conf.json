@@ -13,7 +13,7 @@
   "bundle": {
     "active": true,
     "category": "Utility",
-    "copyright": "Copyright © 2024-2026 zevnda",
+    "copyright": "Copyright © 2024-2027 zevnda",
     "targets": ["nsis", "appimage", "deb", "rpm", "app", "dmg"],
     "externalBin": [],
     "icon": [
