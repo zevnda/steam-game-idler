@@ -1,6 +1,6 @@
 import type { Board } from '../types'
 import { useTranslation } from 'react-i18next'
-import { BOARD_STYLES, formatScore } from '../utils/metrics'
+import { formatScore, SCORE_STYLES } from '../utils/metrics'
 import { formatBoardMonth } from '../utils/time'
 import { CountUp } from './PlayerParts'
 import { cn } from '@heroui/react'
@@ -16,7 +16,7 @@ interface EveryonePanelProps {
 // What everyone on the leaderboard did together. The website shows the all-time ones.
 export const EveryonePanel = ({ board, isAlone }: EveryonePanelProps) => {
   const { t, i18n } = useTranslation()
-  const totals = BOARD_STYLES.flatMap(style => {
+  const totals = SCORE_STYLES.flatMap(style => {
     const total = style.totalKey ? (board.totals[style.totalKey] ?? 0) : 0
     return total > 0 ? [{ style, total }] : []
   })

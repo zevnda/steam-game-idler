@@ -10,8 +10,9 @@
   │       └─⫸ Commit Scope: tauri|steam-agent|steam-utility|games-list|card-farming|
   │                          achievement-unlocker|achievement-manager|inventory-manager|
   │                          auto-idle|free-games|idling|favorites|account-switcher|sign-in|
-  │                          settings|customization|plugins|pro|automation|dashboard|states|
-  │                          components|hooks|ui|utils|types|cache|updater|i18n|deps|docs|readme
+  │                          leaderboard|settings|customization|plugins|pro|automation|
+  │                          dashboard|states|components|hooks|ui|utils|types|cache|
+  │                          updater|i18n|deps|docs|readme
   │
   └─⫸ Commit Type: fix|feat|chore|refactor|libs|docs|ci|config|build|perf
 ```
@@ -52,6 +53,7 @@ Common scopes for this project include:
 | **favorites**            | Changes to `src/features/favorites` and `src-tauri/src/favorites`                                               |
 | **account-switcher**     | Changes to `src/features/account-switcher` and multi-account session/store logic                                |
 | **sign-in**              | Changes to `src/features/agent-sign-in`, `local-sign-in`, `sign-in-landing`, or `src-tauri/src/local_steam`     |
+| **leaderboard**          | Changes to `leaderboard` and `stats` in `src/features`, and `leaderboard` and `history` in `src-tauri/src`      |
 | **automation**           | Changes that affect multiple automation features at once (e.g.: idling claims, shared concurrency logic)        |
 | **settings**             | Changes to `src/features/settings` and `src-tauri/src/settings`                                                 |
 | **customization**        | Changes to themes, fonts, or `src-tauri/src/customization`                                                      |

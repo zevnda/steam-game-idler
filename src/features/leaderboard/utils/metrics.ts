@@ -20,7 +20,8 @@ const shared = (id: (typeof METRICS)[number]['id']) => {
   return { labelKey, Icon, color, colorTo }
 }
 
-export const BOARD_STYLES: BoardStyle[] = [
+// Everything that's counted
+export const SCORE_STYLES: BoardStyle[] = [
   { id: 'minutes', totalKey: 'minutes', ...shared('idleSecs') },
   { id: 'cards', totalKey: 'cards', ...shared('cards') },
   { id: 'achievements', totalKey: 'achievements', ...shared('achievements') },
@@ -51,6 +52,12 @@ export const BOARD_STYLES: BoardStyle[] = [
     colorTo: '#ffd23f',
   },
 ]
+
+// Hardly anyone had a score in these, so they have no board of their own for now. They're still counted, sent
+// and shown in the total of everyone together, so taking one out of here brings its board back.
+const WITHOUT_BOARD: BoardMetric[] = ['freeGames', 'badges', 'packs', 'gems']
+
+export const BOARD_STYLES = SCORE_STYLES.filter(({ id }) => !WITHOUT_BOARD.includes(id))
 
 // Time is shown in hours, everything else as it's counted
 export const formatScore = (metric: BoardMetric, value: number, language: string) =>
