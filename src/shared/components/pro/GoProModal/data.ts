@@ -17,7 +17,6 @@ import {
   PaletteIcon,
   RefreshIcon,
   StatisticsIcon,
-  SupportIcon,
   TrophyIcon,
   UserIcon,
   UsersIcon,
@@ -31,8 +30,8 @@ export const INITIAL_FEATURE_CARDS = 9
 // Every PRO feature needs a card here, most valuable to a customer first, since only the first
 // `INITIAL_FEATURE_CARDS` show until "Show more", with the customization features (themes, background,
 // fonts) together on one row at 3 columns. This is separate from the comparison table's order.
-// 20 cards fill whole rows at 2 columns, and at 3 too since the last one is two columns wide there
-// (`isWide`). With one more or less, the last row has a gap.
+// 18 cards fill whole rows at both 3 and 2 columns, and the last one has a row to itself (`isWide`).
+// With one more or less, there's a gap.
 export function getFeatureCards(t: TFunction) {
   return [
     {
@@ -132,12 +131,6 @@ export function getFeatureCards(t: TFunction) {
       learnMoreUrl: `${PRO_DOCS_URL}#automatic-games-list-updates`,
     },
     {
-      title: t('proMode.cards.liveSupport.title'),
-      description: t('proMode.cards.liveSupport.description'),
-      imgBg: '/pro-modal/live-support.svg',
-      learnMoreUrl: `${PRO_DOCS_URL}#real-time-live-support`,
-    },
-    {
       title: t('proMode.tier.casual.discordRole'),
       description: t('proMode.cards.discordRole.description'),
       imgBg: '/pro-modal/discord-role.svg',
@@ -181,11 +174,6 @@ export function getComparisonRows(t: TFunction) {
     {
       label: t('proMode.cards.gamesList.title'),
       icon: RefreshIcon,
-      tier: 'casual',
-    },
-    {
-      label: t('proMode.cards.liveSupport.title'),
-      icon: SupportIcon,
       tier: 'casual',
     },
     { label: t('proMode.cards.themes.title'), icon: PaletteIcon, tier: 'casual' },

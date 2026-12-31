@@ -9,12 +9,11 @@ import { checkForUpdate, fetchLatest, performUpdate } from '@/shared/utils/updat
  * Opt-in update button for the non-major/non-first-check case (see `useCheckForUpdates`) - the
  * user clicks to download and install rather than it happening silently.
  *
- * Mounted once, from `Titlebar` itself (left of `HelpDesk`) - `Titlebar` is global (mounted once
+ * Mounted once, from `Titlebar` itself (left of `Notifications`) - `Titlebar` is global (mounted once
  * in `_app.tsx`, present on every screen including sign-in), so this single mount point covers
  * both the pre-sign-in and signed-in-dashboard cases `updateStore.updateAvailable` gates,
  * replacing what used to be two separate fixed-position mounts in `pages/index.tsx` and
- * `DashboardShell`. Not tier-gated, unlike `HelpDesk` - an available update is never a monetization
- * concern.
+ * `DashboardShell`. Not tier-gated - an available update is never a monetization concern.
  */
 export const UpdateButton = () => {
   const { t } = useTranslation()

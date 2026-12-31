@@ -10,7 +10,7 @@ export type ProTier = 'casual' | 'gamer' | null
 // verbatim from `main` (`src/shared/utils/subscriptionAccess.ts`), same live subscription backend.
 export const GRANDFATHER_CUTOFF = new Date('2026-04-10')
 
-// Ad-free experience, exclusive themes, Discord role, live support
+// Ad-free experience, exclusive themes, Discord role
 export function hasCasualAccess(tier: ProTier) {
   return tier === 'casual' || tier === 'gamer'
 }

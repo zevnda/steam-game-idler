@@ -4,7 +4,6 @@ import { Unbounded } from 'next/font/google'
 import { useRouter } from 'next/router'
 import { Logo } from '@/shared/components/dashboard/Logo'
 import { GlobalSearchBar } from '@/shared/components/search/GlobalSearchBar'
-import { HelpDesk } from '@/shared/components/titlebar/HelpDesk'
 import { Menu } from '@/shared/components/titlebar/Menu'
 import { Notifications } from '@/shared/components/titlebar/Notifications'
 import { UpdateButton } from '@/shared/components/UpdateButton'
@@ -176,7 +175,6 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
               {updateAvailable && <UpdateButton />}
               {isDashboard && (
                 <>
-                  <HelpDesk />
                   <Notifications />
                   <Menu />
                 </>

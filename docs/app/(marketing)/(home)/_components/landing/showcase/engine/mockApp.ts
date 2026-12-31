@@ -1074,8 +1074,7 @@ export class MockApp {
         align: 'center',
       })
     }
-    // live support, notifications, menu
-    icon(ctx, 'headset', W - 265, 28, 19, pal.foreground)
+    // notifications, menu
     icon(ctx, 'bell', W - 217, 28, 19, pal.foreground)
     icon(ctx, 'menu', W - 169, 28, 19, pal.foreground)
     this.windowButtons(W - 144, 48)
