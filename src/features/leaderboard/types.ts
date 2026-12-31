@@ -27,6 +27,13 @@ export interface Board {
   players: Player[]
 }
 
+// In the list without a score, so without a place
+export interface UnrankedPlayer extends Player {
+  place: null
+  value: 0
+  moved: null
+}
+
 export interface RankedPlayer extends Player {
   place: number
   value: number

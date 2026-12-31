@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBoards } from '../hooks/useBoards'
 import { useMembership } from '../hooks/useMembership'
-import { nextPlace, rank, winnersOf } from '../utils/boards'
+import { nextPlace, playersWithoutScore, rank, winnersOf } from '../utils/boards'
 import { BOARD_STYLES, formatScore } from '../utils/metrics'
 import { formatBoardMonth, monthName, timeUntil } from '../utils/time'
 import { BoardTile } from './BoardTile'
@@ -13,7 +13,7 @@ import { EveryonePanel } from './EveryonePanel'
 import { JoinBar } from './JoinBar'
 import { LeaderboardSetting } from './LeaderboardSetting'
 import { MyCard } from './MyCard'
-import { PlayerRow } from './PlayerRow'
+import { PlayerList } from './PlayerList'
 import { Podium } from './Podium'
 import { WelcomeModal } from './WelcomeModal'
 import {
@@ -35,9 +35,6 @@ import { ClockIcon, HashIcon, SettingsIcon, TrophyIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { switchViewWithTransition } from '@/shared/utils/pageTransition'
-
-// Nobody scrolls further, and somebody below this still sees their own place beside the list
-const MOST_ROWS = 100
 
 const PERIODS: BoardPeriod[] = ['month', 'last', 'all']
 
@@ -81,15 +78,26 @@ interface BoardContentProps {
   board: Board
   style: BoardStyle
   ranked: ReturnType<typeof rank>
+  // Shown below them without a place, to fill the list
+  unranked: ReturnType<typeof playersWithoutScore>
   winners: Set<string>
   myId: string | null
   myCard: ReactNode
 }
 
-const BoardContent = ({ board, style, ranked, winners, myId, myCard }: BoardContentProps) => {
+const BoardContent = ({
+  board,
+  style,
+  ranked,
+  unranked,
+  winners,
+  myId,
+  myCard,
+}: BoardContentProps) => {
   const { t, i18n } = useTranslation()
   const metric = style.id
   const format = (value: number) => formatScore(metric, value, i18n.language)
+  const listed = [...ranked, ...unranked]
 
   return (
     <>
@@ -113,7 +121,7 @@ const BoardContent = ({ board, style, ranked, winners, myId, myCard }: BoardCont
         )}
       </section>
       <div className='flex flex-col items-start gap-4 @4xl:flex-row'>
-        {ranked.length > 0 && (
+        {listed.length > 0 && (
           <div className='w-full min-w-0 flex-1 rounded-3xl border border-border bg-surface p-2.5'>
             {/* Lines up with PlayerRow's columns */}
             <div className='flex items-center gap-3 px-4 pt-1.5 pb-2.5 text-xs font-semibold text-muted'>
@@ -127,29 +135,24 @@ const BoardContent = ({ board, style, ranked, winners, myId, myCard }: BoardCont
               <span className='min-w-0 flex-1 truncate'>{t('common.manualAdd.nameLabel')}</span>
               <span className='shrink-0'>{t(style.labelKey)}</span>
             </div>
-            <ol className='flex flex-col gap-1'>
-              {ranked.slice(0, MOST_ROWS).map(player => (
-                <PlayerRow
-                  key={player.id}
-                  best={ranked[0].value}
-                  format={format}
-                  isMe={player.id === myId}
-                  isWinner={winners.has(player.id)}
-                  player={player}
-                />
-              ))}
-            </ol>
+            <PlayerList
+              key={`${metric}-${board.period}`}
+              format={format}
+              myId={myId}
+              players={listed}
+              winners={winners}
+            />
           </div>
         )}
         <aside
           className={cn(
             // In a small window it dissolves, so that the user's own card can go above the list
             'contents shrink-0 flex-col gap-3 @4xl:flex @4xl:w-full',
-            ranked.length > 0 && '@4xl:sticky @4xl:top-0 @4xl:w-72',
+            listed.length > 0 && '@4xl:sticky @4xl:top-0 @4xl:w-72',
           )}
         >
           {myCard}
-          <EveryonePanel board={board} isAlone={ranked.length === 0} />
+          <EveryonePanel board={board} isAlone={listed.length === 0} />
           {!board.isFinal && (
             <p className='flex items-start gap-2 px-2 text-xs text-muted'>
               <ClockIcon className='mt-px' fontSize={14} />
@@ -201,6 +204,9 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
   }
 
   const current = ranked.get(metric) ?? []
+  // Last month is over, so nobody can still get on it
+  const unranked =
+    period === 'last' ? [] : playersWithoutScore(boards?.current.all ?? null, current)
   const me = current.find(player => player.id === id) ?? null
   const next = me && nextPlace(current, me)
   const style = BOARD_STYLES.find(other => other.id === metric) ?? BOARD_STYLES[0]
@@ -298,6 +304,7 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
                   )
                 }
                 ranked={current}
+                unranked={unranked}
                 winners={winners}
               />
             ) : failed || boards ? (
