@@ -26,8 +26,8 @@ namespace SteamUtility.Core.AppInfoParsing
     // version 41+, then a sequence of per-app entries (AppID/Size/InfoState/LastUpdated/PICSToken/
     // 20-byte SHA1/ChangeNumber/[20-byte BinaryDataHash if v40+]) each wrapping an embedded
     // binary-VDF KeyValues tree, terminated by an AppID of 0). ValveKeyValue itself is not used here
-    // - every published version on NuGet only targets net10.0, incompatible with this project's
-    // net8.0 - so AppInfoKeyValueReader is a small hand-rolled reader instead, built the same way
+    // - every version on NuGet needed net10.0 while this project was still on net8.0 - so
+    // AppInfoKeyValueReader is a small hand-rolled reader instead, built the same way
     // SchemaParsing/KeyValue.cs already hand-rolls the (simpler, no-string-table) schema-blob format.
     public static class AppInfoReader
     {

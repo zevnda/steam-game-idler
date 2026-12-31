@@ -160,7 +160,13 @@ namespace SteamUtility.Daemon.Bot
 
         public SteamBot()
         {
-            Client = new SteamClient();
+            // Steam only serves WebSocket connections since December 2026. SteamKit2 also tries TCP
+            // by default, which would waste reconnect attempts on a server that never answers.
+            Client = new SteamClient(
+                SteamConfiguration.Create(config =>
+                    config.WithProtocolTypes(ProtocolTypes.WebSocket)
+                )
+            );
             Manager = new CallbackManager(Client);
             SteamUserHandler = Client.GetHandler<SteamUser>()!;
             SteamAppsHandler = Client.GetHandler<SteamApps>()!;

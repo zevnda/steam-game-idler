@@ -22,4 +22,7 @@
   Delete "$INSTDIR\libs\Newtonsoft.Json.dll"
   Delete "$INSTDIR\libs\steam_api.dll"
   Delete "$INSTDIR\libs\Steamworks.NET.dll"
+  ; Part of the .NET 8 runtime that earlier releases shipped, not of the current .NET 10 one
+  Delete "$INSTDIR\libs\System.Linq.Expressions.dll"
+  Delete "$INSTDIR\libs\System.Net.Quic.dll"
 !macroend

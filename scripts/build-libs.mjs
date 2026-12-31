@@ -27,6 +27,10 @@ for (const dir of ['obj/Release', 'bin/Release']) {
   rmSync(join(projectDir, dir), { recursive: true, force: true })
 }
 
+// Publishing never removes files, and everything in here ends up in the installer. Without this, a
+// runtime or SteamKit2 update would leave behind whatever the new version no longer has.
+rmSync(join(import.meta.dirname, '..', 'src-tauri', 'libs'), { recursive: true, force: true })
+
 execSync(
   `dotnet publish ./libs/SteamUtility/SteamUtility.csproj -c Release -r ${rid} --self-contained true -p:PublishSingleFile=false -p:PublishTrimmed=true -p:DebugType=none -o ./src-tauri/libs/`,
   { stdio: 'inherit' },
