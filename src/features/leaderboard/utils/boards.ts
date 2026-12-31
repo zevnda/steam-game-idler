@@ -1,5 +1,5 @@
 import type { ProTier } from '@/shared/utils/subscriptionAccess'
-import type { Board, BoardMetric, Player, RankedPlayer } from '../types'
+import type { Board, BoardMetric, Player, RankedPlayer, UnrankedPlayer } from '../types'
 
 // A player is a plain list to keep the boards small. The order is the server's (sgi-leaderboard,
 // src/boards.ts), and yesterday's boards have only the ID and the scores.
@@ -90,6 +90,22 @@ export const rank = (board: Board, metric: BoardMetric, earlier: RawEarlierBoard
       return [ranked]
     })
     .sort((a, b) => a.place - b.place)
+}
+
+// Fills a short list up to this many with players who have nothing on it yet
+const FILL_UP_TO = 100
+
+// Those who come after the ranked ones, so that a board doesn't look deserted when a month has just begun. From the
+// all-time board, because a month's own only has whoever did something in it. Whoever idled the most goes first.
+export const playersWithoutScore = (all: Board | null, ranked: RankedPlayer[]) => {
+  const room = FILL_UP_TO - ranked.length
+  if (!all || room <= 0) return []
+  const listed = new Set(ranked.map(({ id }) => id))
+  return all.players
+    .filter(({ id }) => !listed.has(id))
+    .sort((a, b) => b.scores.minutes - a.scores.minutes || a.id.localeCompare(b.id))
+    .slice(0, room)
+    .map<UnrankedPlayer>(player => ({ ...player, place: null, value: 0, moved: null }))
 }
 
 // What it takes to get past the player just above, or null in first place. With the same score the hours
