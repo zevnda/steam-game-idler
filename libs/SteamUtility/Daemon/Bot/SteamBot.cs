@@ -13,6 +13,11 @@ namespace SteamUtility.Daemon.Bot
         private const int InitialReconnectDelayMs = 1000;
         private const int MaxReconnectDelayMs = 60_000;
 
+        // How long to wait before each new try of the first connection - see ConnectAsync. A try takes
+        // up to 5 seconds (SteamKit2's ConnectionTimeout), and all of them plus the logon have to fit
+        // in the 30 seconds the Rust host waits for an answer (process.rs's REQUEST_TIMEOUT).
+        private static readonly int[] ConnectRetryDelaysMs = [1000, 3000];
+
         // How long a reconnect waits after Steam answers its re-logon with a logon throttle
         // (RateLimitExceeded/AccountLoginDeniedThrottle) instead of the normal backoff. Steam doesn't
         // document the throttle's length, but users consistently report around half an hour, and it
@@ -206,7 +211,29 @@ namespace SteamUtility.Daemon.Bot
         // The credential auth handshake (BeginAuthSessionViaCredentialsAsync) runs over an
         // already-established CM connection - it is not an out-of-band REST call. Callers must
         // await this before starting an auth session or calling LogOnAsync.
-        public Task ConnectAsync()
+        //
+        // Tries again when a server doesn't answer: now and then one doesn't, and SteamKit2 picks another
+        // for the next try. The reconnects in OnDisconnected only start after a successful logon, so
+        // without this one bad server at startup left a saved account on the sign-in page.
+        public async Task ConnectAsync()
+        {
+            foreach (var delay in ConnectRetryDelaysMs)
+            {
+                try
+                {
+                    await ConnectOnceAsync();
+                    return;
+                }
+                catch (InvalidOperationException) when (_running)
+                {
+                    Log.Warn("Daemon", $"Couldn't connect to Steam, trying again in {delay} ms");
+                    await Task.Delay(delay);
+                }
+            }
+            await ConnectOnceAsync();
+        }
+
+        private Task ConnectOnceAsync()
         {
             if (Client.IsConnected)
             {
