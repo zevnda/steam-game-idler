@@ -50,6 +50,11 @@ export function maxConcurrentAgentAccounts(tier: ProTier) {
   return 1
 }
 
+// The cheapest plan with room for this many agent-mode accounts, for the upsell at the cap
+export function tierForAgentAccounts(count: number) {
+  return count <= maxConcurrentAgentAccounts('casual') ? 'casual' : 'gamer'
+}
+
 // Which signed-in accounts a subscription downgrade (a lapsed renewal, a cleared license key) still
 // permits as *active/switchable*, per the "never silently force-sign-out" rule. A
 // downgrade never drops a session, only which ones can be switched to: local-mode accounts are
@@ -77,4 +82,9 @@ export function computeAllowedAccountKeys(
   }
 
   return allowed
+}
+
+// The cheapest plan that would let the user switch to an account that's over their cap
+export function tierForAccount(accounts: Record<AccountKey, SignedInAccount>, key: AccountKey) {
+  return computeAllowedAccountKeys(accounts, 'casual').has(key) ? 'casual' : 'gamer'
 }

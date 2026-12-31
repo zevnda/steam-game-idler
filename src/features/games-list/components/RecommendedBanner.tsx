@@ -1,3 +1,5 @@
+import type { TranslationKey } from '@/i18n'
+import type { AppIcon } from '@/shared/icons'
 import type { RecommendedSlide } from '../hooks/useRecommendedSlides'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,13 +27,10 @@ import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
 const AUTO_ADVANCE_MS = 7000
 const DISCORD_SLIDE_KEY = 'discord'
 const DISCORD_SLIDE_ART = '/recommended/discord-banner.svg'
-// English-only on purpose: the slide is meant to read as one piece of artwork, and the art's own text
-// is English too. So don't move these to en-US.json or flag them as hardcoded strings.
-const DISCORD_SLIDE_CTA = 'Join our Discord'
-const DISCORD_SLIDE_PERKS = [
-  { icon: MessagesIcon, label: 'Community chat' },
-  { icon: SupportIcon, label: 'Help & support' },
-  { icon: BellIcon, label: 'App updates' },
+const DISCORD_SLIDE_PERKS: { icon: AppIcon; labelKey: TranslationKey }[] = [
+  { icon: MessagesIcon, labelKey: 'dashboard.games.discord.chat' },
+  { icon: SupportIcon, labelKey: 'dashboard.games.discord.support' },
+  { icon: BellIcon, labelKey: 'dashboard.games.discord.updates' },
 ]
 
 const unbounded = Unbounded({
@@ -213,22 +212,22 @@ export const RecommendedBanner = ({
               </p>
               {/* Separate pills rather than one sentence, so they wrap between items, never mid-phrase */}
               <ul className='flex flex-wrap justify-center gap-1.5'>
-                {DISCORD_SLIDE_PERKS.map(({ icon: Icon, label }) => (
+                {DISCORD_SLIDE_PERKS.map(({ icon: Icon, labelKey }) => (
                   <li
-                    key={label}
-                    className='flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white/85'
+                    key={labelKey}
+                    className='flex max-w-full items-center gap-1 rounded-2xl bg-white/10 px-2.5 py-1 text-xs font-medium text-white/85'
                   >
-                    <Icon fontSize={13} />
-                    {label}
+                    <Icon className='shrink-0' fontSize={13} />
+                    {t(labelKey)}
                   </li>
                 ))}
               </ul>
               <Button
-                className='pointer-events-auto mt-1 bg-[#5865F2] text-white shadow-[0_0_24px_-4px_#5865F2] hover:bg-[#6D78F5]'
+                className='pointer-events-auto mt-1 h-auto min-h-9 max-w-full py-1.5 leading-tight whitespace-normal bg-[#5865F2] text-white shadow-[0_0_24px_-4px_#5865F2] hover:bg-[#6D78F5]'
                 onPress={() => openExternalLink(DISCORD_URL)}
               >
-                <DiscordIcon fontSize={18} />
-                {DISCORD_SLIDE_CTA}
+                <DiscordIcon className='shrink-0' fontSize={18} />
+                {t('menu.joinDiscord')}
               </Button>
             </div>
           </>
@@ -323,7 +322,7 @@ export const RecommendedBanner = ({
                       aria-label={
                         slide.slide
                           ? (slide.slide.game.name ?? String(slide.slide.game.appId))
-                          : DISCORD_SLIDE_CTA
+                          : t('menu.joinDiscord')
                       }
                       className={cn(
                         'h-1.5 cursor-pointer rounded-full transition-all duration-300',

@@ -33,7 +33,7 @@ import { logFrontendInfo } from '@/shared/utils/frontendLogging'
 import { invoke } from '@/shared/utils/invoke'
 import { navigateWithPageTransition } from '@/shared/utils/pageTransition'
 import { revealTitleIfTruncated } from '@/shared/utils/revealTitleIfTruncated'
-import { computeAllowedAccountKeys } from '@/shared/utils/subscriptionAccess'
+import { computeAllowedAccountKeys, tierForAccount } from '@/shared/utils/subscriptionAccess'
 
 const identifierFor = (account: SignedInAccount) =>
   account.mode === 'agent' ? account.username : account.steamId
@@ -47,14 +47,15 @@ interface AccountRowProps {
   // signed in, not a fresh cap hit (that's AddAccountModal's `agentCapReached`). Still signed in,
   // just not switchable - per the "never silently force-sign-out" rule, sign-out
   // stays live regardless (see the row's own logout button below, untouched by this prop).
-  isOverCap: boolean
+  // The plan it takes to use this account, or null if the user's own already does
+  requiredTier: 'casual' | 'gamer' | null
   // True while this specific row's `handleSwitch` is in flight (the local-mode `is_steam_running`
   // pre-flight check) - see AccountSwitcher's `switchingKey`. Swaps the sign-out button for a
   // spinner and makes the row non-interactive so a slow check doesn't look like an unresponsive
   // click.
   isSwitching: boolean
   // Set while agentReauthStore has this account flagged (its session ended for good) - see
-  // useAgentReauthWatcher. Takes priority over isOverCap: an over-cap account is still a normal live
+  // useAgentReauthWatcher. Takes priority over requiredTier: an over-cap account is still a normal live
   // session just not switchable, while this one has already had its automation stopped and needs
   // re-authenticating before anything else applies.
   reauthReason: AgentReauthReason | undefined
@@ -72,7 +73,7 @@ const AccountRow = ({
   accountKey,
   account,
   isActive,
-  isOverCap,
+  requiredTier,
   isSwitching,
   reauthReason,
   onSwitch,
@@ -105,7 +106,7 @@ const AccountRow = ({
     if (isSwitching) return
     if (needsReauth) {
       onReauth(accountKey)
-    } else if (isOverCap) {
+    } else if (requiredTier) {
       onUpsell()
     } else {
       onSwitch(accountKey)
@@ -127,7 +128,7 @@ const AccountRow = ({
         if (event.key === 'Enter' || event.key === ' ') handleActivate()
       }}
     >
-      <span className={cn('relative shrink-0', (isOverCap || needsReauth) && 'opacity-50')}>
+      <span className={cn('relative shrink-0', (requiredTier || needsReauth) && 'opacity-50')}>
         <Avatar size='sm'>
           {summary?.avatarUrl ? <Avatar.Image alt={displayName} src={summary.avatarUrl} /> : null}
           <Avatar.Fallback>{initial}</Avatar.Fallback>
@@ -140,7 +141,10 @@ const AccountRow = ({
         ) : null}
       </span>
       <div
-        className={cn('flex min-w-0 flex-1 flex-col', (isOverCap || needsReauth) && 'opacity-50')}
+        className={cn(
+          'flex min-w-0 flex-1 flex-col',
+          (requiredTier || needsReauth) && 'opacity-50',
+        )}
       >
         <span className='truncate text-sm font-medium text-foreground'>{displayName}</span>
         <span className='flex min-w-0 items-center gap-1.5 text-xs text-muted'>
@@ -153,7 +157,7 @@ const AccountRow = ({
               ? t('dashboard.sidebar.accountSwitcher.modeAgent')
               : t('dashboard.sidebar.accountSwitcher.modeLocal')}
           </span>
-          {isOverCap ? <TierBadge className='shrink-0' tier='gamer' /> : null}
+          {requiredTier ? <TierBadge className='shrink-0' tier={requiredTier} /> : null}
           {needsReauth ? (
             <span className='flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest leading-3.5 text-danger'>
               <WarningIcon fontSize={10} />
@@ -370,7 +374,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
                 account={account}
                 accountKey={key}
                 isActive={key === activeAccountKey}
-                isOverCap={!allowedAccountKeys.has(key)}
+                requiredTier={allowedAccountKeys.has(key) ? null : tierForAccount(accounts, key)}
                 isSwitching={switchingKey === key}
                 reauthReason={reauthEntries[key]}
                 onReauth={reauthKey => {
@@ -391,7 +395,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
                 }}
                 onUpsell={() => {
                   setIsOpen(false)
-                  openProModalWithTier('gamer')
+                  openProModalWithTier(tierForAccount(accounts, key))
                 }}
               />
             ))}

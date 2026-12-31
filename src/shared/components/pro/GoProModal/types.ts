@@ -12,6 +12,11 @@ export interface CardDef {
   // Has a row to itself
   isWide?: boolean
   imgBg: string
+  // How its ad looks: the artwork on the right unless it says otherwise, or behind all of it with the
+  // description at the bottom (room for a long one) or at the top (for artwork that's wide)
+  adLayout?: 'poster' | 'top'
+  // The cheapest plan with it, which its ad opens
+  tier: 'casual' | 'gamer'
 }
 
 export interface ComparisonRowDef {

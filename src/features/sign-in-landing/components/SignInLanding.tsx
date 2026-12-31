@@ -28,12 +28,12 @@ interface SignInLandingProps {
   //   accounts) with no upgrade left to offer - a real native-disabled Button.
   // - `agentUpsell`: capped below what a tier upgrade would allow (free/casual hitting their
   //   lower cap) - a pro-gated block, so per every other gamer-gated control in this codebase
-  //   the button stays real/pressable with a Gamer `TierBadge`, and `onPress`
+  //   the button stays real/pressable with the `TierBadge` of the plan that has room, and `onPress`
   //   reroutes to `onAgentUpsell` instead of starting sign-in. Never `isDisabled` here - HeroUI
   //   maps that to a native `disabled` attribute that swallows the very click the upsell needs.
   agentDisabled?: boolean
   agentDisabledReason?: string
-  agentUpsell?: boolean
+  agentUpsell?: 'casual' | 'gamer' | null
   onAgentUpsell?: () => void
 }
 
@@ -52,7 +52,7 @@ const SignInLanding = ({
   localDisabled = false,
   agentDisabled = false,
   agentDisabledReason,
-  agentUpsell = false,
+  agentUpsell = null,
   onAgentUpsell,
 }: SignInLandingProps) => {
   const { t } = useTranslation()
@@ -71,7 +71,7 @@ const SignInLanding = ({
         onPress={agentUpsell ? onAgentUpsell : onSelectAgent}
       >
         {t('auth.landing.agentButton')}
-        {agentUpsell && <TierBadge tier='gamer' />}
+        {agentUpsell && <TierBadge tier={agentUpsell} />}
       </Button>
       {(agentDisabled || agentUpsell) && agentDisabledReason && (
         <Typography align='center' color='muted' type='body-xs'>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9e6ff"/><stop offset=".8" stop-color="#f2fbff"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#22b8cf"/><stop offset="1" stop-color="#0b7fa8"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e6ef"/></linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v400H0Z"/>
+<circle cx="590" cy="158" r="56" fill="#fff" opacity=".5"/><circle cx="590" cy="158" r="38" fill="#ffd24d"/>
+<path transform="translate(420 42) scale(0.95)" opacity="0.95" fill="#fff" d="M18 44a18 18 0 0 1 2-36 26 26 0 0 1 48-6 22 22 0 0 1 36 12 15 15 0 0 1-2 30Z"/><path transform="translate(566 64) scale(0.6)" opacity="0.85" fill="#fff" d="M18 44a18 18 0 0 1 2-36 26 26 0 0 1 48-6 22 22 0 0 1 36 12 15 15 0 0 1-2 30Z"/>
+<path fill="#8fdcea" d="M-128 268q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0q32.0 -13 64.0 0t64.0 0V400H-128Z"/>
+<path fill="#4cc6d8" d="M-210 292q40.0 -14 80.0 0t80.0 0q40.0 -14 80.0 0t80.0 0q40.0 -14 80.0 0t80.0 0q40.0 -14 80.0 0t80.0 0q40.0 -14 80.0 0t80.0 0q40.0 -14 80.0 0t80.0 0q40.0 -14 80.0 0t80.0 0V400H-210Z"/>
+<g transform="rotate(-14 492 262)">
+<path fill="#0a5f80" opacity=".2" fill-rule="evenodd" d="M396 271a96 96 0 1 0 192 0a96 96 0 1 0 -192 0ZM444 271a48 48 0 1 1 96 0a48 48 0 1 1 -96 0Z"/>
+<circle cx="492" cy="262" r="105" fill="none" stroke="#f3c77b" stroke-width="5" stroke-dasharray="118.8 46.2" transform="rotate(50.6 492 262)"/>
+<path fill="url(#ring)" fill-rule="evenodd" d="M396 262a96 96 0 1 0 192 0a96 96 0 1 0 -192 0ZM444 262a48 48 0 1 1 96 0a48 48 0 1 1 -96 0Z"/>
+<path fill="#f2413d" d="M587.6 270.4A96 96 0 0 1 552.4 336.6L522.2 299.3A48 48 0 0 0 539.8 266.2ZM483.6 357.6A96 96 0 0 1 417.4 322.4L454.7 292.2A48 48 0 0 0 487.8 309.8ZM396.4 253.6A96 96 0 0 1 431.6 187.4L461.8 224.7A48 48 0 0 0 444.2 257.8ZM500.4 166.4A96 96 0 0 1 566.6 201.6L529.3 231.8A48 48 0 0 0 496.2 214.2Z"/>
+<path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55" d="M426 222A77 77 0 0 1 474 187"/>
+</g>
+<path fill="url(#sea)" d="M-303 334q53.3 -15 106.7 0t106.7 0q53.3 -15 106.7 0t106.7 0q53.3 -15 106.7 0t106.7 0q53.3 -15 106.7 0t106.7 0q53.3 -15 106.7 0t106.7 0q53.3 -15 106.7 0t106.7 0V400H-303Z"/>
+<path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" d="M60 368q14-9 28 0t28 0M300 380q12-8 24 0t24 0M520 366q14-9 28 0t28 0"/>
+</svg>
