@@ -10,8 +10,6 @@ website (`docs/lib/icons.tsx`) use, so change them here and never there.
 
 `bell-off.svg` becomes `<BellOffIcon />`.
 
-`sgi-still` on an icon, or on anything around it, stops it moving.
-
 ## Plugins
 
 Plugins get most of them as CSS classes in `/sgi.css`, like `sgi-icon-bell-off`. `plugins.json` lists those: the name plugins
@@ -28,6 +26,11 @@ change.
 
 ## Movement
 
-Icons move a little when the link or button they're in is hovered. The classes are in `icons.css`. One on the `<svg>` moves
+Icons can move a little when the link or button they're in is hovered. In the app that's off unless asked for. HeroUI's `Button`
+has it by itself, and the class `sgi-animate` turns it on for one link or button, or for all of them inside something, like the
+sidebar. Only use it for real buttons, not for cards, rows, menus, tabs or text links. The website has it everywhere, on its `<body>`.
+In plugins every link and button has it, and `sgi-still` turns it off.
+
+The classes are in `icons.css`. One on the `<svg>` moves
 the whole icon (`hop` if nothing suits it better), and the others move the part they're on. Don't put one on something
 that has a `transform`: put that in a group inside it.

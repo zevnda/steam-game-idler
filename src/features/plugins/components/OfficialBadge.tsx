@@ -20,7 +20,7 @@ export const OfficialBadge = ({ size = 18, className }: OfficialBadgeProps) => {
       >
         {/* The tick is a hole in the icon, so what's behind it gives it its colour: the one that's readable on the theme's accent */}
         <VerifiedIcon
-          className='sgi-still bg-[radial-gradient(circle,var(--accent-foreground)_45%,transparent_46%)]'
+          className='bg-[radial-gradient(circle,var(--accent-foreground)_45%,transparent_46%)]'
           fontSize={size}
         />
       </AppTooltip.Trigger>

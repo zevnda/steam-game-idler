@@ -244,7 +244,7 @@ export const SettingsModal = () => {
                     button above it, `border-r`/`bg-background` match Sidebar.tsx's own dashboard
                     nav column for visual consistency with the rest of the app's chrome. */}
                 <div
-                  className='flex h-full w-64 shrink-0 flex-col border-r border-border bg-(--app-chrome) pt-16'
+                  className='sgi-animate flex h-full w-64 shrink-0 flex-col border-r border-border bg-(--app-chrome) pt-16'
                   data-modal-drag
                 >
                   <TabListContainer className='min-h-0 flex-1 overflow-y-auto bg-transparent px-3'>

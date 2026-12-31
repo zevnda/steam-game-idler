@@ -67,7 +67,7 @@ export const BoardTile = ({
     <button
       aria-pressed={isSelected}
       className={cn(
-        'stats-tile group relative flex min-h-18 cursor-pointer flex-col justify-between gap-1 overflow-hidden rounded-2xl p-3 text-left outline-none',
+        'stats-tile relative flex min-h-18 cursor-pointer flex-col justify-between gap-1 overflow-hidden rounded-2xl p-3 text-left outline-none',
         'transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-focus',
         isSelected && 'stats-tile--selected',
       )}
@@ -76,7 +76,7 @@ export const BoardTile = ({
       onClick={onSelect}
     >
       <style.Icon
-        className='pointer-events-none absolute -right-3 -bottom-3 rotate-12 text-(--metric-to) opacity-20 transition-[scale] duration-300 group-hover:scale-110'
+        className='pointer-events-none absolute -right-3 -bottom-3 rotate-12 text-(--metric-to) opacity-20'
         fontSize={62}
       />
       <span className='text-[13px] leading-tight font-semibold text-foreground/85'>

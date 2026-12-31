@@ -66,7 +66,7 @@ export const BoosterGameCard = ({
               aria-label={dailyLabel}
               aria-pressed={isDaily}
               className={cn(
-                'flex size-7 cursor-pointer items-center justify-center rounded-full outline-none duration-150 focus-visible:ring-2 focus-visible:ring-focus',
+                'sgi-animate flex size-7 cursor-pointer items-center justify-center rounded-full outline-none duration-150 focus-visible:ring-2 focus-visible:ring-focus',
                 isDaily
                   ? 'bg-accent/15 text-accent'
                   : 'text-muted hover:bg-surface-hover hover:text-foreground',
