@@ -105,7 +105,7 @@ export const InventoryItemCard = ({
   }, [priceValue, getSellerAmount])
 
   const iconButtonClass =
-    'flex size-7 cursor-pointer items-center justify-center rounded-full text-muted outline-none duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus'
+    'sgi-animate flex size-7 cursor-pointer items-center justify-center rounded-full text-muted outline-none duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus'
 
   return (
     // The outer box only exists to stack a foil card's glow (a sibling, see globals.css's
@@ -259,7 +259,7 @@ export const InventoryItemCard = ({
               {/* Opens PriceOrderModal - fetching first (with the cooldown) if this item has no
                 price yet, otherwise straight onto the already-fetched order book. */}
               <button
-                className='flex h-7 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed border-border text-[11px] text-muted outline-none duration-150 hover:border-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:hover:border-border'
+                className='sgi-animate flex h-7 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed border-border text-[11px] text-muted outline-none duration-150 hover:border-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:hover:border-border'
                 disabled={isFetchingPrice}
                 type='button'
                 onClick={onOpenPriceModal}

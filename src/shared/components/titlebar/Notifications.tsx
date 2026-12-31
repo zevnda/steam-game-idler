@@ -294,7 +294,7 @@ export const Notifications = () => {
                             </p>
                             <div className='flex min-w-0 items-center gap-2'>
                               <button
-                                className='inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-default px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-default-hover focus-visible:ring-2 focus-visible:ring-focus'
+                                className='sgi-animate inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-default px-3 text-xs font-medium text-foreground outline-none transition-colors hover:bg-default-hover focus-visible:ring-2 focus-visible:ring-focus'
                                 type='button'
                                 onClick={() => openNotification(notification)}
                               >

@@ -1685,22 +1685,38 @@ export const MegaphoneIcon = /* @__PURE__ */ createIcon('sgi-icon--megaphone sgi
   </>
 ))
 
-export const MenuIcon = /* @__PURE__ */ createIcon('sgi-icon--menu', () => (
+export const MenuIcon = /* @__PURE__ */ createIcon('sgi-icon--menu', id => (
   <>
-    <path
-      className='sgi-back'
-      d='M8.5 2.5h7a6 6 0 0 1 6 6v7a6 6 0 0 1 -6 6h-7a6 6 0 0 1 -6 -6v-7a6 6 0 0 1 6 -6Z'
-      fillRule='evenodd'
-    />
-    <path
-      className='sgi-drop'
-      d='M7.5 10.3 12 14.8l4.5-4.5'
-      fill='none'
-      stroke='currentColor'
-      strokeWidth='2.7'
-      strokeLinecap='round'
-      strokeLinejoin='round'
-    />
+    <mask id={id}>
+      <path d='M-4-4h32v32h-32Z' fill='#fff' />
+      <g className='sgi-drop'>
+        <path
+          d='M7.5 10.3 12 14.8l4.5-4.5'
+          fill='none'
+          stroke='#000'
+          strokeWidth='2.9'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+      </g>
+    </mask>
+    <g mask={`url(#${id})`}>
+      <path
+        d='M8.5 2.5h7a6 6 0 0 1 6 6v7a6 6 0 0 1 -6 6h-7a6 6 0 0 1 -6 -6v-7a6 6 0 0 1 6 -6Z'
+        fillRule='evenodd'
+      />
+    </g>
+    <g className='sgi-drop'>
+      <path
+        className='sgi-back'
+        d='M7.5 10.3 12 14.8l4.5-4.5'
+        fill='none'
+        stroke='currentColor'
+        strokeWidth='2.9'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </g>
   </>
 ))
 

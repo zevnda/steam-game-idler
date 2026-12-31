@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-  <path class="back" d="M8.5 2.5h7a6 6 0 0 1 6 6v7a6 6 0 0 1 -6 6h-7a6 6 0 0 1 -6 -6v-7a6 6 0 0 1 6 -6Z" fill-rule="evenodd"/>
-  <path class="drop" d="M7.5 10.3 12 14.8l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <mask id="cut">
+    <path d="M-4-4h32v32h-32Z" fill="#fff"/>
+    <g class="drop">
+      <path d="M7.5 10.3 12 14.8l4.5-4.5" fill="none" stroke="#000" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </mask>
+  <g mask="url(#cut)">
+    <path d="M8.5 2.5h7a6 6 0 0 1 6 6v7a6 6 0 0 1 -6 6h-7a6 6 0 0 1 -6 -6v-7a6 6 0 0 1 6 -6Z" fill-rule="evenodd"/>
+  </g>
+  <g class="drop">
+    <path class="back" d="M7.5 10.3 12 14.8l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>

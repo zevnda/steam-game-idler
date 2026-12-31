@@ -97,7 +97,7 @@ export const Titlebar = ({ minimal = false }: TitlebarProps) => {
       // backdrop (itself `fixed inset-0 h-screen w-screen`) shows through the window-controls
       // strip instead of being covered by it.
       className={cn(
-        'fixed left-0 top-0 h-14 w-screen select-none',
+        'sgi-animate fixed left-0 top-0 h-14 w-screen select-none',
         minimal
           ? 'z-9999 bg-transparent'
           : isDashboard

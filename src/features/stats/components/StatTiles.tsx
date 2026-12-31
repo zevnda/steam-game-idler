@@ -39,7 +39,7 @@ export const StatTiles = ({ total, previous, buckets, metric, onMetricChange }: 
             key={id}
             aria-pressed={isSelected}
             className={cn(
-              'stats-tile group relative flex min-h-32 cursor-pointer flex-col overflow-hidden rounded-2xl p-4 text-left outline-none',
+              'stats-tile relative flex min-h-32 cursor-pointer flex-col overflow-hidden rounded-2xl p-4 text-left outline-none',
               'transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-focus',
               isSelected && 'stats-tile--selected',
             )}
@@ -48,7 +48,7 @@ export const StatTiles = ({ total, previous, buckets, metric, onMetricChange }: 
             onClick={() => onMetricChange(id)}
           >
             <Icon
-              className='pointer-events-none absolute -top-3 -right-4 rotate-12 text-(--metric-to) opacity-15 transition-[rotate,scale] duration-300 group-hover:scale-110 group-hover:rotate-6'
+              className='pointer-events-none absolute -top-3 -right-4 rotate-12 text-(--metric-to) opacity-15'
               fontSize={92}
             />
             <span className='text-sm font-semibold text-foreground/80'>{t(labelKey)}</span>
