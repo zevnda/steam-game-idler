@@ -282,6 +282,34 @@ impl IdleClaimsRegistry {
         );
     }
 
+    /// Tells a new SteamUtility process what the one before it was idling (see `steam_agent::recovery`).
+    /// Returns how many games that is.
+    pub async fn announce_again(
+        &self,
+        app_handle: &AppHandle,
+        agent_manager: State<'_, AgentManager>,
+        idling_manager: State<'_, IdlingManager>,
+        steam_id: &str,
+    ) -> AppResult<usize> {
+        let Some(account) = self.accounts.lock().await.get(steam_id).cloned() else {
+            return Ok(0);
+        };
+        let targets = self
+            .claims
+            .lock()
+            .await
+            .get(steam_id)
+            .map(union_targets)
+            .unwrap_or_default();
+        if targets.is_empty() {
+            return Ok(0);
+        }
+        let app_handle = app_handle.clone();
+        let result =
+            apply_idle_targets(app_handle, agent_manager, idling_manager, account, targets).await?;
+        Ok(result.app_ids.len())
+    }
+
     /// Wipes every account's claims without announcing anything - used when the processes those
     /// claims refer to are already being torn down some other way for the whole app (pre-update
     /// cleanup). Deliberately still whole-app, not per-account - see this module's doc comment.

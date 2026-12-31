@@ -41,12 +41,13 @@ needs it too.
 
 ### Checking the OS in the frontend
 
-The OS is checked once when the app starts and kept in `src/shared/stores/platformStore.ts`. Read
-it from there rather than asking the backend again in each component.
+The backend tells every window which OS it's on before the page loads (`os_script` in
+`src-tauri/src/platform.rs`). It ends up in `src/shared/stores/platformStore.ts` for components, and as
+`data-os` on `<html>` for CSS. Use those rather than a command: during startup the answer to a command
+can take a while.
 
-Until the check comes back the value is `null`, and everything treats `null` as Windows. That way a
-slow check just shows the normal Windows UI for a moment, instead of flashing Linux or macOS UI or
-holding up the render.
+The value is `null` for a moment while React takes over the exported page, and everything treats
+`null` as Windows.
 
 For anything that's really about "this OS has no local Steam client", use
 `isAgentOnlyOs(currentOs)` instead of checking for `'linux'`, otherwise macOS gets missed. Only
@@ -77,6 +78,10 @@ There are two ways to sign in, and they work very differently under the hood.
 **Agent mode** is the recommended one. You sign in with your Steam username and password or a QR
 code, and SteamUtility runs in the background as a daemon (using SteamKit2). No Steam client is
 needed.
+
+If SteamUtility closes by itself, `src-tauri/src/steam_agent/recovery.rs` starts it again, signs back in
+and idles the same games. Anything that stops it on purpose has to take the process out of
+`AgentManager`'s `sessions` first, or that counts as a crash and it comes back.
 
 **CLI mode** is the fallback for people who don't want to give SGI their login. It uses the Steam
 client already running and signed in on the PC, so it's Windows only.

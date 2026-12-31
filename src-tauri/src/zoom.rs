@@ -14,9 +14,17 @@ use crate::error::{AppError, AppResult};
 pub fn set_zoom(webview: tauri::Webview, scale_factor: f64) -> AppResult<()> {
     #[cfg(target_os = "macos")]
     {
+        use tauri::Manager;
         webview
             .set_zoom(scale_factor)
-            .map_err(|e| AppError::ZoomFactorFailed(e.to_string()))
+            .map_err(|e| AppError::ZoomFactorFailed(e.to_string()))?;
+        // Plugin windows have an ordinary title bar, see `plugins/windows.rs`
+        if webview.label() == "main" {
+            if let Some(window) = webview.app_handle().get_webview_window("main") {
+                crate::macos_titlebar::set_zoom(&window, scale_factor);
+            }
+        }
+        Ok(())
     }
 
     #[cfg(not(target_os = "macos"))]

@@ -1,6 +1,6 @@
 //! The updater plugin is configured in `tauri.conf.json` and driven from the frontend via
 //! `@tauri-apps/plugin-updater`'s `check`/`downloadAndInstall` - no custom command wraps that round
-//! trip. `tray.rs`'s "Check for updates.." item is the other entry point, driving the plugin
+//! trip. `tray.rs`'s "Check for updates" item is the other entry point, driving the plugin
 //! directly since there's no React tree to hand a result back to.
 //!
 //! `kill_all_steam_utility_processes` below exists because an update install can't overwrite the

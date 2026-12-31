@@ -12,7 +12,7 @@ import {
 const CHECK_INTERVAL_MS = 5 * 60 * 1000
 
 // Match src-tauri/src/tray.rs's TRAY_UPDATE_STARTED_EVENT/TRAY_UPDATE_FAILED_EVENT - the tray's
-// "Check for updates.." installs from the Rust side, bypassing performUpdate.
+// "Check for updates" installs from the Rust side, bypassing performUpdate.
 const TRAY_UPDATE_STARTED_EVENT = 'tray-update-started'
 const TRAY_UPDATE_FAILED_EVENT = 'tray-update-failed'
 

@@ -1114,15 +1114,14 @@ jobs:
         working-directory: ${{ github.workspace }}
 
       - name: Build and package Tauri app
-        # bundle.targets "all" produces the .app + .dmg on a macOS host; createUpdaterArtifacts adds
-        # the signed .app.tar.gz. The DMG script skips its Finder/AppleScript styling when CI is set.
+        # Only the .app, createUpdaterArtifacts adds the signed .app.tar.gz. The .dmg is made below.
         # The target is always given, so an Intel Mac builds for Apple Silicon too and the output
         # path is the same on both.
         run: |
           set -euo pipefail
           export NEXT_TELEMETRY_DISABLED=1
           export TAURI_CI=1
-          pnpm tauri build --target aarch64-apple-darwin
+          pnpm tauri build --target aarch64-apple-darwin --bundles app
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -1147,6 +1146,31 @@ jobs:
             fi
           done
 
+      - name: Build the .dmg
+        # See src-tauri/dmg/settings.py for why Tauri doesn't make it. "Apple-Silicon" in the name
+        # rather than "aarch64", which most Mac users wouldn't recognise.
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet dmgbuild==2.0.0
+          bundle=./src-tauri/target/aarch64-apple-darwin/release/bundle
+          mkdir -p "$bundle/dmg"
+          "$RUNNER_TEMP/dmgbuild/bin/dmgbuild" -s src-tauri/dmg/settings.py \
+            -D app="$bundle/macos/Steam Game Idler.app" "Steam Game Idler" \
+            "$bundle/dmg/Steam Game Idler_${VERSION}_macOS_Apple-Silicon.dmg"
+
+      - name: Check the .dmg
+        run: |
+          set -euo pipefail
+          mount="$RUNNER_TEMP/dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" ./src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          codesign --verify --deep --strict "$mount/Steam Game Idler.app"
+          test "$(readlink "$mount/Applications")" = /Applications
+          test -s "$mount/.DS_Store"
+          hdiutil detach "$mount"
+
       - name: Record build artifacts summary
         run: |
           echo "## Tauri bundle output (macOS)" >> "$GITHUB_STEP_SUMMARY"
@@ -1159,7 +1183,7 @@ jobs:
             fi
           done
 
-      - name: Rename bundles for release
+      - name: Rename the updater archive for release
         # Tauri names the macOS updater archive "Steam Game Idler.app.tar.gz" with no version, so
         # every release would reuse the same R2 key - which `publish` uploads with a year-long
         # immutable cache, and before the version-bump PR merges, i.e. while the live manifest's
@@ -1172,10 +1196,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          cd ./src-tauri/target/aarch64-apple-darwin/release/bundle
-          # "Apple-Silicon" rather than "aarch64", which most Mac users wouldn't recognise
-          mv "dmg/Steam Game Idler_${VERSION}_aarch64.dmg" "dmg/Steam Game Idler_${VERSION}_macOS_Apple-Silicon.dmg"
-          cd ./macos
+          cd ./src-tauri/target/aarch64-apple-darwin/release/bundle/macos
           versioned="Steam Game Idler_${VERSION}_macOS_Apple-Silicon.app.tar.gz"
           mv "Steam Game Idler.app.tar.gz" "$versioned"
           rm -f "Steam Game Idler.app.tar.gz.sig"

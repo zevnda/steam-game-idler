@@ -80,14 +80,17 @@ pub fn can_auto_update() -> bool {
     }
 }
 
-/// The running OS, as `"windows"`/`"linux"`/`"macos"` (i.e. `std::env::consts::OS` verbatim) -
-/// lets the frontend gate CLI-mode sign-in (Windows-only; requires a real local Steam client), the
-/// 5 Game Coordinator titles (unsupported via the daemon path everywhere, but only Windows has CLI
-/// mode as a fallback) and the macOS-native window chrome without a separate capability-flag
-/// command per feature.
-#[tauri::command]
-pub fn current_os() -> &'static str {
-    std::env::consts::OS
+/// Tells the page which OS it's on, as `"windows"`/`"linux"`/`"macos"` (i.e. `std::env::consts::OS`
+/// verbatim), before any of its own code runs. The frontend uses it to gate CLI-mode sign-in
+/// (Windows-only; requires a real local Steam client), the 5 Game Coordinator titles (unsupported via
+/// the daemon path everywhere, but only Windows has CLI mode as a fallback) and the macOS-native
+/// window chrome.
+///
+/// Not a command the page has to ask: answers can take a while during startup. On macOS the Keychain
+/// question after an update held them up until it was answered, and meanwhile the window had both the
+/// native traffic lights and our own buttons.
+pub fn os_script() -> String {
+    format!("window.__SGI_OS__ = '{}'", std::env::consts::OS)
 }
 
 /// The oldest WebKitGTK that renders the app's ambient animations (the promo banner's shooting stars,

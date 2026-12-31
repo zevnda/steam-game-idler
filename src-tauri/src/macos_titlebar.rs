@@ -5,11 +5,23 @@
 //! on show, resize, focus changes - puts the buttons straight back at their default spot. This
 //! re-applies the same inset wry/tao use, from the window events that cause that relayout.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use objc2_app_kit::{NSView, NSWindow, NSWindowButton, NSWindowStyleMask};
 
 /// Left edge of the close button, and the vertical center of the 56px titlebar, in points.
 const LEFT_INSET: f64 = 20.0;
 const TITLEBAR_CENTER_Y: f64 = 28.0;
+
+/// The page's zoom factor, as bits. The titlebar grows and shrinks with it, the native buttons don't.
+static ZOOM: AtomicU64 = AtomicU64::new(1.0_f64.to_bits());
+
+/// Keeps the buttons centered on the titlebar when the page is zoomed. Their width doesn't change, which
+/// `--traffic-lights-width` in globals.css makes up for.
+pub fn set_zoom(window: &tauri::WebviewWindow, scale_factor: f64) {
+    ZOOM.store(scale_factor.to_bits(), Ordering::Relaxed);
+    apply(window);
+}
 
 pub fn apply(window: &tauri::WebviewWindow) {
     let window_for_main = window.clone();
@@ -54,7 +66,8 @@ unsafe fn inset(window: &NSWindow) {
     };
 
     let close_rect = NSView::frame(close);
-    let height = TITLEBAR_CENTER_Y + close_rect.size.height / 2.0 + close_rect.origin.y;
+    let center_y = TITLEBAR_CENTER_Y * f64::from_bits(ZOOM.load(Ordering::Relaxed));
+    let height = center_y + close_rect.size.height / 2.0 + close_rect.origin.y;
     let mut container_rect = NSView::frame(&container);
     container_rect.size.height = height;
     container_rect.origin.y = window.frame().size.height - height;

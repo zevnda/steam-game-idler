@@ -9,6 +9,7 @@ pub mod ownership_settings;
 mod playing;
 pub mod presence_settings;
 mod process;
+mod recovery;
 
 pub use manager::AgentManager;
 pub use playing::{is_playing_blocked, wait_while_playing_blocked};

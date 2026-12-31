@@ -164,6 +164,7 @@ fn build(
     #[cfg(target_os = "macos")]
     let builder = builder.decorations(true).transparent(false);
     let opened = builder
+        .initialization_script(crate::platform::os_script())
         .initialization_script_for_all_frames(crate::FRAME_GUARD)
         .on_new_window(|_, _| NewWindowResponse::Deny)
         .build()?;

@@ -7,6 +7,8 @@ const MAX_ZOOM = 1.3
 const ZOOM_STEP = 0.1
 
 const applyZoom = (scaleFactor: number) => {
+  // For what mustn't zoom along with the page, like the room for the macOS traffic lights.
+  document.documentElement.style.setProperty('--zoom', String(scaleFactor))
   invoke('set_zoom', { scaleFactor }).catch(error => {
     console.error('Error in (set_zoom):', error)
   })
