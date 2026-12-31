@@ -9,8 +9,8 @@ import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { openExternalLink } from '@/shared/utils/links'
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+const formatDate = (iso: string, language: string) =>
+  new Date(iso).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })
 
 // The Subscription tab of the (app-wide) SettingsModal - status display plus manual license-key
 // activate/clear/transfer, matching `main`'s SubscriptionSettings.tsx feature-for-feature. Unlike
@@ -20,7 +20,7 @@ const formatDate = (iso: string) =>
 // `useCheckSubscription`, mounted in DashboardShell) plus this tab's own `useSubscriptionSettings`
 // for the manual actions, closer to the Debug tab's action-button shape.
 export const SubscriptionSettingsTab = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isSubscribed = useSubscriptionStore(state => state.isSubscribed)
   const subscriptionTier = useSubscriptionStore(state => state.subscriptionTier)
   const subscriptionDetails = useSubscriptionStore(state => state.subscriptionDetails)
@@ -73,7 +73,7 @@ export const SubscriptionSettingsTab = () => {
                   subscriptionDetails.cancelAtPeriodEnd
                     ? 'dashboard.settings.subscription.status.cancelsOn'
                     : 'dashboard.settings.subscription.status.renewsOn',
-                  { date: formatDate(subscriptionDetails.currentPeriodEnd) },
+                  { date: formatDate(subscriptionDetails.currentPeriodEnd, i18n.language) },
                 )}
               </Typography>
             )}

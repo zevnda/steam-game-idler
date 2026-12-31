@@ -69,6 +69,12 @@ export const GoPro = ({ collapsed }: { collapsed: boolean }) => {
   if (!isVisible) return null
 
   const title = t('dashboard.sidebar.goPro.title')
+  // The card's own corners: the collapsed icon button matches the other sidebar icons (SidebarItem's
+  // rounded-lg); the expanded card, the website mobile menu's PRO card
+  const rimClassName = cn(
+    collapsed ? 'rounded-lg' : 'rounded-[20px]',
+    forceReducedMotion && 'force-reduced-motion',
+  )
 
   return (
     // `flex-col` so the collapsed button's tooltip trigger wrapper stretches to full width (a
@@ -76,20 +82,11 @@ export const GoPro = ({ collapsed }: { collapsed: boolean }) => {
     // the rim glow below.
     // The glow reaches about 24px out. The margin above keeps it off the sidebar's list.
     <div className='go-pro relative flex shrink-0 flex-col mt-4 mb-2 px-2'>
-      {/* The CTA rim's soft glow (globals.css `.go-pro-glow`) - a sibling behind the button, not
-          part of it: the card clips its own overflow (for the perk text's crossfade), which would
-          cut a glow off.
-          Earlier in the DOM, so the button paints over it. */}
-      <span
-        aria-hidden='true'
-        className={cn(
-          'go-pro-glow',
-          // the card's own corners: the collapsed icon button matches the other sidebar icons
-          // (SidebarItem's rounded-lg); the expanded card, the website mobile menu's PRO card
-          collapsed ? 'rounded-lg' : 'rounded-[20px]',
-          forceReducedMotion && 'force-reduced-motion',
-        )}
-      />
+      {/* The CTA rim and its soft glow (globals.css) - siblings behind the button, not part of it:
+          the card clips its own overflow (for the perk text's crossfade), which would cut the glow
+          off. Earlier in the DOM, so the button paints over them. */}
+      <span aria-hidden='true' className={cn('go-pro-glow', rimClassName)} />
+      <span aria-hidden='true' className={cn('go-pro-rim', rimClassName)} />
       {collapsed ? (
         <AppTooltip.Root delay={300}>
           <AppTooltip.Trigger>
