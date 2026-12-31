@@ -66,8 +66,8 @@ const queuedText = (t: TFunction, game: GameWithDrops, threshold?: number) =>
         threshold,
       })
 
-const formatFarmableAt = (unixSeconds: number) =>
-  new Date(unixSeconds * 1000).toLocaleDateString(undefined, {
+const formatFarmableAt = (unixSeconds: number, language: string) =>
+  new Date(unixSeconds * 1000).toLocaleDateString(language, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -76,14 +76,14 @@ const formatFarmableAt = (unixSeconds: number) =>
 // Why a game left the session. A real finish is just a tick; every other reason is spelled out,
 // since those aren't successes and would otherwise look identical to one.
 const CompletedReason = ({ game }: { game: CompletedFarm }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   if (game.reason === 'dropsExhausted') {
     return <CheckIcon aria-hidden className='shrink-0 text-success' fontSize={16} />
   }
   const text =
     game.reason === 'refundWindow'
       ? t('dashboard.cardFarming.progress.completedRefundWindow', {
-          date: game.farmableAt ? formatFarmableAt(game.farmableAt) : '',
+          date: game.farmableAt ? formatFarmableAt(game.farmableAt, i18n.language) : '',
         })
       : game.reason === 'skippedUnplayed'
         ? t('dashboard.cardFarming.progress.completedSkippedUnplayed')

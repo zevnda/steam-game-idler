@@ -261,7 +261,9 @@ export const GamesList = ({
     <div className='relative h-full w-full' ref={containerRef}>
       {width > 0 && (
         <List
-          className='games-list-scroller pb-6'
+          // The banner's glow is a bit wider than the banner, and past ~1600px it's wider than the
+          // page's padding too, which gave the list a sideways scrollbar.
+          className='games-list-scroller overflow-x-hidden pb-6'
           listRef={setListApi}
           rowComponent={GamesListRow}
           rowCount={rows.length}
