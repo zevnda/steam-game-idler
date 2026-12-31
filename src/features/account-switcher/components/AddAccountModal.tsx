@@ -16,7 +16,11 @@ import { useProModalStore } from '@/shared/stores/proModalStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { resolveAccountSummary } from '@/shared/utils/resolveAccountSummary'
-import { hasGamerAccess, maxConcurrentAgentAccounts } from '@/shared/utils/subscriptionAccess'
+import {
+  hasGamerAccess,
+  maxConcurrentAgentAccounts,
+  tierForAgentAccounts,
+} from '@/shared/utils/subscriptionAccess'
 
 type AddAccountPhase = 'landing' | 'agent' | 'local'
 
@@ -67,10 +71,11 @@ const AddAccountModalBody = ({ onClose }: AddAccountModalBodyProps) => {
   // sanity-capped ceiling (10) has nothing left to upsell, so that case stays a real
   // native-disabled button. A free/casual account hitting its lower cap is a pro-gated block:
   // per SignInLanding's doc comment (and every other gamer-gated control in this codebase), the
-  // button stays real/pressable with a Gamer badge and opens the upgrade modal on press instead
+  // button stays real/pressable with a tier badge and opens the upgrade modal on press instead
   // of a native-disabled control that would swallow the click entirely.
   const agentHardDisabled = agentCapReached && isGamerTier
-  const agentUpsell = agentCapReached && !isGamerTier
+  const agentUpsell =
+    agentCapReached && !isGamerTier ? tierForAgentAccounts(agentAccountCount + 1) : null
   const openProModalWithTier = useProModalStore(state => state.openWithTier)
   const agent = useAgentSignIn()
   const qr = useAgentQrSignIn()
@@ -220,7 +225,7 @@ const AddAccountModalBody = ({ onClose }: AddAccountModalBodyProps) => {
       agentDisabledReason={agentDisabledReason}
       agentUpsell={agentUpsell}
       localDisabled={hasLocalAccount}
-      onAgentUpsell={() => openProModalWithTier('gamer')}
+      onAgentUpsell={() => openProModalWithTier(agentUpsell)}
       onSelectAgent={() => setPhase('agent')}
       onSelectLocal={() => setPhase('local')}
     />

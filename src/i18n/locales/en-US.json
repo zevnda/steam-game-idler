@@ -439,6 +439,11 @@
       "carousels": {
         "recommended": "Recommended"
       },
+      "discord": {
+        "chat": "Community chat",
+        "support": "Help & support",
+        "updates": "App updates"
+      },
       "sort": {
         "playtimeDesc": "Playtime (High to Low)",
         "playtimeAsc": "Playtime (Low to High)",
@@ -1556,7 +1561,9 @@
     },
     "ads": {
       "label": "Ad",
-      "remove": "Remove ads"
+      "remove": "Remove ads",
+      "advertise": "Your ad, seen here",
+      "docs": "Guides for every feature in SGI"
     },
     "leaderboard": {
       "title": "Leaderboard",

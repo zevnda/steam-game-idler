@@ -23,7 +23,7 @@ import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { logFrontendInfo } from '@/shared/utils/frontendLogging'
 import { invoke } from '@/shared/utils/invoke'
-import { computeAllowedAccountKeys } from '@/shared/utils/subscriptionAccess'
+import { computeAllowedAccountKeys, tierForAccount } from '@/shared/utils/subscriptionAccess'
 
 interface AccountsOverviewModalProps {
   isOpen: boolean
@@ -65,7 +65,7 @@ const AccountsOverview = ({
   const start = async (key: AccountKey, feature: AccountFeature) => {
     if (!allowedKeys.has(key)) {
       close()
-      openProModalWithTier('gamer')
+      openProModalWithTier(tierForAccount(accounts, key))
       return
     }
     setPending({ key, feature })
@@ -176,7 +176,7 @@ const AccountsOverview = ({
               accountKey={key}
               activity={activity[key]}
               isActive={key === activeAccountKey}
-              isOverCap={!allowedKeys.has(key)}
+              requiredTier={allowedKeys.has(key) ? null : tierForAccount(accounts, key)}
               pendingFeature={pending?.key === key ? pending.feature : null}
               today={today[key]}
               onReauth={() => {
@@ -188,7 +188,7 @@ const AccountsOverview = ({
               onSwitch={() => {
                 close()
                 if (allowedKeys.has(key)) onSwitch(key)
-                else openProModalWithTier('gamer')
+                else openProModalWithTier(tierForAccount(accounts, key))
               }}
             />
           ))}

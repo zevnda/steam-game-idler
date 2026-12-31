@@ -29,7 +29,8 @@ interface AccountOverviewCardProps {
   today: HistoryCounts | undefined
   isActive: boolean
   // More accounts than the plan allows, see computeAllowedAccountKeys
-  isOverCap: boolean
+  // The plan it takes to use this account, or null if the user's own already does
+  requiredTier: 'casual' | 'gamer' | null
   pendingFeature: AccountFeature | 'manual' | null
   onSwitch: () => void
   onReauth: () => void
@@ -81,7 +82,7 @@ export const AccountOverviewCard = ({
   activity,
   today,
   isActive,
-  isOverCap,
+  requiredTier,
   pendingFeature,
   onSwitch,
   onReauth,
@@ -192,7 +193,7 @@ export const AccountOverviewCard = ({
             <span className='truncate font-semibold text-foreground' title={name}>
               {name}
             </span>
-            {isOverCap && <TierBadge className='shrink-0' tier='gamer' />}
+            {requiredTier && <TierBadge className='shrink-0' tier={requiredTier} />}
           </span>
           <span className={cn('truncate text-xs', status.className)}>{status.text}</span>
         </div>
