@@ -1592,5 +1592,8 @@
       "leaveText": "Your statistics on this device stay. If you come back, you start from zero.",
       "removed": "This account can't join the leaderboard. Ask us on Discord if that's a mistake."
     }
+  },
+  "startup": {
+    "signingIn": "Signing you in..."
   }
 }

@@ -1,7 +1,7 @@
 ﻿import type { LocalSteamUser } from '@/features/local-sign-in/types'
 import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/router'
+import Router from 'next/router'
 import {
   clearPersistedAccount,
   loadPersistedAccounts,
@@ -21,22 +21,11 @@ export type BootstrapPhase = 'checking' | 'idle'
 // throw sites below for the specific races this covers).
 class PermanentResumeFailure extends Error {}
 
-// Caps how long the full-screen boot splash can block on every persisted account resuming, before
-// falling back to whatever's resolved so far and letting the rest keep resolving in the background
-// (see the `bootstrap` closure below). Not derived from any specific backend deadline - just short
-// enough that a normal resume is unaffected, while a stuck one (a revoked token mid
-// `AgentProcess::REQUEST_TIMEOUT`'s real 30s IPC round trip, or no route to Steam's CM servers) no
-// longer holds every other account's sign-in hostage.
-const BOOT_RESUME_TIMEOUT_MS = 4000
-
-// A second, shorter budget applied only when the first pass above resolved NOTHING at all (every
-// persisted account is still pending) - see the `graceRaced` block below. Without this, that
-// specific case flips `phase` to 'idle' with nothing resumed, which genuinely mounts the real
-// sign-in screen (`pages/index.tsx`), and if a straggler then resolves a few hundred ms later the
-// user gets redirected straight back out - a confusing flash even though nothing was actually
-// wrong. Bounded independently of BOOT_RESUME_TIMEOUT_MS so a truly stuck account (one that never
-// resolves) still only ever adds this fixed amount on top, never blocks indefinitely.
-const BOOT_RESUME_GRACE_MS = 1500
+// How long the launch loader waits for the account the app was closed on. Signing in normally takes 2 to 3
+// seconds, but one Steam server that doesn't answer already costs 6 before the next is tried (see
+// SteamBot.ConnectAsync), and giving up too early flashes the sign-in page at somebody who's about to be
+// signed in. A refused or missing sign-in ends the wait at once, so this is only for a Steam that stays silent.
+const BOOT_RESUME_TIMEOUT_MS = 15_000
 
 // Re-validates one persisted account against real backend state - shared by every entry in the
 // persisted accounts map, not just the previously-active one. Deliberately does not blindly trust
@@ -83,19 +72,7 @@ async function resumeAccount(account: SignedInAccount) {
   }
 }
 
-// Wraps `resumeAccount` so it never rejects - lets the caller `Promise.race` it against
-// `BOOT_RESUME_TIMEOUT_MS` without the timeout sentinel and a real rejection racing each other in
-// a way that'd need two different catch paths.
-function resumeWithOutcome(account: SignedInAccount) {
-  return resumeAccount(account).then(
-    () => ({ status: 'resumed' as const }),
-    error => ({ status: 'failed' as const, error }),
-  )
-}
-
-// Shared by both the initial (timeout-bounded) pass and the straggler-reconciliation pass below -
-// same "only a PermanentResumeFailure deletes real account data" rule either way (see
-// `resumeAccount`'s doc comment).
+// Only a PermanentResumeFailure deletes real account data (see `resumeAccount`'s doc comment).
 function logAndMaybeClearOnFailure(key: AccountKey, error: unknown) {
   // Deliberately logs the message, not the Error object itself - Next.js dev mode's console.error
   // patch promotes any raw Error instance argument into a full-screen "Runtime Error" overlay,
@@ -105,6 +82,36 @@ function logAndMaybeClearOnFailure(key: AccountKey, error: unknown) {
   if (error instanceof PermanentResumeFailure) {
     clearPersistedAccount(key)
   }
+}
+
+// Whether the account is signed in now. Never rejects, so one account's failure stays its own.
+async function tryResume(key: AccountKey, account: SignedInAccount) {
+  try {
+    await resumeAccount(account)
+    return true
+  } catch (error) {
+    logAndMaybeClearOnFailure(key, error)
+    return false
+  }
+}
+
+interface Attempt {
+  key: AccountKey
+  account: SignedInAccount
+  isResumed: Promise<boolean>
+}
+
+// The account to open the app on: the one it was closed on, and only if that one can't be signed in, the
+// first other one that can.
+async function firstToOpen(attempts: Attempt[], activeKey: AccountKey | null) {
+  const last = attempts.find(({ key }) => key === activeKey)
+  if (last && (await last.isResumed)) return last
+  return Promise.any(
+    attempts.map(async attempt => {
+      if (await attempt.isResumed) return attempt
+      throw new Error('not resumed')
+    }),
+  ).catch(() => null)
 }
 
 // Attempts to resume every account that was signed in the last time the app was closed (or, on a
@@ -120,10 +127,25 @@ function logAndMaybeClearOnFailure(key: AccountKey, error: unknown) {
 // against a still-empty, not-yet-hydrated session store.
 export const useSessionBootstrap = () => {
   const [phase, setPhase] = useState<BootstrapPhase>('checking')
-  const router = useRouter()
 
   useEffect(() => {
     let cancelled = false
+
+    const add = async (resumed: Attempt[], preferredKey: AccountKey) => {
+      const accounts = Object.fromEntries(resumed.map(({ key, account }) => [key, account]))
+      useSessionStore.getState().hydrateAccounts(accounts, preferredKey)
+      // A reload on e.g. `/dashboard/card-farming` stays there. `Router` instead of `useRouter`, whose
+      // pathname is the one from when the app started
+      if (Router.pathname.startsWith('/dashboard')) return
+      try {
+        // Awaited, so the loader only goes away once the dashboard is there. Otherwise `_app.tsx`
+        // renders `/`'s sign-in page for one frame in between
+        await Router.replace('/dashboard')
+      } catch (error) {
+        // Must never leave the launch loader up forever
+        console.error('Error navigating to /dashboard after session resume:', error)
+      }
+    }
 
     const bootstrap = async () => {
       const { accounts: persisted, activeKey } = loadPersistedAccounts()
@@ -139,130 +161,49 @@ export const useSessionBootstrap = () => {
       // reconnected fresh on every restart, even though the switcher already refuses to switch to
       // it. The tier has to be read straight from the cache (not the store) since
       // subscriptionStore doesn't hydrate until DashboardShell mounts, which this hook's own
-      // `phase` gates. Over-cap accounts are still merged into the store below (see `resumed`) so
+      // `phase` gates. Over-cap accounts are still added to the store below so
       // they keep appearing dimmed/upsell-only in the switcher exactly like a live-session
       // downgrade already does (see useAgentAccountCapEnforcement) - they just never get their
       // backend session re-established.
       const allowedKeys = computeAllowedAccountKeys(persisted, peekCachedSubscriptionTier())
-      const overCapAccounts: Record<AccountKey, SignedInAccount> = {}
-      const toResume = entries.filter(([key, account]) => {
-        if (allowedKeys.has(key)) return true
-        overCapAccounts[key] = account
-        return false
-      })
+      const overCap = entries.filter(([key]) => !allowedKeys.has(key))
+      const signedIn: Attempt[] = []
+      const attempts = entries
+        .filter(([key]) => allowedKeys.has(key))
+        .map(([key, account]): Attempt => {
+          const isResumed = tryResume(key, account)
+          const attempt = { key, account, isResumed }
+          void isResumed.then(resumed => resumed && signedIn.push(attempt))
+          return attempt
+        })
 
-      const pending = toResume.map(([key, account]) => ({
-        key,
-        account,
-        result: resumeWithOutcome(account),
-      }))
-
-      const timedOut = Symbol('boot-resume-timeout')
-      const timeoutPromise = new Promise<typeof timedOut>(resolve =>
-        setTimeout(() => resolve(timedOut), BOOT_RESUME_TIMEOUT_MS),
+      const timeout = new Promise<null>(resolve =>
+        setTimeout(() => resolve(null), BOOT_RESUME_TIMEOUT_MS),
       )
-
-      const raced = await Promise.all(pending.map(p => Promise.race([p.result, timeoutPromise])))
-
+      const first = (await Promise.race([firstToOpen(attempts, activeKey), timeout])) ?? signedIn[0]
       if (cancelled) return
 
-      const resumed: Record<AccountKey, SignedInAccount> = { ...overCapAccounts }
-      let stragglers: typeof pending = []
-
-      pending.forEach((p, index) => {
-        const outcome = raced[index]
-        if (outcome === timedOut) {
-          stragglers.push(p)
-        } else if (outcome.status === 'resumed') {
-          resumed[p.key] = p.account
-        } else {
-          logAndMaybeClearOnFailure(p.key, outcome.error)
-        }
-      })
-
-      // Only worth the extra wait when the main pass resolved literally nothing - if at least one
-      // account already resumed, we're navigating to /dashboard regardless, so there's no sign-in
-      // screen for a late straggler to flash past. Bounded by BOOT_RESUME_GRACE_MS (see its own doc
-      // comment) so this can never turn into a second indefinite block.
-      if (Object.keys(resumed).length === 0 && stragglers.length > 0) {
-        const graceTimedOut = Symbol('boot-resume-grace-timeout')
-        const graceTimeoutPromise = new Promise<typeof graceTimedOut>(resolve =>
-          setTimeout(() => resolve(graceTimedOut), BOOT_RESUME_GRACE_MS),
-        )
-        const graceRaced = await Promise.all(
-          stragglers.map(p => Promise.race([p.result, graceTimeoutPromise])),
-        )
-
-        if (cancelled) return
-
-        const stillPending: typeof stragglers = []
-        stragglers.forEach((p, index) => {
-          const outcome = graceRaced[index]
-          if (outcome === graceTimedOut) {
-            stillPending.push(p)
-          } else if (outcome.status === 'resumed') {
-            resumed[p.key] = p.account
-          } else {
-            logAndMaybeClearOnFailure(p.key, outcome.error)
-          }
-        })
-        stragglers = stillPending
-      }
-
-      // Route the initial decision purely off whatever's resolved within the timeout budget - the
-      // stragglers resolve on their own below and get folded into the switcher whenever they do,
-      // without yanking the user off whatever screen they're on. A slow account isn't dropped, it
-      // just doesn't get to hold up everyone else's boot.
-      if (Object.keys(resumed).length > 0) {
-        useSessionStore.getState().hydrateAccounts(resumed, activeKey)
-        // Only navigate when starting from outside /dashboard/* (the normal cold-start-at-`/`
-        // case) - a reload that landed directly on e.g. `/dashboard/card-farming` should resume in
-        // place, not get yanked back to the dashboard root. Awaited (rather than fire-and-forget)
-        // so `phase` doesn't flip to 'idle' - and drop the FullscreenLoader - until router.pathname
-        // has actually caught up to '/dashboard'; otherwise `_app.tsx` briefly renders `/`'s own
-        // sign-in screen for one frame using the still-stale pathname before the route transition
-        // finishes, flashing it in between the boot splash and the dashboard.
-        if (!router.pathname.startsWith('/dashboard')) {
-          try {
-            await router.replace('/dashboard')
-          } catch (error) {
-            // A rejected navigation must never leave the boot splash stuck forever - fall through
-            // to setPhase('idle') below same as a successful one. Not expected in practice (this
-            // app navigates between statically-exported local routes, not over a real network),
-            // but the whole point of this guard is to not bet the loading screen on that holding.
-            console.error('Error navigating to /dashboard after session resume:', error)
-          }
-        }
+      const added = new Set(signedIn)
+      if (first) {
+        added.add(first)
+        await add([...added], first.key)
       }
       if (cancelled) return
       setPhase('idle')
 
-      if (stragglers.length > 0) {
-        Promise.all(stragglers.map(p => p.result)).then(results => {
-          if (cancelled) return
-          const lateResumed: Record<AccountKey, SignedInAccount> = {}
-          stragglers.forEach((p, index) => {
-            const outcome = results[index]
-            if (outcome.status === 'resumed') {
-              lateResumed[p.key] = p.account
-            } else {
-              logAndMaybeClearOnFailure(p.key, outcome.error)
-            }
-          })
-          if (Object.keys(lateResumed).length > 0) {
-            useSessionStore.getState().hydrateAccounts(lateResumed, activeKey)
-            // Mirror the initial pass's navigation: a straggler resolving late still means a
-            // genuinely valid session just became available, and the user must not be left
-            // stranded on the sign-in screen (`pages/index.tsx`) with no way back short of a
-            // manual sign-in or app restart. Only yank them over if they're still outside
-            // /dashboard/* - if they already navigated there themselves (e.g. by finishing a
-            // manual sign-in for a different account while this one was still resolving), leave
-            // them where they are.
-            if (!router.pathname.startsWith('/dashboard')) {
-              router.replace('/dashboard')
-            }
-          }
+      // The others join the switcher whenever they're ready. They only change what's on screen if that's
+      // still the sign-in page
+      for (const attempt of attempts) {
+        if (added.has(attempt)) continue
+        void attempt.isResumed.then(resumed => {
+          if (resumed && !cancelled) void add([attempt], attempt.key)
         })
+      }
+
+      // Last, since until every allowed account is there, one of these would be counted among them
+      const results = await Promise.all(attempts.map(({ isResumed }) => isResumed))
+      if (overCap.length > 0 && results.some(Boolean) && !cancelled) {
+        useSessionStore.getState().hydrateAccounts(Object.fromEntries(overCap), null)
       }
     }
 
@@ -270,9 +211,6 @@ export const useSessionBootstrap = () => {
     return () => {
       cancelled = true
     }
-    // Only ever meant to run once, on mount - re-running on router identity changes would risk
-    // re-resuming a session that was just explicitly signed out of.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return phase

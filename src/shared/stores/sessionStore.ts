@@ -171,12 +171,21 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     set({ activeAccountKey: key, account: state.accounts[key] })
   },
   hydrateAccounts: (accounts, preferredActiveKey) => {
+    // They come in one by one, in any order, while the saved one is the order they were added in. That's what
+    // decides which are allowed with a plan that's too small for all of them (`computeAllowedAccountKeys`)
+    const order = Object.keys(readPersistedSession().accounts)
     set(state => {
-      const merged = { ...state.accounts, ...accounts }
+      const merged = Object.fromEntries(
+        Object.entries({ ...state.accounts, ...accounts }).sort(
+          ([a], [b]) => order.indexOf(a) - order.indexOf(b),
+        ),
+      )
+      // One that's open already stays open, whoever comes in after it
       const activeAccountKey =
-        preferredActiveKey && merged[preferredActiveKey]
+        state.activeAccountKey ??
+        (preferredActiveKey && merged[preferredActiveKey]
           ? preferredActiveKey
-          : (state.activeAccountKey ?? Object.keys(merged)[0] ?? null)
+          : (Object.keys(merged)[0] ?? null))
 
       return {
         accounts: merged,
