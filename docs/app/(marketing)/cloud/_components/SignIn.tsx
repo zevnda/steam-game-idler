@@ -36,23 +36,21 @@ export default function SignIn() {
           We never see your password
         </h2>
         <div className='cloud-safe'>
-          <div className='cloud-text flex max-w-[34rem] flex-col gap-6'>
+          <div className='cloud-text flex max-w-136 flex-col gap-6'>
             <p>
               You sign in on your own PC, by scanning a code with the Steam app. The Cloud gets its
               own sign-in next to the one you already use, and that&apos;s all it gets.
             </p>
             <p>
-              It&apos;s stored encrypted on our server in Finland. Every customer&apos;s Cloud runs
-              separately, so nobody else&apos;s can reach yours.
+              It&apos;s stored encrypted. Every customer&apos;s Cloud runs separately, so nobody
+              else&apos;s can reach yours.
             </p>
             <p>
               Done with it? End the Cloud in SGI, or straight from your Steam account. We delete the
               sign-in, and your PC stays signed in.
             </p>
             <p>
-              No server is completely safe, and Steam&apos;s rules don&apos;t allow idling. Steam
-              hasn&apos;t been banning accounts just for using tools like this, but that risk is
-              yours. Our{' '}
+              Our{' '}
               <Link prefetch={false} href='/privacy' className='cloud-link'>
                 privacy policy
               </Link>{' '}
