@@ -5,10 +5,10 @@ import { FadeIn } from '@/app/lib/animations'
 import { useGlobalStore } from '@/app/lib/globalStore'
 import {
   ArrowUpRightIcon,
-  CloudOffIcon,
   CodeIcon,
   GithubIcon,
   KeyIcon,
+  LockIcon,
   StarIcon,
   TagIcon,
 } from '@/lib/icons'
@@ -22,12 +22,12 @@ const POINTS = [
   {
     icon: KeyIcon,
     title: 'Secrets stay in your OS',
-    body: 'Steam session cookies and credentials live in your operating system’s credential manager - never in plaintext, never in the cloud.',
+    body: 'Steam session cookies and credentials live in your operating system’s credential manager, never in plaintext.',
   },
   {
-    icon: CloudOffIcon,
+    icon: LockIcon,
     title: 'Your data stays on your device',
-    body: 'Your settings, caches and logs are stored locally on your machine. Nothing syncs to the cloud.',
+    body: 'Your settings, caches and logs are stored locally on your machine. They only leave it if you choose to use SGI Cloud.',
   },
 ]
 

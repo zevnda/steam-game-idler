@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use tauri::{AppHandle, Emitter, Manager};
+use crate::host::{AppHandle, Emitter, Manager};
 use tokio::sync::{Mutex, Notify};
 use tokio::task::JoinHandle;
 
@@ -570,6 +570,7 @@ fn maybe_start_next_task<'a>(
                     library_runs,
                     account.clone(),
                     1,
+                    None,
                 )
                 .await
                 {

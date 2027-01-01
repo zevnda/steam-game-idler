@@ -191,6 +191,10 @@ jobs:
       - name: Tests
         run: cargo test --lib --locked
 
+      # The automation also has to build and work without the app around it (see src/host.rs)
+      - name: Tests without the app
+        run: cargo test --lib --no-default-features --locked --target-dir target/without-app
+
   # The macOS-only cfg branches (window chrome, `macos_titlebar`'s AppKit calls) never compile on
   # the Ubuntu job above, so without this a macOS-only break would first surface in a release run.
   rust-macos:

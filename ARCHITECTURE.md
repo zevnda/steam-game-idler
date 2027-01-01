@@ -226,6 +226,18 @@ Two Tauri traps that are easy to fall into:
   normal `fn` command runs on a thread without a Tokio runtime, and `tokio::spawn` there crashes the
   whole app.
 
+### Building without the app
+
+The automation (idling, card farming, achievements and what they need) also builds without Tauri or a window:
+`cargo test --lib --no-default-features`, which CI runs too. The app is the `desktop` feature, on by default.
+
+- Shared modules import `AppHandle`, `State`, `Manager`, `Emitter` and `async_runtime` from `crate::host`, never from
+  `tauri`. In the app those are Tauri's own types.
+- Write commands in them as `#[cfg_attr(feature = "desktop", tauri::command)]`.
+- Anything that needs a window, a tray, a dialog or a plugin goes behind `#[cfg(feature = "desktop")]`.
+- A dependency only the app uses is `optional` and listed under `desktop` in `Cargo.toml`. Don't rely on a feature that
+  only another dependency turns on: it may be missing in the other build.
+
 ### Logging and errors
 
 There's one logging setup on each side: `src-tauri/src/logging.rs` for Rust (`tracing`, `info`
@@ -262,6 +274,11 @@ disk.
 If a setting belongs to the install itself (like overriding the Steam Web API key), it goes in the
 main `settings.json`. If it's tied to one Steam account, it gets its own file for that feature,
 per Steam ID, and it's read and saved as one whole typed struct.
+
+If automation uses that file, add it to `FILES` in `src-tauri/src/setup.rs`, so it goes along when an account moves between
+the PC and SGI Cloud.
+
+Anything that starts the achievement unlocker again without the user asking (a move, a restart) passes `isResuming`, so the next achievement waits for the time that was planned (`achievement_unlocker/pacing.rs`).
 
 Settings files on people's PCs stick around between versions, so:
 

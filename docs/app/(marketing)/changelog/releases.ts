@@ -21,6 +21,7 @@ export function compareReleases(a: Release, b: Release) {
  */
 export function toPlainNotes(markdown: string) {
   return markdown
+    .replace(/<ChangelogBanner\s[^>]*\/>\s*/g, '')
     .replace(/\s*\[#[^\]]*\]\s*$/gm, '')
     .replace(/<TierBadge\s+tier=["'](\w)(\w*)["']\s*\/>/g, (_, first: string, rest: string) => {
       return `(${first.toUpperCase()}${rest})`

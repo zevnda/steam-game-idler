@@ -7,18 +7,20 @@ interface CredentialsFormProps {
   isSubmitting: boolean
   errorCode: string | null
   onSubmit: (username: string, password: string) => void
+  // For signing in with one certain account
+  username?: string
 }
 
 // Bare fields only - any heading around them belongs to the screen hosting this form.
-const CredentialsForm = ({ isSubmitting, errorCode, onSubmit }: CredentialsFormProps) => {
+const CredentialsForm = ({ isSubmitting, errorCode, onSubmit, username }: CredentialsFormProps) => {
   const { t } = useTranslation()
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    const username = String(data.get('username') ?? '').trim()
+    const enteredUsername = String(data.get('username') ?? '').trim()
     const password = String(data.get('password') ?? '')
-    onSubmit(username, password)
+    onSubmit(username ?? enteredUsername, password)
   }
 
   return (
@@ -36,7 +38,13 @@ const CredentialsForm = ({ isSubmitting, errorCode, onSubmit }: CredentialsFormP
           </Alert>
         ) : null}
 
-        <TextField isRequired isDisabled={isSubmitting} name='username'>
+        <TextField
+          isRequired
+          defaultValue={username}
+          isDisabled={isSubmitting}
+          isReadOnly={username !== undefined}
+          name='username'
+        >
           <Label>{t('auth.signIn.usernameLabel')}</Label>
           <Input autoComplete='username' placeholder={t('auth.signIn.usernamePlaceholder')} />
           <FieldError>{t('auth.signIn.usernamePlaceholder')}</FieldError>

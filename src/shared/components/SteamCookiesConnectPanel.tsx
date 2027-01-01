@@ -60,6 +60,8 @@ interface SteamCookiesConnectPanelProps<T extends SteamCookiesLike> {
   automaticTabLabel: string
   manualTabLabel: string
   automaticDescription: string
+  // For an account in SGI Cloud, which has a session of its own
+  needsNoCookies?: boolean
   savedCredentialsNote: string
   isSubmitting: boolean
   errorSlot?: ReactNode
@@ -113,6 +115,7 @@ export function SteamCookiesConnectPanel<T extends SteamCookiesLike>({
   automaticTabLabel,
   manualTabLabel,
   automaticDescription,
+  needsNoCookies = false,
   savedCredentialsNote,
   isSubmitting,
   errorSlot,
@@ -248,7 +251,8 @@ export function SteamCookiesConnectPanel<T extends SteamCookiesLike>({
   // the tabs and cookie form don't apply to it (SteamCredentialsTab hides them for the same
   // account). Card Farming/Inventory Manager only show this panel to it when that automatic connect
   // failed (Family View, Steam being down), so it gets just the error and a retry instead.
-  const isAutomaticOnly = isStandalone && account?.mode === 'agent' && canUseAutomatic
+  const isAutomaticOnly =
+    isStandalone && account?.mode === 'agent' && (canUseAutomatic || needsNoCookies)
 
   // The intro: what the credentials are for, plus - on the manual tab only, where it's relevant -
   // a second paragraph saying where the cookies come from. Owned here rather than by each host so

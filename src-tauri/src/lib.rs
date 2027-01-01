@@ -1,7 +1,15 @@
+// Without the app, some of what the shared modules offer isn't called by anything here.
+#![cfg_attr(
+    not(feature = "desktop"),
+    allow(dead_code, unused_imports, unreachable_patterns)
+)]
+
+#[cfg(feature = "desktop")]
 use tauri::{
     utils::config::{AppDirectoriesOverride, AppDirectoryOverrides},
     Listener, Manager,
 };
+#[cfg(feature = "desktop")]
 use tauri_plugin_window_state::StateFlags;
 
 mod achievement_unlocker;
@@ -9,10 +17,16 @@ mod achievements;
 mod async_utils;
 mod auto_idle;
 mod card_farming;
+#[cfg(feature = "desktop")]
+mod cloud;
 mod credential_store;
+#[cfg(feature = "desktop")]
 mod customization;
+#[cfg(feature = "desktop")]
 mod debug;
 mod embedded_api_key;
+#[cfg(not(feature = "desktop"))]
+pub mod engine;
 mod error;
 mod favorites;
 mod free_games;
@@ -21,34 +35,51 @@ mod game_art;
 mod games;
 mod hidden_games;
 mod history;
+mod host;
 mod idling;
 mod inventory;
+#[cfg(feature = "desktop")]
 mod leaderboard;
+#[cfg(feature = "desktop")]
 mod legacy_install;
+#[cfg(feature = "desktop")]
 mod legacy_migration;
 mod local_steam;
+#[cfg(feature = "desktop")]
 mod logging;
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "desktop"))]
 mod macos_titlebar;
 mod max_playtime;
 mod perfect_games;
 mod platform;
+#[cfg(feature = "desktop")]
+mod plugins;
+#[cfg(not(feature = "desktop"))]
+#[path = "plugins_without_window.rs"]
 mod plugins;
 mod settings;
+mod setup;
 mod steam_agent;
 mod steam_community;
 mod steam_utility_exe;
 mod steam_web_api;
+#[cfg(feature = "desktop")]
 mod subscription;
+#[cfg(feature = "desktop")]
 mod tray;
+#[cfg(feature = "desktop")]
 mod updater;
+#[cfg(not(feature = "desktop"))]
+mod watchers;
+#[cfg(feature = "desktop")]
 mod zoom;
 
 /// The elevated old-install cleanup, dispatched by `main()` before Tauri starts - see
 /// `legacy_install::elevated`.
-#[cfg(windows)]
+#[cfg(all(windows, feature = "desktop"))]
 pub use legacy_install::run_elevated_task_from_args;
 
+#[cfg(feature = "desktop")]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut context = tauri::generate_context!();
@@ -124,6 +155,8 @@ pub fn run() {
         .manage(local_steam::commands::SteamStatusMonitor::new())
         .manage(history::History::default())
         .manage(leaderboard::Leaderboard::default())
+        .manage(cloud::live::CloudLinks::default())
+        .manage(cloud::sign_in::CloudSignIns::default())
         .manage(tray::TrayStrings::default())
         .manage(plugins::host::PluginHost::default())
         .manage(plugins::activity::Activity::default())
@@ -194,6 +227,7 @@ pub fn run() {
             idling::commands::toggle_manual_idle,
             idling::commands::stop_all_idling,
             idling::commands::get_idle_claims,
+            idling::commands::get_idle_start_times,
             idling::commands::stop_owner_idling,
             idling::commands::get_idling_global_max_idle_time,
             idling::commands::set_idling_global_max_idle_time,
@@ -258,6 +292,25 @@ pub fn run() {
             history::commands::get_history_today,
             history::commands::get_history_totals,
             history::commands::get_history_detail,
+            cloud::commands::get_cloud_membership,
+            cloud::commands::apply_for_cloud,
+            cloud::commands::connect_this_computer,
+            cloud::commands::begin_cloud_qr_sign_in,
+            cloud::commands::cloud_sign_in,
+            cloud::commands::submit_cloud_guard_code,
+            cloud::commands::cancel_cloud_sign_in,
+            cloud::commands::connect_cloud,
+            cloud::commands::add_to_cloud,
+            cloud::commands::remove_from_cloud,
+            cloud::commands::set_cloud_running,
+            cloud::commands::call_cloud,
+            cloud::commands::collect_cloud_history,
+            cloud::commands::make_cloud_code,
+            cloud::commands::get_cloud_devices,
+            cloud::commands::remove_cloud_device,
+            setup::commands::export_setup,
+            setup::commands::get_setup_mark,
+            setup::commands::import_setup,
             history::commands::save_recap,
             history::commands::copy_recap,
             leaderboard::commands::get_leaderboards,
@@ -360,6 +413,7 @@ pub fn run() {
             plugins::windows::get_plugin_window,
             plugins::windows::plugin_window_ready,
             tray::update_tray_menu,
+            tray::show_window,
         ])
         .build(context)
         .expect("error while building tauri application")
@@ -411,6 +465,7 @@ pub fn run() {
 /// Every window needs this, since any of them can show a page that isn't the app's own.
 pub(crate) const FRAME_GUARD: &str = include_str!("frame_guard.js");
 
+#[cfg(feature = "desktop")]
 /// Builds the main window from `tauri.conf.json`'s single `app.windows[]` entry, which is marked
 /// `"create": false` so Tauri doesn't auto-create it before `setup()` runs. It's built here instead
 /// because `on_new_window` can only be attached at build time, never to an existing window.
@@ -473,6 +528,7 @@ fn build_main_window(app_handle: &tauri::AppHandle) -> tauri::Result<tauri::Webv
         .build()
 }
 
+#[cfg(feature = "desktop")]
 /// The window starts hidden (`tauri.conf.json`'s `visible`/`focus` are both `false`) so the
 /// frontend's blank-then-painted webview never flashes as a visible window. On Windows it's shown
 /// only once the frontend emits `ready` after its first real paint - unless `Settings::

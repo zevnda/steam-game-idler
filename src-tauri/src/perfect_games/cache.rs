@@ -5,7 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
-use tauri::AppHandle;
+use crate::host::AppHandle;
 use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};

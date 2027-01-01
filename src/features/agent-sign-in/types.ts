@@ -20,6 +20,8 @@ export interface AgentEventPayload {
   account: string
   event: string
   payload: Record<string, unknown>
+  // From SGI Cloud rather than from this computer. Only `playing_session` is sent on from there.
+  cloud?: boolean
 }
 
 export const AGENT_EVENT_NAME = 'steam-agent-event'

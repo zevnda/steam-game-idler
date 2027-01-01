@@ -16,8 +16,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
+use crate::host::AppHandle;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};

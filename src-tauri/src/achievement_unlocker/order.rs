@@ -19,8 +19,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex as StdMutex};
 
+use crate::host::AppHandle;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};

@@ -24,8 +24,8 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::host::{AppHandle, Emitter};
 use scraper::{Html, Selector};
-use tauri::{AppHandle, Emitter};
 
 use crate::error::{AppError, AppResult};
 use crate::free_games::{
@@ -394,7 +394,7 @@ fn spawn_correction_recheck(
     correction: FreeGameClaimCorrection,
     check_owned: OwnershipCheck,
 ) {
-    tauri::async_runtime::spawn(async move {
+    crate::host::async_runtime::spawn(async move {
         if poll_owned(&check_owned, CORRECTION_POLL_DELAYS_MS).await {
             tracing::info!(
                 account,

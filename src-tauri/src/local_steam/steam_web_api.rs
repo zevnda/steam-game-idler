@@ -6,9 +6,9 @@
 
 use std::fs;
 
+use crate::host::AppHandle;
 use reqwest::Client;
 use serde_json::{json, Value};
-use tauri::AppHandle;
 
 use crate::error::{AppError, AppResult};
 use crate::fs_utils::atomic_write_json;

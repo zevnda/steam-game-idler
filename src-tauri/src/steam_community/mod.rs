@@ -9,6 +9,21 @@ pub(crate) mod badge_pages;
 pub mod commands;
 pub mod credentials;
 pub mod session;
+#[cfg(feature = "desktop")]
+mod webview;
+#[cfg(not(feature = "desktop"))]
+mod webview {
+    use super::SteamCookies;
+    use crate::error::{AppError, AppResult};
+    use crate::host::AppHandle;
+
+    /// Only Local Sign-in gets here, which needs a window and a Steam client on the same computer.
+    pub async fn acquire(_: &AppHandle, _: &str, _: bool) -> AppResult<SteamCookies> {
+        Err(AppError::SteamCommunitySessionFailed(
+            "there is no window to sign in with".to_string(),
+        ))
+    }
+}
 
 use std::sync::Arc;
 

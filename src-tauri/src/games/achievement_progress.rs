@@ -38,8 +38,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
+use crate::host::{AppHandle, Emitter, Manager};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
 
 use crate::error::AppResult;
 use crate::perfect_games;
@@ -137,7 +137,7 @@ pub fn schedule_refresh(
 
     if start_flush {
         let app_handle = app_handle.clone();
-        tauri::async_runtime::spawn(async move { flush_loop(app_handle, key).await });
+        crate::host::async_runtime::spawn(async move { flush_loop(app_handle, key).await });
     }
 }
 

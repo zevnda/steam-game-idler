@@ -167,6 +167,12 @@ pub fn update_tray_menu(
     tray.set_menu(Some(menu)).map_err(|err| err.to_string())
 }
 
+/// For a click on a notification, which can come while the window is hidden in the tray.
+#[tauri::command]
+pub fn show_window(app_handle: AppHandle) {
+    show_main_window(&app_handle);
+}
+
 pub(crate) fn show_main_window(app_handle: &AppHandle) {
     let Some(window) = app_handle.get_webview_window("main") else {
         tracing::warn!("tray: show requested but the main window handle is missing");

@@ -31,7 +31,7 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 use tokio::sync::Mutex;
 
 use crate::error::AppResult;
@@ -83,6 +83,9 @@ pub struct IdleClaimsRegistry {
     /// release for an account with no live claims is a no-op), and removing it on every claim
     /// clear would just mean re-populating it on the very next start.
     accounts: Mutex<HashMap<String, GamesAccount>>,
+    /// resolved SteamID64 -> since when each of its announced games idles, in milliseconds since 1970. For a page that
+    /// opens later than they started.
+    since: std::sync::Mutex<HashMap<String, HashMap<u32, i64>>>,
 }
 
 impl IdleClaimsRegistry {
@@ -90,7 +93,26 @@ impl IdleClaimsRegistry {
         Self {
             claims: Mutex::new(HashMap::new()),
             accounts: Mutex::new(HashMap::new()),
+            since: std::sync::Mutex::default(),
         }
+    }
+
+    /// Called with every change of what's announced.
+    fn note(&self, steam_id: &str, union: &[IdleTarget]) {
+        let mut since = self.since.lock().unwrap_or_else(|e| e.into_inner());
+        let games = since.entry(steam_id.to_string()).or_default();
+        note_games(games, union, chrono::Utc::now().timestamp_millis());
+    }
+
+    /// Since when each game of this account idles.
+    pub async fn start_times(
+        &self,
+        agent_manager: &AgentManager,
+        account: &GamesAccount,
+    ) -> AppResult<HashMap<u32, i64>> {
+        let steam_id = resolve_steam_id(account, agent_manager).await?;
+        let since = self.since.lock().unwrap_or_else(|e| e.into_inner());
+        Ok(since.get(&steam_id).cloned().unwrap_or_default())
     }
 
     /// Sets `owner`'s claim to exactly `targets` (empty clears it) for `account`, then announces
@@ -122,6 +144,7 @@ impl IdleClaimsRegistry {
         }
         let union = union_targets(account_claims);
         drop(claims);
+        self.note(&steam_id, &union);
         tracing::info!(
             steam_id,
             %owner,
@@ -159,6 +182,7 @@ impl IdleClaimsRegistry {
         account_claims.retain(|_, owner_claims| !owner_claims.is_empty());
         let union = union_targets(account_claims);
         drop(claims);
+        self.note(&steam_id, &union);
         tracing::info!(steam_id, app_id, "idling: released app id from all owners");
 
         apply_idle_targets(
@@ -198,6 +222,7 @@ impl IdleClaimsRegistry {
         }
         let union = union_targets(account_claims);
         drop(claims);
+        self.note(&steam_id, &union);
         tracing::info!(
             steam_id,
             owner,
@@ -235,6 +260,7 @@ impl IdleClaimsRegistry {
         account_claims.remove(owner);
         let union = union_targets(account_claims);
         drop(claims);
+        self.note(&steam_id, &union);
         tracing::info!(steam_id, owner, "idling: cleared one owner's claim");
 
         apply_idle_targets(
@@ -258,6 +284,7 @@ impl IdleClaimsRegistry {
     ) -> AppResult<IdleSetResult> {
         let steam_id = resolve_steam_id(&account, &agent_manager).await?;
         self.claims.lock().await.remove(&steam_id);
+        self.note(&steam_id, &[]);
         tracing::info!(steam_id, "idling: cleared all claims");
         apply_idle_targets(
             app_handle.clone(),
@@ -276,6 +303,7 @@ impl IdleClaimsRegistry {
     /// `resolve_steam_id` can no longer resolve the account - that path nulls the cached id.
     pub async fn clear_account(&self, steam_id: &str) {
         self.claims.lock().await.remove(steam_id);
+        self.note(steam_id, &[]);
         tracing::info!(
             steam_id,
             "idling: cleared all claims (connection gone, nothing announced)"
@@ -315,6 +343,7 @@ impl IdleClaimsRegistry {
     /// cleanup). Deliberately still whole-app, not per-account - see this module's doc comment.
     pub async fn clear(&self) {
         self.claims.lock().await.clear();
+        self.since.lock().unwrap_or_else(|e| e.into_inner()).clear();
     }
 
     /// The current full membership of one owner's claim *for `account`*, in claim order - used by
@@ -497,6 +526,14 @@ impl IdleClaimsRegistry {
 }
 
 /// Dedups `targets` by `app_id`, keeping the first occurrence and the original order.
+/// A game keeps its time for as long as it's announced, whoever wants it.
+fn note_games(games: &mut HashMap<u32, i64>, union: &[IdleTarget], now_ms: i64) {
+    games.retain(|app_id, _| union.iter().any(|target| target.app_id == *app_id));
+    for target in union {
+        games.entry(target.app_id).or_insert(now_ms);
+    }
+}
+
 fn dedup_targets(targets: Vec<IdleTarget>) -> OwnerTargets {
     let mut seen = HashSet::new();
     targets
@@ -589,6 +626,16 @@ mod tests {
         account_claims.insert(OWNER_ACHIEVEMENT_UNLOCKER.into(), targets([2]));
         account_claims.insert(OWNER_MANUAL.into(), targets([1]));
         assert_eq!(ids(&union_targets(&account_claims)), vec![1, 2, 3, 4, 5]);
+    }
+
+    #[test]
+    fn a_game_keeps_its_time_until_it_stops() {
+        let mut games = HashMap::new();
+        note_games(&mut games, &targets([1, 2]), 100);
+        note_games(&mut games, &targets([2, 3]), 200);
+        assert_eq!(games, HashMap::from([(2, 100), (3, 200)]));
+        note_games(&mut games, &targets([1]), 300);
+        assert_eq!(games, HashMap::from([(1, 300)]));
     }
 
     #[test]

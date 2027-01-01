@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::auto_idle::rotation::AutoIdleRuntime;
 use crate::error::AppResult;
@@ -16,7 +16,7 @@ use super::PlayingSession;
 /// SteamUtility responds - which may be immediate success, or a guard-code/device-confirmation
 /// prompt the caller must resolve via [`agent_submit_guard_code`] before the account is actually
 /// logged on.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_login(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,
@@ -32,7 +32,7 @@ pub async fn agent_login(
 /// the challenge URL periodically until scanned; each rotation arrives as a `qr_challenge_url`
 /// event on the same `sessionKey`. Resolves into the normal `refresh_token`/`login_failed` events
 /// once the mobile app confirms the scan, exactly like [`agent_login`]'s guard-code follow-up.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_begin_qr_login(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,
@@ -42,7 +42,7 @@ pub async fn agent_begin_qr_login(
 
 /// Abandons a pending QR attempt identified by `sessionKey` (from a prior [`agent_begin_qr_login`]
 /// call) - user hit back/cancel, or the sign-in screen unmounted before a scan completed.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_cancel_qr_login(
     manager: State<'_, AgentManager>,
     session_key: String,
@@ -53,7 +53,7 @@ pub async fn agent_cancel_qr_login(
 
 /// Answers a pending guard-code prompt from a prior [`agent_login`] call for `username`.
 ///
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_submit_guard_code(
     manager: State<'_, AgentManager>,
     username: String,
@@ -65,7 +65,7 @@ pub async fn agent_submit_guard_code(
 /// Resumes a session for `username` using its previously saved refresh token, skipping the
 /// interactive credential/guard-code flow. Returns whether the logon succeeded. Fails with
 /// `agent_no_saved_credentials` if no token was ever saved for this account.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_login_with_token(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,
@@ -77,7 +77,7 @@ pub async fn agent_login_with_token(
 /// Every live agent session's playing-session state (see [`PlayingSession`]), keyed by normalized
 /// username - the frontend's initial snapshot; `playing_session` events on `steam-agent-event`
 /// keep it current after that.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_agent_playing_sessions(
     manager: State<'_, AgentManager>,
 ) -> AppResult<HashMap<String, PlayingSession>> {
@@ -92,7 +92,7 @@ pub async fn get_agent_playing_sessions(
 /// later in the same app session and starting any idle would union the stale claims back in and
 /// restart games nobody asked for, and a rotating auto-idle run would claim a new batch at its next
 /// interval.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_logout(
     manager: State<'_, AgentManager>,
     claims: State<'_, IdleClaimsRegistry>,
@@ -116,7 +116,7 @@ pub async fn agent_logout(
 
 /// Reads this account's saved presence settings (persona state + custom idle status) - agent-mode
 /// only, no CLI-mode equivalent.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_get_presence_settings(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,
@@ -126,6 +126,25 @@ pub async fn agent_get_presence_settings(
     presence_settings::get(&app_handle, &steam_id).await
 }
 
+/// Only for the Cloud, when the account is taken out of it.
+#[cfg(not(feature = "desktop"))]
+pub async fn agent_end_sign_in(
+    manager: State<'_, AgentManager>,
+    username: String,
+) -> AppResult<()> {
+    manager.end_sign_in(&username).await
+}
+
+/// Only for the Cloud: the user's computer calls it once it has stopped. See [`AgentManager::other_side_stopped`].
+#[cfg(not(feature = "desktop"))]
+pub async fn agent_other_side_stopped(
+    manager: State<'_, AgentManager>,
+    username: String,
+) -> AppResult<()> {
+    manager.other_side_stopped(&username).await;
+    Ok(())
+}
+
 /// Saves this account's presence settings, then applies them live wherever a connected session
 /// can see the effect right away: pushes the persona state via `set_persona_state`, and - if the
 /// account is currently idling anything - re-announces with the new custom status text so an edit
@@ -133,7 +152,7 @@ pub async fn agent_get_presence_settings(
 /// Both live-apply steps are best-effort - a disconnected session (e.g. the user set this before
 /// signing in, or mid-reconnect) still gets the setting saved, just not live-pushed until the next
 /// natural `idle_set`/reconnect.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_set_presence_settings(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,
@@ -170,7 +189,7 @@ pub async fn agent_set_presence_settings(
 
 /// Reads this account's saved owned-games scope setting (all content vs. games-only) - agent-mode
 /// only, no CLI-mode equivalent (CLI mode always uses the games-only whitelist).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_get_ownership_settings(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,
@@ -183,7 +202,7 @@ pub async fn agent_get_ownership_settings(
 /// Saves this account's owned-games scope setting. No live-apply step - unlike presence settings,
 /// this has no daemon-side effect to push; the frontend triggers a fresh `get_owned_games` fetch
 /// itself once the save resolves (see `useAgentOwnershipSettings.ts`).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn agent_set_ownership_settings(
     app_handle: AppHandle,
     manager: State<'_, AgentManager>,

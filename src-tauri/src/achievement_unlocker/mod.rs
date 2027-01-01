@@ -20,6 +20,7 @@ pub mod commands;
 pub mod import_timings;
 pub mod manager;
 pub mod order;
+mod pacing;
 pub mod settings;
 
 use serde::{Deserialize, Serialize};

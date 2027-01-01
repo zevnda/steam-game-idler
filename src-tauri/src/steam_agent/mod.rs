@@ -12,8 +12,13 @@ mod process;
 mod recovery;
 
 pub use manager::AgentManager;
+// For the sign-ins of `cloud::sign_in`, which aren't accounts of the app
+#[cfg(feature = "desktop")]
+pub(crate) use manager::{parse_login_response, LoginOutcome, QrChallenge};
 pub use playing::{is_playing_blocked, wait_while_playing_blocked};
 pub use process::PlayingSession;
+#[cfg(feature = "desktop")]
+pub(crate) use process::{AgentProcess, AGENT_EVENT};
 
 /// Whether `code` means this account's agent session can't reach Steam at all right now: the
 /// connection dropped (the daemon reconnects by itself), or its process closed. Every request fails

@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::host::{AppHandle, Manager};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
 use crate::credential_store;
@@ -779,6 +779,26 @@ impl AgentManager {
         Ok(app_ids)
     }
 
+    /// Ends the sign-in at Steam, for good. Only for the Cloud: here it would sign the user out everywhere it's saved.
+    #[cfg(not(feature = "desktop"))]
+    pub async fn end_sign_in(&self, username: &str) -> AppResult<()> {
+        let process = self.existing(&Self::key_for(username)).await?;
+        ok_or_agent_error(process.send_request(IpcRequest::end_sign_in).await?)
+    }
+
+    /// The same account was idling in SGI Cloud (or, in the Cloud, on the user's computer) and has just stopped there.
+    /// Without this, moving it shows "paused while you play" for a minute. It only saves that wait, so a failure isn't
+    /// worth stopping for.
+    pub async fn other_side_stopped(&self, username: &str) {
+        let result = async {
+            let process = self.existing(&Self::key_for(username)).await?;
+            ok_or_agent_error(process.send_request(IpcRequest::cloud_stopped).await?)
+        };
+        if let Err(e) = result.await {
+            tracing::warn!(error = %e, "cloud: couldn't skip the wait after the other side stopped");
+        }
+    }
+
     /// Sets this account's persona state (Online/Away/Busy/...) via the daemon's
     /// `set_persona_state` command - see `Daemon/Bot/PresenceManager.cs`. A no-op from the daemon's
     /// perspective if the account isn't logged on yet; `PresenceManager` re-applies the
@@ -832,7 +852,7 @@ impl AgentManager {
                 let change = change + 1;
                 invisible.insert(key.clone(), change);
                 let app_handle = app_handle.clone();
-                tauri::async_runtime::spawn(async move {
+                crate::host::async_runtime::spawn(async move {
                     tokio::time::sleep(RESTORE_STATUS_AFTER).await;
                     app_handle
                         .state::<AgentManager>()
@@ -1249,7 +1269,7 @@ async fn send_saved_sign_in(process: &AgentProcess, saved: SavedSignIn) -> AppRe
         .await
 }
 
-fn parse_login_response(response: IpcResponse) -> AppResult<LoginOutcome> {
+pub(crate) fn parse_login_response(response: IpcResponse) -> AppResult<LoginOutcome> {
     if !response.ok {
         return Err(AppError::Agent(
             response.error.unwrap_or_else(|| "login_failed".to_string()),

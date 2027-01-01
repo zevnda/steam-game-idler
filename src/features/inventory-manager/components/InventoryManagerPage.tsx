@@ -649,7 +649,10 @@ export const InventoryManagerPage = () => {
             for why raw `hasLoaded` alone isn't sufficient). Left out entirely while the credentials
             prompt shows, which has its own settings button, since nothing in it can be used yet. */}
         <TabsRoot
-          className='tabs-transition-area flex min-h-0 flex-1 flex-col'
+          className={cn(
+            'tabs-transition-area flex flex-col',
+            !isShowingConnectPanel && 'min-h-0 flex-1',
+          )}
           isDisabled={!canAccessInventory}
           selectedKey={activeTab}
           onSelectionChange={key =>
@@ -842,14 +845,7 @@ export const InventoryManagerPage = () => {
             // click - real, visible feedback that the click did something, matching GamesPage's
             // identical `isManualRefreshing` pattern instead of refreshing silently in place.
             <InventorySkeleton />
-          ) : !canAccessInventory ? (
-            <InventoryConnectPanel
-              errorCode={errorCode}
-              isConnecting={isFetching}
-              onConnect={connect}
-              onOpenSettings={() => openSettings('inventoryManager')}
-            />
-          ) : (
+          ) : !canAccessInventory ? null : (
             <>
               <TabPanel className='flex min-h-0 flex-1 flex-col p-0' id='items'>
                 {items.length === 0 && !errorCode ? (
@@ -951,6 +947,17 @@ export const InventoryManagerPage = () => {
             </>
           )}
         </TabsRoot>
+
+        {/* Outside TabsRoot: its own Automatic/Manual tabs would be taken for this page's tabs, and be
+            missing from the form. CardFarmingPage does the same. */}
+        {isShowingConnectPanel && (
+          <InventoryConnectPanel
+            errorCode={errorCode}
+            isConnecting={isFetching}
+            onConnect={connect}
+            onOpenSettings={() => openSettings('inventoryManager')}
+          />
+        )}
 
         <CraftBadgeDialog
           badge={craftTarget}

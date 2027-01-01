@@ -1,5 +1,5 @@
+use crate::host::AppHandle;
 use serde::Serialize;
-use tauri::AppHandle;
 
 use crate::credential_store;
 use crate::error::{AppError, AppResult};
@@ -30,7 +30,7 @@ pub fn build_response(settings: Settings) -> SettingsResponse {
     }
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn get_settings(app_handle: AppHandle) -> AppResult<SettingsResponse> {
     super::load(&app_handle)
         .map_err(AppError::SettingsIo)
@@ -47,7 +47,7 @@ const VALIDATION_STEAM_ID: &str = "76561197960265728";
 /// Checks whether `api_key` is accepted by the Steam Web API before the frontend persists it.
 /// Returns `Ok(false)` for a key Steam rejects (HTTP 403) rather than an `AppError`, since an
 /// invalid key is an expected, user-correctable outcome, not a failure of this command itself.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn validate_steam_web_api_key(api_key: String) -> AppResult<bool> {
     let key = api_key.trim();
     if key.is_empty() {
@@ -72,7 +72,7 @@ pub async fn validate_steam_web_api_key(api_key: String) -> AppResult<bool> {
 /// blank/whitespace-only `key` clears the override (falls through to the embedded build key via
 /// `resolve_api_key`), matching this command's previous "blank explicit key falls through"
 /// behavior from when the override still lived in `settings.json`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_steam_web_api_key(
     app_handle: AppHandle,
     key: Option<String>,
@@ -88,28 +88,28 @@ pub fn set_steam_web_api_key(
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_anti_away(app_handle: AppHandle, enabled: bool) -> AppResult<SettingsResponse> {
     super::set_anti_away(&app_handle, enabled)
         .map_err(AppError::SettingsIo)
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_start_minimized(app_handle: AppHandle, enabled: bool) -> AppResult<SettingsResponse> {
     super::set_start_minimized(&app_handle, enabled)
         .map_err(AppError::SettingsIo)
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_close_to_tray(app_handle: AppHandle, enabled: bool) -> AppResult<SettingsResponse> {
     super::set_close_to_tray(&app_handle, enabled)
         .map_err(AppError::SettingsIo)
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_auto_update_games_list(
     app_handle: AppHandle,
     enabled: bool,
@@ -119,7 +119,7 @@ pub fn set_auto_update_games_list(
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_free_game_notifications(
     app_handle: AppHandle,
     enabled: bool,
@@ -129,21 +129,21 @@ pub fn set_free_game_notifications(
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_theme(app_handle: AppHandle, theme: String) -> AppResult<SettingsResponse> {
     super::set_theme(&app_handle, theme)
         .map_err(AppError::SettingsIo)
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_font(app_handle: AppHandle, font: String) -> AppResult<SettingsResponse> {
     super::set_font(&app_handle, font)
         .map_err(AppError::SettingsIo)
         .map(build_response)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn set_disable_tooltips(app_handle: AppHandle, enabled: bool) -> AppResult<SettingsResponse> {
     super::set_disable_tooltips(&app_handle, enabled)
         .map_err(AppError::SettingsIo)

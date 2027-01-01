@@ -19,7 +19,7 @@ change.
 ## Drawing one
 
 - 24x24 grid, solid rounded shapes, and nothing smaller than you can see at 14 pixels
-- Two tones: the thing itself, and one part behind it with `class="back"`, which is shown lighter
+- Two tones: the main shape in full, and accents or what's behind it with `class="back"`, which is shown lighter
 - Only `currentColor`, so it works in every theme. Black and white are fine inside a `<mask>`
 - `<mask id="cut">` cuts a gap through both tones
 - Small tools like arrows and crosses are a single rounded line, and don't move

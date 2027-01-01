@@ -163,6 +163,12 @@ namespace SteamUtility.Daemon.Bot
         // grace whenever Steam reports an explicit state, since that's the authoritative signal.
         private TimeSpan _fallbackUnblockDelay = PlayingResumeGrace;
 
+        // Steam has said that the other session stopped, and only PlayingResumeGrace is left to wait.
+        private bool _isInResumeGrace;
+
+        // Until when the other session stopping needs no grace - see SkipResumeGrace.
+        private DateTime _skipResumeGraceUntil;
+
         public SteamBot()
         {
             // Steam only serves WebSocket connections since December 2026. SteamKit2 also tries TCP
@@ -375,6 +381,13 @@ namespace SteamUtility.Daemon.Bot
             var explicitLogOnDetails = _inFlightLogOnDetails;
             _inFlightLogOnDetails = null;
 
+            // Steam also answers like this (TryAnotherCM) before it closes a connection nobody signed
+            // in on. AuthFlow connects again by itself while a sign-in is being approved.
+            if (!IsLoggedOn && explicitLogOnDetails == null && _reconnectLogOnDetails == null)
+            {
+                return;
+            }
+
             if (IsLoggedOn)
             {
                 if (explicitLogOnDetails != null)
@@ -505,11 +518,35 @@ namespace SteamUtility.Daemon.Bot
                 {
                     return;
                 }
+                if (DateTime.UtcNow < _skipResumeGraceUntil)
+                {
+                    Log.Info("Daemon", "Our own other session stopped playing - idling resumed");
+                    SetPlayingBlockedLocked(false, 0);
+                    return;
+                }
                 Log.Info(
                     "Daemon",
                     $"Other session stopped playing - resuming idling in {PlayingResumeGrace.TotalSeconds:0}s unless it starts again"
                 );
                 ScheduleUnblockLocked(PlayingResumeGrace);
+                _isInResumeGrace = true;
+            }
+        }
+
+        // The other session was SGI Cloud, which has just been stopped to carry on here. The grace is
+        // for games that start again right away, so there's nothing to wait for. Steam's own "blocked"
+        // still counts: if the user really plays something, this changes nothing.
+        public void SkipResumeGrace()
+        {
+            lock (_playingLock)
+            {
+                // Steam's message about it may still be on its way
+                _skipResumeGraceUntil = DateTime.UtcNow.AddSeconds(30);
+                if (_playingBlocked && _isInResumeGrace)
+                {
+                    Log.Info("Daemon", "Our own other session stopped playing - idling resumed");
+                    SetPlayingBlockedLocked(false, 0);
+                }
             }
         }
 
@@ -533,6 +570,7 @@ namespace SteamUtility.Daemon.Bot
             // that's what stops a stale grace timer from resuming idling while the other session is
             // (again) playing.
             _playingGeneration++;
+            _isInResumeGrace = false;
             // An unknown app id (0, from a kick) never overwrites an already-known one.
             var effectiveAppId = blocked && appId == 0 ? _playingAppId : appId;
             var changed = _playingBlocked != blocked || _playingAppId != effectiveAppId;

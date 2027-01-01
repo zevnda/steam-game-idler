@@ -29,9 +29,9 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use crate::host::{AppHandle, Emitter, Manager};
 use chrono::Timelike;
 use rand::Rng;
-use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
 
@@ -50,9 +50,10 @@ use crate::steam_utility_exe;
 
 use super::settings::ScheduleTime;
 use super::{
-    cache, order, settings, AchievementUnlockerEntry, AchievementUnlockerState, ActiveGameProgress,
-    CompletedUnlock, CompletedUnlockReason, QueuedUnlock, RecentUnlock, ScanProgress,
-    UpcomingAchievement, WaitingForSteam, WaitingGame, ACHIEVEMENT_UNLOCKER_STATE_EVENT,
+    cache, order, pacing, settings, AchievementUnlockerEntry, AchievementUnlockerState,
+    ActiveGameProgress, CompletedUnlock, CompletedUnlockReason, QueuedUnlock, RecentUnlock,
+    ScanProgress, UpcomingAchievement, WaitingForSteam, WaitingGame,
+    ACHIEVEMENT_UNLOCKER_STATE_EVENT,
 };
 
 /// Mirrors `idling`'s own concurrent-games cap (see `card_farming::manager`'s identical constant
@@ -208,6 +209,8 @@ impl AchievementUnlockerManager {
         account: GamesAccount,
         max_concurrent_games: u32,
         only: Option<u32>,
+        // Carries on with what ran before, so nothing is unlocked sooner than it was planned. See `pacing`.
+        is_resuming: bool,
     ) -> AppResult<AchievementUnlockerState> {
         let worker_count = max_concurrent_games.clamp(1, MAX_CONCURRENT_GAMES);
         {
@@ -240,8 +243,12 @@ impl AchievementUnlockerManager {
             queue_len = queue.len(),
             worker_count,
             ?only,
+            is_resuming,
             "achievement unlocker: session started"
         );
+        if !is_resuming {
+            pacing::forget_all(app_handle, &steam_id).await;
+        }
         let state = Arc::new(Mutex::new(AchievementUnlockerState {
             is_running: true,
             started_at_ms: chrono::Utc::now().timestamp_millis(),
@@ -1203,29 +1210,23 @@ async fn unlock_game(
         idle_playtime.set_idling(true, Instant::now());
     }
 
-    if game.delay_before_first_unlock_ms > 0 {
+    // Also in a later pass of the same session, after Steam was gone for a while
+    let planned_ms = pacing::remaining_ms(app_handle, steam_id, app_id).await;
+    let first_wait_ms = planned_ms.unwrap_or(game.delay_before_first_unlock_ms);
+    if first_wait_ms > 0 {
+        if planned_ms.is_none() {
+            pacing::plan(app_handle, steam_id, app_id, first_wait_ms).await;
+        }
         tracing::info!(
             app_id,
             name = %game.name,
-            delay_minutes = game.delay_before_first_unlock_ms / 60_000,
+            delay_minutes = first_wait_ms / 60_000,
+            was_planned = planned_ms.is_some(),
             "achievement unlocker: waiting before first unlock"
         );
-        update_upcoming(
-            state,
-            app_id,
-            &game.achievements,
-            &delays,
-            0,
-            game.delay_before_first_unlock_ms,
-        )
-        .await;
+        update_upcoming(state, app_id, &game.achievements, &delays, 0, first_wait_ms).await;
         emit_state(app_handle, steam_id, state).await;
-        if wait_ticking(
-            Duration::from_millis(game.delay_before_first_unlock_ms),
-            stopped,
-        )
-        .await
-        {
+        if wait_ticking(Duration::from_millis(first_wait_ms), stopped).await {
             if is_idling {
                 set_game_idling(idling_apps, app_handle, account, app_id, &game.name, false).await;
             }
@@ -1271,6 +1272,7 @@ async fn unlock_game(
             if let Err(e) = cache::remove(app_handle, steam_id, app_id).await {
                 tracing::warn!(app_id, error = %e.code(), "achievement unlocker: failed to remove over-max-playtime game from queue");
             }
+            pacing::forget(app_handle, steam_id, app_id).await;
             add_completed(
                 state,
                 app_id,
@@ -1449,6 +1451,7 @@ async fn unlock_game(
                 if let Err(e) = cache::remove(app_handle, steam_id, app_id).await {
                     tracing::warn!(app_id, error = %e.code(), "achievement unlocker: failed to remove completed game from queue");
                 }
+                pacing::forget(app_handle, steam_id, app_id).await;
                 // `remaining == 0` takes priority over `hit_max` when both happen to be true at
                 // once (the very last achievement also happening to be the one that crosses the
                 // cap) - "ran out of achievements" is the more informative label there, since
@@ -1468,6 +1471,7 @@ async fn unlock_game(
         }
 
         let delay_ms = delays[index];
+        pacing::plan(app_handle, steam_id, app_id, delay_ms).await;
         update_upcoming(
             state,
             app_id,

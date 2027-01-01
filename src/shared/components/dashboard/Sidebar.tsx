@@ -8,6 +8,7 @@ import { SidebarPlugins } from './SidebarPlugins'
 import { SidebarScroller } from './SidebarScroller'
 import { cn } from '@heroui/react'
 import { AccountSwitcher } from '@/features/account-switcher/components/AccountSwitcher'
+import { CloudSidebarItem } from '@/features/cloud/components/CloudSidebarItem'
 import { useFreeGames } from '@/features/free-games/hooks/useFreeGames'
 import { AppTooltip } from '@/shared/components/AppTooltip'
 import { GoPro } from '@/shared/components/pro/GoPro'
@@ -183,6 +184,7 @@ export const Sidebar = () => {
           full window width, z-50), which now renders the brand/logo itself (see Titlebar.tsx). */}
       <div className='h-10 shrink-0' data-tauri-drag-region />
       <SidebarScroller>
+        <CloudSidebarItem collapsed={collapsed} />
         {sections.map(section => (
           <div key={section.id} className='flex flex-col gap-1'>
             {section.items.map(item => (

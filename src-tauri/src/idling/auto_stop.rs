@@ -29,7 +29,7 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use tauri::{AppHandle, Manager};
+use crate::host::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
 use crate::error::AppResult;

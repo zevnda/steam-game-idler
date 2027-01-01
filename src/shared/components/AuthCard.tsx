@@ -12,11 +12,17 @@ interface AuthCardProps {
 // SignIn.tsx has no panel around its sign-in content at all, just centered text/controls directly
 // on the page (see AuthLayout.tsx's port comment), and `Card` kept dragging in panel chrome
 // (padding, shadow, rounded corners) this screen never wanted.
-const AuthCard = ({ title, children, className = 'w-full max-w-96' }: AuthCardProps) => {
+const AuthCard = ({
+  title,
+  children,
+  description,
+  className = 'w-full max-w-96',
+}: AuthCardProps) => {
   return (
     <div className={`flex flex-col ${className}`}>
-      <div className='flex flex-col items-center gap-1 text-center'>
-        <p className='text-2xl font-semibold leading-6 text-foreground mb-10'>{title}</p>
+      <div className='mb-8 flex flex-col items-center gap-3 text-center'>
+        <p className='text-2xl font-semibold leading-7 text-foreground'>{title}</p>
+        {description && <p className='text-sm text-balance text-muted'>{description}</p>}
       </div>
       <div className='flex flex-1 flex-col gap-1'>{children}</div>
     </div>

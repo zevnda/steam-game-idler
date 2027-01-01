@@ -4,6 +4,8 @@ import { connectErrorMessageKey } from '../utils/errorMessageKey'
 import { GamesWithDropsPreview } from './CardFarmingEmptyBanner'
 import { Alert } from '@heroui/react'
 import { SteamCookiesConnectPanel } from '@/shared/components/SteamCookiesConnectPanel'
+import { useCloudSide } from '@/shared/stores/cloudStore'
+import { useSessionStore } from '@/shared/stores/sessionStore'
 
 interface CardFarmingStartPanelProps {
   isConnecting: boolean
@@ -29,6 +31,8 @@ export const CardFarmingStartPanel = ({
   onOpenSettings,
 }: CardFarmingStartPanelProps) => {
   const { t } = useTranslation()
+  const accountKey = useSessionStore(state => state.activeAccountKey)
+  const isInCloud = useCloudSide(accountKey) !== 'here'
 
   return (
     <SteamCookiesConnectPanel<SteamCookies>
@@ -48,6 +52,7 @@ export const CardFarmingStartPanel = ({
         ) : undefined
       }
       isSubmitting={isConnecting}
+      needsNoCookies={isInCloud}
       manualTabLabel={t('common.connect.manualTab')}
       savedCredentialsNote={t('common.manualCookies.savedFromSettingsNote')}
       showClear

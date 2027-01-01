@@ -6,7 +6,7 @@
     </g>
   </mask>
   <g mask="url(#cut)">
-    <path class="back" d="M7 19.5a5.5 5.5 0 0 1-.8-10.9A6.8 6.8 0 0 1 19 10.2a4.7 4.7 0 0 1-1 9.3Z" fill-rule="evenodd"/>
+    <path class="back" d="M6.7 19.2a5.2 5.2 0 0 1-.9-10.3 6.7 6.7 0 0 1 12.7 1.8 4.3 4.3 0 0 1-.1 8.5Z"/>
   </g>
-  <path d="M4 4.8 19.5 20.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4.2 5 19.5 20.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

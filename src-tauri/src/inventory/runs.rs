@@ -8,8 +8,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use crate::host::{AppHandle, Emitter};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
 
 use crate::error::AppResult;
 

@@ -22,10 +22,10 @@ use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::Duration;
 
+use crate::host::AppHandle;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::AppHandle;
 
 use crate::error::{AppError, AppResult};
 use crate::fs_utils::atomic_write_json;

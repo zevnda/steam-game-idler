@@ -24,6 +24,7 @@ mod achievements;
 mod board;
 pub mod commands;
 mod counted;
+mod outbox;
 mod stats;
 mod store;
 
@@ -32,9 +33,9 @@ use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
+use crate::host::{AppHandle, Manager};
 use chrono::{DateTime, Local, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
 
 use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -49,6 +50,7 @@ use crate::steam_agent::AgentManager;
 pub use achievements::{Origin, Run};
 pub use board::{Board, Scores};
 use counted::Point;
+pub use outbox::Parcel;
 
 /// How often the running games are looked at. Each look credits the time since the last one to every game
 /// running right now, so a game started or stopped in between is rounded, which evens out.
@@ -179,15 +181,16 @@ impl Day {
 }
 
 /// Achievements that were changed. What they're worth is worked out when they're saved.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct Recorded {
     run: Run,
     /// See [`Pending::count`].
     detailed: bool,
 }
 
-/// Counts that aren't in an account's files yet.
-#[derive(Debug, Default)]
+/// Counts that aren't in an account's files yet. Also what [`outbox`] sends, so only ever add fields.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 struct Pending {
     /// Keyed `2026-12`.
     months: BTreeMap<String, Counts>,
@@ -350,11 +353,60 @@ impl History {
         }
     }
 
+    fn receive(
+        &self,
+        dir: &Path,
+        steam_id: &str,
+        parcel: Parcel,
+        detailed: bool,
+    ) -> std::io::Result<()> {
+        let account_dir = dir.join(steam_id);
+        if outbox::already_added(&account_dir, parcel.id)? {
+            return Ok(());
+        }
+        let mut counts = parcel.counts;
+        if !detailed {
+            counts.days.clear();
+        }
+        for recorded in &mut counts.runs {
+            recorded.detailed = detailed;
+        }
+        // Before it's added: if this can't be saved it's all handed out again
+        if !outbox::mark_added(&account_dir, parcel.id) {
+            return Err(std::io::Error::other("couldn't remember what was added"));
+        }
+        lock(&self.pending)
+            .entry(steam_id.to_string())
+            .or_default()
+            .add(counts);
+        self.flush(dir);
+        Ok(())
+    }
+
     fn flush(&self, dir: &Path) {
         let _flushing = lock(&self.flushing);
         let accounts = std::mem::take(&mut *lock(&self.pending));
         for (steam_id, pending) in accounts {
+            // First, because it matters the most. If it doesn't work, all of it waits for the next time
+            #[cfg(not(feature = "desktop"))]
+            if !outbox::keep(
+                &dir.join(&steam_id),
+                &pending,
+                Utc::now().timestamp_millis(),
+            ) {
+                lock(&self.pending)
+                    .entry(steam_id)
+                    .or_default()
+                    .add(pending);
+                continue;
+            }
             let unwritten = store::add(&dir.join(&steam_id), pending);
+            // Trying these again would send them twice as well
+            #[cfg(not(feature = "desktop"))]
+            let unwritten = {
+                drop(unwritten);
+                Pending::default()
+            };
             if !unwritten.is_empty() {
                 lock(&self.pending)
                     .entry(steam_id)
@@ -548,6 +600,30 @@ pub fn flush(app: &AppHandle) {
     }
 }
 
+/// Hands out what the user's own computer doesn't have yet. Blocks on the disk.
+#[cfg(not(feature = "desktop"))]
+pub fn collect(app: &AppHandle, steam_id: &str) -> AppResult<Option<Parcel>> {
+    flush(app);
+    on_board(app, steam_id, outbox::collect)
+}
+
+/// It has been added there. Blocks on the disk.
+#[cfg(not(feature = "desktop"))]
+pub fn confirm(app: &AppHandle, steam_id: &str, id: i64) -> AppResult<()> {
+    on_board(app, steam_id, |dir| outbox::confirm(dir, id))
+}
+
+/// Adds what SGI Cloud did to this computer's history, once. Blocks on the disk.
+///
+/// LICENSE NOTICE (Elastic License 2.0): the detail is part of a PRO plan here as well, see [`History::add`].
+pub fn receive(app: &AppHandle, steam_id: &str, parcel: Parcel) -> AppResult<()> {
+    let detailed = has_detail(app.state::<PluginHost>().tier());
+    let dir = platform::history_dir(app)?;
+    app.state::<History>()
+        .receive(&dir, steam_id, parcel, detailed)
+        .map_err(|e| AppError::HistoryIo(e.to_string()))
+}
+
 /// Counts idle time for as long as the app runs.
 pub async fn watch(app: AppHandle) {
     let mut last_sample = Instant::now();
@@ -570,7 +646,7 @@ pub async fn watch(app: AppHandle) {
 
         if samples.is_multiple_of(FLUSH_EVERY) {
             let app = app.clone();
-            if let Err(e) = tauri::async_runtime::spawn_blocking(move || flush(&app)).await {
+            if let Err(e) = crate::host::async_runtime::spawn_blocking(move || flush(&app)).await {
                 tracing::warn!(error = %e, "history: saving stopped unexpectedly");
             }
         }
@@ -652,6 +728,8 @@ mod tests {
         assert!(lock(&history.pending).is_empty());
     }
 
+    // The Cloud's copy only has to reach its outbox
+    #[cfg(feature = "desktop")]
     #[test]
     fn a_failed_write_is_kept_for_the_next_one() {
         let dir = store::tests::TempDir::new("history-retry");

@@ -122,9 +122,9 @@ body {
   }
 }
 
-/* AddAccountModal uses HeroUI's `scroll='outside'`, which makes the backdrop scrollable. The dialog's
+/* For a modal with HeroUI's `scroll='outside'`, which makes the backdrop scrollable. The dialog's
    open and close animations briefly overflow it, which flashed scrollbars on every open. */
-.add-account-backdrop:has([data-entering='true'], [data-exiting='true']) {
+.no-scrollbar-flash:has([data-entering='true'], [data-exiting='true']) {
   overflow: hidden;
 }
 
@@ -1663,6 +1663,166 @@ main:has(.page-toolbar)
   }
 
   .recap-fan-card {
+    transition: none;
+  }
+}
+
+/* Steam Game Idler Cloud (features/cloud). The blue is the sky's own and stays the same in every
+   theme. The clouds only move by `translate`, so they cost next to nothing. */
+.cloud-sky {
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 93% 0%, #fff9e0 0, #ffeeb488 8rem, transparent 26rem),
+    linear-gradient(180deg, #2d86ea, #66b5f8 55%, #c4e6ff);
+}
+/* The sky's light around the banner. Two gradients rather than a blurred copy of it, which costs a lot
+   on WebKit. */
+.cloud-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2.5rem -3rem -3.5rem;
+  /* Behind the cards below it. The page is `isolate`, so it stays in front of the page's own background */
+  z-index: -1;
+  background:
+    radial-gradient(60% 75% at 30% 45%, #2d86ea8c, transparent 75%),
+    radial-gradient(45% 70% at 82% 45%, #8fd0ff66, transparent 75%);
+  pointer-events: none;
+}
+.cloud-title {
+  text-shadow: 0 2px 16px #0a4f9e88;
+}
+.cloud-button {
+  background: linear-gradient(100deg, #2f8df0, #5fb3fa);
+  color: #fff;
+}
+.cloud-nav {
+  background: linear-gradient(100deg, #2f8df0, #6fbdfb 70%, #b8e0ff);
+  box-shadow:
+    0 6px 18px -10px #4aa8ff,
+    inset 0 1px 0 #ffffff55;
+}
+.cloud-nav-active {
+  box-shadow:
+    0 6px 22px -6px #4aa8ff,
+    inset 0 0 0 2px #ffffffb3;
+}
+/* The glow is its own layer that only fades, so the pulse isn't a repaint on every frame */
+.cloud-nav-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 14px 2px #ffffffd9;
+  pointer-events: none;
+  animation: cloud-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes cloud-pulse {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cloud-nav-puff {
+  transition: translate 1.6s ease-out;
+}
+.cloud-nav:hover .cloud-nav-puff,
+.cloud-nav:focus-visible .cloud-nav-puff {
+  translate: -0.75rem 0;
+}
+.cloud-countdown {
+  animation: cloud-countdown linear forwards;
+}
+@keyframes cloud-countdown {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+.cloud-drift {
+  animation: cloud-drift 26s ease-in-out infinite alternate;
+}
+.cloud-drift-slow {
+  animation: cloud-drift 44s ease-in-out infinite alternate-reverse;
+}
+/* From beside the title to just outside the right edge. `--start` is negative, so there are already
+   some in the sky when the page opens. */
+.cloud-pass {
+  left: 0;
+  translate: 50cqi 0;
+  animation: cloud-pass var(--time) linear var(--start) infinite;
+}
+/* From above the sky to below it. Above is also where they are without movement */
+.cloud-fall {
+  top: 0;
+  translate: 0 -6rem;
+  animation: cloud-fall var(--time) linear var(--start) infinite;
+}
+@keyframes cloud-fall {
+  to {
+    translate: 0 18rem;
+  }
+}
+.cloud-bob {
+  animation: cloud-bob 4.5s ease-in-out infinite alternate;
+}
+.cloud-tilt {
+  animation: cloud-tilt 6.5s ease-in-out infinite alternate;
+}
+@keyframes cloud-drift {
+  from {
+    translate: -1rem 0;
+  }
+  to {
+    translate: 2.5rem 0;
+  }
+}
+@keyframes cloud-pass {
+  from {
+    translate: 50cqi 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  to {
+    translate: 100cqi 0;
+    opacity: 0.45;
+  }
+}
+@keyframes cloud-bob {
+  from {
+    translate: -2px 4px;
+  }
+  to {
+    translate: 3px -5px;
+  }
+}
+@keyframes cloud-tilt {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}
+.cloud-sky.force-reduced-motion .cloud-pass {
+  translate: 62cqi 0;
+}
+.cloud-sky.force-reduced-motion *,
+.cloud-nav.force-reduced-motion::after,
+.cloud-nav.force-reduced-motion * {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-pass {
+    translate: 62cqi 0;
+  }
+  .cloud-sky *,
+  .cloud-nav::after,
+  .cloud-nav * {
+    animation: none;
     transition: none;
   }
 }

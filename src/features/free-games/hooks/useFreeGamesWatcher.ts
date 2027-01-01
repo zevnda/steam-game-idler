@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import { fetchGamesList } from '@/features/games-list/hooks/useGamesListSync'
+import { useCloudStore } from '@/shared/stores/cloudStore'
 import { useFreeGameNotificationsStore } from '@/shared/stores/freeGameNotificationsStore'
 import { useFreeGamesStore } from '@/shared/stores/freeGamesStore'
 import { useGamesListStore } from '@/shared/stores/gamesListStore'
@@ -80,6 +81,8 @@ async function autoRedeemForSignedInAccounts(games: FreeGameEntry[], t: TFunctio
   const { entries } = useGamesListStore.getState()
   const accounts = Object.values(useSessionStore.getState().accounts)
   for (const account of accounts) {
+    // It does this by itself, see src-tauri/src/watchers.rs
+    if (useCloudStore.getState().running[getAccountKey(account)]) continue
     let settings: FreeGamesSettings
     try {
       settings = await invoke<FreeGamesSettings>('get_free_games_settings', { account })
@@ -203,7 +206,11 @@ export const useFreeGamesWatcher = () => {
             notifiableGames.length === 1
               ? t('dashboard.freeGames.notifications.bodyOne', { name: notifiableGames[0].name })
               : t('dashboard.freeGames.notifications.bodyMany', { count: notifiableGames.length })
-          sendNativeNotification(t('dashboard.freeGames.notifications.title'), body)
+          sendNativeNotification(
+            t('dashboard.freeGames.notifications.title'),
+            body,
+            '/dashboard/free-games',
+          )
         }
       }
 

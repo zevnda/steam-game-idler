@@ -10,7 +10,7 @@
 
 mod client;
 pub mod commands;
-mod join;
+pub mod join;
 pub mod sender;
 
 use std::collections::HashMap;

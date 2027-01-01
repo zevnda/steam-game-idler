@@ -3,9 +3,8 @@
 
 use std::path::PathBuf;
 
-use tauri::Manager;
-
 use crate::error::{AppError, AppResult};
+use crate::host::Manager;
 
 /// Always `false` in debug builds; in release, `false` only when a `.installed` marker file sits
 /// next to the executable (written by the NSIS installer, absent from the portable zip) - a
@@ -14,13 +13,13 @@ use crate::error::{AppError, AppResult};
 /// can't write to either. Every Linux release build uses `app_data_dir()` instead. macOS has no
 /// portable mode either: writing next to the executable would mean writing inside the `.app`
 /// bundle, which breaks its code signature, so it always uses `app_data_dir()` too.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn is_portable() -> bool {
     if cfg!(debug_assertions) {
         return false;
     }
 
-    #[cfg(windows)]
+    #[cfg(all(windows, feature = "desktop"))]
     {
         match tauri::utils::platform::current_exe() {
             Ok(mut exe_path) => {
@@ -32,7 +31,7 @@ pub fn is_portable() -> bool {
         }
     }
 
-    #[cfg(not(windows))]
+    #[cfg(not(all(windows, feature = "desktop")))]
     {
         false
     }
@@ -40,7 +39,7 @@ pub fn is_portable() -> bool {
 
 /// Whether this is a debug build - gates the SteamWarning modal so a dev machine without Steam
 /// running doesn't get nagged. Compile-time constant, unlike `is_portable`'s runtime check.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn is_dev() -> bool {
     cfg!(debug_assertions)
 }
@@ -58,7 +57,7 @@ pub fn is_dev() -> bool {
 /// explicitly rather than delegated to `!is_portable()`/an `APPIMAGE` check, since both of those
 /// resolve to values that would otherwise let a dev build through (`is_portable()` itself is
 /// `false` in debug builds, and `APPIMAGE` may happen to be set on a dev machine).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn can_auto_update() -> bool {
     if cfg!(debug_assertions) {
         return false;
@@ -69,12 +68,12 @@ pub fn can_auto_update() -> bool {
         !is_portable()
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "desktop"))]
     {
         macos_bundle_location() == MacosBundleLocation::Writable
     }
 
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, all(target_os = "macos", feature = "desktop"))))]
     {
         std::env::var_os("APPIMAGE").is_some()
     }
@@ -97,13 +96,13 @@ pub fn os_script() -> String {
 /// the GoPro button shimmer) smoothly. Measured on a VM: every jammy (22.04) WebKitGTK build tried
 /// - 2.44.3 and 2.50.4 - lagged badly with them on, 2.52.x was smooth. 2.46-2.48 were never
 /// measured, so this is the lowest *confirmed-good* version, not necessarily the true cutoff.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "desktop"))]
 const SMOOTH_ANIMATIONS_MIN_WEBKIT: (u32, u32) = (2, 52);
 
 /// The (major, minor) version of the libwebkit2gtk actually loaded into this process - which,
 /// for an AppImage, depends on whether `main.rs`'s `appimage_prefer_system_libraries` switched
 /// to the host's copy or kept the bundled one, so it can't be known at build time.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "desktop"))]
 fn webkit_runtime_version() -> (u32, u32) {
     // SAFETY: plain getters returning constants baked into the loaded library - no
     // initialization, threading or pointer requirements.
@@ -120,21 +119,21 @@ fn webkit_runtime_version() -> (u32, u32) {
 /// "is Linux", since the same Linux build is smooth on a current host WebKitGTK and laggy on an
 /// old one (a jammy-era distro, or an AppImage falling back to its bundled copy). Always `false`
 /// on Windows (WebView2) and macOS (WKWebView).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn needs_reduced_motion() -> bool {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", feature = "desktop"))]
     {
         webkit_runtime_version() < SMOOTH_ANIMATIONS_MIN_WEBKIT
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(all(target_os = "linux", feature = "desktop")))]
     {
         false
     }
 }
 
 /// Where the running macOS `.app` lives, as far as self-updating is concerned.
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "desktop"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MacosBundleLocation {
     /// A normal install (e.g. `/Applications`) - Tauri's updater can swap the bundle in place.
@@ -148,7 +147,7 @@ enum MacosBundleLocation {
     Unknown,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "desktop"))]
 fn macos_bundle_location() -> MacosBundleLocation {
     let Ok(exe) = tauri::utils::platform::current_exe() else {
         return MacosBundleLocation::Unknown;
@@ -168,7 +167,7 @@ fn macos_bundle_location() -> MacosBundleLocation {
 /// performance/rendering report). macOS: the OS version and where the bundle runs from, since a
 /// copy run from the DMG or a translocated copy silently never updates. No-op on Windows.
 pub fn log_runtime_environment() {
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "desktop"))]
     {
         let location = macos_bundle_location();
         tracing::info!(
@@ -179,7 +178,7 @@ pub fn log_runtime_environment() {
         );
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", feature = "desktop"))]
     {
         let (major, minor) = webkit_runtime_version();
         // SGI_APPIMAGE_SYSTEM_LIBS / SGI_APPIMAGE_NVIDIA_BUNDLED are set by main.rs's
@@ -206,7 +205,8 @@ pub fn log_runtime_environment() {
 
 /// Portable-aware base directory every per-install file is rooted under: `<exe_dir>` in portable
 /// mode, `<app_data_dir>` otherwise. Shared by `cache_dir`/`logs_dir` to avoid duplicating the branch.
-fn base_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+#[cfg(feature = "desktop")]
+fn base_dir(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
     if is_portable() {
         let mut exe_path = tauri::utils::platform::current_exe()
             .map_err(|e| AppError::PathResolution(e.to_string()))?;
@@ -220,29 +220,35 @@ fn base_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
     }
 }
 
+/// Without the app there's one folder for everything, chosen by whoever started it.
+#[cfg(not(feature = "desktop"))]
+fn base_dir(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
+    Ok(app_handle.data_dir())
+}
+
 /// The base cache directory: `<exe_dir>/cache` in portable mode, `<app_data_dir>/cache` otherwise.
 /// Also holds `settings.json` and per-account data, not just disposable cache -
 /// `debug::commands::clear_all_cache_files` wiping it reflects that. Callers create the directory
 /// themselves if they're about to write into it - this only resolves the path.
-pub fn cache_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+pub fn cache_dir(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
     base_dir(app_handle).map(|dir| dir.join("cache"))
 }
 
 /// Installed plugins and their data: `<exe_dir>/plugins` in portable mode, `<app_data_dir>/plugins`
 /// otherwise. Beside `cache_dir`, so clearing the cache doesn't uninstall anything.
-pub fn plugins_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+pub fn plugins_dir(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
     base_dir(app_handle).map(|dir| dir.join("plugins"))
 }
 
 /// What SGI did for each account (see `history`): `<exe_dir>/history` in portable mode,
 /// `<app_data_dir>/history` otherwise. Beside `cache_dir`, so clearing the cache doesn't lose it.
-pub fn history_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+pub fn history_dir(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
     base_dir(app_handle).map(|dir| dir.join("history"))
 }
 
 /// The log directory: `<exe_dir>/logs` in portable mode, `<app_data_dir>/logs` otherwise -
 /// deliberately a sibling of `cache_dir`, not nested inside it, so cache clearing never races
 /// the logger's permanently-open file handle.
-pub fn logs_dir(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+pub fn logs_dir(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
     base_dir(app_handle).map(|dir| dir.join("logs"))
 }

@@ -150,12 +150,12 @@ impl Default for Settings {
 /// Routed through `platform::cache_dir` (portable-aware: `<exe_dir>/cache` vs. `<app_data_dir>/
 /// cache`), not `app_data_dir()` directly - the latter ignores portable mode entirely, which would
 /// leave this file behind in `%APPDATA%` for a portable install instead of next to the exe.
-pub(crate) fn settings_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn settings_path(app_handle: &crate::host::AppHandle) -> Result<PathBuf, String> {
     let dir = crate::platform::cache_dir(app_handle).map_err(|e| e.to_string())?;
     Ok(dir.join(SETTINGS_FILE_NAME))
 }
 
-pub fn load(app_handle: &tauri::AppHandle) -> Result<Settings, String> {
+pub fn load(app_handle: &crate::host::AppHandle) -> Result<Settings, String> {
     let path = settings_path(app_handle)?;
     if !path.exists() {
         return Ok(Settings::default());
@@ -180,7 +180,7 @@ pub fn load(app_handle: &tauri::AppHandle) -> Result<Settings, String> {
     }
 }
 
-pub fn save(app_handle: &tauri::AppHandle, settings: &Settings) -> Result<(), String> {
+pub fn save(app_handle: &crate::host::AppHandle, settings: &Settings) -> Result<(), String> {
     let path = settings_path(app_handle)?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
@@ -199,7 +199,7 @@ pub fn save(app_handle: &tauri::AppHandle, settings: &Settings) -> Result<(), St
 static WRITE_LOCK: Mutex<()> = Mutex::new(());
 
 fn mutate(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     f: impl FnOnce(&mut Settings),
 ) -> Result<Settings, String> {
     let _guard = WRITE_LOCK.lock().unwrap();
@@ -213,7 +213,10 @@ fn mutate(
 /// untouched. Call only *after* the refresh token itself has been saved to the OS credential
 /// store, so the roster never claims a saved session that doesn't actually have a retrievable
 /// token behind it.
-pub fn record_agent_account(app_handle: &tauri::AppHandle, username: &str) -> Result<(), String> {
+pub fn record_agent_account(
+    app_handle: &crate::host::AppHandle,
+    username: &str,
+) -> Result<(), String> {
     mutate(app_handle, |settings| {
         settings
             .agent_accounts
@@ -226,7 +229,7 @@ pub fn record_agent_account(app_handle: &tauri::AppHandle, username: &str) -> Re
 /// `login_with_token` can look up its saved persona state before ever logging on. See
 /// [`Settings::agent_account_steam_ids`].
 pub fn record_agent_account_steam_id(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     key: &str,
     steam_id: &str,
 ) -> Result<(), String> {
@@ -240,14 +243,17 @@ pub fn record_agent_account_steam_id(
 
 /// Sets the "Always Online" anti-away toggle. See [`Settings::anti_away`] for why this is
 /// app-wide rather than per-account.
-pub fn set_anti_away(app_handle: &tauri::AppHandle, enabled: bool) -> Result<Settings, String> {
+pub fn set_anti_away(
+    app_handle: &crate::host::AppHandle,
+    enabled: bool,
+) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.anti_away = enabled)
 }
 
 /// Sets the "start minimized" toggle. See [`Settings::start_minimized`] for why this is app-wide
 /// rather than per-account.
 pub fn set_start_minimized(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     enabled: bool,
 ) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.start_minimized = enabled)
@@ -255,14 +261,17 @@ pub fn set_start_minimized(
 
 /// Sets the "close to tray" toggle. See [`Settings::close_to_tray`] for why this is app-wide
 /// rather than per-account.
-pub fn set_close_to_tray(app_handle: &tauri::AppHandle, enabled: bool) -> Result<Settings, String> {
+pub fn set_close_to_tray(
+    app_handle: &crate::host::AppHandle,
+    enabled: bool,
+) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.close_to_tray = enabled)
 }
 
 /// Sets the auto-update-games-list toggle. See [`Settings::auto_update_games_list`] - tier
 /// enforcement is the frontend's responsibility, not this command's.
 pub fn set_auto_update_games_list(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     enabled: bool,
 ) -> Result<Settings, String> {
     mutate(app_handle, |settings| {
@@ -273,7 +282,7 @@ pub fn set_auto_update_games_list(
 /// Sets the free-game-notifications toggle. See [`Settings::free_game_notifications`] for why
 /// this is app-wide rather than per-account.
 pub fn set_free_game_notifications(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     enabled: bool,
 ) -> Result<Settings, String> {
     mutate(app_handle, |settings| {
@@ -283,13 +292,13 @@ pub fn set_free_game_notifications(
 
 /// Sets the active theme preset key. See [`Settings::theme`] - tier enforcement is the frontend's
 /// responsibility, not this command's (same as every other Pro-gated field).
-pub fn set_theme(app_handle: &tauri::AppHandle, theme: String) -> Result<Settings, String> {
+pub fn set_theme(app_handle: &crate::host::AppHandle, theme: String) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.theme = theme)
 }
 
 /// Sets the active font key. See [`Settings::font`] - tier enforcement is the frontend's
 /// responsibility, not this command's (same as every other Pro-gated field).
-pub fn set_font(app_handle: &tauri::AppHandle, font: String) -> Result<Settings, String> {
+pub fn set_font(app_handle: &crate::host::AppHandle, font: String) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.font = font)
 }
 
@@ -298,7 +307,7 @@ pub fn set_font(app_handle: &tauri::AppHandle, font: String) -> Result<Settings,
 /// the actual file on disk is written/removed, so this field never points at a file that doesn't
 /// exist.
 pub(crate) fn set_custom_background(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     filename: Option<String>,
 ) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.custom_background = filename)
@@ -306,7 +315,7 @@ pub(crate) fn set_custom_background(
 
 /// Sets the global disable-tooltips toggle. See [`Settings::disable_tooltips`].
 pub fn set_disable_tooltips(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     enabled: bool,
 ) -> Result<Settings, String> {
     mutate(app_handle, |settings| settings.disable_tooltips = enabled)
@@ -315,7 +324,7 @@ pub fn set_disable_tooltips(
 /// Sets the "don't ask again" flag for the old-install cleanup prompt. See
 /// [`Settings::legacy_install_prompt_dismissed`].
 pub fn set_legacy_install_prompt_dismissed(
-    app_handle: &tauri::AppHandle,
+    app_handle: &crate::host::AppHandle,
     dismissed: bool,
 ) -> Result<Settings, String> {
     mutate(app_handle, |settings| {
@@ -332,7 +341,7 @@ pub fn set_legacy_install_prompt_dismissed(
 /// Does not touch the Steam Web API key override (a bearer credential in the OS credential store,
 /// not this file) or the custom background image file on disk - the caller is responsible for
 /// clearing those separately (see `reset_settings`'s own doc comment).
-pub fn reset(app_handle: &tauri::AppHandle) -> Result<Settings, String> {
+pub fn reset(app_handle: &crate::host::AppHandle) -> Result<Settings, String> {
     mutate(app_handle, |settings| {
         let agent_accounts = std::mem::take(&mut settings.agent_accounts);
         let agent_account_steam_ids = std::mem::take(&mut settings.agent_account_steam_ids);

@@ -1,7 +1,7 @@
+use crate::host::async_runtime::spawn_blocking;
+use crate::host::{AppHandle, Emitter, State};
 use futures::stream::{self, StreamExt};
 use serde::Serialize;
-use tauri::async_runtime::spawn_blocking;
-use tauri::{AppHandle, Emitter, State};
 
 use crate::achievement_unlocker::AchievementUnlockerManager;
 use crate::error::{AppError, AppResult};
@@ -26,7 +26,7 @@ use super::{
 /// Steam schema language key via `steam_language::steam_language_for_locale`. Only agent mode
 /// uses it - CLI mode already gets live-localized text from the local Steam client itself, see
 /// that module's doc comment for why this app's locale can't influence CLI mode the same way.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_data(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -123,7 +123,7 @@ async fn backfill_global_percentages(data: &mut AchievementData, app_id: u32) {
 /// Unlocks or locks a single achievement. No separate "toggle" command - the frontend already
 /// knows an achievement's current `achieved` state from `get_achievement_data`, so it passes the
 /// desired `unlock` flag directly (`!achieved` for a toggle-style click).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_achievement(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -200,7 +200,7 @@ pub async fn change_achievement(
 /// reject the whole write, see `AchievementData::unowned_dlc_group_ids`), so any change the batch
 /// reports as failed is retried on its own via the single-achievement path - keeping the old
 /// loop's per-item granularity without paying its cost when nothing goes wrong.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_achievements(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -228,7 +228,7 @@ pub async fn set_achievements(
 }
 
 /// The account's achievement changes from the last 90 days, newest first, or only one game's.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_history(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -254,7 +254,7 @@ async fn achievement_runs(
 }
 
 /// Puts achievements from one run back to how they were before it.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn undo_achievement_changes(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -386,7 +386,7 @@ async fn apply_changes(
     Ok(result)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn unlock_all_achievements(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -405,7 +405,7 @@ pub async fn unlock_all_achievements(
     result
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn lock_all_achievements(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -588,7 +588,7 @@ pub struct LibraryBulkSetResult {
 ///
 /// Deliberately not tier-gated at all (a product decision for this Debug-tab tool, even though it
 /// overlaps the achievement unlocker's tier-capped concurrency) - not an oversight.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_all_owned_games_achievements(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -723,7 +723,7 @@ fn emit_library_run_progress(
 
 /// Refreshes completion counts afterwards too - a stat-backed achievement (e.g. "win N games")
 /// can unlock as a side effect of a stat edit.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn update_stats(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -750,7 +750,7 @@ pub async fn update_stats(
 
 /// A stats reset also locks every achievement, so it refreshes completion counts like the
 /// achievement setters above.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn reset_all_stats(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

@@ -9,8 +9,8 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::time::Duration;
 
+use crate::host::AppHandle;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};

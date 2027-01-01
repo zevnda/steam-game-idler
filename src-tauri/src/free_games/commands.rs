@@ -1,4 +1,4 @@
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -12,7 +12,7 @@ use super::{discovery, FreeGameClaimOutcome, FreeGameEntry};
 /// `discovery.rs`). Uncached in Rust, matching `main`: it's a live external list, unlike
 /// owned-games/favorites, and doesn't belong in the same per-SteamID64 cache convention. The
 /// frontend does its own polling/filtering against already-loaded owned-games state.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_free_games() -> AppResult<Vec<FreeGameEntry>> {
     discovery::discover().await
 }
@@ -20,7 +20,7 @@ pub async fn get_free_games() -> AppResult<Vec<FreeGameEntry>> {
 /// Claims a free game for `account`'s currently-signed-in Steam account. One command for both
 /// sign-in modes, branching internally - the two modes' mechanics are genuinely different (see
 /// `mod.rs`'s doc comment), not just a different backend call with the same shape.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn claim_free_game(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -66,7 +66,7 @@ pub async fn claim_free_game(
     outcome
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_free_games_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -77,7 +77,7 @@ pub async fn get_free_games_settings(
 }
 
 /// Whole-struct replace - see `settings::set`'s doc comment for why this isn't a dot-path merge.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_free_games_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -96,7 +96,7 @@ pub async fn set_free_games_settings(
 /// later (invisible, confusing) - every claim after the first reuses the same persisted
 /// `local_steam::free_game_claim` webview profile silently. Also used for the settings tab's
 /// "Reauthenticate" action.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn ensure_free_games_store_session(
     app_handle: AppHandle,
     account: GamesAccount,
@@ -111,7 +111,7 @@ pub async fn ensure_free_games_store_session(
 
 /// Signs this account's persisted Steam store session out - a no-op for agent mode (see
 /// `ensure_free_games_store_session`'s doc comment). Used by the settings tab's "Sign out" action.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn clear_free_games_store_session(
     app_handle: AppHandle,
     account: GamesAccount,

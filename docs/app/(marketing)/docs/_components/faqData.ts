@@ -100,7 +100,9 @@ export const faqData = [
       '**Is it possible to run SGI in sleep mode?**\n' +
       '> No. Sleep and hibernation modes suspend most running processes on your computer, including SGI. This means that SGI will not be able to idle games, farm cards, or unlock achievements while your computer is in sleep or hibernation mode.\n' +
       '>\n' +
-      '> However, with a little setup, you can schedule a task using Windows Task Scheduler to wake up and put your computer to sleep at specific times. This way, you can ensure that SGI is running and able to perform its functions when you need it to.',
+      '> However, with a little setup, you can schedule a task using Windows Task Scheduler to wake up and put your computer to sleep at specific times. This way, you can ensure that SGI is running and able to perform its functions when you need it to.\n' +
+      '>\n' +
+      '> To keep going with your computer off, you can join the free [Cloud beta](/docs/features/cloud), which runs SGI on our server.',
   },
   { section: 'Farming cards' },
   {

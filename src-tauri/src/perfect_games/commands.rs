@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::achievement_unlocker::settings::{self, PerfectGames};
 use crate::achievement_unlocker::{self, AchievementUnlockerManager};
@@ -24,7 +24,7 @@ static LAST_LIBRARY_CHECK: LazyLock<Mutex<HashMap<String, Instant>>> =
     LazyLock::new(Default::default);
 
 /// Games that used to be at 100%, leaving out any that are again.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_perfect_games(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -39,7 +39,7 @@ pub async fn get_perfect_games(
 
 /// Does what the account's `PerfectGames` setting says with the games that were found, and returns the
 /// ones the user hasn't been told about yet.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn check_perfect_games(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

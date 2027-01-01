@@ -1,4 +1,4 @@
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -8,7 +8,7 @@ use super::{credentials, session, session::SessionStatus, SteamCookies};
 
 /// `Ok(None)` if `account` has never saved manual credentials - see `credentials.rs`'s doc
 /// comment for why this is CLI-mode only and never touched by `reset_settings`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_steam_credentials(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -23,7 +23,7 @@ pub async fn get_steam_credentials(
 /// has already proven them). The Settings modal's Steam Credentials tab has no such prior proof
 /// step of its own, so it calls [`validate_and_save_steam_credentials`] instead - never this
 /// directly.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_steam_credentials(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -53,7 +53,7 @@ pub async fn set_steam_credentials(
 /// `LoggedOut` branch - that one exists to self-heal a cookie set already in active use, this one
 /// is validating a *candidate* before it's ever saved, so a failed replacement attempt must leave
 /// whatever was already saved untouched rather than wiping out a working credential.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn validate_and_save_steam_credentials(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -86,7 +86,7 @@ pub async fn validate_and_save_steam_credentials(
     }
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn clear_steam_credentials(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -105,7 +105,7 @@ pub async fn clear_steam_credentials(
 /// derives from the live daemon session for agent mode) but also persists the result via
 /// `credentials::set`, so a Settings-initiated automatic sign-in is remembered the same way a
 /// manually-pasted set already is.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn acquire_and_save_steam_credentials(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

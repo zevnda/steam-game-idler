@@ -110,6 +110,28 @@ impl IpcRequest {
         Self { cmd, ..self }
     }
 
+    /// A sign-in for SGI Cloud, see `cloud::sign_in`.
+    #[cfg(feature = "desktop")]
+    pub fn for_cloud(self) -> Self {
+        let cmd = match self.cmd {
+            "login" => "cloud_login",
+            _ => "cloud_qr_login",
+        };
+        self.with_cmd(cmd)
+    }
+
+    /// Only for the Cloud. See `AuthFlow.cs::EndSignInAsync`.
+    #[cfg(not(feature = "desktop"))]
+    pub fn end_sign_in(id: String) -> Self {
+        Self::logout(id).with_cmd("end_sign_in")
+    }
+
+    /// SGI Cloud no longer plays anything on this account, so idling here can go on right away - see
+    /// `SteamBot.cs::SkipResumeGrace`.
+    pub fn cloud_stopped(id: String) -> Self {
+        Self::logout(id).with_cmd("cloud_stopped")
+    }
+
     /// `persona_state`, when the caller already has one cached (see
     /// `AgentManager::cached_persona_state`), pre-seeds the daemon's `PresenceManager` before it
     /// ever logs on - see `Daemon/Bot/PresenceManager.cs`'s doc comment. `None` preserves the

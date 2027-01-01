@@ -12,9 +12,9 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use crate::host::{AppHandle, Emitter, State};
 use serde_json::Value;
 use sysinfo::{ProcessesToUpdate, System};
-use tauri::{AppHandle, Emitter, State};
 
 use crate::error::{AppError, AppResult};
 
@@ -35,7 +35,7 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 /// Lists every account that has signed into the local Steam client at least once, parsed from
 /// `<steam>/config/loginusers.vdf`. An empty list is a legitimate result (Steam installed but
 /// never signed into) - only a missing/unreadable Steam install is an error.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn get_users() -> AppResult<Vec<LocalSteamUser>> {
     let path = login_users_vdf_path()?;
     let users = vdf::parse_login_users(&path)?;
@@ -47,25 +47,25 @@ pub fn get_users() -> AppResult<Vec<LocalSteamUser>> {
 /// caching successful results to `user_summaries.json` so they remain available offline. The
 /// Steam Web API key override (if any) is read from the OS credential store internally - see
 /// `steam_web_api::resolve_api_key` for the fallback behavior when there isn't one.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_user_summary(steam_id: String, app_handle: AppHandle) -> AppResult<Value> {
     let api_key = crate::credential_store::load_web_api_key();
     steam_web_api::get_user_summary(&app_handle, &steam_id, api_key).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn get_user_summary_cache(app_handle: AppHandle) -> AppResult<Value> {
     steam_web_api::read_cache(&app_handle)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn delete_user_summary_file(app_handle: AppHandle) -> AppResult<()> {
     steam_web_api::delete_cache(&app_handle)
 }
 
 /// Whether `steam.exe` currently has a running process - CLI-mode features that need a live local
 /// Steam client (unlike agent mode) gate on this.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn is_steam_running() -> bool {
     let mut sys = System::new();
     sys.refresh_processes(ProcessesToUpdate::All, true);
@@ -126,7 +126,7 @@ impl SteamStatusMonitor {
             .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
             .is_ok()
         {
-            tauri::async_runtime::spawn(run_status_poller(app_handle));
+            crate::host::async_runtime::spawn(run_status_poller(app_handle));
         }
     }
 }
@@ -148,7 +148,7 @@ async fn run_status_poller(app_handle: AppHandle) {
 
 /// Starts the background `steam.exe` status poll if it isn't already running - safe to call
 /// repeatedly (e.g. once per `useSteamMonitor` mount).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn start_steam_status_monitor(app_handle: AppHandle, monitor: State<'_, SteamStatusMonitor>) {
     monitor.ensure_started(app_handle);
 }
@@ -161,7 +161,7 @@ pub fn start_steam_status_monitor(app_handle: AppHandle, monitor: State<'_, Stea
 /// command doesn't re-check that, since spawning `cmd /C start` for a URI scheme nobody's
 /// listening on is cheap and not worth a race against Steam closing between the check and the
 /// spawn.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn anti_away() -> AppResult<()> {
     let mut command = std::process::Command::new("cmd");
     command.args(["/C", "start", "", "steam://friends/status/online"]);
@@ -175,7 +175,7 @@ pub fn anti_away() -> AppResult<()> {
 }
 
 /// Launches the local Steam client without touching any already-running instance.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn launch_steam() -> AppResult<()> {
     let steam_exe = locate_steam()?.path().join("steam.exe");
     let result = spawn_detached(&steam_exe);
@@ -189,7 +189,7 @@ pub fn launch_steam() -> AppResult<()> {
 /// Rewrites `loginusers.vdf` and the `AutoLoginUser` registry value so the local Steam client will
 /// sign into `steam_id` on its next launch. Does not itself restart Steam - pair with
 /// [`switch_steam_account`] to actually apply it.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn prepare_steam_account_switch(steam_id: String) -> AppResult<()> {
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -238,7 +238,7 @@ const KILL_POLL_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Kills the local Steam client and relaunches it so a prior [`prepare_steam_account_switch`]
 /// takes effect.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn switch_steam_account() -> AppResult<()> {
     // A non-zero exit (e.g. Steam wasn't running) isn't an error for this command's purposes.
     let mut taskkill_command = std::process::Command::new("taskkill");

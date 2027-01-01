@@ -2,8 +2,9 @@ import type { SteamCookies } from '../types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGamesWithDrops } from './useGamesWithDrops'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
-import { useSessionStore } from '@/shared/stores/sessionStore'
+import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
+import { tierOf } from '@/shared/utils/cloudTier'
 import { logFrontendInfo } from '@/shared/utils/frontendLogging'
 import { invoke } from '@/shared/utils/invoke'
 import { clearSavedSteamCookies } from '@/shared/utils/steamCommunitySessionExpired'
@@ -87,7 +88,8 @@ export const useCardFarming = () => {
   const enforceCookieGate = useCallback(
     (manualCookies: SteamCookies | undefined) => {
       if (!account) return false
-      if (canResolveCookiesAutomatically(manualCookies !== undefined, subscriptionTier)) return true
+      const tier = tierOf(getAccountKey(account), subscriptionTier)
+      if (canResolveCookiesAutomatically(manualCookies !== undefined, tier)) return true
       manualCookiesRef.current = undefined
       clearSavedSteamCookies(account)
       setConnected(false)

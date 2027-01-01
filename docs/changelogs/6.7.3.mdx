@@ -1,20 +1,37 @@
 ---
 title: 6.7.3
-date: 2026-12-31
-tags: ['Improved', 'Fixed']
+date: 2027-01-02
+tags: ['New', 'Improved', 'Fixed']
 ---
+
+<ChangelogBanner theme='cloud' title='Welcome to the Cloud' />
+
+## Your PC Can Finally Take a Break
+
+"Can SGI keep running with my PC off?" is one of the things I get asked the most, and now the answer is yes. **Cloud** runs SGI for you on our server, so your games keep idling, your cards keep dropping and your achievements keep unlocking while your PC is off. You set everything up in SGI like you always do, and you can check on it from your phone.
+
+It starts as a free beta with a limited number of spots, for one Steam account per person. Each spot is for about a week and new ones open every week, so more people get to try it. Click **Cloud** at the top of the sidebar to join, or [read the docs](https://steamgameidler.com/docs/features/cloud) to learn more.
+
+### New 🎉
+- Added the **Cloud** beta <SignInBadge type='steam' />. It runs idling, **Card Farming**, **Achievement Unlocker** and **Automatic Idler** on our server while your PC is off, and you can control it from your phone [Learn more](https://steamgameidler.com/docs/features/cloud)
 
 ### Improved 🚀
 - The boards on the **Leaderboard** now always show who's in the lead, also when you're on them yourself
 - Removed the Free Games, Badges, Booster packs and Gems boards from the **Leaderboard** for now, since they were nearly empty. They're still counted
 - Removed the **Help Desk** <TierBadge tier='casual' />. For support, open a ticket on our Discord server instead, from **Menu → Join our Discord**
+- Signing in with your password now tells you where to approve it in the Steam app, and you can enter a code from the app instead <SignInBadge type='steam' />
+- Clicking a notification from SGI now opens it on the page it's about, like **Free Games**
 - On macOS, SGI now uses much less of your processor while its window is open
 - On macOS, the download now opens in a clear install window that shows where to drag SGI, without having to agree to a license first
 
 ### Fixed 🐛
 - Fixed games no longer idling while SGI still showed them as idling, after its connection to Steam had crashed in the background <SignInBadge type='steam' />. SGI now starts it again and picks up where it left off
 - Fixed SGI sometimes opening on the sign-in page instead of signing you in by itself <SignInBadge type='steam' />
+- Fixed **Achievement Unlocker** unlocking the next achievement too early after the connection to Steam was lost for a moment
+- Fixed signing in failing when it took you longer than about a minute to approve it or enter your code <SignInBadge type='steam' />
+- Fixed a wrong password showing a technical error instead of saying that the username or password is incorrect <SignInBadge type='steam' />
 - Fixed a sideways scrollbar at the bottom of the **Games** page in a large window
+- Fixed an empty bar on the **Inventory Manager** page where you choose between automatic and manual Steam credentials
 - Fixed a few dates showing in your computer's language instead of the one you picked in SGI
 - On macOS:
   - Fixed Windows-style buttons showing next to the normal window buttons after an update

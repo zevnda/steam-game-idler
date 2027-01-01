@@ -7,6 +7,10 @@
 
 pub(crate) mod achievements;
 pub mod commands;
+#[cfg(feature = "desktop")]
+pub mod free_game_claim;
+#[cfg(not(feature = "desktop"))]
+#[path = "free_game_claim_without_window.rs"]
 pub mod free_game_claim;
 pub(crate) mod ownership;
 mod steam_web_api;

@@ -1,6 +1,7 @@
 ﻿import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import { listen } from '@tauri-apps/api/event'
 import { useEffect } from 'react'
+import { isFromOtherSide, useCloudSide } from '@/shared/stores/cloudStore'
 import { useIdlingStore } from '@/shared/stores/idlingStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { invoke } from '@/shared/utils/invoke'
@@ -16,6 +17,8 @@ interface IdleStateEventPayload {
   // Agent mode only - the subset Steam Families is holding back (see idlingStore's
   // familyLockedSince). Absent for CLI mode, where a locked game never starts idling at all.
   familyLockedAppIds?: number[]
+  // From SGI Cloud rather than from this computer (see src-tauri/src/cloud/live.rs)
+  cloud?: boolean
 }
 
 // Matches src-tauri/src/idling/mod.rs's IDLE_STATE_EVENT constant.
@@ -40,6 +43,15 @@ function resolveCliAccountKey() {
 // Takes `account` explicitly (rather than reading sessionStore's denormalized "active" account)
 // since this must resolve correctly for a backgrounded account's event too, same reasoning as
 // resolveCliAccountKey above.
+// What's idling and since when. Without the times (an older Cloud) the timers just start now.
+export const fetchIdling = async (account: SignedInAccount) => {
+  const [appIds, since] = await Promise.all([
+    invoke<number[]>('get_idle_state', { account }),
+    invoke<Record<number, number>>('get_idle_start_times', { account }).catch(() => ({})),
+  ])
+  return { appIds, since }
+}
+
 export function syncClaims(
   key: AccountKey,
   account: SignedInAccount,
@@ -70,6 +82,7 @@ export const useIdlingSync = () => {
   const setAppIds = useIdlingStore(state => state.setAppIds)
   const setClaimsByOwner = useIdlingStore(state => state.setClaimsByOwner)
   const setFamilyLocked = useIdlingStore(state => state.setFamilyLocked)
+  const cloudSide = useCloudSide(account && getAccountKey(account))
 
   useEffect(() => {
     if (!account) return
@@ -77,10 +90,10 @@ export const useIdlingSync = () => {
     setActiveAccount(key)
     let cancelled = false
 
-    invoke<number[]>('get_idle_state', { account })
-      .then(appIds => {
+    fetchIdling(account)
+      .then(({ appIds, since }) => {
         if (!cancelled) {
-          setAppIds(key, appIds)
+          setAppIds(key, appIds, since)
           syncClaims(key, account, setClaimsByOwner)
         }
       })
@@ -101,6 +114,7 @@ export const useIdlingSync = () => {
         ? getAccountKey({ mode: 'agent', username: event.payload.account })
         : resolveCliAccountKey()
       const eventAccount = eventKey ? useSessionStore.getState().accounts[eventKey] : undefined
+      if (eventKey && isFromOtherSide(eventKey, event.payload.cloud)) return
       if (eventKey && eventAccount) {
         setAppIds(eventKey, event.payload.appIds)
         setFamilyLocked(eventKey, event.payload.familyLockedAppIds ?? [])
@@ -112,5 +126,5 @@ export const useIdlingSync = () => {
       cancelled = true
       unlisten.then(fn => fn())
     }
-  }, [account, setActiveAccount, setAppIds, setClaimsByOwner, setFamilyLocked])
+  }, [account, cloudSide, setActiveAccount, setAppIds, setClaimsByOwner, setFamilyLocked])
 }

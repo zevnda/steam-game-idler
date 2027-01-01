@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::Duration;
 
-use tauri::{AppHandle, Emitter, Manager};
+use crate::host::{AppHandle, Emitter, Manager};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
 use tokio::sync::{oneshot, Mutex};
@@ -398,7 +398,13 @@ async fn handle_line(
         Ok(m) => m,
         Err(e) => {
             let key = account_key.lock().unwrap().clone();
-            tracing::warn!(account = %key, error = %e, raw = %line, "failed to parse steam agent IPC line");
+            // A damaged one can still hold a sign-in
+            let raw = if line.contains("B64") {
+                "left out"
+            } else {
+                line
+            };
+            tracing::warn!(account = %key, error = %e, raw, "failed to parse steam agent IPC line");
             return;
         }
     };
@@ -471,6 +477,15 @@ async fn handle_line(
                 }
             }
 
+            // Taken out of the payload first: the page only has to know that it worked.
+            if name == "cloud_sign_in" {
+                let token = payload.remove("tokenB64");
+                #[cfg(feature = "desktop")]
+                crate::cloud::sign_in::finished(app_handle, &key, payload.get("username"), token);
+                #[cfg(not(feature = "desktop"))]
+                drop(token);
+            }
+
             // A sign-in attempt (credentials after a guard prompt, or QR) failed for good - the
             // daemon only sends this from `AuthFlow.cs`'s sign-in flows, never for a session that
             // already logged on. Nothing will ever use this process again, so it's discarded here
@@ -481,10 +496,15 @@ async fn handle_line(
                 let app_handle = app_handle.clone();
                 let key = key.clone();
                 let instance = *instance;
-                tauri::async_runtime::spawn(async move {
+                crate::host::async_runtime::spawn(async move {
                     app_handle
                         .state::<crate::steam_agent::AgentManager>()
                         .discard_failed_sign_in(&key, instance)
+                        .await;
+                    #[cfg(feature = "desktop")]
+                    app_handle
+                        .state::<crate::cloud::sign_in::CloudSignIns>()
+                        .discard_failed(&key, instance)
                         .await;
                 });
             }
@@ -693,7 +713,7 @@ pub(super) fn spawn_session_lost(
     };
     let app_handle = app_handle.clone();
     let account_key = account_key.to_string();
-    tauri::async_runtime::spawn(async move {
+    crate::host::async_runtime::spawn(async move {
         handle_session_lost(&app_handle, &account_key, &steam_id, cause).await;
     });
 }

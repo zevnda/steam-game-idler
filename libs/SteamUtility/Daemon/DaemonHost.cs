@@ -195,6 +195,20 @@ namespace SteamUtility.Daemon
                         await _authFlow.LoginWithQrAsync(request.Id);
                         break;
 
+                    // The same two for SGI Cloud - see AuthFlow.HandOverForCloud
+                    case "cloud_login":
+                        await _authFlow.LoginWithCredentialsAsync(
+                            request.Id,
+                            request.User ?? "",
+                            request.PassB64 ?? "",
+                            forCloud: true
+                        );
+                        break;
+
+                    case "cloud_qr_login":
+                        await _authFlow.LoginWithQrAsync(request.Id, forCloud: true);
+                        break;
+
                     case "login_with_token":
                     {
                         // See the "login" case above - same pre-seeding, same reasoning. This is
@@ -230,6 +244,15 @@ namespace SteamUtility.Daemon
                         IpcServer.SendResponse(request.Id, true);
                         break;
 
+                    // The sign-in can't be used again afterwards
+                    case "end_sign_in":
+                        IpcServer.SendResponse(
+                            request.Id,
+                            true,
+                            new { ended = await _authFlow.EndSignInAsync() }
+                        );
+                        break;
+
                     case "get_web_session":
                     {
                         var session = await _authFlow.GetWebSessionAsync();
@@ -245,6 +268,12 @@ namespace SteamUtility.Daemon
                         SendIdleState();
                         break;
                     }
+
+                    // The Cloud was stopped to carry on here - see SteamBot.SkipResumeGrace
+                    case "cloud_stopped":
+                        _bot.SkipResumeGrace();
+                        IpcServer.SendResponse(request.Id, true);
+                        break;
 
                     case "set_persona_state":
                     {

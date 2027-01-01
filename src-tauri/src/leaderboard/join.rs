@@ -9,7 +9,8 @@ use reqwest::header::{CONTENT_TYPE, LOCATION, ORIGIN};
 use reqwest::{redirect, Url};
 use scraper::{Html, Selector};
 
-use super::client::{self, Joined, Start};
+pub use super::client::Start;
+use super::client::{self, Joined};
 use crate::error::{AppError, AppResult};
 use crate::steam_agent::AgentManager;
 use crate::steam_community::{cookie_header, session, steam_session_client_builder, SteamCookies};
@@ -42,7 +43,8 @@ pub async fn join(agents: &AgentManager, username: &str, steam_id: &str) -> AppR
     }
 }
 
-async fn proof(
+/// Also used by `cloud`, for its own server.
+pub async fn proof(
     cookies: &SteamCookies,
     steam_id: &str,
     start: &Start,

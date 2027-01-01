@@ -48,5 +48,6 @@ fn main() {
     // A directory path makes Cargo rerun when any file inside it changes.
     println!("cargo:rerun-if-changed=icons");
 
+    #[cfg(feature = "desktop")]
     tauri_build::build()
 }

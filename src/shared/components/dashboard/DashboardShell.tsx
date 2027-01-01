@@ -11,6 +11,8 @@ import { usePerfectGamesWatcher } from '@/features/achievement-unlocker/hooks/us
 import { useAutoIdleStartup } from '@/features/auto-idle/hooks/useAutoIdleStartup'
 import { useAutoFarmCards } from '@/features/card-farming/hooks/useAutoFarmCards'
 import { useCardFarmingSync } from '@/features/card-farming/hooks/useCardFarmingSync'
+import { CloudAcceptedDialog } from '@/features/cloud/components/CloudAcceptedDialog'
+import { useCloudSync } from '@/features/cloud/hooks/useCloudSync'
 import { useFreeGameClaimCorrections } from '@/features/free-games/hooks/useFreeGameClaimCorrections'
 import { useFreeGamesWatcher } from '@/features/free-games/hooks/useFreeGamesWatcher'
 import { useAchievementProgressSync } from '@/features/games-list/hooks/useAchievementProgressSync'
@@ -40,6 +42,7 @@ import { useDailyBoosterPacks } from '@/shared/hooks/useDailyBoosterPacks'
 import { useDashboardShortcuts } from '@/shared/hooks/useDashboardShortcuts'
 import { useDisableTooltipsSync } from '@/shared/hooks/useDisableTooltipsSync'
 import { useGlobalSearchShortcut } from '@/shared/hooks/useGlobalSearchShortcut'
+import { useNotificationClicks } from '@/shared/hooks/useNotificationClicks'
 import { usePerfectGamesProGuard } from '@/shared/hooks/usePerfectGamesProGuard'
 import { usePlayingSessionWatcher } from '@/shared/hooks/usePlayingSessionWatcher'
 import { usePresenceProGuard } from '@/shared/hooks/usePresenceProGuard'
@@ -66,6 +69,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   usePluginFeatureStarts()
   usePluginTierSync()
   useLeaderboardLicense()
+  useCloudSync()
   useGamesListSync()
   useAchievementProgressSync()
   useCardFarmingSync()
@@ -87,6 +91,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
   useAntiAwayStatus()
   useAutoUpdateGamesListStatus()
   useFreeGamesWatcher()
+  useNotificationClicks()
   usePerfectGamesWatcher()
   useDailyBoosterPacks()
   useFreeGameClaimCorrections()
@@ -117,6 +122,7 @@ export const DashboardShell = ({ children }: DashboardShellProps) => {
       <SteamWarning />
       <PluginLinkPrompt />
       <HarmfulPluginDialog />
+      <CloudAcceptedDialog />
       <RecapHost />
       <Banner />
 
