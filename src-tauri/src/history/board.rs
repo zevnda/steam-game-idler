@@ -130,7 +130,10 @@ pub(super) fn add(
         return true;
     }
     store::update(&path(dir), |board: &mut Board| {
-        for (date, counts) in days {
+        let joined = DateTime::<Utc>::from_timestamp_millis(board.joined_at_ms);
+        // Everything counted here is from after joining. What SGI Cloud did can be from days before
+        let since = joined.map(|at| at.date_naive()).unwrap_or_default();
+        for (date, counts) in days.iter().filter(|(date, _)| **date >= since) {
             board.days.entry(*date).or_default().counts.add(counts);
         }
         for (at_ms, change) in achievements {

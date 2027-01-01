@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use tauri::{AppHandle, Manager, State};
+use crate::host::{AppHandle, Manager, State};
 
 use crate::error::{AppError, AppResult};
 use crate::games::{
@@ -90,7 +90,7 @@ async fn presence_settings(
 /// The account's currently-idling app ids. Agent mode reads the daemon's last-reported
 /// `idle_state`; CLI mode reads its own tracked process set directly (kept fresh by
 /// `IdlingManager`'s background poller).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_idle_state(
     agent_manager: State<'_, AgentManager>,
     idling_manager: State<'_, IdlingManager>,
@@ -107,7 +107,7 @@ pub async fn get_idle_state(
 /// is for a page that mounts while a lock is already in place. Always empty for CLI mode: there
 /// the local Steam client refuses to start a locked game at all, so it never reaches the idling
 /// set and is reported as a `steam_game_unavailable` start failure instead.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_family_locked_games(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -132,7 +132,7 @@ pub async fn get_family_locked_games(
 /// `app_id` isn't part of that manager's session at all. A "start" adds it to the `"manual"`
 /// owner's claim and re-announces the union.
 #[allow(clippy::too_many_arguments)]
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn toggle_manual_idle(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -209,7 +209,7 @@ pub async fn toggle_manual_idle(
 /// The account-wide "max idle time" override - `0` means unlimited. Applies to manual idling and
 /// auto-idle only, never achievement-unlocker/card-farming (see `super::auto_stop`'s doc comment
 /// for the exact scoping).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_idling_global_max_idle_time(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -219,7 +219,7 @@ pub async fn get_idling_global_max_idle_time(
     settings::get_global_max_idle_time(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_idling_global_max_idle_time(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -232,7 +232,7 @@ pub async fn set_idling_global_max_idle_time(
 
 /// Per-game "max idle time" override - `None` clears it. Takes precedence over the account-wide
 /// global override whenever it's set (see `settings::effective_max_idle_time`'s precedence).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_idling_max_idle_time(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -243,7 +243,7 @@ pub async fn get_idling_max_idle_time(
     settings::get_max_idle_time(&app_handle, &steam_id, app_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_idling_max_idle_time(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -257,7 +257,7 @@ pub async fn set_idling_max_idle_time(
 
 /// App IDs with an active `maxIdleTime` override - backs the Game Settings tab's "customized" list
 /// indicator.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_idling_customized_app_ids(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -276,7 +276,7 @@ pub async fn get_idling_customized_app_ids(
 /// without anything actually idling underneath it. Both stop calls are idempotent no-ops when
 /// nothing is running for this account, so calling them unconditionally (rather than checking
 /// `claims_by_owner` first) is safe and avoids a second resolve-steam-id round trip.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn stop_all_idling(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -306,7 +306,7 @@ pub async fn stop_all_idling(
 
 /// Every owner's current claimed app ids, keyed by owner - lets the Idling page group its games by
 /// originating feature (manual/auto-idle/achievement-unlocker/card-farming).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_idle_claims(
     agent_manager: State<'_, AgentManager>,
     claims: State<'_, IdleClaimsRegistry>,
@@ -315,11 +315,21 @@ pub async fn get_idle_claims(
     claims.claims_by_owner(&agent_manager, &account).await
 }
 
+/// Since when each idling game runs (milliseconds since 1970), for a page that's opened later than they were started.
+#[cfg_attr(feature = "desktop", tauri::command)]
+pub async fn get_idle_start_times(
+    agent_manager: State<'_, AgentManager>,
+    claims: State<'_, IdleClaimsRegistry>,
+    account: GamesAccount,
+) -> AppResult<HashMap<u32, i64>> {
+    claims.start_times(&agent_manager, &account).await
+}
+
 /// Stops one owner's section on the Idling page - only meaningful for owners with no automation
 /// loop of their own (`"manual"`, `"auto_idle"`; see `claims::IdleClaimsRegistry::clear_owner`'s
 /// doc comment). Card-farming/achievement-unlocker's per-section stop instead calls their own
 /// `stop_farming`/`stop_achievement_unlocker` commands directly from the frontend.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn stop_owner_idling(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

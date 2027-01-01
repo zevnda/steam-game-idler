@@ -8,6 +8,8 @@ import { errorMessageKey as unlockerErrorMessageKey } from '@/features/achieveme
 import { resolveMaxConcurrentGames } from '@/features/achievement-unlocker/utils/resolveMaxConcurrentGames'
 import { errorMessageKey as autoIdleErrorMessageKey } from '@/features/auto-idle/utils/errorMessageKey'
 import { errorMessageKey as farmingErrorMessageKey } from '@/features/card-farming/utils/errorMessageKey'
+import { getAccountKey } from '@/shared/stores/sessionStore'
+import { tierOf } from '@/shared/utils/cloudTier'
 import { invoke } from '@/shared/utils/invoke'
 import { canResolveCookiesAutomatically } from '@/shared/utils/subscriptionAccess'
 
@@ -44,8 +46,11 @@ export const canStartFeature = (activity: AccountActivity, feature: AccountFeatu
 export const startFeature = async (
   account: SignedInAccount,
   feature: AccountFeature,
-  tier: ProTier,
+  plan: ProTier,
+  // Carries on with what ran before the account moved, rather than starting anew
+  isResuming = false,
 ) => {
+  const tier = tierOf(getAccountKey(account), plan)
   if (feature === 'autoIdle') {
     await invoke('start_auto_idle_games', { account })
   } else if (feature === 'achievementUnlocker') {
@@ -58,6 +63,7 @@ export const startFeature = async (
     await invoke('start_achievement_unlocker', {
       account,
       maxConcurrentGames: resolveMaxConcurrentGames(tier, settings.multipleGames),
+      isResuming,
     })
   } else {
     const manualCookies = canResolveCookiesAutomatically(false, tier)

@@ -2,8 +2,9 @@
 import { useCallback, useState } from 'react'
 import { resolveMaxConcurrentGames } from '../utils/resolveMaxConcurrentGames'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
-import { useSessionStore } from '@/shared/stores/sessionStore'
+import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
+import { tierOf } from '@/shared/utils/cloudTier'
 import { invoke } from '@/shared/utils/invoke'
 
 // Start/stop actions for the achievement-unlocker page. Reads the shared `achievementUnlockerStore`
@@ -46,7 +47,10 @@ export const useAchievementUnlockerRun = () => {
         'get_achievement_unlocker_settings',
         { account },
       )
-      const maxConcurrentGames = resolveMaxConcurrentGames(subscriptionTier, settings.multipleGames)
+      const maxConcurrentGames = resolveMaxConcurrentGames(
+        tierOf(getAccountKey(account), subscriptionTier),
+        settings.multipleGames,
+      )
       await invoke('start_achievement_unlocker', { account, maxConcurrentGames })
     } catch (error) {
       console.error('Error in (start_achievement_unlocker):', error)

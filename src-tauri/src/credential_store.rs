@@ -31,9 +31,58 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
+#[cfg(not(feature = "desktop"))]
+use in_memory::{self as keyring, Entry};
+#[cfg(feature = "desktop")]
 use keyring::Entry;
 
 use crate::error::{AppError, AppResult};
+
+/// Without the app there's no user signed in to the computer, so no credential store to use. Secrets are
+/// then only kept in memory: whoever starts the program hands them over, and they're gone when it ends.
+#[cfg(not(feature = "desktop"))]
+mod in_memory {
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    static SECRETS: Mutex<Option<HashMap<(String, String), String>>> = Mutex::new(None);
+
+    pub type Result<T> = std::result::Result<T, Error>;
+
+    #[derive(Debug, thiserror::Error)]
+    pub enum Error {
+        #[error("nothing saved")]
+        NoEntry,
+    }
+
+    pub struct Entry((String, String));
+
+    impl Entry {
+        pub fn new(service: &str, key: &str) -> Result<Self> {
+            Ok(Self((service.to_string(), key.to_string())))
+        }
+
+        pub fn set_password(&self, value: &str) -> Result<()> {
+            let mut secrets = SECRETS.lock().unwrap();
+            secrets
+                .get_or_insert_default()
+                .insert(self.0.clone(), value.to_string());
+            Ok(())
+        }
+
+        pub fn get_password(&self) -> Result<String> {
+            let secrets = SECRETS.lock().unwrap();
+            let found = secrets.as_ref().and_then(|secrets| secrets.get(&self.0));
+            found.cloned().ok_or(Error::NoEntry)
+        }
+
+        pub fn delete_credential(&self) -> Result<()> {
+            let mut secrets = SECRETS.lock().unwrap();
+            let removed = secrets.as_mut().and_then(|secrets| secrets.remove(&self.0));
+            removed.map(|_| ()).ok_or(Error::NoEntry)
+        }
+    }
+}
 
 /// Serializes every OS credential-store call in this module. `get_settings` (reads the web API
 /// key) and `agent_login_with_token` (reads a refresh token) both run their credential-store read
@@ -175,6 +224,33 @@ pub fn delete_leaderboard_key(steam_id: &str) -> AppResult<()> {
     })
     .map(|_| ())
     .map_err(|e| store_error("delete_leaderboard_key", e))
+}
+
+/// What this computer proves itself with to the Cloud server, per account (see `cloud`). Whoever has one can control
+/// that account's Cloud.
+const CLOUD_SERVICE_NAME: &str = "com.zevnda.steam-game-idler.cloud";
+
+pub fn save_cloud_key(steam_id: &str, key: &str) -> AppResult<()> {
+    with_entry(CLOUD_SERVICE_NAME, steam_id, |entry| {
+        entry.set_password(key)
+    })
+    .map_err(|e| store_error("save_cloud_key", e))
+}
+
+pub fn load_cloud_key(steam_id: &str) -> AppResult<Option<String>> {
+    with_entry(CLOUD_SERVICE_NAME, steam_id, |entry| {
+        missing_as_none(entry.get_password())
+    })
+    .map_err(|e| store_error("load_cloud_key", e))
+}
+
+/// A no-op (not an error) if there isn't one.
+pub fn delete_cloud_key(steam_id: &str) -> AppResult<()> {
+    with_entry(CLOUD_SERVICE_NAME, steam_id, |entry| {
+        missing_as_none(entry.delete_credential())
+    })
+    .map(|_| ())
+    .map_err(|e| store_error("delete_cloud_key", e))
 }
 
 /// Namespaces the user-supplied Steam Web API key override - unrelated to the two credential

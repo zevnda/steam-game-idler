@@ -20,6 +20,8 @@ import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 export function useAutoConnectSteamCookies<T extends SteamCookiesLike>(
   account: SignedInAccount | null,
   connect: (manualCookies: T | undefined) => Promise<boolean>,
+  // In SGI Cloud, which has a session of its own
+  needsNoCookies = false,
 ) {
   const subscriptionTier = useSubscriptionStore(state => state.subscriptionTier)
   const { savedCookies, isLoaded } = useSavedSteamCookies<T>()
@@ -32,7 +34,7 @@ export function useAutoConnectSteamCookies<T extends SteamCookiesLike>(
     if (attemptedKeyRef.current === accountKey) return
     attemptedKeyRef.current = accountKey
 
-    if (account.mode === 'agent' && hasGamerAccess(subscriptionTier)) {
+    if (account.mode === 'agent' && (needsNoCookies || hasGamerAccess(subscriptionTier))) {
       setIsAutoConnecting(true)
       connect(undefined).finally(() => setIsAutoConnecting(false))
       return
@@ -41,7 +43,7 @@ export function useAutoConnectSteamCookies<T extends SteamCookiesLike>(
       setIsAutoConnecting(true)
       connect(savedCookies).finally(() => setIsAutoConnecting(false))
     }
-  }, [account, isLoaded, subscriptionTier, savedCookies, connect])
+  }, [account, isLoaded, needsNoCookies, subscriptionTier, savedCookies, connect])
 
   return { isChecking: !isLoaded, isAutoConnecting }
 }

@@ -144,6 +144,12 @@ const config = [
       ],
     },
   },
+  {
+    // The Cloud beta is only there for a few weeks, so its texts aren't translated. TODO: remove this
+    // when it's over, and move what stays into en-US.json
+    files: ['src/features/cloud/**/*.tsx'],
+    rules: { 'i18next/no-literal-string': 'off' },
+  },
 ]
 
 export default config

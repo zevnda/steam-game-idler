@@ -3,12 +3,15 @@ import type { FarmingState } from '../types'
 import { listen } from '@tauri-apps/api/event'
 import { useEffect } from 'react'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
+import { isFromOtherSide, useCloudSide } from '@/shared/stores/cloudStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { invoke } from '@/shared/utils/invoke'
 import { clearSavedSteamCookiesByKey } from '@/shared/utils/steamCommunitySessionExpired'
 
 interface FarmingStateEventPayload {
   steamId: string
+  // From SGI Cloud rather than from this computer (see src-tauri/src/cloud/live.rs)
+  cloud?: boolean
   state: FarmingState
 }
 
@@ -38,6 +41,7 @@ const steamIdToAccountKey = new Map<string, AccountKey>()
 // switcher lands, the same way gamesListStore's/idlingStore's entries already do.
 export const useCardFarmingSync = () => {
   const account = useSessionStore(state => state.account)
+  const cloudSide = useCloudSide(account && getAccountKey(account))
   const setActiveAccount = useCardFarmingStore(state => state.setActiveAccount)
   const updateState = useCardFarmingStore(state => state.updateState)
 
@@ -65,7 +69,7 @@ export const useCardFarmingSync = () => {
 
     const unlisten = listen<FarmingStateEventPayload>(FARMING_STATE_EVENT, event => {
       const eventKey = steamIdToAccountKey.get(event.payload.steamId)
-      if (!eventKey) return
+      if (!eventKey || isFromOtherSide(eventKey, event.payload.cloud)) return
       updateState(eventKey, event.payload.state)
       // Fires regardless of whether the card-farming page is mounted - a backgrounded account's
       // cycle (started via useAutoFarmCards, or just left running while the user navigated away)
@@ -80,5 +84,5 @@ export const useCardFarmingSync = () => {
       cancelled = true
       unlisten.then(fn => fn())
     }
-  }, [account, setActiveAccount, updateState])
+  }, [account, cloudSide, setActiveAccount, updateState])
 }

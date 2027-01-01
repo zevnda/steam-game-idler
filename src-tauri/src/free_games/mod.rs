@@ -26,8 +26,8 @@ mod discovery;
 pub mod settings;
 pub mod store_claim;
 
+use crate::host::AppHandle;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 
 use crate::games::commands::GamesAccount;
 use crate::history::{self, Counts};

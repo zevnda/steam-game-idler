@@ -20,7 +20,7 @@
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use tauri::{AppHandle, Manager};
+use crate::host::{AppHandle, Manager};
 
 use crate::async_utils::wait_ticking;
 use crate::games::commands::GamesAccount;

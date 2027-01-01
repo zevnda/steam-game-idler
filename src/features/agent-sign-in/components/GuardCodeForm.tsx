@@ -36,23 +36,31 @@ const GuardCodeForm = ({
 }: GuardCodeFormProps) => {
   const { t } = useTranslation()
   const [code, setCode] = useState('')
+  // Steam asks for an approval in its app first, but takes a code from the app as well
+  const [isUsingCode, setIsUsingCode] = useState(false)
+  const appHint = t('auth.signIn.guardCode.appHint')
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     onSubmit(code.trim())
   }
 
-  if (guardType === 'confirmation') {
+  if (guardType === 'confirmation' && !isUsingCode) {
     return (
       <AuthCard
-        description={t('auth.signIn.guardCode.confirmationDescription')}
+        description={`${t('auth.signIn.guardCode.confirmationDescription')} ${appHint}`}
         title={t('auth.signIn.guardCode.confirmationTitle')}
       >
         <div className='flex flex-col items-center gap-4'>
           <Spinner size='lg' />
-          <Button variant='secondary' onPress={onCancel}>
-            {t('common.actions.cancel')}
-          </Button>
+          <div className='mt-2 flex gap-2'>
+            <Button variant='secondary' onPress={() => setIsUsingCode(true)}>
+              {t('auth.signIn.guardCode.useCode')}
+            </Button>
+            <Button variant='secondary' onPress={onCancel}>
+              {t('common.actions.cancel')}
+            </Button>
+          </div>
         </div>
       </AuthCard>
     )
@@ -65,7 +73,7 @@ const GuardCodeForm = ({
       description={
         isEmail
           ? t('auth.signIn.guardCode.emailDescription', { email: detail ?? '' })
-          : t('auth.signIn.guardCode.deviceDescription')
+          : `${t('auth.signIn.guardCode.deviceDescription')} ${appHint}`
       }
       title={
         isEmail ? t('auth.signIn.guardCode.emailTitle') : t('auth.signIn.guardCode.deviceTitle')
@@ -85,6 +93,7 @@ const GuardCodeForm = ({
           <Label htmlFor='guard-code-input'>{t('auth.signIn.guardCode.codeLabel')}</Label>
           <InputOTP
             autoFocus
+            className='w-fit'
             id='guard-code-input'
             isDisabled={isSubmitting}
             isInvalid={isIncorrect}
@@ -101,7 +110,7 @@ const GuardCodeForm = ({
           </InputOTP>
         </div>
 
-        <div className='flex gap-2'>
+        <div className='flex justify-center gap-2'>
           <Button
             isDisabled={code.length < GUARD_CODE_LENGTH}
             isPending={isSubmitting}

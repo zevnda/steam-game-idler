@@ -1,4 +1,4 @@
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -8,7 +8,7 @@ use super::settings;
 
 /// The account-wide "max playtime" override - `0` means unlimited. Applies across manual idling,
 /// auto-idle, achievement-unlocker, and card farming alike - see `super`'s module doc comment.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_global_max_playtime(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -18,7 +18,7 @@ pub async fn get_global_max_playtime(
     settings::get_global_max_playtime(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_global_max_playtime(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -31,7 +31,7 @@ pub async fn set_global_max_playtime(
 
 /// Per-game "max playtime" override - `None` clears it. Takes precedence over the account-wide
 /// override when set (see `settings::effective_max_playtime`'s precedence).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_max_playtime(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -42,7 +42,7 @@ pub async fn get_max_playtime(
     settings::get_max_playtime(&app_handle, &steam_id, app_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_max_playtime(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -56,7 +56,7 @@ pub async fn set_max_playtime(
 
 /// App IDs with an active `maxPlaytime` override - backs the Game Settings tab's "customized" list
 /// indicator.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_max_playtime_customized_app_ids(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

@@ -82,6 +82,7 @@ Refer to the **[documentation](https://steamgameidler.com/docs/)** for a detaile
   * **[Auto-redeem](https://steamgameidler.com/docs/features/free-games#automated-redemption)**: Automatically claim free games for any signed-in account
 * **[Favorites](https://steamgameidler.com/docs/features/favorites)**: Save your favorite games for quick access
 * **[Manually Add Games](https://steamgameidler.com/docs/features/manual-add)**: Add any games you own that have since been removed from the Steam store
+* **[Cloud](https://steamgameidler.com/docs/features/cloud)** (beta): Keep idling, farming and unlocking on our server while your PC is off, and control it from your phone
 * **[Leaderboard](https://steamgameidler.com/docs/features/leaderboard)**: Compete with other SGI users in hours, cards, achievements, streaks and more, with a new race every month
 * **[Statistics](https://steamgameidler.com/docs/features/statistics)**: See the hours, cards, achievements, free games and more that SGI got you, by day, month and year
 * **[Plugins](https://steamgameidler.com/docs/features/plugins)**: Add completely new features to SGI with official and community-made plugins

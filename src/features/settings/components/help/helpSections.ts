@@ -105,7 +105,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         id: 'sleep',
         question: 'Does it keep running while my computer is asleep?',
         answer:
-          'No. Sleep and hibernation suspend the app, so nothing idles, farms or unlocks until your computer wakes up.',
+          'No. Sleep and hibernation suspend the app, so nothing idles, farms or unlocks until your computer wakes up. To keep going with your computer off, you can join the free Cloud beta from the sidebar. It runs on our server.',
+        href: `${DOCS_URL}/features/cloud`,
       },
       {
         id: 'missingGames',

@@ -1,4 +1,4 @@
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -6,7 +6,7 @@ use crate::steam_agent::AgentManager;
 
 use super::{cache, FavoriteEntry};
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_favorites(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -16,7 +16,7 @@ pub async fn get_favorites(
     cache::read(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn add_favorite(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -31,7 +31,7 @@ pub async fn add_favorite(
     result
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn remove_favorite(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -49,7 +49,7 @@ pub async fn remove_favorite(
 /// Bulk-replaces the favorites order - used after drag-reorder in the "Favorites" tab. Mirrors the
 /// reference app's `update_custom_list`, minus its stringly-typed `list` param (this module only
 /// ever manages one list).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_favorites_order(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

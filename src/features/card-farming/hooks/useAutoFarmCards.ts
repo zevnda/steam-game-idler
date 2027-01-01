@@ -1,6 +1,7 @@
 import type { CardFarmingSettings, FarmingState, SteamCookies } from '../types'
 import { useEffect } from 'react'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
+import { useCloudStore } from '@/shared/stores/cloudStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { useSteamCookiesStore } from '@/shared/stores/steamCookiesStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -37,6 +38,8 @@ export const useAutoFarmCards = () => {
       const subscriptionTier = useSubscriptionStore.getState().subscriptionTier
       if (!account || !hasGamerAccess(subscriptionTier)) return
       if (useCardFarmingStore.getState().state.isFarming) return
+      // It does this by itself, see src-tauri/src/watchers.rs
+      if (useCloudStore.getState().running[getAccountKey(account)]) return
 
       // CLI mode: only ever reuse already-resolved saved cookies - see this hook's doc comment for
       // why acquisition is never attempted from here. Skips the tick entirely (not an error) if the

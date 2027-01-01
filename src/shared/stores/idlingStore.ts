@@ -42,7 +42,8 @@ interface IdlingStore {
   // same entry's previous startTimes (not the denormalized view) so a background account's start
   // timestamps keep advancing correctly even while a different account is active. Updates the
   // denormalized view too if `key` is still active by the time this resolves.
-  setAppIds: (key: AccountKey, appIds: number[]) => void
+  // `since` is when the backend says each one started, which is earlier than now when this page is newer
+  setAppIds: (key: AccountKey, appIds: number[], since?: Record<number, number>) => void
   // Replaces `key`'s owner-claims breakdown wholesale - fetched separately from appIds (see
   // useIdlingSync), so it has its own setter rather than being folded into setAppIds.
   setClaimsByOwner: (key: AccountKey, claimsByOwner: Record<string, number[]>) => void
@@ -77,14 +78,14 @@ export const useIdlingStore = create<IdlingStore>((set, get) => ({
       ...entry,
     })
   },
-  setAppIds: (key, appIds) => {
+  setAppIds: (key, appIds, since = {}) => {
     const state = get()
     const prevEntry = state.entries[key]
     const prevStartTimes = prevEntry?.startTimes ?? {}
     const now = Date.now()
     const startTimes: Record<number, number> = {}
     for (const appId of appIds) {
-      startTimes[appId] = prevStartTimes[appId] ?? now
+      startTimes[appId] = Math.min(prevStartTimes[appId] ?? now, since[appId] ?? now)
     }
     const entry: IdlingEntry = {
       appIds,

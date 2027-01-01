@@ -14,7 +14,7 @@
 
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, Emitter, Manager};
+use crate::host::{AppHandle, Emitter, Manager};
 
 use crate::error::AppResult;
 use crate::idling::claims::IdleClaimsRegistry;
@@ -55,7 +55,7 @@ fn next_try(tries: Option<Tries>, now: Instant) -> usize {
 /// Called when a process that was signed in has ended, whoever ended it.
 pub(super) fn process_ended(app_handle: &AppHandle, key: String, instance: u64, steam_id: String) {
     let app_handle = app_handle.clone();
-    tauri::async_runtime::spawn(async move {
+    crate::host::async_runtime::spawn(async move {
         recover(&app_handle, &key, instance, &steam_id).await;
     });
 }

@@ -6,9 +6,9 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use crate::host::Manager;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
-use tauri::Manager;
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 use tokio::process::{ChildStderr, Command};
 
@@ -166,7 +166,8 @@ pub fn locate() -> AppResult<PathBuf> {
 ///    internally (it also checks `APPDIR`) - that logic didn't resolve correctly in practice, and
 ///    building the well-known path directly is simpler and reliable.
 /// 2. **Everything else** (Windows, Linux `.deb`/`.rpm`): Tauri's `resource_dir()`.
-pub fn locate_for_agent(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
+#[cfg(feature = "desktop")]
+pub fn locate_for_agent(app_handle: &crate::host::AppHandle) -> AppResult<PathBuf> {
     #[cfg(not(windows))]
     if let Some(appdir) = std::env::var_os("APPDIR") {
         let mut path = PathBuf::from(appdir);
@@ -181,6 +182,15 @@ pub fn locate_for_agent(app_handle: &tauri::AppHandle) -> AppResult<PathBuf> {
         .resource_dir()
         .map_err(|e| AppError::PathResolution(e.to_string()))?;
     resolve_steam_utility(resource_dir)
+}
+
+/// Without the app it's next to the program, in `libs`, unless `SGI_STEAM_UTILITY_DIR` says where `libs` is.
+#[cfg(not(feature = "desktop"))]
+pub fn locate_for_agent(_: &crate::host::AppHandle) -> AppResult<PathBuf> {
+    match std::env::var_os("SGI_STEAM_UTILITY_DIR") {
+        Some(dir) => resolve_steam_utility(dir.into()),
+        None => locate(),
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -276,7 +286,7 @@ pub(crate) fn forward_stderr<F>(stderr: ChildStderr, on_line: F)
 where
     F: FnMut(&str) + Send + 'static,
 {
-    tauri::async_runtime::spawn(read_lines_lossy(stderr, on_line));
+    crate::host::async_runtime::spawn(read_lines_lossy(stderr, on_line));
 }
 
 /// [`forward_stderr`]'s read loop, generic over the reader so it's testable without a real child

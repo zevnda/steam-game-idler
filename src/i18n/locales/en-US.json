@@ -339,6 +339,8 @@
         "emailDescription": "We sent a code to {{email}}. Enter it below.",
         "confirmationTitle": "Confirm this sign-in",
         "confirmationDescription": "Approve the sign-in request in your Steam Mobile app to continue.",
+        "appHint": "Tap the shield in the app to find it.",
+        "useCode": "Enter a code instead",
         "codeLabel": "Steam Guard code",
         "incorrectCode": "That code wasn't correct. Please try again.",
         "submitButton": "Verify"
@@ -354,6 +356,8 @@
         "title": "Couldn't sign in",
         "invalidCredentials": "Incorrect username or password.",
         "denied": "Sign-in request denied in the Steam Mobile app. Please try again.",
+        "expired": "This sign-in expired. Please try again.",
+        "throttled": "Too many sign-in attempts. Try again in an hour.",
         "generic": "Something went wrong signing in. Please try again. ({{code}})"
       }
     },

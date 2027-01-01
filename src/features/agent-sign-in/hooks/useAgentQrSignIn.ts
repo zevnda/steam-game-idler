@@ -39,6 +39,8 @@ const isRecoverableQrTimeout = (code: string) =>
 // (reusing one connection across a retry instead of spawning a new one) lands.
 const MAX_AUTO_RETRIES = 1
 
+const APPROVED_SHOWN_MS = 900
+
 // Hotfix (2026-08-15): auto-retry used to fire immediately (`void start()`, no delay) on a
 // recoverable failure - see MAX_AUTO_RETRIES' comment for why that's what actually tripped the
 // rate limit. A fixed delay is a stopgap, not the real fix (that's real backoff shared with
@@ -48,10 +50,16 @@ const RETRY_DELAY_MS = 8000
 // Mirrors `useAgentSignIn.ts`'s event-filtering shape, but keyed by the opaque `sessionKey` from
 // `agent_begin_qr_login` instead of a normalized username - see `QrChallenge`'s doc comment in
 // types.ts for why no username exists until `refresh_token` resolves one.
-export const useAgentQrSignIn = () => {
+//
+// With `onCloudSignIn` it's the second sign-in SGI Cloud gets (src-tauri/src/cloud/sign_in.rs). Nobody is
+// signed in to the app then: it's called with the key `add_to_cloud` wants.
+export const useAgentQrSignIn = (onCloudSignIn?: (sessionKey: string) => void) => {
+  const isForCloud = onCloudSignIn !== undefined
+  const cancelCommand = isForCloud ? 'cancel_cloud_sign_in' : 'agent_cancel_qr_login'
   const [phase, setPhase] = useState<QrSignInPhase>({ kind: 'starting' })
   const [errorCode, setErrorCode] = useState<string | null>(null)
   const sessionKeyRef = useRef<string | null>(null)
+  const approvedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const autoRetryCountRef = useRef(0)
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Bumped by every `cancel()`. `start()` only learns its session key once `agent_begin_qr_login`
@@ -65,6 +73,7 @@ export const useAgentQrSignIn = () => {
   // call - on unmount after success, after a `login_failed` event, or a genuine user cancel.
   const cancel = useCallback(async () => {
     generationRef.current += 1
+    clearTimeout(approvedTimerRef.current)
     if (retryTimeoutRef.current) {
       clearTimeout(retryTimeoutRef.current)
       retryTimeoutRef.current = null
@@ -72,9 +81,9 @@ export const useAgentQrSignIn = () => {
     const sessionKey = sessionKeyRef.current
     sessionKeyRef.current = null
     if (sessionKey) {
-      await invoke('agent_cancel_qr_login', { sessionKey }).catch(() => {})
+      await invoke(cancelCommand, { sessionKey }).catch(() => {})
     }
-  }, [])
+  }, [cancelCommand])
 
   const start = useCallback(async () => {
     setErrorCode(null)
@@ -82,11 +91,13 @@ export const useAgentQrSignIn = () => {
     const generation = generationRef.current
 
     try {
-      const challenge = await invoke<QrChallenge>('agent_begin_qr_login')
+      const challenge = await invoke<QrChallenge>(
+        isForCloud ? 'begin_cloud_qr_sign_in' : 'agent_begin_qr_login',
+      )
       if (generation !== generationRef.current) {
         // Cancelled while this attempt was still starting - see `generationRef`
         logFrontendInfo('useAgentQrSignIn', 'QR attempt cancelled while starting - discarding it')
-        await invoke('agent_cancel_qr_login', { sessionKey: challenge.sessionKey }).catch(() => {})
+        await invoke(cancelCommand, { sessionKey: challenge.sessionKey }).catch(() => {})
         return
       }
       sessionKeyRef.current = challenge.sessionKey
@@ -98,7 +109,7 @@ export const useAgentQrSignIn = () => {
       setErrorCode(String(error))
       setPhase({ kind: 'error' })
     }
-  }, [])
+  }, [cancelCommand, isForCloud])
 
   // The way out once a code has been scanned. Steam never says when someone scans and then simply
   // doesn't respond on their phone, so without this they'd be left waiting until the code expired.
@@ -143,6 +154,14 @@ export const useAgentQrSignIn = () => {
         }
         sessionKeyRef.current = null
         setPhase({ kind: 'success' })
+      } else if (payload.event === 'cloud_sign_in') {
+        sessionKeyRef.current = null
+        // Steam only says every few seconds how it's going, so the code may still look untouched. A moment
+        // for the tick to be seen, or the window seems to jump
+        approvedTimerRef.current = setTimeout(() => {
+          setPhase({ kind: 'success' })
+          onCloudSignIn?.(payload.account)
+        }, APPROVED_SHOWN_MS)
       } else if (payload.event === 'login_failed') {
         // The backend already discards this attempt's daemon on `login_failed`
         // (`AgentManager::discard_failed_sign_in`); cancelling here as well also resets this
@@ -181,7 +200,7 @@ export const useAgentQrSignIn = () => {
         retryTimeoutRef.current = null
       }
     }
-  }, [cancel, start])
+  }, [cancel, onCloudSignIn, start])
 
   return { phase, errorCode, start, cancel, requestNewCode }
 }

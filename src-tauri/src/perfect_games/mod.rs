@@ -11,8 +11,8 @@
 mod cache;
 pub mod commands;
 
+use crate::host::{AppHandle, Emitter};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter};
 
 use crate::achievement_unlocker::settings::{self, PerfectGames};
 use crate::error::AppResult;

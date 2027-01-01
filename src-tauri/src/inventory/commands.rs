@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};
@@ -39,7 +39,7 @@ const MARKET_SESSION_AGE: Duration = Duration::from_secs(10 * 60);
 /// entirely (the casual/free-tier path, always available regardless of tier). `api_key` is an
 /// explicit Steam Web API key override; omit to use the embedded build key (see
 /// `steam_web_api::resolve_api_key`).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_inventory(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -74,7 +74,7 @@ pub async fn get_inventory(
 /// Reads back the last cached inventory for `steam_id` without hitting the network - an empty list
 /// if nothing has been cached yet (not an error, same convention `get_owned_games_cache` already
 /// uses).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_inventory_cache(
     app_handle: AppHandle,
     steam_id: String,
@@ -94,7 +94,7 @@ fn without_other_prices(mut items: Vec<InventoryItem>, currency: &str) -> Vec<In
     items
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn delete_inventory_cache(app_handle: AppHandle, steam_id: String) -> AppResult<()> {
     cache::delete(&app_handle, &steam_id)
 }
@@ -105,7 +105,7 @@ pub fn delete_inventory_cache(app_handle: AppHandle, steam_id: String) -> AppRes
 /// to 3 times first) surfaces as the dedicated `market_price_rate_limited` code rather than the
 /// generic fetch-failed one, so the frontend can special-case it (e.g. a distinct "try again in a
 /// moment" message) the same way `main`'s frontend already does.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_item_price(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -155,7 +155,7 @@ pub async fn get_item_price(
 }
 
 /// What the seller gets of a listing at `price`, or `None` if that can't be told yet.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn get_seller_amount(steam_id: String, price: f64) -> Option<f64> {
     market::seller_receives(&steam_id, price)
 }
@@ -163,7 +163,7 @@ pub fn get_seller_amount(steam_id: String, price: f64) -> Option<f64> {
 /// Lists `items` (`(assetid, price)` pairs, already adjusted/filtered by the caller - see
 /// `market::list_items`'s doc comment) on the Steam Community market for `account`.
 /// `manual_cookies` behaves exactly like [`get_inventory`]'s.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 #[allow(clippy::too_many_arguments)]
 pub async fn list_items(
     app_handle: AppHandle,
@@ -215,7 +215,7 @@ pub async fn list_items(
 /// persists the change - `main`'s `update_card_data`. Errors if `steam_id` has no cached inventory
 /// at all, or no item in it matches `market_hash_name` (mirrors `main`'s same two failure cases,
 /// typed instead of a raw string).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn update_item_price_data(
     app_handle: AppHandle,
     steam_id: String,
@@ -240,7 +240,7 @@ pub async fn update_item_price_data(
 
 /// Cancels every active market listing for `account` - `main`'s `remove_market_listings`.
 /// `manual_cookies` behaves exactly like [`get_inventory`]'s.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn remove_market_listings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -262,7 +262,7 @@ pub async fn remove_market_listings(
 /// This account's inventory selling preferences (`main`'s `tradingCards` settings category) -
 /// price preference, price adjustment, sell-price limits, delay between listings. In agent mode the
 /// currency is made to match the Steam Wallet first, so nothing is ever shown in another one.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_inventory_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -280,7 +280,7 @@ pub async fn get_inventory_settings(
 }
 
 /// Whole-struct replace - see `settings::set`'s doc comment for why this isn't a dot-path merge.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_inventory_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -294,7 +294,7 @@ pub async fn set_inventory_settings(
 /// Every badge `account` can craft right now - see `badges::scan_craftable_badges`. Reports
 /// progress through `badges::BADGE_SCAN_PROGRESS_EVENT`. `manual_cookies` behaves exactly like
 /// [`get_inventory`]'s.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn scan_craftable_badges(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -316,7 +316,7 @@ pub async fn scan_craftable_badges(
 /// Crafts each badge in `badges`, in order - see `badges::craft_badges`. One entry is the free
 /// "Craft" button, several is the Gamer-tier "Craft all"; that gate lives in the frontend only.
 /// Reports progress through `badges::BADGE_CRAFT_PROGRESS_EVENT`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn craft_badges(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -337,7 +337,7 @@ pub async fn craft_badges(
 }
 
 /// Stops `account`'s running craft run before its next game (the game being crafted finishes).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn cancel_badge_crafting(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -348,7 +348,7 @@ pub async fn cancel_badge_crafting(
 }
 
 /// Badges `account` keeps unticked in the "Craft all" review list.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_badge_craft_exclusions(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -359,7 +359,7 @@ pub async fn get_badge_craft_exclusions(
 }
 
 /// Remembers (or forgets) one badge as unticked in the "Craft all" review list.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_badge_craft_excluded(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -381,7 +381,7 @@ pub async fn set_badge_craft_excluded(
 
 /// What `account` can turn into gems, and the gems and sacks it has - see `gems::fetch`. `manual_cookies`
 /// behaves exactly like [`get_inventory`]'s.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_gem_inventory(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -401,7 +401,7 @@ pub async fn get_gem_inventory(
 }
 
 /// How many gems each kind of item is worth - see `gems::values`. Needs no account.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_gem_values(
     app_handle: AppHandle,
     requests: Vec<ValueRequest>,
@@ -411,7 +411,7 @@ pub async fn get_gem_values(
 
 /// Turns each of `items` into gems, in order, which can't be undone - see `gems::turn_in`. Reports
 /// progress through `gems::GEM_RUN_PROGRESS_EVENT`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn turn_into_gems(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -432,7 +432,7 @@ pub async fn turn_into_gems(
 }
 
 /// Stops `account`'s running [`turn_into_gems`] after the item it's on.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn cancel_turn_into_gems(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -443,7 +443,7 @@ pub async fn cancel_turn_into_gems(
 }
 
 /// Packs gems into sacks, or opens sacks - see `gems::exchange`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn exchange_gems(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -466,7 +466,7 @@ pub async fn exchange_gems(
 
 /// The games `account` can make a booster pack for, and its gems - see `boosters::fetch_games`.
 /// `manual_cookies` behaves exactly like [`get_inventory`]'s.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_booster_games(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -486,7 +486,7 @@ pub async fn get_booster_games(
 }
 
 /// The booster packs `account` owns.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_booster_packs(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -507,7 +507,7 @@ pub async fn get_booster_packs(
 
 /// Makes a booster pack for each of `packs` from gems, in order - see `boosters::make`. Reports progress
 /// through `boosters::BOOSTER_RUN_PROGRESS_EVENT`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn make_booster_packs(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -528,7 +528,7 @@ pub async fn make_booster_packs(
 }
 
 /// Opens each of `packs`, in order, which can't be undone. Reports progress like [`make_booster_packs`].
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn open_booster_packs(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -549,7 +549,7 @@ pub async fn open_booster_packs(
 }
 
 /// Stops `account`'s running [`make_booster_packs`] or [`open_booster_packs`] after the pack it's on.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn cancel_booster_run(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -560,7 +560,7 @@ pub async fn cancel_booster_run(
 }
 
 /// The games `account` gets a booster pack for every day.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_booster_list(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -570,7 +570,7 @@ pub async fn get_booster_list(
     booster_list::read(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_booster_list(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -583,7 +583,7 @@ pub async fn set_booster_list(
 
 /// Makes today's packs from the daily list, and returns how many - see `booster_list::run`. Meant to be
 /// called regularly, and only for Gamer.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn make_daily_booster_packs(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

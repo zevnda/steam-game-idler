@@ -45,6 +45,7 @@ import { useAutoConnectSteamCookies } from '@/shared/hooks/useAutoConnectSteamCo
 import { PlayIcon, SearchIcon, SettingsIcon, StopIcon } from '@/shared/icons'
 import { searchGames } from '@/shared/search/fuzzySearch'
 import { useCardFarmingStore } from '@/shared/stores/cardFarmingStore'
+import { useCloudSide } from '@/shared/stores/cloudStore'
 import { useSearchStore } from '@/shared/stores/searchStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { useSettingsModalStore } from '@/shared/stores/settingsModalStore'
@@ -121,7 +122,11 @@ export const CardFarmingPage = () => {
     removeFromBlacklist,
     clearBlacklist,
   } = useCardFarmingBlacklist()
-  const { isChecking, isAutoConnecting } = useAutoConnectSteamCookies(account, connect)
+  const { isChecking, isAutoConnecting } = useAutoConnectSteamCookies(
+    account,
+    connect,
+    useCloudSide(account && getAccountKey(account)) !== 'here',
+  )
   // Start goes through this so an agent-mode account showing as Online can choose to appear
   // offline first (GitHub issue #2096) - see CardFarmingPresenceNotice.tsx.
   const presenceNotice = useCardFarmingPresenceNotice(start)

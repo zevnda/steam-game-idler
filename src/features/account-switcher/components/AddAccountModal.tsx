@@ -245,7 +245,7 @@ export const AddAccountModal = () => {
 
   return (
     <Modal isOpen={isOpen} onOpenChange={open => !open && close()}>
-      <Modal.Backdrop className='add-account-backdrop'>
+      <Modal.Backdrop className='no-scrollbar-flash'>
         <ModalDragRegion />
         {/* `outside` so a dialog too tall for the window scrolls with the backdrop. Scrolling inside
             the body would clip the account list, whose scrollbar sits in the dialog's padding.

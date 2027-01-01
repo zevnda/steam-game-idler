@@ -1,5 +1,5 @@
+use crate::host::{AppHandle, State};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::hidden_games;
@@ -43,7 +43,7 @@ pub async fn resolve_steam_id(
 /// SteamID64 the frontend already has from `local_steam::commands::get_users`), agent mode has no
 /// other way to learn its signed-in account's resolved SteamID64. First real caller: the
 /// subscription check, which needs a SteamID64 for its API request body regardless of sign-in mode.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn resolve_account_steam_id(
     agent_manager: State<'_, AgentManager>,
     account: GamesAccount,
@@ -81,7 +81,7 @@ pub async fn resolve_account_steam_id(
 /// throttled unless `refresh_achievement_progress` is set - the frontend sets it for a first load
 /// or an explicit refresh, not for the periodic auto-update poll (see
 /// `achievement_progress::LIBRARY_REFRESH_MIN_INTERVAL`).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_owned_games(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -198,12 +198,59 @@ pub(crate) async fn all_owned_app_ids(
 /// Reads back the last cached owned-games list for `steam_id` without hitting the network - an
 /// empty list if nothing has been cached yet (not an error, same convention `get_user_summary_cache`
 /// already uses).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn get_owned_games_cache(app_handle: AppHandle, steam_id: String) -> AppResult<Vec<OwnedGame>> {
     cache::read(&app_handle, &steam_id)
 }
 
-#[tauri::command]
+/// A game of [`get_library`].
+#[cfg(not(feature = "desktop"))]
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryGame {
+    pub app_id: u32,
+    pub name: String,
+    pub playtime_minutes: u64,
+    /// `None` while that isn't known yet, and a total of 0 for a game without any.
+    pub achievements_unlocked: Option<u32>,
+    pub achievements_total: Option<u32>,
+}
+
+/// The covers of some games, for the phone page. See [`crate::game_art`].
+#[cfg(not(feature = "desktop"))]
+pub async fn get_game_art(
+    app_handle: AppHandle,
+    app_ids: Vec<u32>,
+) -> AppResult<std::collections::HashMap<u32, crate::game_art::GameArt>> {
+    crate::game_art::resolve_game_art(app_handle, app_ids).await
+}
+
+/// The account's games, most played first, with only what the phone page shows.
+/// Hidden games are left out.
+#[cfg(not(feature = "desktop"))]
+pub async fn get_library(
+    app_handle: AppHandle,
+    agent_manager: State<'_, AgentManager>,
+    account: GamesAccount,
+) -> AppResult<Vec<LibraryGame>> {
+    let steam_id = resolve_steam_id(&account, &agent_manager).await?;
+    let games = cache::read(&app_handle, &steam_id)?;
+    let mut games =
+        hidden_games::cache::visible(&app_handle, &steam_id, games, |game| game.app_id).await?;
+    games.sort_by_key(|game| std::cmp::Reverse(game.playtime_forever_minutes));
+    let games = games.into_iter().filter_map(|game| {
+        Some(LibraryGame {
+            app_id: game.app_id,
+            name: game.name?,
+            playtime_minutes: game.playtime_forever_minutes,
+            achievements_unlocked: game.achievements_unlocked,
+            achievements_total: game.achievements_total,
+        })
+    });
+    Ok(games.collect())
+}
+
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub fn delete_owned_games_cache(app_handle: AppHandle, steam_id: String) -> AppResult<()> {
     let result = cache::delete(&app_handle, &steam_id);
     match &result {

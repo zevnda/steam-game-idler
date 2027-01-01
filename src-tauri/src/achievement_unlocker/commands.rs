@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Emitter, State};
+use crate::host::{AppHandle, Emitter, State};
 
 use crate::achievements::library_run::LibraryRunRegistry;
 use crate::error::{AppError, AppResult};
@@ -15,7 +15,7 @@ use import_timings::AchievementTiming;
 use order::AchievementOrder;
 use settings::AchievementUnlockerSettings;
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_unlocker_queue(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -25,7 +25,7 @@ pub async fn get_achievement_unlocker_queue(
     cache::read(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn add_to_achievement_unlocker_queue(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -36,7 +36,7 @@ pub async fn add_to_achievement_unlocker_queue(
     cache::add(&app_handle, &steam_id, game).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn remove_from_achievement_unlocker_queue(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -49,7 +49,7 @@ pub async fn remove_from_achievement_unlocker_queue(
 
 /// Bulk-replaces the queue order - used after drag-reorder on the queue page. Mirrors
 /// `favorites::commands::set_favorites_order`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_achievement_unlocker_queue_order(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -60,7 +60,7 @@ pub async fn set_achievement_unlocker_queue_order(
     cache::set_order(&app_handle, &steam_id, queue).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_unlocker_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -71,7 +71,7 @@ pub async fn get_achievement_unlocker_settings(
 }
 
 /// Whole-struct replace - see `settings::set`'s doc comment for why this isn't a dot-path merge.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_achievement_unlocker_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -85,7 +85,7 @@ pub async fn set_achievement_unlocker_settings(
     Ok(saved)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_unlocker_max_unlocks(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -97,7 +97,7 @@ pub async fn get_achievement_unlocker_max_unlocks(
 }
 
 /// `max_unlocks: None` clears the per-game override - see `settings::set_max_unlocks`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_achievement_unlocker_max_unlocks(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -111,7 +111,7 @@ pub async fn set_achievement_unlocker_max_unlocks(
 
 /// App IDs with an active `maxUnlocks` override - backs the Game Settings tab's "customized" list
 /// indicator.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_unlocker_customized_app_ids(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -122,7 +122,7 @@ pub async fn get_achievement_unlocker_customized_app_ids(
 }
 
 /// `None` if `app_id` has never had a custom order saved - see `order::get`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_order(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -134,7 +134,7 @@ pub async fn get_achievement_order(
 }
 
 /// Whole-replace - see `order::save`'s doc comment for why this isn't a merge.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn save_achievement_order(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -152,7 +152,7 @@ pub async fn save_achievement_order(
 /// account, so this doesn't take a `GamesAccount`. The Steam Web API key override (if any) is read
 /// from the OS credential store internally, same convention `games::commands::get_owned_games`
 /// already uses.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn import_achievement_timings(
     app_id: u32,
     steam_input: String,
@@ -167,7 +167,7 @@ pub async fn import_achievement_timings(
 /// is resolved by the frontend (1, or up to `manager::MAX_CONCURRENT_GAMES` for gamer-tier accounts
 /// with the `multipleGames` setting on - see `AchievementUnlockerSettings::multiple_games`'s doc
 /// comment) and clamped here, not re-derived - this command doesn't re-check the tier gate itself.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn start_achievement_unlocker(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -175,6 +175,8 @@ pub async fn start_achievement_unlocker(
     library_runs: State<'_, LibraryRunRegistry>,
     account: GamesAccount,
     max_concurrent_games: u32,
+    // After moving the account, or a restart of the Cloud. Left out when the user starts it.
+    is_resuming: Option<bool>,
 ) -> AppResult<AchievementUnlockerState> {
     if matches!(account, GamesAccount::Local { .. }) {
         require_steam_running()?;
@@ -191,7 +193,14 @@ pub async fn start_achievement_unlocker(
         return Err(AppError::LibraryAchievementRunInProgress);
     }
     unlocker_manager
-        .start(&app_handle, steam_id, account, max_concurrent_games, None)
+        .start(
+            &app_handle,
+            steam_id,
+            account,
+            max_concurrent_games,
+            None,
+            is_resuming.unwrap_or(false),
+        )
         .await
 }
 
@@ -224,6 +233,7 @@ pub async fn unlock_only(
             account.clone(),
             1,
             Some(app_id),
+            false,
         )
         .await?;
     Ok(())
@@ -234,7 +244,7 @@ pub async fn unlock_only(
 /// `start_achievement_unlocker`'s `max_concurrent_games` is otherwise only ever resolved once at
 /// session start (see `manager.rs`'s doc comment for why that's not enough on its own). A no-op if
 /// no session is currently running for `account`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn update_achievement_unlocker_concurrency(
     agent_manager: State<'_, AgentManager>,
     unlocker_manager: State<'_, AchievementUnlockerManager>,
@@ -250,7 +260,7 @@ pub async fn update_achievement_unlocker_concurrency(
 
 /// Stops `account`'s unlock automation session if one is running - idempotent (a no-op if nothing
 /// is tracked).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn stop_achievement_unlocker(
     agent_manager: State<'_, AgentManager>,
     unlocker_manager: State<'_, AchievementUnlockerManager>,
@@ -262,7 +272,7 @@ pub async fn stop_achievement_unlocker(
 
 /// The account's current unlock automation state - a default/not-running state if nothing is
 /// running.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_achievement_unlocker_state(
     agent_manager: State<'_, AgentManager>,
     unlocker_manager: State<'_, AchievementUnlockerManager>,

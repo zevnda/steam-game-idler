@@ -22,10 +22,16 @@ type SignInPhase =
 // so events can only be matched against a session by comparing like for like.
 const normalizeUsername = (username: string) => username.trim().toLowerCase()
 
-export const useAgentSignIn = () => {
+// What the Cloud's sign-in goes by instead, see src-tauri/src/cloud/sign_in.rs::password_key
+const cloudKey = (username: string) => `cloud-${normalizeUsername(username)}`
+
+// `onCloudSignIn`: see useAgentQrSignIn
+export const useAgentSignIn = (onCloudSignIn?: (sessionKey: string) => void) => {
+  const isForCloud = onCloudSignIn !== undefined
   const [phase, setPhase] = useState<SignInPhase>({ kind: 'form' })
   const [errorCode, setErrorCode] = useState<string | null>(null)
   const activeAccountRef = useRef<string | null>(null)
+  const usernameRef = useRef('')
 
   useEffect(() => {
     const unlisten = listen<AgentEventPayload>(AGENT_EVENT_NAME, ({ payload }) => {
@@ -43,6 +49,11 @@ export const useAgentSignIn = () => {
         // through on the Rust side (`AgentManager::key_for` normalizes again either way).
         useSessionStore.getState().setAccount({ mode: 'agent', username: payload.account })
         setPhase({ kind: 'success' })
+      } else if (payload.event === 'cloud_sign_in') {
+        // Finished, so cancelling has to leave it alone from here on
+        activeAccountRef.current = null
+        setPhase({ kind: 'success' })
+        onCloudSignIn?.(payload.account)
       } else if (payload.event === 'login_failed') {
         activeAccountRef.current = null
         setPhase({ kind: 'form' })
@@ -59,16 +70,20 @@ export const useAgentSignIn = () => {
     return () => {
       unlisten.then(stop => stop())
     }
-  }, [])
+  }, [onCloudSignIn])
 
   const signIn = async (username: string, password: string) => {
-    const account = normalizeUsername(username)
+    const account = isForCloud ? cloudKey(username) : normalizeUsername(username)
     activeAccountRef.current = account
+    usernameRef.current = username
     setErrorCode(null)
     setPhase({ kind: 'submitting' })
 
     try {
-      const outcome = await invoke<LoginOutcome>('agent_login', { username, password })
+      const outcome = await invoke<LoginOutcome>(isForCloud ? 'cloud_sign_in' : 'agent_login', {
+        username,
+        password,
+      })
       applyOutcome(outcome)
     } catch (error) {
       activeAccountRef.current = null
@@ -79,6 +94,8 @@ export const useAgentSignIn = () => {
 
   const applyOutcome = (outcome: LoginOutcome) => {
     if (outcome.status === 'success') {
+      // Its event says so, once the sign-in is really there
+      if (isForCloud) return
       if (activeAccountRef.current) {
         useSessionStore.getState().setAccount({ mode: 'agent', username: activeAccountRef.current })
       }
@@ -110,7 +127,10 @@ export const useAgentSignIn = () => {
     setPhase({ ...phase, isSubmitting: true, isIncorrect: false })
 
     try {
-      await invoke('agent_submit_guard_code', { username: activeAccountRef.current, code })
+      await invoke(isForCloud ? 'submit_cloud_guard_code' : 'agent_submit_guard_code', {
+        username: usernameRef.current,
+        code,
+      })
       // The submit_guard_code response only confirms Steam received the code - the actual
       // outcome (correct/incorrect/success) arrives later as one of the events handled above, so
       // the UI stays in a submitting state until then rather than resolving here.
@@ -121,6 +141,9 @@ export const useAgentSignIn = () => {
   }
 
   const cancel = () => {
+    if (isForCloud && activeAccountRef.current) {
+      invoke('cancel_cloud_sign_in', { sessionKey: activeAccountRef.current }).catch(() => {})
+    }
     activeAccountRef.current = null
     setErrorCode(null)
     setPhase({ kind: 'form' })

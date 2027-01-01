@@ -3,11 +3,14 @@ import type { AchievementUnlockerState } from '../types'
 import { listen } from '@tauri-apps/api/event'
 import { useEffect } from 'react'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
+import { isFromOtherSide, useCloudSide } from '@/shared/stores/cloudStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { invoke } from '@/shared/utils/invoke'
 
 interface AchievementUnlockerStateEventPayload {
   steamId: string
+  // From SGI Cloud rather than from this computer (see src-tauri/src/cloud/live.rs)
+  cloud?: boolean
   state: AchievementUnlockerState
 }
 
@@ -36,6 +39,7 @@ const steamIdToAccountKey = new Map<string, AccountKey>()
 // gamesListStore's/idlingStore's/cardFarmingStore's entries already do.
 export const useAchievementUnlockerSync = () => {
   const account = useSessionStore(state => state.account)
+  const cloudSide = useCloudSide(account && getAccountKey(account))
   const setActiveAccount = useAchievementUnlockerStore(state => state.setActiveAccount)
   const updateState = useAchievementUnlockerStore(state => state.updateState)
 
@@ -65,7 +69,8 @@ export const useAchievementUnlockerSync = () => {
       ACHIEVEMENT_UNLOCKER_STATE_EVENT,
       event => {
         const eventKey = steamIdToAccountKey.get(event.payload.steamId)
-        if (eventKey) updateState(eventKey, event.payload.state)
+        if (!eventKey || isFromOtherSide(eventKey, event.payload.cloud)) return
+        updateState(eventKey, event.payload.state)
       },
     )
 
@@ -73,5 +78,5 @@ export const useAchievementUnlockerSync = () => {
       cancelled = true
       unlisten.then(fn => fn())
     }
-  }, [account, setActiveAccount, updateState])
+  }, [account, cloudSide, setActiveAccount, updateState])
 }

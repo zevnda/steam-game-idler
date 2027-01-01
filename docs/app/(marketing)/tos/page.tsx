@@ -19,8 +19,7 @@ export default function TermsOfService() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> December 31,
-              2026
+              <span className='text-text-primary font-semibold'>Last Updated:</span> January 2, 2027
             </p>
             <p className='text-text-muted leading-relaxed'>
               These Terms of Service (&quot;Terms&quot;) govern your use of Steam Game Idler
@@ -206,6 +205,46 @@ export default function TermsOfService() {
               recorded. We may reset scores, remove accounts, or change or close the leaderboard at
               any time.
             </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>
+              5.5 SGI Cloud Beta
+            </h3>
+            <p className='text-text-muted leading-relaxed mb-4'>
+              SGI Cloud runs SGI for your Steam account on our server. It&apos;s an optional, free
+              beta with a limited number of spots. By joining it, you understand that:
+            </p>
+            <ul className='list-disc pl-6 space-y-2 text-text-muted'>
+              <li>
+                You may only add a Steam account that is your own. Adding it gives our server access
+                to that account, to do what you set up in SGI
+              </li>
+              <li>
+                What it does counts as your own use of SGI, and everything in sections 7 and 8
+                applies to it. Steam&apos;s rules don&apos;t allow idling, on your computer or on
+                our server
+              </li>
+              <li>
+                Your account is used from another country, which Steam can see. You can remove it
+                from the Cloud at any time
+              </li>
+              <li>
+                It&apos;s a test. It can be slow, stop working or lose data, and it isn&apos;t
+                guaranteed to run all the time
+              </li>
+              <li>
+                A spot is for a limited time, usually a week. Applying doesn&apos;t guarantee one,
+                and a spot that isn&apos;t used in time may go to another person
+              </li>
+              <li>
+                You may not share your spot, disturb the service, or use it for anything other than
+                running SGI
+              </li>
+              <li>
+                We may change, pause or end the beta, or remove an account from it, at any time. If
+                SGI Cloud becomes a paid plan later, you won&apos;t be charged unless you subscribe
+                to it yourself
+              </li>
+            </ul>
           </section>
 
           <section>

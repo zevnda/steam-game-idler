@@ -17,18 +17,28 @@ interface QrSignInPanelProps {
   errorCode: string | null
   onRetry: () => void
   onNewCode: () => void
+  // Where the code comes first, "Or scan" makes no sense
+  hideLabel?: boolean
 }
 
 // Purely presentational - unlike the old `QrCodeForm`, this doesn't own `useAgentQrSignIn` itself
 // (see `SignInScreen.tsx`'s doc comment on why that hook is lifted up to run continuously
 // alongside the credentials flow, not mounted/unmounted with this panel's visibility).
-const QrSignInPanel = ({ phase, errorCode, onRetry, onNewCode }: QrSignInPanelProps) => {
+const QrSignInPanel = ({
+  phase,
+  errorCode,
+  onRetry,
+  onNewCode,
+  hideLabel = false,
+}: QrSignInPanelProps) => {
   const { t } = useTranslation()
   const scanState = phase.kind === 'challenge' ? phase.scanState : 'waiting'
 
   return (
     <div className='flex w-full flex-col items-center gap-3'>
-      <p className='text-sm font-semibold text-foreground'>{t('auth.signIn.qrCode.scanLabel')}</p>
+      {!hideLabel && (
+        <p className='text-sm font-semibold text-foreground'>{t('auth.signIn.qrCode.scanLabel')}</p>
+      )}
 
       {phase.kind === 'error' ? null : (
         // One box for both states, so the code replaces the skeleton without moving anything.

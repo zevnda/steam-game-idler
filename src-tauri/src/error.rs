@@ -272,6 +272,18 @@ pub enum AppError {
     #[error("leaderboard refused: {0}")]
     LeaderboardRefused(String),
 
+    /// The Cloud server, or Steam when joining, can't be reached or has trouble of its own.
+    #[error("cloud unavailable: {0}")]
+    Cloud(String),
+
+    /// An account's lists and settings couldn't be read or replaced, see `setup`.
+    #[error("setup: {0}")]
+    SetupIo(String),
+
+    /// The Cloud server said no, with its reason.
+    #[error("cloud refused: {0}")]
+    CloudRefused(String),
+
     /// The project owner took this account off the leaderboard.
     #[error("account was removed from the leaderboard")]
     LeaderboardRemoved,
@@ -386,6 +398,9 @@ impl AppError {
                 "leaderboard_failed".to_string()
             }
             AppError::LeaderboardRemoved => "leaderboard_removed".to_string(),
+            AppError::Cloud(_) => "cloud_unavailable".to_string(),
+            AppError::SetupIo(_) => "setup_io_failed".to_string(),
+            AppError::CloudRefused(code) => format!("cloud_{code}"),
             AppError::PerfectGamesIo(_) => "perfect_games_io_failed".to_string(),
             AppError::SteamCredentialsStoreIo(_) => "steam_credentials_store_io_failed".to_string(),
             AppError::ZoomFactorFailed(_) => "zoom_factor_failed".to_string(),

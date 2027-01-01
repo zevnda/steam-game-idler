@@ -45,7 +45,7 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, Emitter, Manager};
+use crate::host::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 
 use crate::error::AppResult;
@@ -525,7 +525,7 @@ fn spawn_rotation_loop(
         interval_minutes = first_interval_minutes,
         "auto-idle: rotation scheduled"
     );
-    tauri::async_runtime::spawn(async move {
+    crate::host::async_runtime::spawn(async move {
         let mut interval_minutes = first_interval_minutes;
         loop {
             tokio::time::sleep(Duration::from_secs(u64::from(interval_minutes) * 60)).await;

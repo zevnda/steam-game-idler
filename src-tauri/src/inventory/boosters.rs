@@ -16,11 +16,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::Duration;
 
+use crate::host::AppHandle;
 use chrono::{DateTime, Datelike, NaiveDateTime, Utc};
 use scraper::Html;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::AppHandle;
 
 use crate::error::{AppError, AppResult};
 use crate::history::{self, Counts};

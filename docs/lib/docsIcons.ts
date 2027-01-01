@@ -9,6 +9,7 @@ import {
   BrushIcon,
   BugIcon,
   CardFarmingIcon,
+  CloudIcon,
   CodeIcon,
   ConnectIcon,
   CreditCardIcon,
@@ -57,7 +58,7 @@ import {
  * app counterpart use the nearest fitting one. Pages inside a feature folder (How It Works, Special
  * Flags...) deliberately have none - only the folder carries one.
  */
-const ICONS: Record<string, ComponentType> = {
+export const DOCS_ICONS: Record<string, ComponentType> = {
   AchievementUnlocker: AchievementUnlockerIcon,
   AutoIdle: AutoIdleIcon,
   Bell: BellIcon,
@@ -65,6 +66,7 @@ const ICONS: Record<string, ComponentType> = {
   Brush: BrushIcon,
   Bug: BugIcon,
   CardFarming: CardFarmingIcon,
+  Cloud: CloudIcon,
   Code: CodeIcon,
   Connect: ConnectIcon,
   CreditCard: CreditCardIcon,
@@ -112,7 +114,7 @@ const ICONS: Record<string, ComponentType> = {
 export function docsIconsPlugin() {
   const resolve = <T extends { icon?: unknown }>(node: T) => {
     if (typeof node.icon !== 'string') return node
-    const Icon = ICONS[node.icon]
+    const Icon = DOCS_ICONS[node.icon]
     if (!Icon) console.warn(`[docs icons] Unknown icon "${node.icon}" - add it to lib/docsIcons.ts`)
     node.icon = Icon ? createElement(Icon) : undefined
     return node

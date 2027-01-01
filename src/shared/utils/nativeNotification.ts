@@ -9,7 +9,8 @@ import {
 // `notification:default` capability), so this is a thin JS-side wrapper, no new Rust command
 // needed. Requests permission lazily on first use rather than at app startup, matching `main`'s own
 // behavior - only free-games' watcher calls this today.
-export async function sendNativeNotification(title: string, body: string) {
+// `href` is the page a click on it opens, see useNotificationClicks.
+export async function sendNativeNotification(title: string, body: string, href: string) {
   try {
     let permissionGranted = await isPermissionGranted()
 
@@ -19,7 +20,7 @@ export async function sendNativeNotification(title: string, body: string) {
     }
 
     if (permissionGranted) {
-      sendNotification({ title, body })
+      sendNotification({ title, body, extra: { href } })
     }
   } catch (error) {
     console.error('Error in (sendNativeNotification):', error)

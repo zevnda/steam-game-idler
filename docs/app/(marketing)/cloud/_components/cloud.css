@@ -1,0 +1,975 @@
+/* The Cloud page. One sky runs through it: day at the top, a whole night in the middle, morning at the end. */
+.cloud {
+  --deep: #0a1a33;
+  background: var(--deep);
+  color: #fff;
+}
+.cloud > footer {
+  background: #000;
+}
+.cloud-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+}
+.cloud-h1,
+.cloud-h2,
+.cloud-h3 {
+  color: #fff;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.cloud-h1 {
+  font-size: clamp(2.6rem, 5.2vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.cloud-h2 {
+  font-size: clamp(2.2rem, 4.4vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.cloud-h3 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.cloud-lead {
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.5;
+  color: #fff;
+}
+.cloud-text {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: #dbe7f8;
+}
+.cloud-link {
+  color: #8fd0ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cloud-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding-inline: 2rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b2c57;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    scale 0.15s;
+}
+.cloud-button:hover {
+  background: #dcefff;
+}
+.cloud-button:active {
+  scale: 0.97;
+}
+.cloud :is(a, button, summary, input):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.cloud-section {
+  position: relative;
+  padding-block: clamp(6rem, 11vw, 10rem);
+}
+.cloud-section--deep {
+  background: var(--deep);
+}
+
+/* Clouds */
+.cloud-puff {
+  position: absolute;
+  pointer-events: none;
+}
+.cloud-puff__night {
+  opacity: 0;
+  transition: opacity 1.3s ease;
+}
+.cloud-hero[data-off='true'] .cloud-puff__night,
+.cloud-window:is([data-now='0'], [data-now='1'], [data-now='2']) .cloud-puff__night {
+  opacity: 1;
+}
+.cloud-far {
+  animation: cloud-sway 34s ease-in-out infinite alternate;
+}
+@keyframes cloud-sway {
+  from {
+    translate: -1.5rem 0;
+  }
+  to {
+    translate: 3.5rem 0;
+  }
+}
+
+/* Hero. The button turns day into night, both are there and one fades */
+.cloud-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: 64px;
+  background: linear-gradient(180deg, #1763c0, #2d7fdc 45%, #86c6fa);
+}
+.cloud-hero__night {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #061027, #0d2450 55%, #234a86);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.cloud-hero[data-off='true'] .cloud-hero__night {
+  opacity: 1;
+}
+.cloud-hero__grid {
+  display: grid;
+}
+.cloud-hero__text {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(2.5rem, 7vw, 4rem);
+}
+.cloud-scene {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 1rem auto 0;
+  aspect-ratio: 100 / 92;
+  container-type: inline-size;
+}
+@media (min-width: 1024px) {
+  .cloud-hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 1rem;
+    align-items: end;
+  }
+  .cloud-hero__text {
+    align-self: center;
+    padding-block: 3rem;
+  }
+  .cloud-scene {
+    max-width: min(690px, 86vh);
+    margin: 1.5rem 0 0 auto;
+  }
+}
+.cloud-scene > * {
+  position: absolute;
+}
+.cloud-scene__back {
+  left: 3cqw;
+  top: 9cqw;
+  width: 92cqw;
+}
+.cloud-scene__front--left {
+  left: -4cqw;
+  top: 27cqw;
+  width: 50cqw;
+}
+.cloud-scene__front--right {
+  right: -5cqw;
+  top: 25cqw;
+  width: 54cqw;
+}
+.cloud-scene__front--middle {
+  left: 22cqw;
+  top: 27cqw;
+  width: 52cqw;
+}
+.cloud-game {
+  left: 0;
+  top: 0;
+  width: 13cqw;
+  overflow: hidden;
+  border-radius: 1.3cqw;
+  transform-origin: 0 0;
+  transform: translate(calc(var(--x0) * 1cqw), calc(var(--y0) * 1cqw)) scale(0.58);
+  transition: transform 1.25s cubic-bezier(0.5, 0, 0.15, 1) calc(var(--i) * 90ms);
+}
+.cloud-hero[data-off='true'] .cloud-game {
+  transform: translate(calc(var(--x1) * 1cqw), calc(var(--y1) * 1cqw)) rotate(var(--turn));
+}
+/* How long it's been idling in the Cloud, like on a cover in SGI. Too small to read on a phone */
+.cloud-game__time {
+  position: absolute;
+  top: 0.9cqw;
+  left: 0.9cqw;
+  display: none;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.25em 0.6em;
+  border-radius: 99px;
+  background: #0a0c10e0;
+  color: #fff;
+  font-size: max(11px, 1.75cqw);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+@media (min-width: 640px) {
+  .cloud-game__time {
+    display: flex;
+  }
+}
+.cloud-hero[data-off='true'] .cloud-game__time {
+  opacity: 1;
+  transition-delay: 1.3s;
+}
+.cloud-tile {
+  display: grid;
+  place-items: center;
+  background: #0d0f13;
+}
+.cloud-scene .cloud-tile {
+  left: 42cqw;
+  top: 32cqw;
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 3.4cqw;
+  rotate: -3deg;
+}
+.cloud-orb {
+  inset: 0;
+}
+.cloud-orb span {
+  position: absolute;
+  right: 2cqw;
+  top: 2cqw;
+  width: 15cqw;
+  height: 15cqw;
+  border-radius: 50%;
+  transition:
+    translate 1.5s cubic-bezier(0.5, 0, 0.15, 1),
+    opacity 1s;
+}
+.cloud-orb__sun {
+  background: #ffe9a3;
+}
+.cloud-orb__moon {
+  background: #e9f1ff;
+  translate: 0 46cqw;
+  opacity: 0;
+}
+.cloud-hero[data-off='true'] .cloud-orb__sun {
+  translate: 0 46cqw;
+  opacity: 0;
+}
+.cloud-hero[data-off='true'] .cloud-orb__moon {
+  translate: 0 0;
+  opacity: 1;
+}
+.cloud-desk {
+  inset: 0 0 auto;
+  width: 100%;
+  overflow: visible;
+}
+.desk-case {
+  fill: #1d3a68;
+}
+.desk-metal,
+.desk-mug {
+  fill: #2f5590;
+}
+.desk-mug {
+  fill: #e9734f;
+}
+.desk-mug-ear {
+  stroke: #e9734f;
+}
+.desk-fan {
+  stroke: #4d7fc4;
+}
+.desk-screen {
+  fill: #0b0c0f;
+}
+.desk-window {
+  transition: opacity 0.35s ease;
+}
+.cloud-hero[data-off='true'] .desk-window {
+  opacity: 0;
+}
+/* On the tower. Green with the PC on. The ring shows that it can be pressed */
+.cloud-power {
+  left: 77cqw;
+  top: 56cqw;
+  display: grid;
+  place-items: center;
+  width: 10cqw;
+  height: 10cqw;
+  border-radius: 50%;
+  background: #7ce0a3;
+  color: #0c2a1b;
+  cursor: pointer;
+  transition:
+    background 0.35s,
+    color 0.35s,
+    scale 0.15s;
+}
+.cloud-power svg {
+  width: 56%;
+}
+/* Big enough for a thumb, also where the drawing is small */
+.cloud-power::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+.cloud-power::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: #7ce0a3;
+  animation: cloud-ring 2.4s ease-out infinite;
+}
+@keyframes cloud-ring {
+  from {
+    opacity: 0.9;
+  }
+  70%,
+  to {
+    scale: 1.65;
+    opacity: 0;
+  }
+}
+.cloud-power:hover {
+  background: #a4f0c1;
+}
+.cloud-power:active {
+  scale: 0.9;
+}
+.cloud-hero[data-off='true'] .cloud-power {
+  background: #10233f;
+  color: #a9c8f2;
+}
+.cloud-hero[data-off='true'] .cloud-power:hover {
+  background: #2f5590;
+  color: #fff;
+}
+.cloud-hero[data-off='true'] .cloud-power::after {
+  color: #a9c8f2;
+}
+
+/* A day goes by */
+.cloud-day {
+  padding-block: clamp(5rem, 10vw, 9rem) clamp(5rem, 9vw, 8rem);
+  background: var(--deep);
+}
+.cloud-day__grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.cloud-window {
+  position: sticky;
+  top: 64px;
+  z-index: 3;
+  overflow: hidden;
+  height: 29vh;
+  margin-inline: calc(clamp(1.25rem, 4vw, 2rem) * -1);
+  border-radius: 0 0 28px 28px;
+  background: #0d2450;
+}
+.cloud-window__sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+.cloud-window__sky--dusk {
+  background: linear-gradient(180deg, #14264f, #4b4a80 55%, #e08a6a);
+}
+.cloud-window__sky--night {
+  background: linear-gradient(180deg, #050d20, #0f2a5a);
+}
+.cloud-window__sky--dawn {
+  background: linear-gradient(180deg, #3d7fc9, #8fbfe8 50%, #ffd3a1);
+}
+.cloud-window__sky--noon {
+  background: linear-gradient(180deg, #1763c0, #86c6fa);
+}
+.cloud-window[data-now='0'] .cloud-window__sky--dusk,
+.cloud-window:is([data-now='1'], [data-now='2']) .cloud-window__sky--night,
+.cloud-window[data-now='3'] .cloud-window__sky--dawn,
+.cloud-window[data-now='4'] .cloud-window__sky--noon {
+  opacity: 1;
+}
+/* A wide, low window on a tablet would otherwise be all cloud */
+.cloud-window .cloud-puff {
+  max-width: 27rem;
+}
+.cloud-window__sun,
+.cloud-window__moon {
+  max-width: 7.5rem;
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition:
+    left 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+    top 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cloud-window__sun {
+  left: 8%;
+  top: 110%;
+  background: #ffe9a3;
+}
+.cloud-window[data-now='3'] .cloud-window__sun {
+  left: 16%;
+  top: 46%;
+}
+.cloud-window[data-now='4'] .cloud-window__sun {
+  left: 66%;
+  top: 12%;
+}
+.cloud-window__moon {
+  left: 14%;
+  top: 44%;
+  background: #e9f1ff;
+}
+.cloud-window[data-now='1'] .cloud-window__moon {
+  left: 38%;
+  top: 12%;
+}
+.cloud-window[data-now='2'] .cloud-window__moon {
+  left: 64%;
+  top: 30%;
+}
+.cloud-window:is([data-now='3'], [data-now='4']) .cloud-window__moon {
+  left: 90%;
+  top: 110%;
+}
+.cloud-window__clock {
+  position: absolute;
+  inset: auto 0 7%;
+  text-align: center;
+  font-size: clamp(3.4rem, 9vw, 7.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  transition: color 1.1s ease;
+}
+.cloud-window:is([data-now='3'], [data-now='4']) .cloud-window__clock {
+  color: #0a1a33;
+}
+.cloud-moment {
+  padding-block: 3rem;
+}
+/* The line between the window and the moments, with a stop for each. It takes on the sky's colours up to
+   where the reader is. `Day.tsx` measures it */
+.cloud-line {
+  --x: 0.6rem;
+  position: relative;
+  padding-left: 2.5rem;
+}
+.cloud-line::before,
+.cloud-line::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--x) - 2px);
+  top: var(--from, 0);
+  width: 4px;
+  height: var(--length, 0);
+  border-radius: 9px;
+  background: #1b345c;
+}
+.cloud-line::after {
+  background: linear-gradient(#e99573, #7f8fe0 25%, #86a8e0 50%, #ffd3a1 75%, #6fbdfb);
+  clip-path: inset(0 0 calc(100% - var(--at, 0px)));
+}
+.cloud-stop {
+  position: absolute;
+  top: 0.575em;
+  left: calc(var(--x) - 2.5rem);
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 4px solid #2c4f85;
+  border-radius: 50%;
+  background: var(--deep);
+  translate: -50% -50%;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.cloud-moment[data-passed='true'] .cloud-stop {
+  border-color: var(--stop);
+  background: var(--stop);
+}
+/* The moon, which comes back as the sun */
+.cloud-line__head {
+  position: absolute;
+  top: calc(var(--from, 0px) + var(--at, 0px));
+  left: var(--x);
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e9f1ff;
+  box-shadow: 0 0 26px 5px #a9c8f2aa;
+  list-style: none;
+  translate: -50% -50%;
+  transition:
+    background 0.8s,
+    box-shadow 0.8s;
+}
+.cloud-line:is([data-now='3'], [data-now='4']) .cloud-line__head {
+  background: #ffe08a;
+  box-shadow: 0 0 26px 5px #ffd76faa;
+}
+.cloud-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem 0.9rem 0.9rem;
+  border-radius: 14px;
+  background: #132947;
+}
+@media (min-width: 1024px) {
+  .cloud-day__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(3rem, 7vw, 6.5rem);
+  }
+  .cloud-window {
+    top: 104px;
+    margin-inline: 0;
+    border-radius: 28px;
+    height: min(680px, calc(100vh - 150px));
+  }
+  .cloud-moment {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 62vh;
+  }
+  /* Not the whole moment, or its stop would fade too */
+  .cloud-moment > *,
+  .cloud-moment__title {
+    transition: opacity 0.5s;
+  }
+  .cloud-moment[data-now='false'] > :not(h3),
+  .cloud-moment[data-now='false'] .cloud-moment__title {
+    opacity: 0.35;
+  }
+  .cloud-line {
+    --gap: clamp(3rem, 7vw, 6.5rem);
+    --x: calc(var(--gap) / -2);
+    padding-left: 0;
+  }
+  .cloud-stop {
+    left: var(--x);
+  }
+}
+
+/* The phone, in daylight */
+.cloud-phone-section {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1763c0, #2d7fdc 50%, #7cbff7);
+  padding-top: clamp(5rem, 9vw, 8rem);
+}
+.cloud-phone-section__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 3.5rem;
+}
+@media (min-width: 1024px) {
+  /* Fills the screen below the menu, whatever its size, with the phone standing at the bottom */
+  .cloud-phone-section {
+    display: grid;
+    min-height: calc(100svh - 64px);
+    padding-top: clamp(2.5rem, 7vh, 6rem);
+  }
+  .cloud-phone-section__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+.cloud-phone {
+  width: min(390px, 100%);
+  margin-inline: auto;
+  padding: 12px 12px 0;
+  border-radius: 54px 54px 0 0;
+  background: #05070b;
+}
+.cloud-phone__screen {
+  overflow: hidden;
+  border-radius: 43px 43px 0 0;
+  background: #0d0f13;
+}
+.cloud-phone__game {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: scale 0.15s;
+}
+.cloud-phone__game:active {
+  scale: 0.95;
+}
+.cloud-phone__game::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #6fbdfb;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cloud-phone__game[aria-pressed='true']::after {
+  opacity: 1;
+}
+.cloud-phone__state {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: #0a0c10d9;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  translate: 0 -5px;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+}
+.cloud-phone__game[aria-pressed='true'] .cloud-phone__state {
+  opacity: 1;
+  translate: 0;
+}
+.cloud-phone__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 18px;
+  padding: 13px 0 22px;
+  background: #15181e;
+  color: #9aa6b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cloud-phone__tabs > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cloud-phone__count {
+  position: absolute;
+  left: calc(50% + 6px);
+  top: -6px;
+  min-width: 18px;
+  padding-inline: 5px;
+  border-radius: 99px;
+  background: #2d86ea;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* And it grows with a tall screen */
+@media (min-width: 1024px) and (min-height: 1060px) {
+  .cloud-phone {
+    zoom: 1.2;
+  }
+}
+@media (min-width: 1024px) and (min-height: 1280px) {
+  .cloud-phone {
+    zoom: 1.45;
+  }
+}
+
+/* What the PC costs */
+.cloud-cost,
+.cloud-safe {
+  display: grid;
+  gap: 4rem;
+}
+.cloud-safe {
+  margin-top: clamp(2.5rem, 4vw, 3.5rem);
+}
+@media (min-width: 1024px) {
+  .cloud-cost,
+  .cloud-safe {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(4rem, 8vw, 8rem);
+  }
+}
+.cloud-range {
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  background: transparent;
+  cursor: pointer;
+}
+.cloud-range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #4aa3f5 var(--fill), #1d3a63 var(--fill));
+}
+.cloud-range::-moz-range-track {
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #4aa3f5 var(--fill), #1d3a63 var(--fill));
+}
+.cloud-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fff;
+}
+.cloud-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.cloud-bill {
+  align-self: center;
+}
+.cloud-bill__sum {
+  margin-top: 0.25rem;
+  font-size: clamp(3.4rem, 7.4vw, 6.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.cloud-bill__bar {
+  height: 20px;
+  margin-top: 1.25rem;
+  border-radius: 99px;
+  background: #ff9b6b;
+  transition: width 0.3s ease-out;
+}
+.cloud-bill__bar--cloud {
+  background: #4aa3f5;
+}
+
+/* What's up on the clouds, and the PC below */
+.cloud-split {
+  overflow: hidden;
+  padding-top: clamp(4.5rem, 8vw, 7rem);
+  /* Counted from the desk up, so the white text above always has a dark enough sky */
+  background: linear-gradient(0deg, #a9d8ff, #86c6fa 24rem, #2b7bd8 40rem, #1763c0);
+}
+.cloud-split__sky {
+  display: grid;
+  gap: 3.5rem 2.5rem;
+}
+.cloud-carrier {
+  text-align: center;
+}
+.cloud-carrier > p {
+  max-width: 19rem;
+  margin-inline: auto;
+}
+.cloud-art {
+  width: min(100%, 340px);
+  margin: 0 auto 1.25rem;
+  overflow: visible;
+}
+.cloud-art__float {
+  animation: cloud-bob var(--time) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes cloud-bob {
+  from {
+    translate: 0 4px;
+  }
+  to {
+    translate: 0 -6px;
+  }
+}
+.cloud-art__ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 28;
+  animation: cloud-ring-fill 7s ease-in-out infinite alternate;
+}
+@keyframes cloud-ring-fill {
+  from {
+    stroke-dashoffset: 62;
+  }
+  to {
+    stroke-dashoffset: 8;
+  }
+}
+/* Turned over now and then */
+.cloud-art__hourglass {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cloud-turn 9s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes cloud-turn {
+  0%,
+  88% {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 180deg;
+  }
+}
+.cloud-art__piece {
+  animation: cloud-fit 4.5s ease-in-out infinite alternate;
+}
+@keyframes cloud-fit {
+  0%,
+  45% {
+    translate: 20px 16px;
+  }
+  75%,
+  to {
+    translate: 0 0;
+  }
+}
+.cloud-split__desk {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: clamp(5rem, 9vw, 8rem);
+  color: #0a1a33;
+}
+.cloud-split__desk .cloud-h2 {
+  color: #0a1a33;
+}
+.cloud-desk-art {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .cloud-split__sky {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .cloud-split__sky {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4rem 3rem;
+  }
+  /* Clouds don't hang in a row */
+  .cloud-carrier:nth-child(3) {
+    margin-top: 4.5rem;
+  }
+  .cloud-carrier:nth-child(4) {
+    margin-top: -1.5rem;
+  }
+  .cloud-carrier:nth-child(5) {
+    margin-top: 1rem;
+  }
+  .cloud-carrier:nth-child(6) {
+    margin-top: 3.5rem;
+  }
+  .cloud-split {
+    background: linear-gradient(0deg, #a9d8ff, #7cc0f8 18rem, #2b7bd8 37rem, #1763c0);
+  }
+  .cloud-split__desk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: end;
+  }
+}
+.cloud-devices {
+  align-self: start;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 24px;
+  background: #0f2140;
+}
+
+/* Questions */
+.cloud-questions {
+  display: grid;
+  gap: 3rem;
+}
+@media (min-width: 1024px) {
+  .cloud-questions {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+/* The site's own FAQ card in this page's blue */
+.cloud-question.faq-card {
+  border-color: transparent;
+  background: #10233f;
+}
+.cloud-question.faq-card:hover,
+.cloud-question.faq-card--open {
+  background: #14294a;
+}
+.cloud-question .faq-card__answer {
+  font-size: 1.0625rem;
+  color: #dbe7f8;
+}
+
+/* Morning */
+.cloud-closing {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-block: clamp(7rem, 11vw, 10rem) clamp(25rem, 38vw, 34rem);
+  background: linear-gradient(180deg, #0a1a33, #1d4f96 26%, #3f8fe0 58%, #ffd9a6 92%);
+}
+.cloud-closing__sun {
+  position: absolute;
+  bottom: 5rem;
+  left: 50%;
+  z-index: -1;
+  width: clamp(15rem, 26vw, 24rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe9a3;
+  translate: -50% 0;
+}
+.cloud-tile--closing {
+  position: absolute;
+  bottom: clamp(14rem, 16vw, 15.5rem);
+  left: 50%;
+  width: 116px;
+  height: 116px;
+  border-radius: 30px;
+  translate: -50% 0;
+  animation: cloud-float 5s ease-in-out infinite alternate;
+}
+@keyframes cloud-float {
+  from {
+    rotate: -3deg;
+    translate: -50% 4px;
+  }
+  to {
+    rotate: 2deg;
+    translate: -50% -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-far,
+  .cloud-power::after,
+  .cloud-art *,
+  .cloud-art__piece,
+  .cloud-tile--closing {
+    animation: none;
+  }
+  .cloud-game,
+  .cloud-orb span,
+  .cloud-window__sun,
+  .cloud-window__moon {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}

@@ -3313,6 +3313,111 @@ html[data-scheme='light'] .changelog-embed {
   --cl-scrollbar-thumb: oklch(0.84 0.004 285.89);
 }
 
+/* The banner at the top of a changelog entry (_components/ChangelogBanner.tsx). Its colours don't change
+   with a light theme, so the title is always white */
+.changelog-banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 1.75rem;
+  display: grid;
+  align-items: center;
+  min-height: 7.25rem;
+  padding: 1.25rem 1.75rem 1.75rem;
+  border-radius: 18px;
+}
+.changelog-banner__title {
+  position: relative;
+  max-width: 75%;
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #fff;
+  text-wrap: balance;
+}
+.changelog-banner--cloud {
+  background:
+    radial-gradient(circle at 93% 0%, #fff9e0 0, #ffeeb488 5rem, transparent 16rem),
+    linear-gradient(180deg, #2d86ea, #66b5f8 55%, #c4e6ff);
+}
+.changelog-banner--cloud .changelog-banner__title {
+  text-shadow: 0 2px 16px #0a4f9e88;
+}
+.changelog-banner__tile {
+  position: absolute;
+  right: 15%;
+  bottom: 38%;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 17px;
+  background: #0d0f13;
+  rotate: -3deg;
+}
+.changelog-banner__drift {
+  animation: changelog-banner-drift 24s ease-in-out infinite alternate;
+}
+.changelog-banner__drift--slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+@keyframes changelog-banner-drift {
+  to {
+    translate: 1.5rem 0;
+  }
+}
+/* The standard look: the site's black and muted rainbow edge, with the feature's icon large on the right */
+.changelog-banner--standard {
+  padding-block: 2rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0b0b0e, #0b0b0e) padding-box,
+    conic-gradient(
+        from var(--angle),
+        hsl(0, 36%, 50%),
+        hsl(50, 36%, 50%),
+        hsl(100, 36%, 50%),
+        hsl(160, 36%, 50%),
+        hsl(210, 36%, 50%),
+        hsl(265, 36%, 50%),
+        hsl(315, 36%, 50%),
+        hsl(360, 36%, 50%)
+      )
+      border-box;
+  animation: rainbow-border 8s linear infinite;
+}
+.changelog-banner__icon {
+  position: absolute;
+  top: 50%;
+  right: 8%;
+  width: clamp(64px, 17vw, 116px);
+  height: clamp(64px, 17vw, 116px);
+  color: #fff;
+  translate: 0 -50%;
+  rotate: -6deg;
+}
+.changelog-banner__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 639px) {
+  .changelog-banner__tile {
+    right: 2.6rem;
+    bottom: 2.1rem;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .changelog-banner--standard,
+  .changelog-banner__drift {
+    animation: none;
+  }
+}
+
 /* release tags - HeroUI's success/accent/warning hues, as soft-tint pills like the app's chips */
 .changelog-tag {
   --tag: var(--cl-muted);

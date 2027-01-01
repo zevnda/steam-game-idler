@@ -2,6 +2,7 @@
 import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import { useEffect, useRef } from 'react'
 import { syncClaims } from '@/features/idling/hooks/useIdlingSync'
+import { useCloudStore } from '@/shared/stores/cloudStore'
 import { useIdlingStore } from '@/shared/stores/idlingStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
@@ -81,6 +82,8 @@ export const useAutoIdleStartup = () => {
       // account" sign-in), and each wave re-runs this whole effect against the full map, so this is
       // what stops an already-in-flight account from being started a second time.
       startedKeysRef.current.add(key)
+      // In the Cloud it never stopped, and opening the app is no reason to change what runs there
+      if (useCloudStore.getState().running[key]) continue
       start(key, account)
     }
   }, [accounts, subscriptionTier, isSubscribed, setAppIds, setClaimsByOwner])

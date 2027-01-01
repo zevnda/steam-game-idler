@@ -1,4 +1,4 @@
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -11,7 +11,7 @@ use super::rotation::{self, AutoIdleRuntime};
 use super::settings::{self, AutoIdleSettings};
 use super::{cache, AutoIdleEntry};
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_auto_idle_list(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -21,7 +21,7 @@ pub async fn get_auto_idle_list(
     cache::read(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn add_to_auto_idle_list(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -32,7 +32,7 @@ pub async fn add_to_auto_idle_list(
     cache::add(&app_handle, &steam_id, game).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn remove_from_auto_idle_list(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -45,7 +45,7 @@ pub async fn remove_from_auto_idle_list(
 
 /// Bulk-replaces the queue order - used after drag-reorder. Mirrors
 /// `favorites::commands::set_favorites_order`.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_auto_idle_list_order(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -56,7 +56,7 @@ pub async fn set_auto_idle_list_order(
     cache::set_order(&app_handle, &steam_id, games).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_auto_idle_enabled(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -73,7 +73,7 @@ pub async fn set_auto_idle_enabled(
 
 /// Pins a game so it keeps idling while the rest rotate, or unpins it. A running rotation picks it up
 /// at its next pass, like every other change to the queue.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_auto_idle_pinned(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -90,7 +90,7 @@ pub async fn set_auto_idle_pinned(
 /// Bulk-adds games to the end of the queue - backs the "Add all" button. Games already at or
 /// over their max playtime are left out: a start would only remove them from the queue again (see
 /// `rotation`'s doc comment), so adding them would just make the queue shrink on its own.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn add_many_to_auto_idle_list(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -131,7 +131,7 @@ pub async fn add_many_to_auto_idle_list(
 /// untouched and naturally retries a previously-failed target on the next call (a failed target is
 /// never tracked, so it's still "desired but not yet running" next time), so a single call here is
 /// enough.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn start_auto_idle_games(
     app_handle: AppHandle,
     runtime: State<'_, AutoIdleRuntime>,
@@ -145,7 +145,7 @@ pub async fn start_auto_idle_games(
 
 /// Whether auto-idle is running for `account` - see `AutoIdleRuntime::is_running`. Stopping it goes
 /// through `idling::commands::stop_owner_idling`, the same command the Idling page uses.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_auto_idle_running(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -156,7 +156,7 @@ pub async fn get_auto_idle_running(
     runtime.is_running(&app_handle, &steam_id, &account).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_auto_idle_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -168,7 +168,7 @@ pub async fn get_auto_idle_settings(
 
 /// Saves the account's auto-idle settings and applies them to a run that's already going (see
 /// `AutoIdleRuntime::settings_changed`).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_auto_idle_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

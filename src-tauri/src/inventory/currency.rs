@@ -12,9 +12,9 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
+use crate::host::{AppHandle, Emitter};
 use base64::prelude::{Engine as _, BASE64_STANDARD as BASE64};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
 
 use crate::error::AppResult;
 use crate::plugins::messages::Layout;

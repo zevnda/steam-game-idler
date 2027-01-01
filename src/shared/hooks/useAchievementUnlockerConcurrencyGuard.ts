@@ -4,6 +4,7 @@ import { resolveMaxConcurrentGames } from '@/features/achievement-unlocker/utils
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
 import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
+import { tierOf } from '@/shared/utils/cloudTier'
 import { invoke } from '@/shared/utils/invoke'
 
 // Mounted once in DashboardShell alongside usePresenceProGuard, which this mirrors - same
@@ -30,14 +31,14 @@ export const useAchievementUnlockerConcurrencyGuard = () => {
 
     Object.entries(accounts)
       .filter(([key]) => entries[key]?.isRunning)
-      .forEach(async ([, account]) => {
+      .forEach(async ([key, account]) => {
         try {
           const settings = await invoke<AchievementUnlockerSettings>(
             'get_achievement_unlocker_settings',
             { account },
           )
           const maxConcurrentGames = resolveMaxConcurrentGames(
-            subscriptionTier,
+            tierOf(key, subscriptionTier),
             settings.multipleGames,
           )
           await invoke('update_achievement_unlocker_concurrency', { account, maxConcurrentGames })

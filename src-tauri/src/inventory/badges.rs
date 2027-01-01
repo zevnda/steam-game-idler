@@ -23,11 +23,11 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
+use crate::host::AppHandle;
 use regex::Regex;
 use scraper::{ElementRef, Html, Selector};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::AppHandle;
 
 use crate::error::{AppError, AppResult};
 use crate::history::{self, Counts};

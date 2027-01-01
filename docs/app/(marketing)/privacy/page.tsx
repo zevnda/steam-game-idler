@@ -19,8 +19,7 @@ export default function PrivacyPolicy() {
         <div className='space-y-10'>
           <section>
             <p className='text-sm text-text-muted mb-6'>
-              <span className='text-text-primary font-semibold'>Last Updated:</span> December 31,
-              2026
+              <span className='text-text-primary font-semibold'>Last Updated:</span> January 2, 2027
             </p>
             <p className='text-text-muted leading-relaxed'>
               Steam Game Idler (&quot;SGI&quot;, &quot;the Application&quot;, &quot;we&quot;,
@@ -39,8 +38,8 @@ export default function PrivacyPolicy() {
               Most of the following information is processed and stored locally on your device.
               However, some information may be transmitted to Steam&apos;s servers when interacting
               with the Steam Web API, or to our servers when using PRO subscription features or
-              joining the leaderboard. This data transmission is limited to facilitating the
-              app&apos;s functionality.
+              joining the leaderboard or the SGI Cloud beta. This data transmission is limited to
+              facilitating the app&apos;s functionality.
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>
@@ -171,6 +170,48 @@ export default function PrivacyPolicy() {
               tier. The leaderboard doesn&apos;t store them. If you don&apos;t join, none of this is
               sent.
             </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>
+              1.7 SGI Cloud Beta (Optional)
+            </h3>
+            <p className='text-text-muted leading-relaxed'>
+              SGI Cloud runs SGI on our server, so your own computer can be off. It&apos;s optional,
+              and nothing below is sent unless you ask to join the beta. When you do, we store:
+            </p>
+            <ul className='list-disc pl-6 space-y-2 text-text-muted mt-4'>
+              <li>
+                Your Steam ID and your answers to the questions. Steam confirms the account is yours
+              </li>
+              <li>Your email address, if you enter one</li>
+              <li>
+                Your SGI version, operating system and PRO tier, the name of your computer, and a
+                one-way hash of its device identifier, to accept one application per computer
+              </li>
+            </ul>
+            <p className='text-text-muted leading-relaxed mt-4'>
+              If you get in and add your Steam account, we also store:
+            </p>
+            <ul className='list-disc pl-6 space-y-2 text-text-muted mt-4'>
+              <li>
+                <span className='text-text-primary font-medium'>A Steam sign-in:</span> A separate
+                sign-in for SGI Cloud with its own access to your account, stored encrypted. We
+                never receive your password or Steam Guard codes
+              </li>
+              <li>
+                <span className='text-text-primary font-medium'>
+                  Your account name, games and settings:
+                </span>{' '}
+                Your Steam account name, game library, and the lists and settings SGI needs to run
+              </li>
+              <li>
+                <span className='text-text-primary font-medium'>What it did:</span> Such as hours
+                idled, cards farmed and how long it was online, so SGI can show it to you
+              </li>
+              <li>
+                <span className='text-text-primary font-medium'>Connected phones:</span> The type of
+                each phone or browser you connect, and when it was last used
+              </li>
+            </ul>
           </section>
 
           <section>
@@ -224,13 +265,15 @@ export default function PrivacyPolicy() {
               Most of your data is stored locally on your device in the application&apos;s data
               directory. We do not transmit your personal information to external servers except
               when necessary to communicate with Steam&apos;s official APIs, to manage your PRO
-              subscription (if applicable), or to show you on the leaderboard if you join it.
+              subscription (if applicable), to show you on the leaderboard if you join it, or to run
+              SGI Cloud if you use it.
             </p>
             <p className='text-text-muted leading-relaxed mb-6'>
               This includes a history of what SGI did for each of your accounts, such as hours
               idled, cards farmed and achievements unlocked. It stays on your device, except for the
-              daily totals of an account that joined the leaderboard (see section 1.6). Deleting the
-              application data when you uninstall SGI removes all of it from your device.
+              daily totals of an account that joined the leaderboard (see section 1.6) and what SGI
+              Cloud did for you (see section 1.7). Deleting the application data when you uninstall
+              SGI removes all of it from your device.
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>3.2 Remote Storage</h3>
@@ -254,6 +297,12 @@ export default function PrivacyPolicy() {
               If you join the leaderboard, what&apos;s described in section 1.6 is stored in a
               separate database, hosted by Cloudflare.
             </p>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              If you join the SGI Cloud beta, what&apos;s described in section 1.7 is stored on our
+              server in Finland, rented from Hetzner. Each user&apos;s Cloud runs separately from
+              everyone else&apos;s. No server is completely safe. If we ever learn that somebody got
+              into it, we stop it and tell the people affected as soon as we can.
+            </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>3.3 Data Retention</h3>
             <p className='text-text-muted leading-relaxed mb-6'>
@@ -273,6 +322,15 @@ export default function PrivacyPolicy() {
               as you&apos;re on it. Leaving deletes it from our database straight away, and backups
               are gone within 30 days. If we remove an account for cheating, we keep its Steam ID to
               stop it rejoining.
+            </p>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              <span className='text-text-primary font-medium'>SGI Cloud Beta:</span> Removing your
+              account from the Cloud deletes its Steam sign-in and everything it kept to run,
+              straight away. The same happens when your time in the beta ends. Your email address is
+              deleted within about a month after that, and all addresses are deleted when the beta
+              ends. We keep your Steam ID and account name, the rest of your application and your
+              list of connected devices while we work on SGI Cloud, or until you ask us to delete
+              them.
             </p>
 
             <h3 className='text-base font-medium text-text-primary mb-3'>
@@ -476,6 +534,23 @@ export default function PrivacyPolicy() {
                 address for up to two days
               </li>
             </ul>
+
+            <h3 className='text-base font-medium text-text-primary mb-3 mt-6'>
+              4.7 SGI Cloud Beta
+            </h3>
+            <ul className='list-disc pl-6 space-y-2 text-text-muted'>
+              <li>
+                Hetzner provides the server, and Vercel the page for your phone. Like any web host,
+                they can see the IP address you connect from
+              </li>
+              <li>
+                Resend sends our emails about the beta, and receives your address if you entered one
+              </li>
+              <li>
+                Your Cloud signs in to Steam from our server, so Steam sees our server&apos;s
+                address and location for it
+              </li>
+            </ul>
           </section>
 
           <section>
@@ -571,7 +646,17 @@ export default function PrivacyPolicy() {
               application, on the Leaderboard page.
             </p>
 
-            <h3 className='text-base font-medium text-text-primary mb-3'>6.5 Your Rights</h3>
+            <h3 className='text-base font-medium text-text-primary mb-3'>
+              6.5 SGI Cloud Data Deletion
+            </h3>
+            <p className='text-text-muted leading-relaxed mb-6'>
+              You can remove your account from the Cloud at any time in the application, on the
+              Cloud page. To have your application deleted as well, contact us (see section 9). You
+              can also end SGI Cloud&apos;s access yourself, by removing &ldquo;Steam Game Idler
+              (Cloud)&rdquo; from the authorized devices in your Steam account&apos;s settings.
+            </p>
+
+            <h3 className='text-base font-medium text-text-primary mb-3'>6.6 Your Rights</h3>
             <p className='text-text-muted leading-relaxed mb-4'>
               Depending on your location, you may have the following rights regarding your data:
             </p>
@@ -617,10 +702,11 @@ export default function PrivacyPolicy() {
               . This transparency lets you verify exactly how your data is handled by the
               application and website themselves. Our subscription verification service (section
               4.5), which processes only the data necessary to validate PRO subscription status, is
-              operated separately and is not part of this public codebase. While you are free to
-              view, modify, and distribute the application&apos;s source code, our license does not
-              permit circumventing the license key checks that this verification service relies on —
-              see our Terms of Service for details.
+              operated separately and is not part of this public codebase. Neither are the servers
+              of the leaderboard and SGI Cloud. While you are free to view, modify, and distribute
+              the application&apos;s source code, our license does not permit circumventing the
+              license key checks that this verification service relies on — see our Terms of Service
+              for details.
             </p>
           </section>
 

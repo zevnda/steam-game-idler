@@ -16,6 +16,7 @@ import {
   SignOutIcon,
   WarningIcon,
 } from '@/shared/icons'
+import { useAccountsOverviewStore } from '@/shared/stores/accountsOverviewStore'
 import { useAccountSummaryStore } from '@/shared/stores/accountSummaryStore'
 import { useAchievementUnlockerStore } from '@/shared/stores/achievementUnlockerStore'
 import { useAddAccountModalStore } from '@/shared/stores/addAccountModalStore'
@@ -219,7 +220,7 @@ export const AccountSwitcher = ({ compact = false }: AccountSwitcherProps) => {
   const { t } = useTranslation()
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
-  const [isOverviewOpen, setIsOverviewOpen] = useState(false)
+  const { isOpen: isOverviewOpen, setOpen: setIsOverviewOpen } = useAccountsOverviewStore()
   const [pendingSignOut, setPendingSignOut] = useState<PendingSignOut | null>(null)
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [switchingKey, setSwitchingKey] = useState<AccountKey | null>(null)

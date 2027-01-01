@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Manager, State};
+use crate::host::{AppHandle, Manager, State};
 
 use crate::achievement_unlocker::AchievementUnlockerManager;
 use crate::card_farming::CardFarmingManager;
@@ -11,7 +11,7 @@ use crate::steam_agent::AgentManager;
 
 use super::{cache, HiddenGame};
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_hidden_games(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -23,7 +23,7 @@ pub async fn get_hidden_games(
 
 /// Hides a game and stops anything currently running it. The list is written first, so a feature
 /// picking its next games while this runs already skips it.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn hide_game(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -49,7 +49,7 @@ pub async fn hide_game(
     Ok(games)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn unhide_game(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -67,7 +67,7 @@ pub async fn unhide_game(
     result
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn unhide_all_games(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

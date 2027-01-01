@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use tauri::{AppHandle, State};
+use crate::host::{AppHandle, State};
 
 use crate::error::AppResult;
 use crate::games::commands::{resolve_steam_id, GamesAccount};
@@ -22,7 +22,7 @@ use settings::CardFarmingSettings;
 /// caller skip automatic hidden-webview session acquisition entirely - the casual/free-tier fallback
 /// (see `mod.rs`'s doc comment); omit it to use the automatic path, gated behind `hasGamerAccess` on
 /// the frontend.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_games_with_drops(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -65,7 +65,7 @@ pub async fn get_games_with_drops(
 /// current state rather than starting a second one. `manual_cookies` behaves exactly as in
 /// [`get_games_with_drops`] - resolved once here and reused for the whole cycle's repeated polling,
 /// not re-resolved per iteration.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn start_farming(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -100,7 +100,7 @@ pub async fn start_farming(
 
 /// Stops `account`'s farming cycle if one is running - idempotent (a no-op if nothing is
 /// tracked).
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn stop_farming(
     agent_manager: State<'_, AgentManager>,
     card_farming_manager: State<'_, CardFarmingManager>,
@@ -112,7 +112,7 @@ pub async fn stop_farming(
 
 /// The account's current farming-cycle state - a default/empty, not-farming `FarmingState` if
 /// nothing is running.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_farming_state(
     agent_manager: State<'_, AgentManager>,
     card_farming_manager: State<'_, CardFarmingManager>,
@@ -122,7 +122,7 @@ pub async fn get_farming_state(
     Ok(card_farming_manager.state(&steam_id).await)
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_card_farming_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -133,7 +133,7 @@ pub async fn get_card_farming_settings(
 }
 
 /// Whole-struct replace - see `settings::set`'s doc comment for why this isn't a dot-path merge.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn set_card_farming_settings(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -146,7 +146,7 @@ pub async fn set_card_farming_settings(
 
 /// This account's card-farming whitelist - when non-empty, [`start_farming`] only ever farms these
 /// games. See [`whitelist`]'s doc comment.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_card_farming_whitelist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -156,7 +156,7 @@ pub async fn get_card_farming_whitelist(
     whitelist::read(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn add_to_card_farming_whitelist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -167,7 +167,7 @@ pub async fn add_to_card_farming_whitelist(
     whitelist::add(&app_handle, &steam_id, game).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn remove_from_card_farming_whitelist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -179,7 +179,7 @@ pub async fn remove_from_card_farming_whitelist(
 }
 
 /// Empties the whole whitelist - used by the Whitelist tab's "Clear" action.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn clear_card_farming_whitelist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -191,7 +191,7 @@ pub async fn clear_card_farming_whitelist(
 
 /// This account's card-farming blacklist - games [`start_farming`]/[`get_games_with_drops`] will
 /// never farm or list. See [`blacklist`]'s doc comment.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn get_card_farming_blacklist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -201,7 +201,7 @@ pub async fn get_card_farming_blacklist(
     blacklist::read(&app_handle, &steam_id).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn add_to_card_farming_blacklist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -212,7 +212,7 @@ pub async fn add_to_card_farming_blacklist(
     blacklist::add(&app_handle, &steam_id, game).await
 }
 
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn remove_from_card_farming_blacklist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,
@@ -224,7 +224,7 @@ pub async fn remove_from_card_farming_blacklist(
 }
 
 /// Empties the whole blacklist - used by the Blacklisted tab's "Clear" action.
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn clear_card_farming_blacklist(
     app_handle: AppHandle,
     agent_manager: State<'_, AgentManager>,

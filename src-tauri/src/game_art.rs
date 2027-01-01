@@ -18,9 +18,9 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use crate::host::AppHandle;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};
@@ -184,7 +184,7 @@ fn results_for_batch(app_ids: &[u32], items: Vec<StoreItem>) -> HashMap<u32, Gam
 
 /// Returns each id's art URLs. An id is left out entirely if Steam couldn't be reached for it, which
 /// the frontend treats as "try the fallbacks".
-#[tauri::command]
+#[cfg_attr(feature = "desktop", tauri::command)]
 pub async fn resolve_game_art(
     app_handle: AppHandle,
     app_ids: Vec<u32>,
