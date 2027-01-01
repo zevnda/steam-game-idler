@@ -91,6 +91,7 @@ const MainWindow = (props: AppProps) => {
           versionStatus === 'checking' ||
           (versionStatus !== 'unsupported' && bootstrapPhase === 'checking' && !isUpdating)
         }
+        isSigningIn={versionStatus !== 'checking'}
       />
     </>
   )
