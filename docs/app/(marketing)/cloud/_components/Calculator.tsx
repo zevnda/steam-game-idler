@@ -50,11 +50,11 @@ export default function Calculator() {
           <h2 id='cost-title' className='cloud-h2'>
             Leaving your PC on isn&apos;t free
           </h2>
-          <p className='cloud-text mt-6 max-w-[30rem]'>
+          <p className='cloud-text mt-6 max-w-120'>
             If you idle a lot, your PC probably runs day and night for it. Put in your own numbers
             and see what that adds to your power bill.
           </p>
-          <div className='mt-10 flex max-w-[30rem] flex-col gap-8'>
+          <div className='mt-10 flex max-w-120 flex-col gap-8'>
             <Slider
               label='Power it uses'
               max={400}
@@ -83,7 +83,7 @@ export default function Calculator() {
               onSlide={setCents}
             />
           </div>
-          <p className='mt-8 max-w-[30rem] text-base text-[#b9cbe6]'>
+          <p className='mt-8 max-w-120 text-base text-[#b9cbe6]'>
             A laptop uses around 15 to 30 W while it idles games, a desktop more like 60 to 120 W.
             Prices are in USD.
           </p>
@@ -103,7 +103,7 @@ export default function Calculator() {
             className='cloud-bill__bar cloud-bill__bar--cloud'
             style={{ width: `${(PRICE / 20) * 100}%` }}
           />
-          <p className='mt-12 max-w-[26rem] text-lg leading-relaxed text-white'>
+          <p className='mt-12 max-w-104 text-lg leading-relaxed text-white'>
             {isCheaper
               ? 'Leaving it on is cheaper with these numbers. You pay for the quiet, and for your phone as the remote.'
               : `That's $${(cost - PRICE).toFixed(2)} a month less, and a PC that gets to rest.`}

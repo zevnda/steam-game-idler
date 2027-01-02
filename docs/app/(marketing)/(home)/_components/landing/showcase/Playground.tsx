@@ -93,7 +93,7 @@ export default function Playground({
                   } as CSSProperties
                 }
               >
-                <Icon className='w-[18px] h-[18px]' aria-hidden='true' />
+                <Icon className='w-4.5 h-4.5' aria-hidden='true' />
                 <span>{f.short}</span>
               </button>
             )
@@ -182,13 +182,13 @@ export default function Playground({
                 className='playground__trigger'
               >
                 <span className='playground__icon'>
-                  <Icon className='w-[18px] h-[18px]' aria-hidden='true' />
+                  <Icon className='w-4.5 h-4.5' aria-hidden='true' />
                 </span>
                 <span className='flex-1 text-left font-medium'>{f.name}</span>
               </button>
               <div className='playground__body'>
                 <div className='overflow-hidden'>
-                  <div className='pl-[52px] pr-3 pb-4'>
+                  <div className='pl-13 pr-3 pb-4'>
                     <p className='text-sm text-text-muted leading-relaxed'>{f.summary}</p>
                     <FeatureFooter feature={f} />
                   </div>

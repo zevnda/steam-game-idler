@@ -92,7 +92,7 @@ const ConnectPhoneBody = () => {
                   <QRCodeSVG size={150} value={`https://${PAGE}/#${code.text}`} />
                 </div>
               ) : (
-                <Skeleton className='size-[174px] rounded-xl' />
+                <Skeleton className='size-43.5 rounded-xl' />
               )}
             </div>
             <p className='mt-3 flex h-8 items-center justify-center gap-3 font-mono text-2xl font-bold tracking-widest text-foreground'>

@@ -18,18 +18,18 @@ export default function Phone() {
   return (
     <section aria-labelledby='phone-title' className='cloud-phone-section'>
       <Puff className='cloud-far top-[12%] left-[44%] w-40 opacity-60 max-lg:hidden' />
-      <Puff className='bottom-[-9rem] left-[-8rem] w-[34rem] max-lg:hidden' />
-      <Puff className='right-[-11rem] bottom-[-7rem] w-[38rem]' />
+      <Puff className='-bottom-36 -left-32 w-136 max-lg:hidden' />
+      <Puff className='-right-44 -bottom-28 w-152' />
       <div className='cloud-container cloud-phone-section__grid'>
         <div className='lg:self-center lg:pb-20'>
           <h2 id='phone-title' className='cloud-h2'>
             Start a game from the bus
           </h2>
-          <p className='cloud-lead mt-6 max-w-[30rem]'>
+          <p className='cloud-lead mt-6 max-w-120'>
             Scan a code in SGI once, and your phone is connected. You see what&apos;s running, and
             start or stop games, Card Farming, Achievement Unlocker and Automatic Idler.
           </p>
-          <p className='cloud-lead mt-5 max-w-[30rem]'>
+          <p className='cloud-lead mt-5 max-w-120'>
             It&apos;s a web page that installs like an app, so there&apos;s nothing to find in a
             store. What you change on your phone shows up in SGI straight away.
           </p>

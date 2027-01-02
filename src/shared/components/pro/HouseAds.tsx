@@ -28,7 +28,7 @@ const HouseAd = ({
     type='button'
     onClick={() => openExternalLink(href)}
   >
-    <Image fill alt='' className='object-cover object-right-bottom' src={scene} />
+    <Image fill alt='' className='object-cover object-bottom-right' src={scene} />
     {children}
   </button>
 )
@@ -74,7 +74,7 @@ const DocsAd = () => {
   return (
     <HouseAd className='bg-[#d5f0ff]' href={DOCS_URL} scene='/ads/life-buoy.svg'>
       <span className='relative flex size-full flex-col items-start gap-1.5 p-3.5 text-[#0b2f52]'>
-        <span className='-mb-[0.12em] line-clamp-2 shrink-0 pb-[0.12em] text-[clamp(1.5rem,10cqi,2.6rem)]/[1.02] font-black tracking-tight'>
+        <span className='mb-[-0.12em] line-clamp-2 shrink-0 pb-[0.12em] text-[clamp(1.5rem,10cqi,2.6rem)]/[1.02] font-black tracking-tight'>
           {t('common.needHelp')}
         </span>
         <span className='line-clamp-4 w-[52%] text-[clamp(0.8rem,4.4cqi,1.05rem)] leading-tight font-bold'>
