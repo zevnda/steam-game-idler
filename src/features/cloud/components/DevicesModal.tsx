@@ -8,7 +8,7 @@ import { useCloudStore } from '@/shared/stores/cloudStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { invoke } from '@/shared/utils/invoke'
 
-interface Device {
+export interface Device {
   id: number
   name: string
   // Unix seconds

@@ -1736,7 +1736,8 @@ main:has(.page-toolbar)
 }
 @keyframes cloud-countdown {
   to {
-    stroke-dashoffset: 1;
+    /* Below 0, so it empties clockwise */
+    stroke-dashoffset: -1;
   }
 }
 .cloud-drift {

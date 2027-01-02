@@ -7,19 +7,16 @@ import { AddToCloudModal } from './AddToCloudModal'
 import { CloudControls } from './CloudControls'
 import { CloudShade, CloudSky } from './CloudSky'
 import { CloudFirstGame, CloudSteps, CloudSummary } from './CloudSummary'
-import { ConnectPhoneModal } from './ConnectPhoneModal'
-import { DevicesModal } from './DevicesModal'
 import { JoinBetaModal } from './JoinBetaModal'
+import { PhoneCard } from './PhoneCard'
 import { Button, cn, Spinner } from '@heroui/react'
 import { useRouter } from 'next/router'
-import { AppTooltip } from '@/shared/components/AppTooltip'
 import {
   CardFarmingIcon,
   CheckIcon,
   CloudIcon,
   ExchangeIcon,
   IdlingIcon,
-  ListIcon,
   LockIcon,
   MessagesIcon,
   PhoneIcon,
@@ -132,8 +129,6 @@ export const CloudPage = () => {
   const { membership, failed, canApply, isBusy, apply, connect, refresh } = useCloudMembership()
   const [isJoining, setIsJoining] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
-  const [isConnecting, setIsConnecting] = useState(false)
-  const [isListing, setIsListing] = useState(false)
   const accountKey = account ? getAccountKey(account) : ''
   const cloud = useCloudStore(state => state.states[accountKey])
   // Until it's handed over what runs changes a few times, which would only make the page jump
@@ -265,38 +260,7 @@ export const CloudPage = () => {
               />
             </>
           )}
-          <section className='flex shrink-0 items-center gap-4 rounded-2xl bg-surface p-5'>
-            <span className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface-secondary'>
-              <PhoneIcon fontSize={22} />
-            </span>
-            <div className='min-w-0 flex-1'>
-              <h2 className='text-base font-bold'>Control from your phone</h2>
-              <p className='text-sm text-muted'>
-                See what&apos;s running, and start or stop games and features from anywhere.
-              </p>
-            </div>
-            <div className='flex shrink-0 gap-2'>
-              <Button
-                isDisabled={!cloud?.online}
-                variant='secondary'
-                onPress={() => setIsConnecting(true)}
-              >
-                Connect a phone
-              </Button>
-              <AppTooltip.Root delay={300}>
-                <Button
-                  isIconOnly
-                  aria-label='Connected devices'
-                  isDisabled={!cloud?.online}
-                  variant='secondary'
-                  onPress={() => setIsListing(true)}
-                >
-                  <ListIcon fontSize={18} />
-                </Button>
-                <AppTooltip.Content>Connected devices</AppTooltip.Content>
-              </AppTooltip.Root>
-            </div>
-          </section>
+          <PhoneCard isOnline={Boolean(cloud?.online)} />
         </>
       )}
       {status === 'accepted' && !cloudAccount && (
@@ -350,8 +314,6 @@ export const CloudPage = () => {
           </Button>
         </section>
       )}
-      <DevicesModal isOpen={isListing} onClose={() => setIsListing(false)} />
-      <ConnectPhoneModal isOpen={isConnecting} onClose={() => setIsConnecting(false)} />
       <AddToCloudModal
         isOpen={isAdding}
         name={name ?? 'your account'}
