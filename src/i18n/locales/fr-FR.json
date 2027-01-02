@@ -129,13 +129,11 @@
   },
   "titlebar": {
     "closeToTrayNotification": "Steam Game Idler va continuer à tourner en fond",
-    "helpDesk": "Centre d'Aide",
     "updateReady": "Mise à jour prête"
   },
   "tray": {
     "show": "Afficher",
     "recenter": "Réinitialiser la position de la fenêtre",
-    "update": "Vérifier les mises à jour..",
     "quit": "Quitter"
   },
   "proMode": {
@@ -163,10 +161,6 @@
       },
       "customFont": {
         "title": "Polices personnalisées"
-      },
-      "liveSupport": {
-        "title": "Assistance en temps réel",
-        "description": "Sautez la file d’attente — discutez directement avec le développeur via le centre d'aide de l'application et obtenez de l’assistance en temps réel."
       },
       "credentials": {
         "title": "Récupération automatique des identifiants Steam"

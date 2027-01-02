@@ -21,7 +21,7 @@
       "ok": "OK"
     },
     "gameCardMenu": {
-      "startIdling": "Inizia idle",
+      "startIdling": "Avvia idle",
       "stopIdling": "Ferma idle",
       "manageAchievements": "Gestisci obiettivi",
       "customOrder": "Ordine e ritardo di sblocco personalizzati",
@@ -42,7 +42,7 @@
     "manualCookies": {
       "slsLabel": "steamLoginSecure",
       "smaLabel": "steamMachineAuth",
-      "smaDescription": "Facoltativo. Necessario solo se il tuo account ha una conferma macchina Steam Guard in sospeso.",
+      "smaDescription": "Facoltativo. Serve solo se è in sospeso una conferma Steam Guard per questo dispositivo.",
       "getCookiesNote": "Devi ottenere i cookie da",
       "savedFromSettingsNote": "Caricate dalle credenziali di Steam salvate nelle Impostazioni.",
       "savedToast": "Credenziali salvate",
@@ -50,8 +50,8 @@
       "clearFailed": "Impossibile cancellare le credenziali di Steam salvate. ({{code}})"
     },
     "manualAdd": {
-      "title": "Aggiungi gioco manualmente",
-      "description": "Aggiungi un gioco tramite il suo App ID di Steam se non viene mostrato automaticamente.",
+      "title": "Aggiungi un gioco manualmente",
+      "description": "Aggiungi un gioco tramite l'App ID Steam se non compare automaticamente.",
       "nameLabel": "Nome",
       "namePlaceholder": "es. K-On! The Movie",
       "appIdLabel": "App ID",
@@ -74,7 +74,7 @@
       "processExited": "Il processo dell'agente di Steam si è chiuso in modo imprevisto.",
       "timeout": "Steam ha impiegato troppo tempo per rispondere. Riprova.",
       "sessionNotFound": "La tua sessione di Steam non è più attiva. Accedi di nuovo.",
-      "steamIdUnknown": "Il tuo Steam ID non è ancora stato risolto. Riprova tra qualche istante.",
+      "steamIdUnknown": "Il tuo Steam ID non è ancora stato rilevato. Riprova tra qualche istante.",
       "steamNotRunning": "Steam non è in esecuzione. Avvia Steam e riprova.",
       "steamNotReady": "Steam è aperto, ma non hai ancora effettuato l'accesso. Accedi a Steam oppure attendi il completamento dell'avvio, poi riprova.",
       "steamClientOutdated": "Il client Steam non è aggiornato. Riavvia Steam per aggiornarlo, poi riprova.",
@@ -98,7 +98,6 @@
       "description": "Steam è chiuso. Riavvia Steam per continuare."
     },
     "banner": {
-      "pastDue": "Il tuo abbonamento PRO è scaduto. Aggiorna il metodo di pagamento per evitare di perdere l'accesso.",
       "manageSubscription": "Gestisci abbonamento"
     },
     "badges": {
@@ -154,7 +153,7 @@
       "error": "Impossibile controllare gli aggiornamenti. Riprova."
     },
     "paypalCheckout": {
-      "error": "Impossibile avviare il checkout PayPal. Riprova."
+      "error": "Impossibile avviare il pagamento con PayPal. Riprova."
     }
   },
   "notifications": {
@@ -189,13 +188,11 @@
   },
   "titlebar": {
     "closeToTrayNotification": "Steam Game Idler continuerà a funzionare in background",
-    "helpDesk": "Servizio assistenza",
     "updateReady": "Aggiornamento pronto"
   },
   "tray": {
     "show": "Mostra",
     "recenter": "Ripristina posizione finestra",
-    "update": "Controlla aggiornamenti..",
     "quit": "Esci",
     "noUpdates": "Nessun aggiornamento disponibile"
   },
@@ -229,13 +226,9 @@
         "title": "Font personalizzati",
         "description": "Scegli tra una selezione di font per l'app."
       },
-      "liveSupport": {
-        "title": "Supporto live in tempo reale",
-        "description": "Salta la coda: chatta direttamente con lo sviluppatore tramite il servizio assistenza nell'app e ricevi supporto in tempo reale."
-      },
       "credentials": {
         "title": "Recupero automatico delle credenziali di Steam",
-        "description": "Recupera le tue credenziali di Steam senza alcun inserimento manuale."
+        "description": "Recupera le tue credenziali di Steam senza doverle inserire manualmente."
       },
       "multiAccount": {
         "title": "Supporto multi-account",
@@ -247,7 +240,7 @@
       },
       "gamesList": {
         "title": "Aggiornamenti automatici dell'elenco dei giochi",
-        "description": "Il tuo elenco dei giochi si aggiorna automaticamente ogni 15 minuti mentre aggiungi e giochi nuovi titoli."
+        "description": "L'elenco dei giochi si aggiorna automaticamente ogni 15 minuti man mano che aggiungi nuovi titoli e ci giochi."
       },
       "multipleUnlockerGames": {
         "title": "Sblocca obiettivi per più giochi",
@@ -273,14 +266,23 @@
       "craftAll": {
         "description": "Crea in un colpo solo tutte le medaglie di cui possiedi il set di carte completo."
       },
+      "gems": {
+        "description": "Trasforma tanti oggetti in gemme in un colpo solo e ottieni nuovi pacchetti di carte ogni giorno."
+      },
       "importTimings": {
         "description": "Copia l'ordine e le tempistiche di sblocco da qualsiasi profilo Steam pubblico."
+      },
+      "perfectGames": {
+        "description": "Sblocca automaticamente gli obiettivi che gli sviluppatori aggiungono ai giochi che hai completato."
+      },
+      "stats": {
+        "description": "Consulta le statistiche giorno per giorno, i tuoi giochi principali e cosa ha fatto PRO per te."
       }
     },
     "tier": {
       "mostPopular": "Più popolare",
       "perMonth": "/mese",
-      "everythingInCasualPlus": "Tutto ciò che è incluso in Casual, più",
+      "everythingInCasualPlus": "Tutto ciò che offre Casual, più:",
       "currentPlan": "Piano attuale",
       "continueWithStripe": "Stripe",
       "continueWithPaypal": "PayPal",
@@ -299,6 +301,8 @@
         "freeGames": "Riscatto automatico dei giochi gratuiti",
         "sellDupes": "Vendi oggetti duplicati dell'inventario",
         "craftAll": "Crea tutte le medaglie in un colpo solo",
+        "gems": "Gemme in blocco e pacchetti di carte giornalieri",
+        "stats": "Statistiche dettagliate",
         "importTimings": "Importa tempistiche di sblocco obiettivi",
         "multipleUnlockerGames": "Sblocca 32 giochi contemporaneamente",
         "multiAccount": "10 account contemporanei",
@@ -334,8 +338,10 @@
         "emailDescription": "Abbiamo inviato un codice a {{email}}. Inseriscilo qui sotto.",
         "confirmationTitle": "Conferma questo accesso",
         "confirmationDescription": "Approva la richiesta di accesso nell'app Steam Mobile per continuare.",
+        "appHint": "Se non compare, tocca l'icona dello scudo nell'app.",
+        "useCode": "Oppure inserisci un codice",
         "codeLabel": "Codice Steam Guard",
-        "incorrectCode": "Il codice non era corretto. Riprova.",
+        "incorrectCode": "Il codice non è corretto. Riprova.",
         "submitButton": "Verifica"
       },
       "qrCode": {
@@ -349,6 +355,8 @@
         "title": "Impossibile accedere",
         "invalidCredentials": "Nome utente o password non corretti.",
         "denied": "Richiesta di accesso negata nell'app Steam Mobile. Riprova.",
+        "expired": "La richiesta di accesso è scaduta. Riprova.",
+        "throttled": "Troppi tentativi di accesso. Riprova tra un'ora.",
         "generic": "Qualcosa è andato storto durante l'accesso. Riprova. ({{code}})"
       }
     },
@@ -362,7 +370,7 @@
       "errors": {
         "steamNotFound": "Impossibile trovare un'installazione locale di Steam.",
         "loginVdfUnreadable": "Impossibile leggere gli account Steam salvati su questo dispositivo.",
-        "accountNotFound": "Questo account non è più stato trovato.",
+        "accountNotFound": "Questo account non è più disponibile.",
         "switchFailed": "Impossibile cambiare account Steam.",
         "launchFailed": "Impossibile avviare il client Steam.",
         "summaryUnavailable": "Impossibile caricare i dettagli dell'account al momento."
@@ -388,12 +396,13 @@
         "cardFarming": "Raccolta carte",
         "achievementUnlocker": "Sblocco obiettivi",
         "autoIdle": "Idle automatico",
-        "inventoryManager": "Gestione inventario"
+        "inventoryManager": "Gestione inventario",
+        "plugins": "Plugin"
       },
       "signOut": {
         "confirmTitle": "Uscire?",
-        "confirmDescription": "Questo fermerà l'automazione attualmente in esecuzione per {{name}} e disconnetterà l'account.",
-        "error": "La pulizia all'uscita non è stata completata del tutto, ma sei uscito dall'account."
+        "confirmDescription": "L'automazione in esecuzione per {{name}} verrà interrotta e l'account disconnesso.",
+        "error": "Le operazioni di disconnessione non sono state completate, ma l'account è stato disconnesso."
       },
       "tier": {
         "free": "Gratis"
@@ -401,12 +410,13 @@
       "accountSwitcher": {
         "modeAgent": "Accesso effettuato con Steam",
         "modeLocal": "Client Steam locale",
-        "switched": "Passato a {{name}}",
+        "switched": "Account attivo: {{name}}",
         "steamRequired": "Steam deve essere in esecuzione per passare a questo account",
         "addAccount": {
           "trigger": "Aggiungi un altro account",
-          "capReachedMax": "Hai raggiunto il numero massimo di account che possono aver effettuato l'accesso con Steam contemporaneamente.",
-          "added": "{{name}} aggiunto"
+          "capReachedMax": "Hai raggiunto il numero massimo di account Steam che possono essere connessi contemporaneamente.",
+          "added": "{{name}} aggiunto",
+          "capReached": "Hai raggiunto il limite del piano {{tier}} per gli account con accesso Steam ({{limit}}). Esci da un account oppure fai l'upgrade per averne di più."
         },
         "reauth": {
           "badge": "Accesso effettuato altrove",
@@ -422,7 +432,8 @@
             "explainer": "Può succedere dopo aver cambiato la password di Steam o aver effettuato la disconnessione da tutti i dispositivi.",
             "signInAgain": "Accedi di nuovo"
           }
-        }
+        },
+        "startAll": "Avvia tutti"
       }
     },
     "games": {
@@ -430,9 +441,14 @@
       "carousels": {
         "recommended": "Consigliati"
       },
+      "discord": {
+        "chat": "Chat della community",
+        "support": "Aiuto e assistenza",
+        "updates": "Aggiornamenti dell'app"
+      },
       "sort": {
-        "playtimeDesc": "Tempo di gioco (decrescente)",
-        "playtimeAsc": "Tempo di gioco (crescente)",
+        "playtimeDesc": "Più giocati",
+        "playtimeAsc": "Meno giocati",
         "recentlyPlayedDesc": "Giocati di recente",
         "recentlyPlayedAsc": "Giocati meno di recente",
         "achievementsDesc": "Completamento (maggiore)",
@@ -488,7 +504,7 @@
         "description": "Questo rimuoverà tutti i {{count}} giochi dalla lista dei preferiti."
       },
       "empty": {
-        "title": "Nessun preferito ancora",
+        "title": "Nessun gioco preferito",
         "description": "Aggiungi giochi dalla scheda Tutti i giochi per vederli qui."
       },
       "errors": {
@@ -525,7 +541,7 @@
         "failure": "Impossibile riscattare automaticamente {{name}}"
       },
       "correction": {
-        "granted": "{{name}} è stato effettivamente riscattato con successo: l'avviso di errore precedente era sbagliato."
+        "granted": "{{name}} è stato riscattato correttamente: la precedente notifica di errore non era corretta."
       }
     },
     "achievements": {
@@ -567,10 +583,10 @@
       },
       "sort": {
         "percent": "% sblocco globale",
-        "unlocked": "Prima sbloccati",
-        "locked": "Prima bloccati",
-        "unprotected": "Prima non protetti",
-        "protected": "Prima protetti"
+        "unlocked": "Sbloccati per primi",
+        "locked": "Bloccati per primi",
+        "unprotected": "Non protetti per primi",
+        "protected": "Protetti per primi"
       },
       "rarity": {
         "common": "Comune",
@@ -587,19 +603,29 @@
         "saveChanges": "Salva modifiche",
         "resetAll": "Ripristina tutto"
       },
+      "history": {
+        "title": "Cronologia obiettivi",
+        "empty": "Nessuna modifica da annullare",
+        "emptyDescription": "Gli obiettivi sbloccati o bloccati con SGI su questo dispositivo restano qui per 90 giorni.",
+        "undoAll": "Annulla tutto",
+        "undone": "Annullato",
+        "confirmTitle": "Annullare tutte queste modifiche?",
+        "confirmLock": "Gli obiettivi verranno bloccati di nuovo.",
+        "confirmUnlock": "Gli obiettivi verranno sbloccati di nuovo con la data di oggi. Le statistiche ripristinate ai valori predefiniti non verranno recuperate."
+      },
       "confirmUnlockAll": {
         "title": "Sbloccare tutti gli obiettivi?",
-        "description": "Questo sbloccherà ogni obiettivo di questo gioco che non è già sbloccato o protetto."
+        "description": "Verranno sbloccati tutti gli obiettivi di questo gioco, tranne quelli già sbloccati o protetti."
       },
       "confirmLockAll": {
         "title": "Bloccare tutti gli obiettivi?",
         "description": "Questo bloccherà ogni obiettivo di questo gioco che non è già bloccato o protetto."
       },
       "confirmApplyChanges": {
-        "title": "Applicare le modifiche preparate?",
-        "descriptionBoth": "Questo sbloccherà {{unlockCount}} e bloccherà {{lockCount}} obiettivi preparati.",
-        "descriptionUnlockOnly": "Questo sbloccherà {{unlockCount}} obiettivi preparati.",
-        "descriptionLockOnly": "Questo bloccherà {{lockCount}} obiettivi preparati."
+        "title": "Applicare le modifiche in sospeso?",
+        "descriptionBoth": "Verranno sbloccati {{unlockCount}} obiettivi e bloccati {{lockCount}} tra quelli selezionati.",
+        "descriptionUnlockOnly": "Verranno sbloccati {{unlockCount}} obiettivi selezionati.",
+        "descriptionLockOnly": "Verranno bloccati {{lockCount}} obiettivi selezionati."
       },
       "confirmResetStats": {
         "title": "Ripristinare tutte le statistiche?",
@@ -620,8 +646,8 @@
       "toasts": {
         "achievementUnlocked": "\"{{name}}\" sbloccato",
         "achievementLocked": "\"{{name}}\" bloccato",
-        "bulkNoChanges": "Niente da modificare: già nello stato richiesto oppure protetto.",
-        "applyPartialFailure": "Alcuni obiettivi preparati non sono stati aggiornati. Riprova.",
+        "bulkNoChanges": "Niente da modificare: gli obiettivi sono già nello stato richiesto oppure sono protetti.",
+        "applyPartialFailure": "Non è stato possibile aggiornare alcuni degli obiettivi selezionati. Riprova.",
         "statsReset": "Statistiche ripristinate",
         "bulkUnlocked_one": "{{count}} obiettivo sbloccato",
         "bulkUnlocked_other": "{{count}} obiettivi sbloccati",
@@ -674,8 +700,8 @@
         "blacklisted": "Esclusi"
       },
       "sort": {
-        "dropsDesc": "Carte rimanenti (decrescente)",
-        "dropsAsc": "Carte rimanenti (crescente)"
+        "dropsDesc": "Più carte rimanenti",
+        "dropsAsc": "Meno carte rimanenti"
       },
       "browseEmpty": {
         "title": "Nessuna carta rimanente",
@@ -696,10 +722,10 @@
         "activeTitleReadyFarm": "Raccolta ({{count}})",
         "activeTitleBulkIdle": "Accumulo del tempo di gioco ({{count}})",
         "queueTitle": "Prossimi ({{count}})",
-        "accumulatingPlaytime": "{{hours}}h / {{threshold}}h prima della raccolta",
+        "accumulatingPlaytime": "{{hours}} / {{threshold}} h per la raccolta",
         "waitingTurn": "In attesa del turno",
         "completedNoDropsRemaining": "Niente più da raccogliere",
-        "completedRefundWindow": "Ancora nel periodo di rimborso (raccoglibile di nuovo il {{date}})",
+        "completedRefundWindow": "Ancora nel periodo di rimborso (raccolta nuovamente disponibile dal {{date}})",
         "completedSkippedUnplayed": "Rimosso dai giochi selezionati: nessun tempo di gioco registrato",
         "completedSkippedPlayed": "Rimosso dai giochi selezionati: ha già tempo di gioco registrato",
         "droppedThisSession": "Ottenute in questa sessione",
@@ -713,20 +739,20 @@
         "title": "Impossibile aggiornare Raccolta carte",
         "sessionFailed": "Impossibile accedere a Steam Community. Controlla i cookie e riprova.",
         "sessionExpired": "La tua sessione Steam Community è scaduta. Riconnettiti per continuare.",
-        "scrapeFailed": "Impossibile controllare le carte su Steam al momento.",
+        "scrapeFailed": "Impossibile controllare la disponibilità delle carte su Steam al momento.",
         "familyViewRestricted": "La Visuale per la famiglia è attiva sul tuo account Steam. Disattivala e riprova."
       },
       "settings": {
         "hoursUntilFarmable": {
-          "title": "Ore prima della raccolta",
+          "title": "Ore di gioco prima della raccolta",
           "description": "Quante ore di gioco devono accumulare i giochi prima di essere idonei alla raccolta. Imposta su 0 per passare direttamente alla raccolta."
         },
         "allowMultiGameFarming": {
-          "title": "Raccogli carte da più giochi",
+          "title": "Raccogli carte da più giochi insieme",
           "description": "Raccogli carte da un massimo di 32 giochi contemporaneamente invece che da uno alla volta. In alcuni casi, le carte potrebbero essere ottenute molto più lentamente."
         },
         "skipRefundableGames": {
-          "title": "Salta i giochi rimborsabili",
+          "title": "Escludi i giochi rimborsabili",
           "description": "Non raccogliere carte da un gioco finché si trova ancora nel periodo di rimborso di Steam (acquistato negli ultimi 14 giorni con meno di 2 ore di gioco)."
         },
         "autoFarmCards": {
@@ -734,12 +760,12 @@
           "description": "Controlla periodicamente i giochi posseduti con carte rimanenti e avvia automaticamente la raccolta."
         },
         "skipNoPlaytime": {
-          "title": "Salta giochi mai avviati",
-          "description": "Non raccogliere carte dai giochi con zero tempo di gioco registrato."
+          "title": "Salta i giochi mai avviati",
+          "description": "Non raccogliere carte dai giochi senza tempo di gioco registrato."
         },
         "farmUnplayedOnly": {
           "title": "Solo giochi mai avviati",
-          "description": "Raccogli carte solo dai giochi con zero tempo di gioco registrato."
+          "description": "Raccogli carte solo dai giochi senza tempo di gioco registrato."
         },
         "nextTask": {
           "title": "Avvia un'altra attività al termine",
@@ -766,24 +792,32 @@
           "description": "Mette il gioco in idle mentre i suoi obiettivi vengono sbloccati."
         },
         "hidden": {
-          "title": "Salta obiettivi nascosti",
+          "title": "Salta gli obiettivi nascosti",
           "description": "Non sbloccare gli obiettivi contrassegnati da Steam come nascosti."
         },
         "multipleGames": {
-          "title": "Più giochi insieme",
-          "description": "Lavora su un massimo di {{count}} giochi in coda contemporaneamente invece che uno alla volta."
+          "title": "Sblocca più giochi insieme",
+          "description": "Elabora fino a {{count}} giochi in coda contemporaneamente anziché uno alla volta."
         },
         "interval": {
           "title": "Intervallo di sblocco",
-          "description": "Attendi un ritardo casuale tra {{min}} e {{max}} minuti tra gli sblocchi.",
+          "description": "Attendi un intervallo casuale da {{min}} a {{max}} minuti tra uno sblocco e l'altro.",
           "to": "a"
         },
         "schedule": {
-          "title": "Usa orario programmato",
+          "title": "Limita lo sblocco a una fascia oraria",
           "description": "Sblocca obiettivi solo tra gli orari indicati sotto."
         },
         "nextTask": {
           "description": "Quando la coda è vuota, avvia automaticamente un'altra automazione."
+        },
+        "perfectGames": {
+          "title": "Mantieni i giochi al 100%",
+          "description": "Cosa fare quando un gioco che hai completato riceve nuovi obiettivi.",
+          "notify": "Avvisami soltanto",
+          "now": "Sblocca subito",
+          "after": "Sblocca dopo {{wait}}",
+          "notification": "Questo gioco ha nuovi obiettivi."
         }
       },
       "order": {
@@ -837,7 +871,7 @@
           "description": "Sblocco obiettivi esclude i giochi che hanno anche un solo obiettivo protetto. Questo ordine di sblocco non verrà quindi utilizzato."
         },
         "empty": {
-          "title": "Niente più da ordinare",
+          "title": "Nessun obiettivo da ordinare",
           "description": "Questo gioco non ha altri obiettivi da sbloccare."
         },
         "toasts": {
@@ -849,12 +883,12 @@
         "cardTitle": "Copia un altro giocatore",
         "cardDescription": "Recupera e usa gli orari reali di sblocco degli obiettivi di un altro giocatore",
         "description": "Recupera gli orari reali di sblocco obiettivi di un altro giocatore e usali per ricavare ritardi realistici per ogni obiettivo.",
-        "inputPlaceholder": "SteamID64, URL del profilo o vanity URL",
+        "inputPlaceholder": "SteamID64, URL del profilo o URL personalizzato",
         "importButton": "Importa",
         "errors": {
           "profilePrivate": "Il profilo è privato oppure non ha dati pubblici sugli obiettivi.",
-          "noTimestamps": "Questo giocatore non ha obiettivi con timestamp di sblocco per questo gioco.",
-          "notFound": "Impossibile risolvere il profilo.",
+          "noTimestamps": "Questo giocatore non ha obiettivi con data e ora di sblocco per questo gioco.",
+          "notFound": "Impossibile trovare il profilo.",
           "generic": "Impossibile importare le tempistiche al momento. Riprova. ({{code}})"
         },
         "success_one": "Tempistica importata per {{count}} obiettivo",
@@ -906,19 +940,25 @@
       },
       "settings": {
         "rotation": {
-          "title": "Rotazione giochi",
+          "title": "Rotazione dei giochi",
           "description": "Se la coda contiene più di 32 giochi, li alterna con questa frequenza in modo che ognuno abbia il suo turno.",
           "never": "Mai",
           "minutes_one": "{{count}} minuto",
           "minutes_other": "{{count}} minuti",
           "hours_one": "{{count}} ora",
           "hours_other": "{{count}} ore"
+        },
+        "leastPlayedFirst": {
+          "title": "Prima i meno giocati",
+          "description": "A ogni rotazione, dà la precedenza ai giochi con meno ore."
         }
-      }
+      },
+      "neverRotateOut": "Mantieni sempre in idle"
     },
     "inventoryManager": {
       "fetchPrice": "Recupera prezzo",
       "fetchingPrice": "Recupero prezzo...",
+      "youReceive": "Ricevi <0>{{amount}}</0>",
       "unlockHint": "Clicca per sbloccare e mettere in vendita",
       "badgeLevel": "Livello medaglia {{level}}",
       "noBadge": "Nessuna medaglia creata",
@@ -936,17 +976,21 @@
       },
       "confirm": {
         "listSelected": {
-          "title": "Vendere {{count}} oggetti selezionati?"
+          "title": "Vendere {{count}} oggetti selezionati?",
+          "description": "Ogni oggetto verrà messo in vendita al prezzo inserito."
         },
         "sellAll": {
-          "title": "Vendere tutti gli oggetti visibili?"
+          "title": "Vendere tutti gli oggetti visibili?",
+          "description": "Verranno messi in vendita fino a {{count}} oggetti, in base al prezzo predefinito e al limite di vendita impostati."
         },
         "sellDupes": {
-          "title": "Vendere gli oggetti duplicati?"
+          "title": "Vendere gli oggetti duplicati?",
+          "keepOne": "Verrà conservata una copia di ciascun oggetto."
         },
         "removeListings": {
           "title": "Rimuovere tutte le inserzioni attive?"
-        }
+        },
+        "duration": "Tempo stimato: {{time}}. Lascia l'app in esecuzione fino al completamento."
       },
       "filter": {
         "label": "Filtro",
@@ -969,7 +1013,7 @@
       },
       "empty": {
         "title": "Nessun oggetto trovato",
-        "description": "Nessun oggetto commerciabile corrisponde alla ricerca e ai filtri attuali.",
+        "description": "Nessun oggetto vendibile corrisponde alla ricerca e ai filtri attuali.",
         "noItemsDescription": "Non hai ancora oggetti vendibili sul Mercato di Steam. Le carte raccolte appariranno qui."
       },
       "priceData": {
@@ -979,7 +1023,8 @@
       "settings": {
         "currency": {
           "title": "Valuta",
-          "description": "Quale valuta usare per recuperare i prezzi di mercato e mettere in vendita gli oggetti."
+          "description": "Quale valuta usare per recuperare i prezzi di mercato e mettere in vendita gli oggetti.",
+          "fromWallet": "La valuta del tuo Portafoglio di Steam."
         },
         "pricePreference": {
           "title": "Prezzo predefinito",
@@ -990,7 +1035,7 @@
           }
         },
         "priceAdjustment": {
-          "title": "Regolazione prezzo",
+          "title": "Regolazione del prezzo",
           "description": "Aggiunge {{value}} al prezzo di ogni inserzione, sia compilato automaticamente che inserito manualmente."
         },
         "sellLimit": {
@@ -999,7 +1044,7 @@
         },
         "sellDelay": {
           "title": "Ritardo vendita",
-          "description": "Attendi {{value}} secondi tra la messa in vendita di ogni oggetto per evitare limiti di frequenza."
+          "description": "Attende {{value}} secondi tra un oggetto e l'altro, per evitare che Steam limiti le richieste."
         }
       },
       "toasts": {
@@ -1007,6 +1052,7 @@
         "removedListings": "Rimosse {{count}} di {{total}} inserzioni",
         "removeFailed": "Impossibile rimuovere inserzioni.",
         "noneEligible": "Nessun oggetto era idoneo alla vendita: controlla i limiti di vendita nelle impostazioni dell'inventario.",
+        "currencyChanged": "Valuta impostata su {{currency}} in base al tuo Portafoglio di Steam.",
         "priceFetchCooldown": "Attendi {{seconds}} secondi prima di recuperare altri prezzi",
         "itemLocked": "Questo oggetto è bloccato e non può essere messo in vendita.",
         "priceOutOfRange": "{{price}} è fuori dal limite di vendita configurato ({{min}}-{{max}}).",
@@ -1024,7 +1070,7 @@
         "fetchFailed": "Impossibile caricare il tuo inventario di Steam Community al momento.",
         "cacheIoFailed": "Impossibile leggere o scrivere la cache dell'inventario.",
         "priceFetchFailed": "Impossibile recuperare un prezzo di mercato al momento.",
-        "priceRateLimited": "Steam sta limitando la frequenza delle ricerche prezzo al momento. Riprova tra qualche istante.",
+        "priceRateLimited": "Steam sta limitando temporaneamente le richieste dei prezzi. Riprova più tardi.",
         "itemNotFound": "Impossibile trovare questo oggetto nell'inventario in cache.",
         "listingsFetchFailed": "Impossibile leggere le inserzioni di mercato attive.",
         "settingsIoFailed": "Impossibile leggere o scrivere le impostazioni dell'inventario.",
@@ -1032,7 +1078,8 @@
       },
       "tabs": {
         "items": "Oggetti",
-        "badges": "Medaglie"
+        "badges": "Medaglie",
+        "gems": "Gemme"
       },
       "badges": {
         "craftAll": "Crea tutte",
@@ -1069,6 +1116,44 @@
         "readyLevels_other": "{{count}} livelli pronti · +{{xp}} XP",
         "total_one": "{{count}} medaglia · +{{xp}} XP",
         "total_other": "{{count}} medaglie · +{{xp}} XP"
+      },
+      "gems": {
+        "turnIn": "Trasforma in gemme",
+        "cantBeSold": "Vendita non consentita",
+        "sacks": "Sacchi",
+        "pack": "Crea sacchi",
+        "unpack": "Apri sacchi",
+        "sackSize": "Un sacco contiene 1.000 gemme.",
+        "warning": "L'operazione non può essere annullata.",
+        "running": "Trasformazione degli oggetti in gemme in corso...",
+        "received": "{{gems}} gemme ricevute",
+        "empty": "Niente da trasformare in gemme",
+        "notTurnedIn_one": "{{count}} oggetto non è stato trasformato in gemme",
+        "notTurnedIn_other": "{{count}} oggetti non sono stati trasformati in gemme"
+      },
+      "boosters": {
+        "make": "Crea pacchetto",
+        "openAll": "Apri tutti",
+        "daily": "Pacchetti giornalieri",
+        "dailyDescription": "Crea ogni giorno un pacchetto per ciascuno di questi giochi, dall'alto verso il basso.",
+        "keep": "Gemme da conservare",
+        "notEnough": "Gemme insufficienti",
+        "alreadyMade": "Già creato oggi",
+        "empty": "Nessun gioco per cui creare pacchetti",
+        "made_one": "{{count}} pacchetto creato",
+        "made_other": "{{count}} pacchetti creati",
+        "notMade_one": "{{count}} pacchetto non è stato creato",
+        "notMade_other": "{{count}} pacchetti non sono stati creati"
+      }
+    },
+    "stats": {
+      "hoursIdled": "Ore in idle",
+      "itemsListed": "Oggetti messi in vendita",
+      "topGames": "Giochi principali",
+      "proTitle": "Cosa ha fatto PRO per te",
+      "recap": {
+        "title": "Riepilogo {{year}}",
+        "ready": "Il tuo riepilogo {{year}} è pronto"
       }
     },
     "settings": {
@@ -1097,16 +1182,16 @@
           "description": "Avvia Steam Game Idler in background senza aprire la finestra."
         },
         "closeToTray": {
-          "label": "Chiudi nella tray",
+          "label": "Chiudi nell'area di notifica",
           "description": "Mantiene Steam Game Idler in esecuzione in background quando chiudi la finestra."
         },
         "autoUpdateGamesList": {
-          "label": "Aggiornamento automatico lista giochi",
-          "description": "Aggiorna silenziosamente l'elenco dei giochi in background, così resta aggiornato senza un aggiornamento manuale."
+          "label": "Aggiorna automaticamente l'elenco dei giochi",
+          "description": "Aggiorna in background l'elenco dei giochi, senza interventi manuali."
         },
         "personaState": {
           "label": "Stato online",
-          "description": "Scegli quale stato mostrare agli amici mentre hai effettuato l'accesso.",
+          "description": "Scegli lo stato da mostrare agli amici quando l'account è connesso.",
           "options": {
             "online": "Online",
             "busy": "Occupato",
@@ -1118,9 +1203,10 @@
             "offline": "Offline"
           }
         },
+        "invisibleWhileIdling": "Risulta invisibile durante l'idle",
         "customIdleStatus": {
           "label": "Stato personalizzato durante l'idle",
-          "description": "Sostituisce il testo \"Sta giocando a [gioco]\" che gli amici vedono durante l'idle con un messaggio personalizzato.",
+          "description": "Mostra agli amici un messaggio personalizzato durante l'idle, al posto di \"Sta giocando a [gioco]\".",
           "placeholder": "es. Raccolta carte collezionabili"
         },
         "gamesOnly": {
@@ -1136,11 +1222,11 @@
       "subscription": {
         "title": "Abbonamento",
         "status": {
-          "title": "Stato abbonamento",
+          "title": "Stato dell'abbonamento",
           "description": "Il tuo piano attuale e i dettagli di fatturazione.",
           "inactive": "Inattivo",
           "renewsOn": "Si rinnova il {{date}}",
-          "cancelsOn": "Si annulla il {{date}}",
+          "cancelsOn": "Termina il {{date}}",
           "manage": "Gestisci abbonamento",
           "upgrade": "Fai l'upgrade"
         },
@@ -1163,7 +1249,7 @@
       "customization": {
         "title": "Personalizzazione",
         "tooltips": {
-          "label": "Disabilita tooltip",
+          "label": "Disabilita i tooltip",
           "description": "Nascondi i tooltip al passaggio del mouse in tutta l'app."
         },
         "gameCardStyle": {
@@ -1177,12 +1263,12 @@
           "description": "Usa un'immagine personalizzata come sfondo dell'app.",
           "choose": "Scegli immagine",
           "saved": "Sfondo aggiornato",
-          "cleared": "Sfondo cancellato",
+          "cleared": "Sfondo rimosso",
           "signatureThemeActive": "Le immagini di sfondo sono disattivate quando è attivo un tema animato originale."
         },
         "theme": {
           "label": "Tema",
-          "description": "Scegli un tema colore per l'app.",
+          "description": "Scegli il tema dell'app.",
           "saved": "Tema aggiornato",
           "names": {
             "default": "Predefinito",
@@ -1224,7 +1310,7 @@
       "steamCredentials": {
         "title": "Credenziali di Steam",
         "description": "Le credenziali di Steam sono necessarie per usare le funzionalità Raccolta carte e Gestione inventario.",
-        "agentModeNote": "Non necessario. Questo account accede tramite Steam e ottiene automaticamente la sua sessione Steam Community.",
+        "agentModeNote": "Per questo account non serve inserirle: accede con Steam e ottiene automaticamente la sessione Steam Community.",
         "automaticDescription": "Accede automaticamente a Steam Community e salva qui i cookie.",
         "errors": {
           "storeIoFailed": "Impossibile leggere o scrivere le credenziali di Steam salvate."
@@ -1232,16 +1318,16 @@
       },
       "freeGames": {
         "notifications": {
-          "label": "Notifiche giochi gratuiti",
+          "label": "Notifiche per i giochi gratuiti",
           "description": "Ricevi una notifica quando un nuovo gioco gratuito è disponibile su Steam."
         },
         "autoRedeem": {
-          "label": "Auto-riscatto giochi gratis",
-          "description": "Riscatta automaticamente per questo account i giochi gratuiti appena trovati.",
+          "label": "Riscatta automaticamente i giochi gratuiti",
+          "description": "Aggiunge a questo account i nuovi giochi gratuiti appena sono disponibili su Steam.",
           "signIn": "Accedi a Steam",
           "reauthenticate": "Autenticati di nuovo",
           "sessionEstablished": "Accesso al Negozio di Steam effettuato",
-          "sessionCleared": "Uscita dal Negozio di Steam effettuata"
+          "sessionCleared": "Disconnessione dal Negozio di Steam effettuata"
         },
         "errors": {
           "ioFailed": "Impossibile leggere o scrivere le impostazioni dei giochi gratuiti di questo account."
@@ -1254,11 +1340,11 @@
         "idlingScopeNote": "Si applica solo ai giochi messi in idle manualmente e automaticamente: Sblocco obiettivi ha un limite separato qui sotto.",
         "globalMaxPlaytime": {
           "label": "Tempo massimo di gioco (tutti)",
-          "description": "Ferma automaticamente un gioco e rimuovilo dalle code quando il suo tempo di gioco totale raggiunge questo numero di minuti."
+          "description": "Ferma automaticamente un gioco e rimuovilo dalle code quando raggiunge questo totale di minuti giocati."
         },
         "maxPlaytime": {
           "label": "Tempo massimo di gioco",
-          "description": "Ferma automaticamente questo gioco e rimuovilo dalle code quando il suo tempo di gioco totale raggiunge questo numero di minuti. Sostituisce il valore sopra, se impostato."
+          "description": "Ferma automaticamente questo gioco e rimuovilo dalle code quando raggiunge questo totale di minuti giocati. Se impostato, sostituisce il valore qui sopra."
         },
         "globalMaxIdleTime": {
           "label": "Tempo massimo in idle (tutti)",
@@ -1269,8 +1355,8 @@
           "description": "Ferma automaticamente l'idle di questo gioco dopo questo numero di minuti. Sostituisce il valore sopra, se impostato."
         },
         "maxAchievementUnlocks": {
-          "label": "Massimo obiettivi",
-          "description": "Ferma Sblocco obiettivi su questo gioco dopo aver sbloccato questo numero di obiettivi."
+          "label": "Numero massimo di sblocchi",
+          "description": "Ferma Sblocco obiettivi su questo gioco quando raggiunge questo numero di sblocchi."
         }
       },
       "keybinds": {
@@ -1322,7 +1408,8 @@
         "clearData": {
           "button": "Cancella dati",
           "confirmTitle": "Cancellare tutti i dati locali?",
-          "confirmDescription": "Disconnette ogni account, ferma ogni automazione in esecuzione, cancella i log e cancella i dati dell'app archiviati localmente su questo dispositivo (ricerche recenti, blocchi inventario, ecc.). L'operazione non può essere annullata."
+          "confirmDescription": "Disconnette ogni account, ferma ogni automazione in esecuzione, cancella i log e cancella i dati dell'app archiviati localmente su questo dispositivo (ricerche recenti, blocchi inventario, ecc.). L'operazione non può essere annullata.",
+          "kept": "Le tue statistiche e la cronologia obiettivi verranno conservate."
         },
         "lockAllAchievements": {
           "button": "Blocca tutti gli obiettivi delle app",
@@ -1342,7 +1429,9 @@
           "logIoFailed": "Impossibile leggere o scrivere il file di log.",
           "achievementUnlockerRunning": "Ferma prima Sblocco obiettivi: potrebbe annullare le modifiche o intervenire sugli stessi obiettivi.",
           "libraryRunInProgress": "Il blocco o lo sblocco degli obiettivi della libreria è già in corso. Attendi il completamento."
-        }
+        },
+        "allAchievementsDescription": "Questo modificherà ogni app posseduta da questo account, incluse mod e strumenti. L'operazione può richiedere diversi minuti, o anche ore per una libreria grande.",
+        "allAchievementsFailed": "Impossibile aggiornare {{failed}} app: controlla il log per i dettagli."
       },
       "footer": {
         "version": "Steam Game Idler v{{version}}",
@@ -1354,6 +1443,156 @@
         "apiKeyInvalid": "Steam ha rifiutato questa chiave API. Controllala e riprova.",
         "credentialStoreFailed": "Impossibile accedere all'archivio sicuro delle credenziali del sistema per salvare la tua chiave API."
       }
+    },
+    "plugins": {
+      "browse": "Sfoglia",
+      "new": "Nuovo",
+      "installed": "Installati",
+      "installFile": "Installa da file",
+      "loadFolder": "Carica da cartella",
+      "fromFolder": "Caricato da cartella",
+      "emptyTitle": "Aggiungi nuove funzionalità a SGI",
+      "emptyDescription": "I plugin sono funzionalità extra, create da noi e da altri sviluppatori.",
+      "agentOnly": "I plugin funzionano solo tramite Accesso con Steam.",
+      "unsigned": "Non firmato",
+      "notRunning": "Si avvia quando un account effettua l'accesso",
+      "stopped": "Fermato: {{reason}}",
+      "version": "Versione {{version}} di {{author}}",
+      "failed": "Impossibile installare il plugin. {{error}}",
+      "actionFailed": "Qualcosa è andato storto con questo plugin. {{error}}",
+      "install": {
+        "title": "Installare {{name}}?",
+        "updateTitle": "Aggiornare {{name}}?",
+        "permissions": "Potrà",
+        "newPermissions": "Nuovi permessi",
+        "noNew": "Non richiede nuovi permessi.",
+        "none": "Non richiede alcun permesso.",
+        "reviewed": "Questa versione è stata verificata e firmata, ma la installi comunque a tuo rischio.",
+        "disclaimer": "I plugin non vedono mai la tua password né i tuoi dati di accesso.",
+        "unsignedWarning": "Questo plugin non è stato verificato. Lo installi a tuo rischio.",
+        "confirmDangerous": "Capisco che questo plugin potrebbe farmi perdere il mio account Steam",
+        "allow": "Consenti e installa",
+        "allowUpdate": "Consenti e aggiorna"
+      },
+      "remove": {
+        "title": "Rimuovere {{name}}?",
+        "description": "Questo eliminerà anche le sue impostazioni e i dati salvati."
+      },
+      "permissions": {
+        "notifications": "Mostrare notifiche",
+        "clipboard": "Leggere e modificare i tuoi appunti",
+        "idle": "Mettere in idle i tuoi giochi",
+        "features": "Vedere e fermare le funzionalità di SGI",
+        "featuresStart": "Avviare le funzionalità di SGI",
+        "discordStatus": "Mostrare uno stato sul tuo profilo Discord",
+        "secrets": "Salvare dati segreti nell'archivio sicuro delle credenziali del sistema",
+        "netAny": "Connettersi a qualsiasi sito web",
+        "net": "Connettersi a {{host}}",
+        "steamAny": "Usare qualsiasi servizio di Steam",
+        "steam": "Usare il servizio {{service}} di Steam",
+        "steamWrite": "Apportare modifiche tramite il servizio {{service}} di Steam",
+        "steamMessages": "Inviare e ricevere qualsiasi tipo di messaggio di Steam",
+        "steamGameServers": "Comunicare con i server dei tuoi giochi",
+        "steamGameServersHint": "Questo può eliminare oggetti.",
+        "steamWebRead": "Leggere il sito di Steam a tuo nome",
+        "steamWeb": "Fare qualsiasi cosa sul sito di Steam a tuo nome",
+        "steamWebHint": "Inclusi scambi, vendite e acquisti.",
+        "steamGuard": "Configurare o rimuovere Steam Guard",
+        "steamGuardHint": "Questo potrebbe farti perdere l'accesso al tuo account.",
+        "steamChat": "Leggere e inviare i tuoi messaggi di Steam",
+        "steamFriends": "Vedere la tua lista amici",
+        "steamPlayer": "Vedere il tuo profilo e i tuoi giochi",
+        "steamEcon": "Vedere le tue offerte di scambio e rispondere",
+        "steamFriendsWrite": "Modificare i tuoi amici preferiti",
+        "steamPlayerWrite": "Modificare il tuo profilo e i tuoi amici",
+        "steamGroups": "Leggere e gestire le chat dei tuoi gruppi Steam e inviare messaggi",
+        "steamNotifications": "Vedere le tue notifiche di Steam"
+      },
+      "openLink": {
+        "title": "{{name}} vuole aprire un link",
+        "open": "Apri link"
+      },
+      "add": "Installa",
+      "by": "di {{author}}",
+      "listFailed": "Impossibile caricare i plugin",
+      "updateTo": "Aggiorna a {{version}}",
+      "whatsNew": "Novità della versione {{version}}",
+      "viewSource": "Visualizza sorgente",
+      "unavailable": "Non disponibile",
+      "unavailableReason": "SGI ha disattivato questo plugin a causa di un problema.",
+      "harmful": {
+        "title": "{{name}} era dannoso",
+        "description": "SGI lo ha disattivato, quindi non può più fare nulla. Mentre era installato, poteva",
+        "advice": "Controlla se sul tuo account Steam ci sono attività che non riconosci, come scambi, inserzioni di mercato o messaggi."
+      },
+      "view": "Visualizza",
+      "official": "Ufficiale",
+      "about": "Informazioni",
+      "reportProblem": "Segnala un problema",
+      "restart": "Riavvia",
+      "rate": "Valuta questo plugin",
+      "yourRating": "La tua valutazione",
+      "rated": "Grazie per la tua valutazione",
+      "rateFailed": "Impossibile salvare la tua valutazione. Riprova.",
+      "facts": {
+        "version": "Versione",
+        "updated": "Aggiornato",
+        "size": "Dimensioni",
+        "needs": "Richiede"
+      },
+      "create": {
+        "title": "Crea il tuo plugin",
+        "description": "Hai un'idea per una funzionalità? Sviluppala e condividila."
+      },
+      "removeAll": {
+        "button": "Rimuovi tutti",
+        "title": "Rimuovere tutti i plugin?",
+        "description": "Questo eliminerà anche tutte le loro impostazioni e i dati salvati."
+      },
+      "sort": {
+        "installs": "Più installati",
+        "rating": "Valutazione più alta",
+        "newest": "Prima i più recenti",
+        "oldest": "Prima i meno recenti",
+        "updated": "Aggiornati di recente"
+      },
+      "needsVersion": "Richiede SGI {{version}} o versioni successive",
+      "autoUpdates": "Aggiornamenti automatici",
+      "installs_one": "{{number}} installazione",
+      "installs_other": "{{number}} installazioni"
+    },
+    "ads": {
+      "label": "Annuncio",
+      "remove": "Rimuovi annunci",
+      "advertise": "Il tuo annuncio, proprio qui",
+      "docs": "Guide per ogni funzionalità di SGI"
+    },
+    "leaderboard": {
+      "title": "Classifica",
+      "myStats": "Le mie statistiche",
+      "allTime": "Di sempre",
+      "streak": "Giorni consecutivi",
+      "nextRace": "Nuova gara {{when}}",
+      "final": "Risultati finali, {{month}}",
+      "everyone": "Tutti noi insieme",
+      "empty": "Non c'è ancora nessuno. Inizia tu!",
+      "welcome": "Ti diamo il benvenuto nella classifica",
+      "welcomeText": "Scopri come te la cavi rispetto agli altri utenti di SGI. Una nuova gara ogni mese.",
+      "join": "Partecipa alla classifica",
+      "decline": "No grazie, do solo un'occhiata",
+      "legal": "Partecipando, accetti che il tuo nome Steam, la tua immagine e le tue statistiche di SGI siano mostrati pubblicamente nella classifica, come descritto nei nostri <terms>Termini di servizio</terms> e nella nostra <privacy>Informativa sulla privacy</privacy>. Puoi abbandonare in qualsiasi momento.",
+      "settingText": "Competi con altri utenti di SGI. I tuoi punteggi contano dal giorno in cui partecipi.",
+      "agentOnly": "Per partecipare è necessario l'Accesso con Steam.",
+      "nothingYet": "Ancora niente da mostrare qui.",
+      "updatedAt": "Aggiornata alle {{time}}",
+      "next": "Ancora {{amount}} per il posto #{{place}}",
+      "first": "Sei in testa",
+      "leave": "Esci ed elimina i punteggi",
+      "leaveText": "Le tue statistiche su questo dispositivo verranno conservate. Se torni in classifica, ripartirai da zero.",
+      "removed": "Questo account non può partecipare alla classifica. Se si tratta di un errore, contattaci su Discord."
     }
+  },
+  "startup": {
+    "signingIn": "Accesso in corso..."
   }
 }
