@@ -168,7 +168,10 @@ namespace SteamUtility.Daemon.Bot
 
         public AsyncJob<StatsResult> GetStats(uint appId, ulong steamId)
         {
-            var request = new ClientMsgProtobuf<CMsgClientGetUserStats>(EMsg.ClientGetUserStats);
+            var request = new ClientMsgProtobuf<CMsgClientGetUserStats>(
+                EMsg.ClientGetUserStats,
+                SteamKitProtobuf.Model
+            );
             request.SourceJobID = Client.GetNextJobID();
             request.Body.game_id = appId;
             request.Body.steam_id_for_user = steamId;
@@ -184,7 +187,8 @@ namespace SteamUtility.Daemon.Bot
         )
         {
             var request = new ClientMsgProtobuf<CMsgClientStoreUserStats2>(
-                EMsg.ClientStoreUserStats2
+                EMsg.ClientStoreUserStats2,
+                SteamKitProtobuf.Model
             );
             request.SourceJobID = Client.GetNextJobID();
             request.Body.game_id = appId;
@@ -202,7 +206,8 @@ namespace SteamUtility.Daemon.Bot
             {
                 case EMsg.ClientGetUserStatsResponse:
                     var statsResponse = new ClientMsgProtobuf<CMsgClientGetUserStatsResponse>(
-                        packetMsg
+                        packetMsg,
+                        SteamKitProtobuf.Model
                     );
                     Client.PostCallback(
                         new StatsResult(statsResponse.TargetJobID, statsResponse.Body)
@@ -210,7 +215,8 @@ namespace SteamUtility.Daemon.Bot
                     break;
                 case EMsg.ClientStoreUserStatsResponse:
                     var storeResponse = new ClientMsgProtobuf<CMsgClientStoreUserStatsResponse>(
-                        packetMsg
+                        packetMsg,
+                        SteamKitProtobuf.Model
                     );
                     Client.PostCallback(
                         new StoreStatsResult(storeResponse.TargetJobID, storeResponse.Body)

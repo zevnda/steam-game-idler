@@ -46,7 +46,7 @@ namespace SteamUtility.Cli.Commands
             }
 
             Console.WriteLine(
-                JsonEnvelope.SerializeResponse(null, true, new { status = "Steam API initialized" })
+                CliEnvelope.Serialize(true, new { status = "Steam API initialized" })
             );
 
             AppDomain.CurrentDomain.ProcessExit += (_, _) => SteamAPI.Shutdown();

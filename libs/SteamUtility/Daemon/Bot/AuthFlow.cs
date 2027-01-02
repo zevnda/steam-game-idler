@@ -97,7 +97,7 @@ namespace SteamUtility.Daemon.Bot
                             IsPersistentSession = true,
                             PlatformType =
                                 EAuthTokenPlatformType.k_EAuthTokenPlatformType_SteamClient,
-                            ClientOSType = EOSType.Win11,
+                            ClientOSType = EOSType.Windows11,
                             DeviceFriendlyName = forCloud ? CloudDeviceName : DeviceFriendlyName,
                             Authenticator = new IpcAuthenticator(this),
                         }
@@ -130,7 +130,7 @@ namespace SteamUtility.Daemon.Bot
 
                 if (logOnResult != EResult.OK)
                 {
-                    RespondOnce(false, error: $"logon_failed:{logOnResult}");
+                    FailLogin($"logon_failed:{logOnResult}");
                     return;
                 }
 
@@ -139,30 +139,21 @@ namespace SteamUtility.Daemon.Bot
                 if (!_guardResponseSent)
                 {
                     _guardResponseSent = true;
-                    IpcServer.SendResponse(requestId, true, new { status = "success" });
+                    SendLoginStatus(requestId, "success");
                 }
 
-                IpcServer.SendEvent(
-                    "refresh_token",
-                    new
-                    {
-                        username = pollResult.AccountName,
-                        tokenB64 = Convert.ToBase64String(
-                            Encoding.UTF8.GetBytes(pollResult.RefreshToken)
-                        ),
-                    }
-                );
+                SendToken("refresh_token", pollResult.AccountName, pollResult.RefreshToken);
             }
             catch (Exception ex)
             {
-                RespondOnce(false, error: ex.Message);
+                FailLogin(ex.Message);
             }
         }
 
         // QR sign-in is a sibling of the credentials flow, not a separate mechanism - both go
         // through SteamAuthentication and resolve to the same AuthPollResult/LogOnAsync tail.
         // Unlike credentials, no username is known until the mobile app scan resolves one, so this
-        // reuses the same RespondOnce/_guardResponseSent one-shot-response-then-events plumbing:
+        // reuses the same _guardResponseSent one-shot-response-then-events plumbing:
         // the request's response carries the initial challenge URL, and everything after arrives
         // as async events instead, reusing the same "refresh_token"/"login_failed" events
         // LoginWithCredentialsAsync already emits.
@@ -181,21 +172,23 @@ namespace SteamUtility.Daemon.Bot
                     {
                         IsPersistentSession = true,
                         PlatformType = EAuthTokenPlatformType.k_EAuthTokenPlatformType_SteamClient,
-                        ClientOSType = EOSType.Win11,
+                        ClientOSType = EOSType.Windows11,
                         DeviceFriendlyName = forCloud ? CloudDeviceName : DeviceFriendlyName,
                     }
                 );
 
-                RespondOnce(
-                    true,
-                    new { status = "qr_challenge", challengeUrl = authSession.ChallengeURL }
+                _guardResponseSent = true;
+                IpcServer.SendResult(
+                    requestId,
+                    new QrChallengeResult("qr_challenge", authSession.ChallengeURL),
+                    IpcJsonContext.Default.QrChallengeResult
                 );
 
                 var approval = await WaitForQrApprovalAsync(authSession);
 
                 // Logging on below takes a few seconds, and the app would otherwise look idle
                 // for all of it even though the user has already approved on their phone.
-                IpcServer.SendEvent("qr_approved", new { });
+                IpcServer.SendEvent("qr_approved");
 
                 if (forCloud)
                 {
@@ -215,26 +208,17 @@ namespace SteamUtility.Daemon.Bot
 
                 if (logOnResult != EResult.OK)
                 {
-                    RespondOnce(false, error: $"logon_failed:{logOnResult}");
+                    FailLogin($"logon_failed:{logOnResult}");
                     return;
                 }
 
                 _bot.RefreshToken = approval.refresh_token;
 
-                IpcServer.SendEvent(
-                    "refresh_token",
-                    new
-                    {
-                        username = approval.account_name,
-                        tokenB64 = Convert.ToBase64String(
-                            Encoding.UTF8.GetBytes(approval.refresh_token)
-                        ),
-                    }
-                );
+                SendToken("refresh_token", approval.account_name, approval.refresh_token);
             }
             catch (Exception ex)
             {
-                RespondOnce(false, error: ex.Message);
+                FailLogin(ex.Message);
             }
         }
 
@@ -285,7 +269,8 @@ namespace SteamUtility.Daemon.Bot
                     isScanned = false;
                     IpcServer.SendEvent(
                         "qr_challenge_url",
-                        new { challengeUrl = response.new_challenge_url }
+                        new QrChallengeUrlEvent(response.new_challenge_url),
+                        IpcJsonContext.Default.QrChallengeUrlEvent
                     );
                 }
 
@@ -297,7 +282,11 @@ namespace SteamUtility.Daemon.Bot
                 if (response.had_remote_interaction != isScanned)
                 {
                     isScanned = response.had_remote_interaction;
-                    IpcServer.SendEvent("qr_scan_state", new { scanned = isScanned });
+                    IpcServer.SendEvent(
+                        "qr_scan_state",
+                        new QrScanStateEvent(isScanned),
+                        IpcJsonContext.Default.QrScanStateEvent
+                    );
                 }
 
                 await Task.Delay(authSession.PollingInterval);
@@ -472,7 +461,8 @@ namespace SteamUtility.Daemon.Bot
                 Log.Warn("Daemon", $"Steam didn't take the code: {ex.Message}");
                 IpcServer.SendEvent(
                     "guard_code_incorrect",
-                    new { guardType = "device", detail = (string?)null }
+                    new GuardCodeIncorrectEvent("device", null),
+                    IpcJsonContext.Default.GuardCodeIncorrectEvent
                 );
             }
         }
@@ -484,29 +474,43 @@ namespace SteamUtility.Daemon.Bot
             if (!_guardResponseSent)
             {
                 _guardResponseSent = true;
-                IpcServer.SendResponse(_pendingLoginRequestId, true, new { status = "success" });
+                SendLoginStatus(_pendingLoginRequestId, "success");
             }
 
-            IpcServer.SendEvent(
-                "cloud_sign_in",
-                new
-                {
-                    username,
-                    tokenB64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(refreshToken)),
-                }
-            );
+            SendToken("cloud_sign_in", username, refreshToken);
         }
 
-        private void RespondOnce(bool ok, object? result = null, string? error = null)
+        private static void SendToken(string eventName, string username, string refreshToken) =>
+            IpcServer.SendEvent(
+                eventName,
+                new SignInTokenEvent(
+                    username,
+                    Convert.ToBase64String(Encoding.UTF8.GetBytes(refreshToken))
+                ),
+                IpcJsonContext.Default.SignInTokenEvent
+            );
+
+        private static void SendLoginStatus(string? requestId, string status) =>
+            IpcServer.SendResult(
+                requestId,
+                new LoginStatusResult(status),
+                IpcJsonContext.Default.LoginStatusResult
+            );
+
+        private void FailLogin(string error)
         {
             if (_guardResponseSent)
             {
-                IpcServer.SendEvent("login_failed", new { error });
+                IpcServer.SendEvent(
+                    "login_failed",
+                    new LoginFailedEvent(error),
+                    IpcJsonContext.Default.LoginFailedEvent
+                );
                 return;
             }
 
             _guardResponseSent = true;
-            IpcServer.SendResponse(_pendingLoginRequestId, ok, result, error);
+            IpcServer.SendResponse(_pendingLoginRequestId, false, error);
         }
 
         private async Task<string> WaitForGuardCodeAsync(
@@ -528,20 +532,19 @@ namespace SteamUtility.Daemon.Bot
             if (!_guardResponseSent)
             {
                 _guardResponseSent = true;
-                IpcServer.SendResponse(
+                IpcServer.SendResult(
                     _pendingLoginRequestId,
-                    true,
-                    new
-                    {
-                        status = "need_guard_code",
-                        guardType,
-                        detail,
-                    }
+                    new GuardCodeNeededResult("need_guard_code", guardType, detail),
+                    IpcJsonContext.Default.GuardCodeNeededResult
                 );
             }
             else
             {
-                IpcServer.SendEvent("guard_code_incorrect", new { guardType, detail });
+                IpcServer.SendEvent(
+                    "guard_code_incorrect",
+                    new GuardCodeIncorrectEvent(guardType, detail),
+                    IpcJsonContext.Default.GuardCodeIncorrectEvent
+                );
             }
 
             _lastGuardCode = await _pendingGuardCodeTcs.Task;
@@ -558,11 +561,7 @@ namespace SteamUtility.Daemon.Bot
             }
 
             _guardResponseSent = true;
-            IpcServer.SendResponse(
-                _pendingLoginRequestId,
-                true,
-                new { status = "need_guard_confirmation" }
-            );
+            SendLoginStatus(_pendingLoginRequestId, "need_guard_confirmation");
         }
 
         // Bridges SteamKit2's interactive 2FA prompts to the IPC protocol: instead of blocking on
