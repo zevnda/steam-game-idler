@@ -20,6 +20,8 @@ export interface Player {
 export interface Board {
   // `2026-12` or `all`
   period: string
+  // When the server last made this board, in milliseconds
+  madeAt: number
   // When the month ends for everyone, in milliseconds. Null for all time.
   endsAt: number | null
   isFinal: boolean

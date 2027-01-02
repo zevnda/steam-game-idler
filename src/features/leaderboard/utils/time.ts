@@ -20,6 +20,10 @@ export const monthName = (period: Exclude<BoardPeriod, 'all'>, language: string)
     'month',
   )
 
+// "14:32", or "2:32 PM", on the user's own clock
+export const formatMadeAt = ({ madeAt }: Board, language: string) =>
+  new Date(madeAt).toLocaleTimeString(language, { timeStyle: 'short' })
+
 // "December 2026". The board's months are UTC.
 export const formatBoardMonth = ({ period }: Board, language: string) =>
   new Date(`${period}-01T00:00:00Z`).toLocaleDateString(language, {
