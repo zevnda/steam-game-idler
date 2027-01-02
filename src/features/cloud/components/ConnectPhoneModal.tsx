@@ -15,7 +15,7 @@ export const DEVICES_EVENT = 'cloud-devices-changed'
 
 // How long the code still works. Started anew by its `key` with every code.
 const Countdown = ({ seconds }: { seconds: number }) => (
-  <svg aria-hidden className='size-5 -rotate-90' viewBox='0 0 20 20'>
+  <svg aria-hidden className='size-6 -rotate-90' viewBox='0 0 20 20'>
     <circle className='stroke-separator' cx='10' cy='10' fill='none' r='8' strokeWidth='3' />
     <circle
       className='cloud-countdown stroke-accent'
@@ -77,7 +77,7 @@ const ConnectPhoneBody = () => {
           {isConnected ? 'Your phone is connected!' : 'Connect a phone'}
         </h2>
         {isConnected ? (
-          <p className='mt-1.5 text-sm text-muted'>
+          <p className='mt-2 text-xs text-muted'>
             Tip: add the page to your home screen, and it opens like an app.
           </p>
         ) : (
