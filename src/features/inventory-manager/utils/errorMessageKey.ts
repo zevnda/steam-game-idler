@@ -1,4 +1,5 @@
 import type { TranslationKey } from '@/i18n'
+import { STEAM_COOKIE_ERROR_KEYS } from '@/shared/utils/steamCookieErrorKeys'
 
 // Maps a stable error code (see src-tauri/src/error.rs::AppError::code) to a translation key -
 // covers what get_inventory/get_item_price/list_items/update_item_price_data/
@@ -14,6 +15,7 @@ const KNOWN_ERROR_KEYS: Record<string, TranslationKey> = {
   steam_utility_exe_not_found: 'common.errors.steamUtilityMissing',
   agent_process_spawn_failed: 'common.errors.processSpawnFailed',
   agent_steam_id_unknown: 'common.errors.steamIdUnknown',
+  ...STEAM_COOKIE_ERROR_KEYS,
   steam_community_session_failed: 'dashboard.cardFarming.errors.sessionFailed',
   // Reuses card-farming's copy (same underlying Rust error, same "reconnect" fix) rather than a
   // duplicate inventory-manager string - see that feature's errorMessageKey.ts for why.

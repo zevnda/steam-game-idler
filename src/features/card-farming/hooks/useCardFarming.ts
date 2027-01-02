@@ -7,7 +7,10 @@ import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { tierOf } from '@/shared/utils/cloudTier'
 import { logFrontendInfo } from '@/shared/utils/frontendLogging'
 import { invoke } from '@/shared/utils/invoke'
-import { clearSavedSteamCookies } from '@/shared/utils/steamCommunitySessionExpired'
+import {
+  clearSavedSteamCookies,
+  isSteamSessionCode,
+} from '@/shared/utils/steamCommunitySessionExpired'
 import { canResolveCookiesAutomatically } from '@/shared/utils/subscriptionAccess'
 
 // Start/stop/connect actions for the card-farming page. Reads the shared `cardFarmingStore` (kept
@@ -44,20 +47,6 @@ export const useCardFarming = () => {
   const [connectErrorCode, setConnectErrorCode] = useState<string | null>(null)
   const manualCookiesRef = useRef<SteamCookies | undefined>(undefined)
   const browse = useGamesWithDrops()
-
-  // Both outcomes mean the Steam Community session itself couldn't be confirmed (as opposed to
-  // some other card-farming-specific failure) - a confirmed `expired` and a merely
-  // "couldn't confirm" `failed` both need the same frontend response: never leave a dead
-  // credential displayed/reused. `failed` exists to cover a transient network hiccup without
-  // wiping a possibly-still-good credential (see `SessionStatus::Inconclusive`'s doc comment) -
-  // but in practice even a genuine, permanent Steam-side sign-out often surfaces as `failed`
-  // rather than a definitive `expired` (Steam doesn't reliably send the one unambiguous
-  // logged-out signal `validate` looks for), so treating only `expired` this way left real dead
-  // credentials sitting in the connect panel's fields indefinitely. The OS-level credential store
-  // is untouched either way for `failed` (only Rust's own `ensure_valid` decides that) - this only
-  // resets what the frontend displays/reuses.
-  const isSessionCode = (code: string) =>
-    code === 'steam_community_session_expired' || code === 'steam_community_session_failed'
 
   // A cycle that was already running when its session expired mid-farm (as opposed to `start`'s
   // own catch block below, which only covers a fresh connect/start attempt failing) - reached via
@@ -122,7 +111,7 @@ export const useCardFarming = () => {
         // connect attempt and via `refreshBrowse` reusing already-proven cookies that died since.
         // Without this, a dead cookie set never gets cleared from this path at all, so the connect
         // panel keeps re-showing (and re-prefilling) the exact same dead values forever.
-        if (isSessionCode(failureCode)) {
+        if (isSteamSessionCode(failureCode)) {
           manualCookiesRef.current = undefined
           clearSavedSteamCookies(account)
         }
@@ -154,7 +143,7 @@ export const useCardFarming = () => {
       // CardFarmingPage's page-level banner is gated on `connected` - once this flips it false, only
       // the connect panel's own inline errorSlot (fed by connectErrorCode) is still on screen to
       // show why.
-      if (isSessionCode(String(error))) {
+      if (isSteamSessionCode(String(error))) {
         manualCookiesRef.current = undefined
         clearSavedSteamCookies(account)
         setConnected(false)
@@ -191,7 +180,7 @@ export const useCardFarming = () => {
     const failureCode = await browse.refresh(manualCookiesRef.current)
     if (failureCode !== null) {
       setConnectErrorCode(failureCode)
-      if (isSessionCode(failureCode)) {
+      if (isSteamSessionCode(failureCode)) {
         manualCookiesRef.current = undefined
         clearSavedSteamCookies(account)
         setConnected(false)

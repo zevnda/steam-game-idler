@@ -2,6 +2,11 @@ import type { AccountKey, SignedInAccount } from '@/shared/stores/sessionStore'
 import { getAccountKey } from '@/shared/stores/sessionStore'
 import { useSteamCookiesStore } from '@/shared/stores/steamCookiesStore'
 
+// Whether an error means the Steam Community cookies don't work, whatever the reason. `failed` counts
+// too, though Rust means it as "couldn't tell": a real sign-out often comes back as that, since Steam
+// doesn't reliably send its signed-out signal, and dead cookies then stayed in the connect panel.
+export const isSteamSessionCode = (code: string) => code.startsWith('steam_community_session_')
+
 // Shared cleanup for the `steam_community_session_expired` AppError (see its doc comment in
 // src-tauri/src/error.rs) - the OS-credential-store side is already cleared by Rust
 // (`steam_community::session::ensure_valid`) before this error ever reaches the frontend, but

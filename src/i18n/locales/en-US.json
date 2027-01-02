@@ -47,7 +47,10 @@
       "savedFromSettingsNote": "Loaded from the Steam Credentials saved in Settings.",
       "savedToast": "Credentials saved",
       "clearedToast": "Credentials cleared",
-      "clearFailed": "Couldn't clear your saved Steam credentials. ({{code}})"
+      "clearFailed": "Couldn't clear your saved Steam credentials. ({{code}})",
+      "wrongSite": "These cookies are from another Steam site. Copy them from steamcommunity.com.",
+      "wrongAccount": "These cookies belong to another Steam account.",
+      "incomplete": "Copy the full steamLoginSecure value and try again."
     },
     "manualAdd": {
       "title": "Add game manually",

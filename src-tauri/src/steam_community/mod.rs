@@ -8,6 +8,7 @@
 pub(crate) mod badge_pages;
 pub mod commands;
 pub mod credentials;
+mod pasted;
 pub mod session;
 #[cfg(feature = "desktop")]
 mod webview;

@@ -380,6 +380,27 @@ export const HELP_SECTIONS: HelpSection[] = [
         href: `${DOCS_URL}/steam-credentials`,
       },
       {
+        id: 'cookiesWrongSite',
+        question: 'These cookies are from another Steam site. Copy them from steamcommunity.com.',
+        answer:
+          'The Steam store has a steamLoginSecure cookie too, but it only works there. Open steamcommunity.com and copy the one from that page.',
+        href: `${DOCS_URL}/steam-credentials`,
+      },
+      {
+        id: 'cookiesWrongAccount',
+        question: 'These cookies belong to another Steam account.',
+        answer:
+          'Your browser is signed in to a different Steam account than SGI. Sign in to steamcommunity.com with the account you use in SGI, then copy the cookies again.',
+        href: `${DOCS_URL}/steam-credentials`,
+      },
+      {
+        id: 'cookiesIncomplete',
+        question: 'Copy the full steamLoginSecure value and try again.',
+        answer:
+          'Part of the value is missing, or it belongs to another cookie. It starts with a 17-digit number and is a few hundred characters long.',
+        href: `${DOCS_URL}/steam-credentials`,
+      },
+      {
         id: 'sessionExpired',
         question: 'Your Steam Community session has expired. Please reconnect to continue.',
         answer:

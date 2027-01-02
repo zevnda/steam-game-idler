@@ -165,6 +165,11 @@ pub enum AppError {
     #[error("Steam Community session expired for {0}")]
     SteamCommunitySessionExpired(String),
 
+    /// Steam refused cookies the user pasted, and the cookies themselves show what's wrong with them.
+    /// Carries the code for the message that says so, see `steam_community::pasted::refused`.
+    #[error("pasted Steam Community cookies refused: {0}")]
+    SteamCookiesRefused(&'static str),
+
     /// Steam Community served its "Family View" PIN gate page (HTTP 403, `<title>Family
     /// View</title>`, a `data-featuretarget="parentalunlock"` marker) instead of the requested
     /// data - the account itself is fine and the session cookies are genuinely valid, but Family
@@ -369,6 +374,7 @@ impl AppError {
             AppError::SteamCommunitySessionExpired(_) => {
                 "steam_community_session_expired".to_string()
             }
+            AppError::SteamCookiesRefused(code) => code.to_string(),
             AppError::FamilyViewRestricted(_) => "family_view_restricted".to_string(),
             AppError::CardFarmingScrapeFailed(_) => "card_farming_scrape_failed".to_string(),
             AppError::SteamUtility(code) => code.clone(),

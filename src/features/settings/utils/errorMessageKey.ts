@@ -1,5 +1,6 @@
 import type { TranslationKey } from '@/i18n'
 import { LOCAL_STEAM_ERROR_KEYS } from '@/shared/utils/localSteamErrorKeys'
+import { STEAM_COOKIE_ERROR_KEYS } from '@/shared/utils/steamCookieErrorKeys'
 
 // Maps a stable error code (see src-tauri/src/error.rs::AppError::code) to a translation key -
 // covers the codes reachable from get_settings/set_steam_web_api_key. Typed as
@@ -43,6 +44,7 @@ export const debugErrorMessageKey = (code: string) => DEBUG_ERROR_KEYS[code] ?? 
 // mapping of the same code, which genuinely is a stopped-working case for an already-saved set).
 const STEAM_CREDENTIALS_ERROR_KEYS: Record<string, TranslationKey> = {
   steam_credentials_store_io_failed: 'dashboard.settings.steamCredentials.errors.storeIoFailed',
+  ...STEAM_COOKIE_ERROR_KEYS,
   steam_community_session_failed: 'dashboard.cardFarming.errors.sessionFailed',
   steam_community_session_expired: 'dashboard.cardFarming.errors.sessionFailed',
   // Both save paths refuse cookies Family View blocks (see
