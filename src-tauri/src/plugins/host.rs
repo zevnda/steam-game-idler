@@ -363,7 +363,7 @@ impl PluginHost {
     }
 
     /// The same for all of them, when the app closes. Returns as soon as they're done, and right away if none asked.
-    pub async fn closing(&self, app: &AppHandle) {
+    pub async fn closing(&self) {
         let waiting: Vec<Arc<Instance>> = lock(&self.running)
             .values()
             .filter(|running| running.instance.goodbye.wanted.load(Ordering::Relaxed))
@@ -375,10 +375,6 @@ impl PluginHost {
             .collect();
         if waiting.is_empty() {
             return;
-        }
-        // They no longer answer, so they'd look like they've crashed.
-        for window in app.webview_windows().values() {
-            let _ = window.hide();
         }
         let all = futures::future::join_all(
             waiting
