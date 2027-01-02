@@ -19,7 +19,7 @@ use crate::host::AppHandle;
 use crate::steam_agent::AgentManager;
 
 use super::webview::acquire;
-use super::{cookie_header, credentials, steam_client, SteamCookies};
+use super::{cookie_header, credentials, pasted, steam_client, SteamCookies};
 
 /// Builds a `sessionid` cookie value - an opaque, client-generated token Steam Community never
 /// actually issues (confirmed against other SteamKit2-based bots, which mint
@@ -71,14 +71,7 @@ pub async fn resolve(
     steam_id: &str,
     manual: Option<SteamCookies>,
 ) -> AppResult<SteamCookies> {
-    // `sessionid` is just a CSRF double-submit token - Steam never checks it against anything
-    // server-side beyond "does this match the cookie" (see `generate_session_id`'s doc comment), so
-    // the frontend no longer collects one from the user. Every manually-supplied cookie set gets a
-    // freshly minted one here rather than trusting whatever (if anything) the caller sent.
-    let manual = manual.map(|cookies| SteamCookies {
-        sid: generate_session_id(),
-        ..cookies
-    });
+    let manual = manual.map(pasted::prepare);
 
     match account {
         GamesAccount::Agent { username } => {
@@ -300,9 +293,14 @@ async fn ensure_valid(
                 steam_id,
                 "steam community: could not confirm session validity, treating as transient"
             );
-            Err(AppError::SteamCommunitySessionFailed(
+            let failed = AppError::SteamCommunitySessionFailed(
                 "could not confirm Steam Community session validity".to_string(),
-            ))
+            );
+            Err(if is_manual {
+                pasted::refused(steam_id, &cookies, failed)
+            } else {
+                failed
+            })
         }
         SessionStatus::LoggedOut => {
             if !is_manual {
@@ -321,7 +319,12 @@ async fn ensure_valid(
                 steam_id,
                 "steam community: session expired, saved credentials cleared"
             );
-            Err(AppError::SteamCommunitySessionExpired(steam_id.to_string()))
+            let expired = AppError::SteamCommunitySessionExpired(steam_id.to_string());
+            Err(if is_manual {
+                pasted::refused(steam_id, &cookies, expired)
+            } else {
+                expired
+            })
         }
     }
 }

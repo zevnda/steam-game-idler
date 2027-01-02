@@ -4,7 +4,7 @@ use crate::error::{AppError, AppResult};
 use crate::games::commands::{resolve_steam_id, GamesAccount};
 use crate::steam_agent::AgentManager;
 
-use super::{credentials, session, session::SessionStatus, SteamCookies};
+use super::{credentials, pasted, session, session::SessionStatus, SteamCookies};
 
 /// `Ok(None)` if `account` has never saved manual credentials - see `credentials.rs`'s doc
 /// comment for why this is CLI-mode only and never touched by `reset_settings`.
@@ -30,12 +30,7 @@ pub async fn set_steam_credentials(
     cookies: SteamCookies,
 ) -> AppResult<()> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
-    // The frontend no longer collects a `sessionid` from the user (see `session::resolve`'s doc
-    // comment) - never persist whatever placeholder it sent instead of a real one.
-    let cookies = SteamCookies {
-        sid: session::generate_session_id(),
-        ..cookies
-    };
+    let cookies = pasted::prepare(cookies);
     let result = credentials::set(&steam_id, &cookies);
     if result.is_ok() {
         tracing::info!(steam_id, "steam community: saved pre-validated credentials");
@@ -60,12 +55,8 @@ pub async fn validate_and_save_steam_credentials(
     cookies: SteamCookies,
 ) -> AppResult<SteamCookies> {
     let steam_id = resolve_steam_id(&account, &agent_manager).await?;
-    // Doesn't route through `session::resolve` (see that fn's own doc comment on why manual
-    // cookies get their `sessionid` minted fresh there), so it has to do the same override itself.
-    let cookies = SteamCookies {
-        sid: session::generate_session_id(),
-        ..cookies
-    };
+    // Doesn't route through `session::resolve`, which prepares them the same way
+    let cookies = pasted::prepare(cookies);
     match session::validate(&steam_id, &cookies).await? {
         SessionStatus::Valid { user } => {
             // A Family View account's cookies are signed in but unusable for Card Farming and
@@ -79,10 +70,16 @@ pub async fn validate_and_save_steam_credentials(
             );
             Ok(cookies)
         }
-        SessionStatus::LoggedOut => Err(AppError::SteamCommunitySessionExpired(steam_id)),
-        SessionStatus::Inconclusive => Err(AppError::SteamCommunitySessionFailed(
-            "could not confirm Steam Community session validity".to_string(),
-        )),
+        SessionStatus::LoggedOut => {
+            let expired = AppError::SteamCommunitySessionExpired(steam_id.clone());
+            Err(pasted::refused(&steam_id, &cookies, expired))
+        }
+        SessionStatus::Inconclusive => {
+            let failed = AppError::SteamCommunitySessionFailed(
+                "could not confirm Steam Community session validity".to_string(),
+            );
+            Err(pasted::refused(&steam_id, &cookies, failed))
+        }
     }
 }
 

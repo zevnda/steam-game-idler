@@ -25,6 +25,10 @@ const EXPECTED_ERROR_CODES = new Set([
   // `ensure_valid`) when it clears the saved cookies, so logging it again here as an unexpected
   // frontend failure would just duplicate that line.
   'steam_community_session_expired',
+  // Badly pasted cookies - Rust logs what's wrong with them (pasted.rs)
+  'steam_community_session_wrong_site',
+  'steam_community_session_wrong_account',
+  'steam_community_session_incomplete',
   // Family View blocking a cookie-authenticated fetch - Rust already logs this via
   // `is_family_view_blocked`'s call sites (inventory/card-farming/market scrapers), and it's a
   // real Steam-account-configuration outcome, not an app bug.

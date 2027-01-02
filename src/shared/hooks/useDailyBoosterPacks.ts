@@ -5,7 +5,10 @@ import { useSteamCookiesStore } from '@/shared/stores/steamCookiesStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { logFrontendInfo } from '@/shared/utils/frontendLogging'
 import { invoke } from '@/shared/utils/invoke'
-import { clearSavedSteamCookies } from '@/shared/utils/steamCommunitySessionExpired'
+import {
+  clearSavedSteamCookies,
+  isSteamSessionCode,
+} from '@/shared/utils/steamCommunitySessionExpired'
 import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 
 // Tells an open Boosters tab to load again
@@ -41,7 +44,7 @@ export const useDailyBoosterPacks = () => {
           window.dispatchEvent(new Event(DAILY_PACKS_MADE_EVENT))
         } catch (error) {
           console.error('Error in (make_daily_booster_packs):', error)
-          if (account.mode !== 'agent' && String(error).startsWith('steam_community_session_')) {
+          if (account.mode !== 'agent' && isSteamSessionCode(String(error))) {
             clearSavedSteamCookies(account)
           }
         }

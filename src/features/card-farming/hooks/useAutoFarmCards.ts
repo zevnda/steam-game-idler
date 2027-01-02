@@ -7,7 +7,10 @@ import { useSteamCookiesStore } from '@/shared/stores/steamCookiesStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { logFrontendInfo } from '@/shared/utils/frontendLogging'
 import { invoke } from '@/shared/utils/invoke'
-import { clearSavedSteamCookies } from '@/shared/utils/steamCommunitySessionExpired'
+import {
+  clearSavedSteamCookies,
+  isSteamSessionCode,
+} from '@/shared/utils/steamCommunitySessionExpired'
 import { hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 
 // How often to check whether farming should auto-start. Deliberately coarse - this is scanning for
@@ -75,12 +78,9 @@ export const useAutoFarmCards = () => {
         // see `SessionStatus::Inconclusive`) - in practice even a genuine, permanent Steam-side
         // sign-out often surfaces as `failed` rather than a definitive `expired`, so treating only
         // `expired` this way left this loop retrying real dead cookies indefinitely (see
-        // useCardFarming.ts's identical `isSessionCode` handling for the full reasoning).
+        // `isSteamSessionCode` for the full reasoning).
         const code = String(error)
-        if (
-          account.mode !== 'agent' &&
-          (code === 'steam_community_session_expired' || code === 'steam_community_session_failed')
-        ) {
+        if (account.mode !== 'agent' && isSteamSessionCode(code)) {
           clearSavedSteamCookies(account)
         }
       }

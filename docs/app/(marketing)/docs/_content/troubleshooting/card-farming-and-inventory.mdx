@@ -18,7 +18,10 @@ import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 
     On-screen error text and what it means:
     - **"Couldn't sign in to Steam Community. Check your cookies and try again."** — shown for a fresh cookie paste/connect attempt that didn't validate
-    - **"Your Steam Community session has expired. Please reconnect to continue."** — shown when an already-working session stops working mid-farm/mid-session. Both point at the same fix above
+    - **"These cookies are from another Steam site. Copy them from steamcommunity.com."** — the cookie came from the Steam store, which has one with the same name that only works there
+    - **"These cookies belong to another Steam account."** — your browser is signed in to a different account than SGI
+    - **"Copy the full steamLoginSecure value and try again."** — part of the value is missing, or it belongs to another cookie
+    - **"Your Steam Community session has expired. Please reconnect to continue."** — shown when an already-working session stops working mid-farm/mid-session. Add new cookies as described above
   </Accordion>
 
   <Accordion title="Family View is restricting Card Farming or Inventory Manager" id="family-view-restricted">

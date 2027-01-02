@@ -355,6 +355,24 @@ export const faqData = [
       "> * In some cases, Steam accounts might have a `steamMachineAuth` cookie that needs to be saved in SGI's settings",
   },
   {
+    question: 'These cookies are from another Steam site. Copy them from steamcommunity.com.',
+    markdown:
+      '**These cookies are from another Steam site. Copy them from steamcommunity.com.**\n' +
+      '> The Steam store has a `steamLoginSecure` cookie too, but it only works on the store. Open https://steamcommunity.com/ and copy the one from that page instead. Follow the [Steam Credentials](/docs/steam-credentials) steps if you are not sure where to find it.',
+  },
+  {
+    question: 'These cookies belong to another Steam account.',
+    markdown:
+      '**These cookies belong to another Steam account.**\n' +
+      '> Your browser is signed in to a different Steam account than SGI. Sign in to https://steamcommunity.com/ with the account you use in SGI, then copy the cookies again.',
+  },
+  {
+    question: 'Copy the full steamLoginSecure value and try again.',
+    markdown:
+      '**Copy the full steamLoginSecure value and try again.**\n' +
+      '> Part of the value is missing, or it belongs to another cookie. The value of `steamLoginSecure` starts with a 17-digit number and is a few hundred characters long. Follow the [Steam Credentials](/docs/steam-credentials) steps to copy it again.',
+  },
+  {
     question: 'Your Steam Community session has expired. Please reconnect to continue.',
     markdown:
       '**Your Steam Community session has expired. Please reconnect to continue.**\n' +

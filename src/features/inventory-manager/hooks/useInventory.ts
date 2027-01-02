@@ -17,7 +17,10 @@ import { useSessionStore } from '@/shared/stores/sessionStore'
 import { useSubscriptionStore } from '@/shared/stores/subscriptionStore'
 import { invoke } from '@/shared/utils/invoke'
 import { showErrorToast } from '@/shared/utils/showErrorToast'
-import { clearSavedSteamCookies } from '@/shared/utils/steamCommunitySessionExpired'
+import {
+  clearSavedSteamCookies,
+  isSteamSessionCode,
+} from '@/shared/utils/steamCommunitySessionExpired'
 import { canResolveCookiesAutomatically, hasGamerAccess } from '@/shared/utils/subscriptionAccess'
 
 // Data/actions for the inventory-manager page - fetch/cache/connect, market actions (price lookup,
@@ -69,10 +72,7 @@ export const useInventory = () => {
       // as `failed` rather than a definitive `expired` (Steam doesn't reliably send the one
       // unambiguous logged-out signal `validate` looks for) - leaving `failed` untouched left real
       // dead credentials sitting in the connect panel's fields indefinitely.
-      if (
-        (code === 'steam_community_session_expired' || code === 'steam_community_session_failed') &&
-        account
-      ) {
+      if (isSteamSessionCode(code) && account) {
         setHasVerifiedConnection(false)
         setHasLoaded(false)
         setItems([])
@@ -239,10 +239,7 @@ export const useInventory = () => {
         // requiring a fresh verified connect, and clear the displayed/reused credential) -
         // `connect` reaches this same outcome both on a fresh connect and via `refresh` reusing
         // already-loaded content that just failed to reverify.
-        if (
-          code === 'steam_community_session_expired' ||
-          code === 'steam_community_session_failed'
-        ) {
+        if (isSteamSessionCode(code)) {
           setHasVerifiedConnection(false)
           setHasLoaded(false)
           setItems([])
