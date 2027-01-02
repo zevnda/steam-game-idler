@@ -134,7 +134,7 @@ const ProAd = ({ card, onPress }: { card: CardDef; onPress: () => void }) => {
         {/* The padding is for letters like "g", which the clamp would cut off */}
         <span
           className={cn(
-            '-mb-[0.12em] line-clamp-2 shrink-0 pb-[0.12em] font-black tracking-tight',
+            'mb-[-0.12em] line-clamp-2 shrink-0 pb-[0.12em] font-black tracking-tight',
             card.title.length > LONG_TITLE
               ? 'text-[clamp(1rem,5.8cqi,1.5rem)]/[1.05]'
               : 'text-[clamp(1.2rem,7.4cqi,1.9rem)]/[1.05]',

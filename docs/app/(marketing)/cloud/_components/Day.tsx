@@ -167,7 +167,7 @@ export default function Day() {
   return (
     <section aria-labelledby='day-title' className='cloud-day'>
       <div className='cloud-container'>
-        <h2 id='day-title' className='cloud-h2 max-w-[46rem]'>
+        <h2 id='day-title' className='cloud-h2 max-w-184'>
           What happens after you switch it off
         </h2>
         <div className='cloud-day__grid'>
@@ -202,8 +202,8 @@ export default function Day() {
                     {title}
                   </span>
                 </h3>
-                <p className='cloud-text mt-4 max-w-[30rem]'>{text}</p>
-                <div className='mt-7 max-w-[30rem]'>{shows}</div>
+                <p className='cloud-text mt-4 max-w-120'>{text}</p>
+                <div className='mt-7 max-w-120'>{shows}</div>
               </li>
             ))}
             <li aria-hidden className='cloud-line__head' />

@@ -78,9 +78,9 @@ export const SmallCloudSky = ({
       <div className={ground}>
         <Puff className='cloud-drift top-[76%] left-[-13%] w-60 opacity-80' />
         {/* A taller sky needs a bigger one, or its underside shows */}
-        <Puff className='top-[57%] left-1/2 w-[var(--middle,13rem)] -translate-x-[46%]' />
+        <Puff className='top-[57%] left-1/2 w-(--middle,13rem) translate-x-[-46%]' />
       </div>
-      <span className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[62%]'>
+      <span className='absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-[-62%]'>
         <FloatingLogo small />
       </span>
       <div className={ground}>
@@ -107,7 +107,7 @@ export const CloudSky = () => {
       <Puff className='cloud-drift-slow top-[84%] left-[-5%] w-72 opacity-80' />
       <Puff className='cloud-drift top-[82%] left-[36%] w-64 opacity-80' />
       <Puff className='top-[52%] right-[6%] w-88' />
-      <span className='absolute top-1/2 right-[15%] -translate-y-[66%]'>
+      <span className='absolute top-1/2 right-[15%] translate-y-[-66%]'>
         <FloatingLogo />
       </span>
       <Puff className='cloud-drift-slow top-[66%] right-[-7%] w-72 opacity-95' />

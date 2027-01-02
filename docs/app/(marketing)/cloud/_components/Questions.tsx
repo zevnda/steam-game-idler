@@ -39,7 +39,7 @@ export default function Questions() {
           <h2 id='questions-title' className='cloud-h2'>
             Before you ask
           </h2>
-          <p className='cloud-text mt-6 max-w-[22rem]'>
+          <p className='cloud-text mt-6 max-w-88'>
             More answers are in the{' '}
             <Link prefetch={false} href='/docs/features/cloud' className='cloud-link'>
               Cloud docs

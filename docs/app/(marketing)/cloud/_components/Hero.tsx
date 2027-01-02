@@ -68,7 +68,7 @@ export default function Hero() {
             <br />
             Keep idling.
           </h1>
-          <p className='cloud-lead mt-7 max-w-[31rem]'>
+          <p className='cloud-lead mt-7 max-w-124'>
             Steam Game Idler Cloud runs on our server. Your games keep idling, your cards keep
             dropping and your achievements keep unlocking while your PC is off.
           </p>

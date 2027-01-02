@@ -139,7 +139,7 @@ const SettingsPanel = ({
   return (
     <TabPanel
       className={cn(
-        'settings-transition-area min-h-0 flex-1 py-8 [scrollbar-gutter:stable]',
+        'settings-transition-area min-h-0 flex-1 py-8 scrollbar-gutter-stable',
         fill ? 'flex flex-col overflow-hidden' : 'overflow-y-auto',
       )}
       id={id}

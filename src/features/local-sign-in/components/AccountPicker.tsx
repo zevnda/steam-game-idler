@@ -11,7 +11,7 @@ import { RefreshIcon } from '@/shared/icons'
 // and the always-reserved gutter plus `pr-2` adds back exactly that margin, so the rows line up with
 // the buttons below whether or not there's a scrollbar. Local sign-in is Windows-only, so WebView2's
 // `scrollbar-gutter` support is all this needs.
-const LIST_SCROLLER = '-ml-0.5 -mr-6 overflow-y-auto pr-2 [scrollbar-gutter:stable]'
+const LIST_SCROLLER = '-ml-0.5 -mr-6 overflow-y-auto pr-2 scrollbar-gutter-stable'
 // The calc() subtracts the window height used by everything else around the list, so it stays the
 // only scrollbar when the window is short. The modal has less around it and more rows to fill it with.
 const SCREEN_LIST_HEIGHT = 'max-h-[min(20rem,calc(100vh-400px))]'

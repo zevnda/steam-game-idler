@@ -23,7 +23,7 @@ export const MyCard = ({ me, hasJoined, next, isOver, format }: MyCardProps) => 
   const openAddAccount = useAddAccountModalStore(state => state.open)
 
   return (
-    <section className='leaderboard-me order-first w-full rounded-3xl p-4 @4xl:order-none'>
+    <section className='leaderboard-me order-first w-full rounded-3xl p-4 @4xl:order-0'>
       {me ? (
         <>
           <div className='flex items-center gap-3'>

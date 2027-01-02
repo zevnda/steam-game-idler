@@ -23,7 +23,7 @@ export default function WhatRuns() {
       <div className='cloud-container cloud-split__sky'>
         <div className='lg:pt-10'>
           <h2 className='cloud-h2'>Up in the Cloud</h2>
-          <p className='cloud-lead mt-6 max-w-[22rem]'>
+          <p className='cloud-lead mt-6 max-w-88'>
             Everything that takes hours runs here. You set it up in SGI, on the pages you already
             know.
           </p>
@@ -39,7 +39,7 @@ export default function WhatRuns() {
       <div className='cloud-container cloud-split__desk'>
         <div className='lg:self-center lg:pb-16'>
           <h2 className='cloud-h2'>Down on your PC</h2>
-          <p className='mt-6 max-w-[28rem] text-xl leading-normal'>
+          <p className='mt-6 max-w-md text-xl leading-normal'>
             Selling items and crafting badges in <b>Inventory Manager</b> is over in minutes, so it
             stays where you are. Your <b>Plugins</b> stay there too, because they run inside SGI.
           </p>

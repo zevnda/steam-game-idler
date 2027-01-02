@@ -42,7 +42,7 @@ const CardPips = ({ total, left, size }: { total: number; left: number; size: 'l
         <span
           key={index}
           className={cn(
-            'rounded-[4px] border',
+            'rounded-lg border',
             size === 'lg' ? 'h-7.5 w-5.5' : 'h-4 w-3',
             index < dropped
               ? 'border-transparent bg-accent shadow-[0_4px_14px_color-mix(in_oklab,var(--accent)_45%,transparent)]'

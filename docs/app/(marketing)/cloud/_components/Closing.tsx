@@ -14,7 +14,7 @@ export default function Closing() {
         <h2 id='price-title' className='cloud-h1'>
           {PRICE_TEXT}/month
         </h2>
-        <p className='cloud-lead mx-auto mt-6 max-w-[35rem]'>
+        <p className='cloud-lead mx-auto mt-6 max-w-140'>
           Cloud for up to 5 Steam accounts, with no limit on hours. Everything in Casual and Gamer
           is included. Cancel anytime.
         </p>
@@ -30,9 +30,9 @@ export default function Closing() {
       <span aria-hidden className='cloud-tile cloud-tile--closing'>
         <Logo className='size-[58%]! text-white' />
       </span>
-      <Puff className='bottom-[-3rem] left-[-9rem] w-[40rem]' />
-      <Puff className='bottom-[-5rem] left-1/2 w-[46rem] max-w-none -translate-x-1/2' />
-      <Puff className='right-[-10rem] bottom-[-2rem] w-[40rem]' />
+      <Puff className='-bottom-12 -left-36 w-160' />
+      <Puff className='-bottom-20 left-1/2 w-184 max-w-none -translate-x-1/2' />
+      <Puff className='-right-40 -bottom-8 w-160' />
     </section>
   )
 }
