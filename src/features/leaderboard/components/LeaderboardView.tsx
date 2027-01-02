@@ -7,7 +7,7 @@ import { useBoards } from '../hooks/useBoards'
 import { useMembership } from '../hooks/useMembership'
 import { nextPlace, playersWithoutScore, rank, winnersOf } from '../utils/boards'
 import { BOARD_STYLES, formatScore } from '../utils/metrics'
-import { formatBoardMonth, monthName, timeUntil } from '../utils/time'
+import { formatBoardMonth, formatMadeAt, monthName, timeUntil } from '../utils/time'
 import { BoardTile } from './BoardTile'
 import { EveryonePanel } from './EveryonePanel'
 import { JoinBar } from './JoinBar'
@@ -31,7 +31,7 @@ import { metricColors } from '@/features/stats/utils/metrics'
 import { PageBody } from '@/shared/components/dashboard/PageBody'
 import { PageToolbar } from '@/shared/components/dashboard/PageToolbar'
 import { ModalDragRegion } from '@/shared/components/ModalDragRegion'
-import { ClockIcon, HashIcon, SettingsIcon, TrophyIcon } from '@/shared/icons'
+import { HashIcon, RaceIcon, SettingsIcon, TrophyIcon } from '@/shared/icons'
 import { usePlatformStore } from '@/shared/stores/platformStore'
 import { getAccountKey, useSessionStore } from '@/shared/stores/sessionStore'
 import { switchViewWithTransition } from '@/shared/utils/pageTransition'
@@ -68,7 +68,7 @@ const Countdown = ({ endsAt }: { endsAt: number }) => {
 
   return (
     <span className='flex items-center gap-1.5 text-sm font-semibold text-muted'>
-      <ClockIcon fontSize={17} />
+      <RaceIcon fontSize={17} />
       {t('dashboard.leaderboard.nextRace', { when: timeUntil(endsAt, now, i18n.language) })}
     </span>
   )
@@ -153,12 +153,6 @@ const BoardContent = ({
         >
           {myCard}
           <EveryonePanel board={board} isAlone={listed.length === 0} />
-          {!board.isFinal && (
-            <p className='flex items-start gap-2 px-2 text-xs text-muted'>
-              <ClockIcon className='mt-px' fontSize={14} />
-              {t('dashboard.leaderboard.delay')}
-            </p>
-          )}
         </aside>
       </div>
     </>
@@ -251,7 +245,16 @@ export const LeaderboardView = ({ tabs }: { tabs: ReactNode }) => {
             </div>
           }
         >
-          {period === 'month' && board?.endsAt && <Countdown endsAt={board.endsAt} />}
+          {board && !board.isFinal && (
+            <div className='flex flex-col items-end text-right'>
+              {period === 'month' && board.endsAt && <Countdown endsAt={board.endsAt} />}
+              <span className='text-xs text-muted'>
+                {t('dashboard.leaderboard.updatedAt', {
+                  time: formatMadeAt(board, i18n.language),
+                })}
+              </span>
+            </div>
+          )}
           <Button
             isIconOnly
             aria-label='Leaderboard settings'

@@ -1585,7 +1585,7 @@
       "settingText": "Compete with other SGI users. Your scores count from the day you join.",
       "agentOnly": "Joining needs Steam Sign-in.",
       "nothingYet": "Nothing to show here yet.",
-      "delay": "New scores can take a few hours to show up.",
+      "updatedAt": "Updated at {{time}}",
       "next": "{{amount}} more to reach #{{place}}",
       "first": "You're in the lead",
       "leave": "Leave and delete my scores",
