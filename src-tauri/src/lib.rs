@@ -440,11 +440,17 @@ pub fn run() {
             // rather than a separate exit-only kill list, and blocks the exit on it completing -
             // mirrors `main`'s `RunEvent::Exit => kill_tracked_processes_blocking()`.
             if let tauri::RunEvent::Exit = event {
+                // Nothing answers clicks from here on, so a window left open would look frozen.
+                for window in app_handle.webview_windows().values() {
+                    if let Err(err) = window.hide() {
+                        tracing::warn!(?err, "exit: failed to hide a window");
+                    }
+                }
                 tauri::async_runtime::block_on(async {
                     // Before Steam is gone.
                     app_handle
                         .state::<plugins::host::PluginHost>()
-                        .closing(app_handle)
+                        .closing()
                         .await;
                     if let Err(err) = updater::kill_all_steam_utility_processes(
                         app_handle.clone(),
