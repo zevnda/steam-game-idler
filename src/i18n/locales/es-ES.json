@@ -129,13 +129,11 @@
   },
   "titlebar": {
     "closeToTrayNotification": "Steam Game Idler seguirá ejecutándose en segundo plano",
-    "helpDesk": "Mesa de ayuda",
     "updateReady": "Actualización lista"
   },
   "tray": {
     "show": "Mostrar",
     "recenter": "Restablecer posición de Windows",
-    "update": "Buscar actualizaciones..",
     "quit": "Salir"
   },
   "proMode": {
@@ -163,10 +161,6 @@
       },
       "customFont": {
         "title": "Fuente personalizada"
-      },
-      "liveSupport": {
-        "title": "Soporte en vivo en tiempo real",
-        "description": "Evita las colas: chatea directamente con el desarrollador a través del servicio de ayuda integrado en la aplicación y obtén asistencia en tiempo real."
       },
       "credentials": {
         "title": "Recuperación automatizada de credenciales de Steam"

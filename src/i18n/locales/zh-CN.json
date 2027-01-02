@@ -47,7 +47,10 @@
       "savedFromSettingsNote": "从「设置」中保存的 Steam 凭据加载",
       "savedToast": "凭据已保存",
       "clearedToast": "凭据已清除",
-      "clearFailed": "无法清除您保存的 Steam 凭据（{{code}}）"
+      "clearFailed": "无法清除您保存的 Steam 凭据（{{code}}）",
+      "wrongSite": "这些 Cookie 来自另一个 Steam 站点，请从 steamcommunity.com 复制",
+      "wrongAccount": "这些 Cookie 属于另一个 Steam 账户",
+      "incomplete": "请复制完整的 steamLoginSecure 值后重试"
     },
     "manualAdd": {
       "title": "手动添加游戏",
@@ -189,13 +192,11 @@
   },
   "titlebar": {
     "closeToTrayNotification": "Steam Game Idler 将在后台继续运行",
-    "helpDesk": "帮助中心",
     "updateReady": "更新已就绪"
   },
   "tray": {
     "show": "显示",
     "recenter": "重置窗口位置",
-    "update": "检查更新……",
     "quit": "退出",
     "noUpdates": "暂无可用更新"
   },
@@ -228,10 +229,6 @@
       "customFont": {
         "title": "自定义字体",
         "description": "从多种字体中为应用挑选一款"
-      },
-      "liveSupport": {
-        "title": "实时在线支持",
-        "description": "无需排队——通过应用内帮助中心直接与开发者聊天，获得实时支持"
       },
       "credentials": {
         "title": "自动获取 Steam 凭据",
@@ -345,6 +342,8 @@
         "emailDescription": "我们已将验证码发送至 {{email}}，请在下方输入",
         "confirmationTitle": "确认此登录",
         "confirmationDescription": "请在 Steam 手机应用中批准登录请求以继续",
+        "appHint": "在应用中点击盾牌即可找到它",
+        "useCode": "改为输入验证码",
         "codeLabel": "Steam 令牌验证码",
         "incorrectCode": "验证码不正确，请重试",
         "submitButton": "验证"
@@ -360,6 +359,8 @@
         "title": "登录失败",
         "invalidCredentials": "用户名或密码错误",
         "denied": "Steam 手机应用中登录请求被拒绝，请重试",
+        "expired": "本次登录已过期，请重试",
+        "throttled": "登录尝试次数过多，请在一小时后重试",
         "generic": "登录时出错，请重试，（{{code}}）"
       }
     },
@@ -443,6 +444,11 @@
       "unknownName": "App {{appId}}",
       "carousels": {
         "recommended": "推荐"
+      },
+      "discord": {
+        "chat": "社区聊天",
+        "support": "帮助与支持",
+        "updates": "应用更新"
       },
       "sort": {
         "playtimeDesc": "游戏时长（从高到低）",
@@ -945,6 +951,7 @@
     "inventoryManager": {
       "fetchPrice": "获取市场价格",
       "fetchingPrice": "正在获取价格……",
+      "youReceive": "您收到 <0>{{amount}}</0>",
       "unlockHint": "点击解锁并上架",
       "badgeLevel": "徽章等级 {{level}}",
       "noBadge": "未合成徽章",
@@ -1009,7 +1016,8 @@
       "settings": {
         "currency": {
           "title": "货币",
-          "description": "获取市场价及上架物品所用的货币单位"
+          "description": "获取市场价及上架物品所用的货币单位",
+          "fromWallet": "您的 Steam 钱包货币"
         },
         "pricePreference": {
           "title": "默认价格",
@@ -1037,6 +1045,7 @@
         "removedListings": "已移除 {{total}} 个挂牌中的 {{count}} 个",
         "removeFailed": "无法移除任何挂牌",
         "noneEligible": "没有符合上架条件的物品，请检查库存设置中的价格限制",
+        "currencyChanged": "货币已设置为 {{currency}}，以匹配您的 Steam 钱包",
         "priceFetchCooldown": "请等待 {{seconds}} 秒后再获取更多物品价格",
         "itemLocked": "此物品已锁定，无法上架",
         "priceOutOfRange": "{{price}} 超出您设置的价格限制（{{min}}-{{max}}）",
@@ -1535,7 +1544,9 @@
     },
     "ads": {
       "label": "广告",
-      "remove": "移除广告"
+      "remove": "移除广告",
+      "advertise": "您的广告，展示于此",
+      "docs": "SGI 各项功能的使用指南"
     },
     "leaderboard": {
       "title": "排行榜",
@@ -1554,12 +1565,15 @@
       "settingText": "与其他 SGI 用户一较高下，您的成绩自加入之日起计算",
       "agentOnly": "加入需通过 Steam 登录",
       "nothingYet": "暂无可展示的内容",
-      "delay": "新成绩可能需要数小时才会显示",
+      "updatedAt": "更新于 {{time}}",
       "next": "再得 {{amount}} 分即可升至第 {{place}} 名",
       "first": "您目前领先",
       "leave": "退出并删除我的成绩",
       "leaveText": "本设备上的统计数据将保留，若您再次加入，将从零开始",
       "removed": "此账户无法加入排行榜，若有疑问，请在 Discord 上联系我们"
     }
+  },
+  "startup": {
+    "signingIn": "正在为您登录……"
   }
 }

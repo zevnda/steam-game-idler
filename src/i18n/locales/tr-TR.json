@@ -3,6 +3,7 @@
     "actions": {
       "submit": "Göndermek",
       "cancel": "İptal",
+      "close": "Kapat",
       "tryAgain": "Tekrar dene",
       "continue": "Devam Et",
       "refresh": "Yenile",
@@ -28,8 +29,11 @@
       "copyAppId": "Uygulama Kimliğini Kopyala",
       "appIdCopied": "Uygulama Kimliğini Kopyalandı",
       "cardFarmingBlacklist": "Kart Düşürme Kara Listesi",
-      "lists": "Listeler"
+      "lists": "Listeler",
+      "hide": "Oyunu Gizle",
+      "unhide": "Oyunu Göster"
     },
+    "copyFailed": "Panoya kopyalanamadı",
     "zeroUnlimitedHint": "0 = sınırsız",
     "errorBoundary": {
       "title": "Bir şeyler ters gitti",
@@ -52,7 +56,8 @@
       "namePlaceholder": "örn. K-On! The Movie",
       "appIdLabel": "App ID",
       "appIdPlaceholder": "örn. 518440",
-      "duplicateError": "Bu App ID zaten listede mevcut"
+      "duplicateError": "Bu App ID zaten listede mevcut",
+      "hiddenError": "Bu oyun gizli. Önce Oyunlar sayfasından görünür yapın."
     },
     "search": {
       "placeholder": "Ara",
@@ -70,12 +75,18 @@
       "timeout": "Steam'in yanıt vermesi çok uzun sürdü. Lütfen tekrar deneyin.",
       "sessionNotFound": "Steam oturumunuz artık aktif değil. Lütfen tekrar oturum açın.",
       "steamIdUnknown": "Steam ID'niz henüz çözülemedi. Lütfen bir dakika sonra tekrar deneyin.",
-      "steamNotRunning": "Steam çalışmıyor. Lütfen Steam'i başlatın ve tekrar deneyin."
+      "steamNotRunning": "Steam çalışmıyor. Lütfen Steam'i başlatın ve tekrar deneyin.",
+      "steamNotReady": "Steam açık ancak henüz giriş yapılmamış. Steam'e giriş yapın veya açılmasını bekleyip tekrar deneyin.",
+      "steamClientOutdated": "Steam istemciniz güncel değil. Güncellenmesi için Steam'i yeniden başlatın ve tekrar deneyin.",
+      "gameNotOwned": "Bu bilgisayarda oturum açmış olan Steam hesabı bu oyuna sahip değil.",
+      "steamGameUnavailable": "Steam şu anda bu oyunu yükleyemedi. Oyun Steam Aileleri üzerinden paylaşılıyorsa başka bir kullanıcı oynuyor olabilir. Oynama bittiğinde tekrar deneyin."
     },
     "notifications": "Bildirimler",
     "menu": "Menü",
     "needHelp": "Yardım mı lazım?",
     "learnMore": "Daha fazla bilgi edinin",
+    "showMore": "Daha fazla göster",
+    "showLess": "Daha az göster",
     "status": {
       "saved": "Kaydedildi",
       "cleared": "Temizlendi",
@@ -125,13 +136,17 @@
     "remindLater": "Daha sonra hatırlat"
   },
   "update": {
-    "downloading": "Güncelleme yükleniyor..."
+    "downloading": "Güncelleme yükleniyor...",
+    "failed": "Güncelleme tamamlanamadı. İnternet bağlantınızı kontrol edin ve tekrar deneyin.",
+    "continueWithoutUpdating": "Güncellemeden devam et"
   },
   "legacyInstall": {
     "title": "Eski dosyalar silinsin mi?",
     "description": "Güncellemeler artık yönetici izni gerektirmiyor. Önceki sürüm geride bazı dosyalar bıraktı ve Windows bunları silmek için son bir kez izin isteyecek. Çalışan hiçbir işlem durdurulmayacak.",
     "remove": "Kaldır",
-    "removed": "Eski dosyalar silindi"
+    "removed": "Eski dosyalar silindi",
+    "declined": "Eski dosyalar kaldırılmadı",
+    "failed": "Eski dosyalar kaldırılamadı"
   },
   "toast": {
     "checkUpdate": {
@@ -144,6 +159,21 @@
   },
   "notifications": {
     "markAllRead": "Hepsini okundu olarak işaretle",
+    "unread": "Okunmamış",
+    "read": "Okundu",
+    "open": "Aç",
+    "caughtUp": "Her şeyden haberdarsınız",
+    "caughtUpDescription": "Yeni bildirim yok. Eski bildirimler Okundu bölümündedir.",
+    "noneRead": "Okunmuş bildirim yok",
+    "noneReadDescription": "Okuduğunuz bildirimler burada görünür.",
+    "types": {
+      "update": "Güncelleme",
+      "issue": "Bilinen Hatalar",
+      "giveaway": "Çekiliş",
+      "testing": "Test",
+      "news": "Haberler",
+      "announcement": "Duyurular"
+    },
     "empty": "Henüz bildirim yok"
   },
   "menu": {
@@ -159,14 +189,13 @@
   },
   "titlebar": {
     "closeToTrayNotification": "Steam Game Idler arka planda çalışmaya devam edecek",
-    "helpDesk": "Yardım Masası",
     "updateReady": "Güncelleme hazır"
   },
   "tray": {
     "show": "Göster",
     "recenter": "Pencere Konumunu Sıfırla",
-    "update": "Güncellemeleri kontrol edin..",
-    "quit": "Çıkış"
+    "quit": "Çıkış",
+    "noUpdates": "Mevcut güncelleme yok"
   },
   "proMode": {
     "hero": {
@@ -176,6 +205,7 @@
       "startingAt": "Ayda ${{price}}'dan başlayan fiyatlarla · İstediğiniz zaman iptal edin"
     },
     "section": {
+      "features": "Özellikler",
       "chooseTier": "Seviyenizi Seçin",
       "comparePlans": "Seviyeleri Karşılaştır",
       "faq": "SSS"
@@ -186,17 +216,16 @@
         "description": "Tamamen temiz ve dikkat dağıtmayan bir arayüz için SGI'yı reklamsız kullanın."
       },
       "themes": {
-        "title": "Özel Temalar"
+        "title": "Özel Temalar",
+        "description": "SGI'yi özel renk temaları ve animasyonlu imza temalarla kişiselleştirin."
       },
       "customBackground": {
-        "title": "Özel Arkaplan Resmi"
+        "title": "Özel Arkaplan Resmi",
+        "description": "Uygulamanın arka planı olarak kendi görselinizi kullanın."
       },
       "customFont": {
-        "title": "Özel Yazı Tipleri"
-      },
-      "liveSupport": {
-        "title": "Eş-Zamanlı Canlı Destek",
-        "description": "Sırayı atlayın — uygulama içi yardım masası üzerinden doğrudan geliştiriciyle gerçek zamanlı iletişime geçin ve destek alın."
+        "title": "Özel Yazı Tipleri",
+        "description": "Uygulama için çeşitli yazı tipleri arasından seçim yapın."
       },
       "credentials": {
         "title": "Steam Kimlik Bilgilerini Otomatik Alma"
@@ -206,6 +235,7 @@
         "description": "Aynı anda birden fazla Steam hesabında oturum açın ve yönetin."
       },
       "autoFarmCards": {
+        "title": "Koleksiyon Kartı İzleyici",
         "description": "SGI, kütüphanenizi izler ve hâlâ kart düşürme hakkı bulunan oyunlarda kart kasmayı otomatik olarak başlatır."
       },
       "gamesList": {
@@ -221,10 +251,32 @@
         "description": "Steam'de ücretsiz oyunlar erişime açıldığı anda otomatik olarak hesabınıza ekleyin; hiçbir ücretsiz oyunu kaçırmayın."
       },
       "sellDupes": {
+        "title": "Yinelenen Öğeleri Listele",
         "description": "Tek tıklamayla envanterinizdeki tüm yinelenen eşyaları kolayca satışa çıkarın."
       },
       "customPresence": {
         "title": "Özel Steam Durumu"
+      },
+      "discordRole": {
+        "description": "Özel bir Discord rolüyle toplulukta öne çıkın."
+      },
+      "autoIdleRotation": {
+        "description": "Steam'in 32 oyun sınırını aşan bir Otomatik Boşta Çalıştırıcı kuyruğunu sırayla işleyin."
+      },
+      "craftAll": {
+        "description": "Kart setini tamamladığınız her rozeti tek seferde işleyin."
+      },
+      "gems": {
+        "description": "Çok sayıda öğeyi tek seferde cevhere dönüştürün ve her gün yeni hızlandırma paketleri oluşturun."
+      },
+      "importTimings": {
+        "description": "Herkese açık herhangi bir Steam profilinden başarım açma sırasını ve zamanlamalarını kopyalayın."
+      },
+      "perfectGames": {
+        "description": "Tamamladığınız oyunlara geliştiriciler tarafından sonradan eklenen başarımları otomatik olarak açın."
+      },
+      "stats": {
+        "description": "Her günkü etkinliğinizi, en çok öne çıkan oyunlarınızı ve PRO'nun sizin için yaptıklarını görün."
       }
     },
     "tier": {
@@ -238,16 +290,23 @@
       "cancelAnytime": "İstediğinde İptal Et",
       "casual": {
         "name": "Sıradan",
+        "tagline": "SGI'yi kendinize göre özelleştirin",
         "discordRole": "Discord PRO Rolü",
         "multiAccount": "Aynı Anda 3 Hesap",
         "multipleUnlockerGames": "Tek seferde 3 Oyun aç"
       },
       "gamer": {
         "name": "Oyuncu",
+        "tagline": "SGI işi sizin yerinize yapar",
         "freeGames": "Otomatik Ücretsiz Oyun Alma",
+        "sellDupes": "Yinelenen Envanter Öğelerini Listeleme",
+        "craftAll": "Tüm Rozetleri Tek Seferde İşleme",
+        "gems": "Toplu Cevher Dönüştürme ve Günlük Hızlandırma Paketleri",
+        "stats": "Detaylı İstatistikler",
         "importTimings": "Başarı Kilidi Açma Zamanlarını İçe Aktar",
         "multipleUnlockerGames": "Aynı Anda 32 Oyunun Kilidini Aç",
-        "multiAccount": "Aynı Anda 10 Hesap"
+        "multiAccount": "Aynı Anda 10 Hesap",
+        "autoIdleRotation": "Otomatik Boşta Çalıştırıcı Oyunlarını Döndürme"
       }
     },
     "modal": {
@@ -259,11 +318,15 @@
   },
   "auth": {
     "landing": {
+      "heading": "Giriş Yap",
+      "subtitle": "Nasıl bağlanmak istediğinizi seçin. Daha sonra başka hesaplar da ekleyebilirsiniz.",
       "agentButton": "Steam Girişi",
+      "localButton": "Yerel Oturum Açma",
       "localAlreadySignedIn": "Yerel Steam istemcisinde zaten oturum açılmış bir hesap var — aynı anda yalnızca bir hesapta oturum açılabilir.",
       "acknowledge": "Devam ederek <0>Hizmet Şartları</0>'nı kabul etmiş ve <1>Gizlilik Politikamızı</1> okuduğunuzu onaylamış olursunuz."
     },
     "signIn": {
+      "title": "Steam ile Giriş Yap",
       "usernameLabel": "Kullanıcı adı",
       "usernamePlaceholder": "Steam kullanıcı adınızı giriniz",
       "passwordLabel": "Şifre",
@@ -280,7 +343,11 @@
         "submitButton": "Doğrula"
       },
       "qrCode": {
-        "instructions": "QR kod ile giriş yapmak için Steam mobil uygulamasını kullan."
+        "scanLabel": "Veya telefonunuzla tarayın",
+        "instructions": "QR kod ile giriş yapmak için Steam mobil uygulamasını kullan.",
+        "scanned": "Steam mobil uygulamasından onaylayın.",
+        "approved": "Onaylandı. Giriş yapılıyor...",
+        "newCode": "Yeni kod kullan"
       },
       "errors": {
         "title": "Giriş yapılamıyor",
@@ -291,6 +358,10 @@
     },
     "localSignIn": {
       "title": "Bir hesap seçin",
+      "continueAs": "{{name}} olarak devam et",
+      "restartNotice": "Steam yeniden başlatılacak ve {{name}} hesabına geçilecek.",
+      "mostRecent": "Bu bilgisayarda en son oturum açılan",
+      "lastUsed": "Son kullanım: {{when}}",
       "noAccounts": "Cihazda herhangi bir Steam hesabı bulunamadı. En az bir kere Steam istemcisine giriş yapıp sayfayı yenileyin.",
       "errors": {
         "steamNotFound": "Yerel bir Steam yüklemesi bulunamadı.",
@@ -300,10 +371,19 @@
         "launchFailed": "Steam istemcisi başlatılamıyor.",
         "summaryUnavailable": "Şuan hesap detayları yüklenemiyor."
       }
+    },
+    "hero": {
+      "idle": "Boşta Çalıştır",
+      "farm": "Kart Kas",
+      "unlock": "Kilidini Aç",
+      "claim": "Ücretsiz Al"
     }
   },
   "dashboard": {
     "sidebar": {
+      "goPro": {
+        "title": "PRO Avantajlarını Aç"
+      },
       "nav": {
         "games": "Oyunlar",
         "idling": "Boşta Çalıştırma",
@@ -312,7 +392,8 @@
         "cardFarming": "Kart Kasma",
         "achievementUnlocker": "Başarım Açıcı",
         "autoIdle": "Otomatik Kasıcı",
-        "inventoryManager": "Envanter Yöneticisi"
+        "inventoryManager": "Envanter Yöneticisi",
+        "plugins": "Eklentiler"
       },
       "signOut": {
         "confirmTitle": "Çıkış yapmak istiyor musun?",
@@ -330,15 +411,25 @@
         "addAccount": {
           "trigger": "Başka bir hesap ekle",
           "capReachedMax": "Steam ile aynı anda oturum açılabilecek maksimum hesap sayısına ulaştınız.",
-          "added": "{{name}} eklendi"
+          "added": "{{name}} eklendi",
+          "capReached": "{{tier}} planı için Steam ile oturum açabileceğiniz hesap sınırına ({{limit}}) ulaştınız. Bir hesaptan çıkış yapın veya daha fazlası için planınızı yükseltin."
         },
         "reauth": {
           "badge": "Başka bir yerde oturum açılmış",
           "modalTitle": "Başka bir cihazda oturum açık",
           "modalDescription": "{{account}} başka bir cihazda oturum açtığı için otomasyonu duraklatıldı. Devam etmek için tekrar oturum açın.",
           "reconnect": "Yeniden bağlan",
-          "useDifferentMethod": "Farklı bir oturum açma şekli deneyin"
-        }
+          "sessionReplacedExplainer": "Bu durum genellikle başka bir Steam Game Idler kopyası veya benzer bir araç bu hesapla giriş yaptığında oluşur. Buradan yeniden bağlanmak diğer oturumu kapatır.",
+          "useDifferentMethod": "Farklı bir oturum açma şekli deneyin",
+          "sessionEnded": {
+            "badge": "Oturum açma gerekiyor",
+            "modalTitle": "Steam bu oturumu sonlandırdı",
+            "modalDescription": "Steam, {{account}} hesabının oturumunu kapattığı için bu hesapta çalışan tüm işlemler durduruldu. Devam etmek için tekrar giriş yapın.",
+            "explainer": "Bu durum Steam şifrenizi değiştirdiğinizde veya tüm cihazlardan çıkış yaptığınızda oluşabilir.",
+            "signInAgain": "Tekrar giriş yap"
+          }
+        },
+        "startAll": "Tümünü başlat"
       }
     },
     "games": {
@@ -350,11 +441,20 @@
         "playtimeDesc": "Oyun Süresi (Yüksek-Düşük)",
         "playtimeAsc": "Oyun Süresi (Düşük-Yüksek)",
         "recentlyPlayedDesc": "Son Oynanan (En Yeni)",
-        "recentlyPlayedAsc": "Son Oynanan (En Eski)"
+        "recentlyPlayedAsc": "Son Oynanan (En Eski)",
+        "achievementsDesc": "Tamamlanma (Yüksekten Düşüğe)",
+        "achievementsAsc": "Tamamlanma (Düşükten Yükseğe)"
       },
       "empty": {
         "title": "Oyun bulunamadı",
         "description": "Bu hesap henüz bir oyuna sahip değil."
+      },
+      "hidden": {
+        "title": "Gizli oyunlar",
+        "unhideAll": "Tümünü göster",
+        "allHidden": "Bu hesaptaki tüm oyunlar gizlenmiş.",
+        "toastTitle": "{{name}} gizlendi",
+        "undo": "Geri Al"
       },
       "errors": {
         "title": "Oyunlar yüklenemiyor",
@@ -368,11 +468,21 @@
         "useOwnKey": "Kendi API anahtarımı ekle"
       }
     },
+    "playingElsewhere": {
+      "title": "Oyun oynarken duraklatıldı",
+      "description": "Bu hesap başka bir Steam oturumunda oyun oynuyor; bu nedenle boşta çalıştırma ve otomasyonlar duraklatıldı. Diğer oturum oyunu kapattıktan yaklaşık bir dakika sonra her şey otomatik olarak devam eder."
+    },
     "idling": {
       "stopAll": "Hepsini durdur",
       "sections": {
         "manual": "Manuel olarak boşta çalışıyor",
         "other": "Diğer"
+      },
+      "empty": {
+        "title": "Şu anda boşta çalışan oyun yok.",
+        "description": "Oyunlar sayfasına gidin, bir oyunun üzerine gelin ve oynat düğmesine basın. Boşta çalışırken burada görünecektir.",
+        "browseGames": "Oyunlarınıza göz atın",
+        "setUpAutoIdle": "Otomatik Boşta Çalıştırıcıyı kur"
       },
       "errors": {
         "startFailed": "Bu oyunu boşta çalıştırma başlatılamadı.",
@@ -409,7 +519,8 @@
         "title": "Ücretsiz oyun yüklenemiyor",
         "scrapeFailed": "Şuanda ücretsiz oyunlar için Steam kontrol edilemiyor.",
         "storeLoginFailed": "Steam Mağazasına giriş yapılamıyor. Lütfen tekrar dene.",
-        "storeLogoutFailed": "Steam Mağazasından çıkış yapılamıyor. Lütfen tekrar dene."
+        "storeLogoutFailed": "Steam Mağazasından çıkış yapılamıyor. Lütfen tekrar dene.",
+        "claimFailed": "Bu oyun alınamadı. Artık ücretsiz olmayabilir veya zaten sahip olabilirsiniz."
       },
       "notifications": {
         "title": "Ücretsiz Oyunlar Mevcut!",
@@ -430,6 +541,7 @@
         "statistics": "İstatistikler"
       },
       "header": {
+        "viewOnSteam": "Steam'de Görüntüle",
         "viewOnSteamDb": "SteamDB'de görüntüle"
       },
       "protectedAlert": {
@@ -440,7 +552,25 @@
       "noDescription": "Açıklama yok",
       "protectedTooltip": "Sunucu tarafından ayarlanmıştır ve değiştirilemez.",
       "edited": "Düzenlendi",
+      "incrementOnly": "Yalnızca artar",
       "incrementOnlyTooltip": "Bu istatislik daha artabilir, asla azalmaz.",
+      "sets": {
+        "baseGame": "Ana oyun"
+      },
+      "archived": {
+        "badge": "Arşivlendi"
+      },
+      "views": {
+        "all": "Tüm başarımlar"
+      },
+      "filters": {
+        "all": "Tümü",
+        "locked": "Kilitli",
+        "unlocked": "Açık"
+      },
+      "selection": {
+        "selectAll": "Tümünü seç"
+      },
       "sort": {
         "percent": "Küresel açılan %",
         "unlocked": "İlk açılan",
@@ -450,16 +580,28 @@
       },
       "rarity": {
         "common": "Yaygın",
+        "uncommon": "Sıra Dışı",
         "rare": "Nadir",
         "epic": "Destansı",
         "legendary": "Efsanevi"
       },
       "actions": {
         "unlock": "Açmak",
+        "lock": "Kilitle",
         "unlockAll": "Hepsinin kilidini aç",
         "lockAll": "Hepsini Kilitle",
         "saveChanges": "Değişiklikleri kaydet",
         "resetAll": "Hepsini Sıfırla"
+      },
+      "history": {
+        "title": "Başarım geçmişi",
+        "empty": "Henüz geri alınacak bir işlem yok",
+        "emptyDescription": "Bu cihazda SGI ile açılan veya kilitlenen başarımlar 90 gün boyunca burada saklanır.",
+        "undoAll": "Tümünü geri al",
+        "undone": "Geri alındı",
+        "confirmTitle": "Bu değişikliklerin tümü geri alınsın mı?",
+        "confirmLock": "Bu işlem söz konusu başarımları tekrar kilitleyecektir.",
+        "confirmUnlock": "Bu işlem söz konusu başarımları bugünün tarihiyle tekrar açacaktır. Sıfırlanan istatistikler geri gelmez."
       },
       "confirmUnlockAll": {
         "title": "Tüm başarımlar açılsın mı?",
@@ -470,7 +612,10 @@
         "description": "Bu zaten kilitli veya korunan tüm başarımları kilitler."
       },
       "confirmApplyChanges": {
-        "title": "Kademeli değişiklikler uygulansın mı?"
+        "title": "Kademeli değişiklikler uygulansın mı?",
+        "descriptionBoth": "Bu işlem bekleyen {{unlockCount}} başarımın kilidini açacak ve {{lockCount}} başarımı kilitleyecektir.",
+        "descriptionUnlockOnly": "Bu işlem bekleyen {{unlockCount}} başarımın kilidini açacaktır.",
+        "descriptionLockOnly": "Bu işlem bekleyen {{lockCount}} başarımı kilitleyecektir."
       },
       "confirmResetStats": {
         "title": "Tüm istatistikler sıfırlansın mı?",
@@ -481,7 +626,8 @@
         "description": "Bu oyunda herhangi bir başarım yok."
       },
       "emptyStats": {
-        "title": "İstatistik yok"
+        "title": "İstatistik yok",
+        "description": "Bu oyunda herhangi bir istatistik bulunmuyor."
       },
       "searchNoResults": {
         "title": "Aramanızla uyuşan bir sonuç yok",
@@ -492,23 +638,47 @@
         "achievementLocked": "''{{name}}'' kitlendi",
         "bulkNoChanges": "Değiştirilecek bir şey yok — zaten istenen durumda veya koruma altında.",
         "applyPartialFailure": "Hazırlanan bazı başarımlar güncellenemedi. Lütfen tekrar deneyin.",
-        "statsReset": "İstatistikler sıfırlandı"
+        "statsReset": "İstatistikler sıfırlandı",
+        "bulkUnlocked_one": "{{count}} başarım açıldı",
+        "bulkUnlocked_other": "{{count}} başarım açıldı",
+        "bulkLocked_one": "{{count}} başarım kilitlendi",
+        "bulkLocked_other": "{{count}} başarım kilitlendi",
+        "changesApplied_one": "{{count}} başarım güncellendi",
+        "changesApplied_other": "{{count}} başarım güncellendi",
+        "statsSaved_one": "{{count}} istatistik güncellendi",
+        "statsSaved_other": "{{count}} istatistik güncellendi"
       },
       "errors": {
         "title": "Başarımlar yüklenemiyor",
         "invalidApp": "Bu uygulama başarım verisine sahip değil.",
         "achievementNotFound": "Belirtilen başarım bulunamıyor.",
+        "statNotFound": "Bu istatistik bulunamadı.",
         "protected": "Bu değer oyun sunucusu tarafından belirlenir ve değiştirilemez.",
         "unsupportedGameCoordinator": "Bu oyun, Steam ile oturum açıldığında başarımları desteklemiyor. Bunun yerine yerel Steam istemcinizi kullanın.",
         "unsupportedGameCoordinatorLinux": "Bu oyun, Steam ile oturum açıldığında başarımları desteklemiyor."
-      }
+      },
+      "pendingChanges_one": "{{count}} değişiklik",
+      "pendingChanges_other": "{{count}} değişiklik"
     },
     "cardFarming": {
       "actions": {
         "stop": "Kasmayı durdur"
       },
+      "confirmClearWhitelist": {
+        "title": "Kart kasma beyaz listesi temizlensin mi?",
+        "description": "Bu işlem, {{count}} oyunun tamamını kart kasma beyaz listesinden kaldıracaktır. Kart kasma, kart düşürme hakkı olan tüm oyunları yeniden dikkate almaya başlayacaktır."
+      },
       "multiGameNotice": {
-        "title": "Tek seferde birden fazla oyun kasılsın mı?"
+        "title": "Tek seferde birden fazla oyun kasılsın mı?",
+        "description": "Aynı anda birden fazla oyun kasmak, oyun başına kart düşme hızını yavaşlatabilir. Bir süre boyunca hiç kart düşmediğini görürseniz bu ayarı kapatmayı deneyin."
+      },
+      "presenceNotice": {
+        "title": "Başlamadan önce",
+        "description": "Durumunuz Çevrimiçi olarak ayarlı olduğu için Kart Kasma her oyun başlattığında arkadaşlarınıza bildirim gidebilir. Bunun yerine Çevrimdışı görünmeyi tercih edebilirsiniz.",
+        "stayOnline": "Çevrimiçi kal ve başlat",
+        "appearOffline": "Çevrimdışı görün ve başlat",
+        "dontShowAgain": "Bunu bir daha gösterme",
+        "offlineFailed": "Durumunuz değiştirilemedi. Kart kasma mevcut durumunuzla başlatıldı."
       },
       "confirmClearBlacklist": {
         "title": "Kart kasma kara listesi temizlensin mi?",
@@ -516,6 +686,7 @@
       },
       "tabs": {
         "gamesWithDrops": "Kart Düşen Oyunlar",
+        "whitelisted": "Beyaz Liste",
         "blacklisted": "Kara listede olan oyunlar"
       },
       "sort": {
@@ -526,28 +697,56 @@
         "title": "Kalan kart düşüşü yok",
         "description": "Sahip olduğunuz tüm oyunlardaki kartlar ya tamamen kasıldı ya da şu anda düşürülebilecek kart bulunmuyor."
       },
+      "whitelistEmpty": {
+        "title": "Beyaz listede oyun yok",
+        "description": "Yalnızca belirli oyunları kasmak için Kart Düşen Oyunlar sekmesinden oyun ekleyin. Kart düşen tüm oyunları kasmak için boş bırakın."
+      },
       "blacklistEmpty": {
-        "title": "Kara listede oyun yok"
+        "title": "Kara listede oyun yok",
+        "description": "Hiç kasmak istemediğiniz oyunları Kart Düşen Oyunlar sekmesinden ekleyin. Kart düşen tüm oyunları kasmak için boş bırakın."
       },
       "connect": {
         "automaticDescription": "Kart düşüşlerini kontrol etmek için Steam Topluluğu'nda otomatik olarak oturum açar."
       },
       "progress": {
+        "activeTitleReadyFarm": "Kart kasılıyor ({{count}})",
+        "activeTitleBulkIdle": "Oynama süresi biriktiriliyor ({{count}})",
         "queueTitle": "Sıradaki ({{count}})",
+        "accumulatingPlaytime": "Kasılabilir olması için {{hours}} sa / {{threshold}} sa",
+        "waitingTurn": "Sırasını bekliyor",
         "completedNoDropsRemaining": "Kasılacak kart kalmadı",
-        "completedRefundWindow": "İade süresi hâlâ devam ediyor ({{date}} tarihinde tekrar kasılabilir)"
+        "completedRefundWindow": "İade süresi hâlâ devam ediyor ({{date}} tarihinde tekrar kasılabilir)",
+        "completedSkippedUnplayed": "Beyaz listeden çıkarıldı: kayıtlı oynama süresi yok",
+        "completedSkippedPlayed": "Beyaz listeden çıkarıldı: zaten oynama süresi var",
+        "droppedThisSession": "Bu oturumda düşen",
+        "stillToDrop": "Düşecek kalan",
+        "cardsProgress": "{{done}} / {{total}} kart",
+        "nextDropCheck": "Sonraki kart kontrolü",
+        "dropsRemaining_one": "{{count}} kart hakkı kaldı",
+        "dropsRemaining_other": "{{count}} kart hakkı kaldı"
       },
       "errors": {
         "title": "Kart kasma güncellenemedi",
         "sessionFailed": "Steam Topluluğu'nda oturum açılamadı. Çerezlerinizi kontrol edip tekrar deneyin.",
         "sessionExpired": "Steam Topluluğu oturumunuzun süresi doldu. Devam etmek için lütfen yeniden bağlanın.",
-        "scrapeFailed": "Şu anda Steam'deki kart düşüşleri kontrol edilemiyor."
+        "scrapeFailed": "Şu anda Steam'deki kart düşüşleri kontrol edilemiyor.",
+        "familyViewRestricted": "Steam hesabınızda Aile Görünümü etkin. Aile Görünümü'nü devre dışı bırakıp tekrar deneyin."
       },
       "settings": {
+        "hoursUntilFarmable": {
+          "title": "Kasılabilir olana kadar gereken saat",
+          "description": "Oyunların kart kasmaya uygun sayılması için kaç saat oynama süresine ulaşması gerektiğini belirler. Doğrudan kart kasmaya geçmek için 0 yapın."
+        },
+        "allowMultiGameFarming": {
+          "title": "Aynı anda birden fazla oyun kas",
+          "description": "Oyunları tek tek kasmak yerine aynı anda en fazla 32 oyun kasar. Bazı durumlarda kartların belirgin şekilde daha yavaş düşmesine neden olabilir."
+        },
         "skipRefundableGames": {
-          "title": "İade edilebilir oyunları atla"
+          "title": "İade edilebilir oyunları atla",
+          "description": "Hâlâ Steam'in iade süresi içinde olan oyunları (son 14 gün içinde satın alınmış ve 2 saatten az oynanmış) kasmaz."
         },
         "autoFarmCards": {
+          "title": "Kart düşürme haklarını izle",
           "description": "Kart düşüşü kalan sahip olduğunuz oyunları düzenli olarak kontrol eder ve bunların kartlarını otomatik olarak kasmaya başlar."
         },
         "skipNoPlaytime": {
@@ -592,7 +791,8 @@
         },
         "interval": {
           "title": "Başarım açma aralığı",
-          "description": "Her başarım açma işlemi arasında {{min}} ile {{max}} dakika arasında rastgele bekler."
+          "description": "Her başarım açma işlemi arasında {{min}} ile {{max}} dakika arasında rastgele bekler.",
+          "to": "ila"
         },
         "schedule": {
           "title": "Başarımları yalnızca belirlenen zaman aralığında aç",
@@ -600,11 +800,66 @@
         },
         "nextTask": {
           "description": "Kuyruk boşaldığında, otomatik olarak başka bir otomasyonu başlatır."
+        },
+        "perfectGames": {
+          "title": "Kusursuz Oyun Koruyucusu",
+          "description": "Tamamladığınız bir oyuna yeni başarımlar eklendiğinde ne yapılacağını seçin.",
+          "notify": "Sadece bana bildir",
+          "now": "Hemen aç",
+          "after": "{{wait}} sonra aç",
+          "notification": "Bu oyunda yeni başarımlar var."
         }
       },
       "order": {
+        "unlocksAt": "Açılma zamanı",
+        "rightAway": "Hemen",
+        "timeRange": "{{from}} – {{to}}",
+        "timeline": {
+          "start": "Başarım açıcı bu oyunu başlatır",
+          "end": "Başarım açıcı oyunu tamamladı"
+        },
+        "wait": {
+          "firstNone": "Oyun başlar başlamaz aç",
+          "firstSet": "Oyun başladıktan sonra {{duration}} bekle",
+          "random": "Rastgele bekleme",
+          "randomRange": "Rastgele bekleme · {{min}}–{{max}} dk",
+          "none": "Bekleme yok",
+          "set": "{{duration}} bekle",
+          "firstHeading": "İlk başarım açılmadan önce bekle",
+          "heading": "<name>{{name}}</name> başarımını açmadan önce bekle",
+          "randomPreset": "Rastgele",
+          "custom": "Özel",
+          "hoursUnit": "sa",
+          "minutesUnit": "dk"
+        },
+        "duration": {
+          "days": "{{d}}g",
+          "daysHours": "{{d}}g {{h}}sa",
+          "hours": "{{h}}sa",
+          "hoursMinutes": "{{h}}sa {{m}}dk",
+          "minutes": "{{m}} dk",
+          "minutesSeconds": "{{m}}dk {{s}}sn",
+          "seconds": "{{s}}sn"
+        },
+        "summary": {
+          "unlocking": "{{total}} başarımdan {{included}} tanesi açılıyor",
+          "finishes": "yaklaşık <time>{{duration}}</time> içinde biter",
+          "finishesRange": "yaklaşık <time>{{from}}</time> ila <time>{{to}}</time> içinde biter"
+        },
         "reset": "Sıfırla",
         "skipped": "Atlandı",
+        "protectedSection": {
+          "title": "Korumalı başarımlar"
+        },
+        "unownedDlcSection": {
+          "title": "Sahip olmadığınız DLC başarımları"
+        },
+        "archivedSection": {
+          "title": "Arşivlenmiş başarımlar"
+        },
+        "protectedAlert": {
+          "description": "Başarım açıcı, korumalı başarım içeren oyunları atlar; bu nedenle bu sıralama kullanılmayacaktır."
+        },
         "empty": {
           "title": "Sıralanacak öğe kalmadı",
           "description": "Bu oyunda açılacak başka başarım kalmadı."
@@ -615,6 +870,8 @@
       },
       "importTimings": {
         "title": "Zamanlamaları içe aktar",
+        "cardTitle": "Başka bir oyuncuyu kopyala",
+        "cardDescription": "Başka bir oyuncunun gerçek başarım açma zamanlarını alıp kullanın",
         "description": "Başka bir oyuncunun gerçek başarım açma zamanlarını alır ve bunları kullanarak her başarım için gerçekçi bekleme süreleri oluşturur.",
         "inputPlaceholder": "SteamID64, profil URL'si veya özel profil URL'si",
         "importButton": "İçe aktar",
@@ -623,26 +880,39 @@
           "noTimestamps": "Bu oyuncunun bu oyun için zaman damgasına sahip başarımı bulunmuyor.",
           "notFound": "Bu profil çözümlenemedi.",
           "generic": "Zamanlamalar şu anda içe aktarılamadı. Lütfen tekrar deneyin. ({{code}})"
-        }
+        },
+        "success_one": "{{count}} başarım için zamanlama içe aktarıldı",
+        "success_other": "{{count}} başarım için zamanlamalar içe aktarıldı"
       },
       "progress": {
         "scanning": "Kuyruktaki oyunlarda açılacak başarımlar kontrol ediliyor",
         "scanningCount": "{{total}} oyundan {{checked}} tanesi kontrol edildi",
         "starting": "Başlıyor…",
         "waitingForSchedule": "Planlanan başarım açma zaman aralığı bekleniyor",
+        "waitingForSteam": "Steam bekleniyor",
+        "retryingIn": "{{time}} içinde tekrar kontrol edilecek",
         "currentGame": "Geçerli oyun",
         "upNext": "Sıradaki",
         "completedCount": "{{unlocked}}/{{total}} başarım açıldı",
         "completedMaxUnlocksReached": "{{unlocked}}/{{total}} başarım açıldı (en fazla açma sınırına ulaşıldı)",
         "completedMaxPlaytimeWithCount": "{{unlocked}}/{{total}} başarım açıldı (maksimum oynama süresine ulaşıldı)",
         "completedMaxPlaytime": "Maksimum oynama süresine ulaşıldı",
-        "completedNothingToUnlock": "Açılacak bişey kalmadı"
+        "completedNothingToUnlock": "Açılacak bişey kalmadı",
+        "unlockedThisSession": "Bu oturumda açılan",
+        "stillToUnlock": "Açılacak kalan",
+        "achievementsProgress": "{{done}} / {{total}} başarım",
+        "nextAchievement": "Sonraki başarım",
+        "remaining_one": "{{count}} başarım kaldı",
+        "remaining_other": "{{count}} başarım kaldı",
+        "waitingGames_one": "{{games}} hâlâ kuyrukta ve tekrar kontrol edilecek.",
+        "waitingGames_other": "{{games}} hâlâ kuyrukta ve tekrar kontrol edilecek."
       },
       "errors": {
         "title": "Başarım açıcı güncellenemedi",
         "queueCacheIoFailed": "Başarım açma kuyruğu okunamadı veya yazılamadı.",
         "settingsIoFailed": "Başarım açıcı ayarları okunamadı veya yazılamadı.",
-        "orderIoFailed": "Bu oyunun başarım sıralaması okunamadı veya yazılamadı."
+        "orderIoFailed": "Bu oyunun başarım sıralaması okunamadı veya yazılamadı.",
+        "libraryRunInProgress": "Hata Ayıklama ayarlarından tüm oyunların başarımları kilitlenirken veya açılırken başlatılamaz. İşlem bittiğinde tekrar deneyin."
       }
     },
     "autoIdle": {
@@ -655,19 +925,102 @@
       },
       "errors": {
         "title": "Otomatik boşta çalıştırıcı güncellenemedi",
-        "cacheIoFailed": "Otomatik boşta çalışma kuyruğu okunamadı veya yazılamadı."
-      }
+        "cacheIoFailed": "Otomatik boşta çalışma kuyruğu okunamadı veya yazılamadı.",
+        "settingsIoFailed": "Otomatik boşta çalıştırıcı ayarları okunamadı veya yazılamadı."
+      },
+      "settings": {
+        "rotation": {
+          "title": "Oyunları döndür",
+          "description": "Kuyruğunuzda 32'den fazla oyun varsa her oyuna sıra gelmesi için bu programa göre farklı oyunlarla değiştirir.",
+          "never": "Hiçbir zaman",
+          "minutes_one": "{{count}} dakika",
+          "minutes_other": "{{count}} dakika",
+          "hours_one": "{{count}} saat",
+          "hours_other": "{{count}} saat"
+        },
+        "leastPlayedFirst": {
+          "title": "Önce en az oynananlar",
+          "description": "Her zaman en az oynama süresine sahip oyunları boşta çalıştırır."
+        }
+      },
+      "neverRotateOut": "Asla rotasyondan çıkarma"
     },
     "inventoryManager": {
+      "fetchPrice": "Pazar fiyatını getir",
       "fetchingPrice": "Fiyat getiriliyor…",
+      "youReceive": "Alacağınız tutar: <0>{{amount}}</0>",
+      "unlockHint": "Kilidi açmak ve listelemek için tıklayın",
       "badgeLevel": "Rozet seviyesi {{level}}",
       "noBadge": "Rozet yapılmadı",
       "connect": {
         "automaticDescription": "Envanterinizi yüklemek için Steam Topluluğu'na otomatik olarak giriş yapar."
       },
+      "actions": {
+        "listSelected": "Seçilenleri listele ({{count}})",
+        "sellAll": "Tümünü listele ({{count}})",
+        "sellDupes": "Yinelenenleri listele",
+        "removeListings": "Listelemeleri kaldır",
+        "lockItem": "Otomatik olarak asla listelenmemesi için bu öğeyi kilitle",
+        "listOne": "Listele",
+        "cardExchange": "SteamCardExchange'de Görüntüle"
+      },
+      "confirm": {
+        "listSelected": {
+          "title": "Seçilen {{count}} öğe listelensin mi?",
+          "description": "Her öğe girdiğiniz fiyattan listelenir."
+        },
+        "sellAll": {
+          "title": "Görünür tüm öğeler listelensin mi?",
+          "description": "Ayarlarınızdaki fiyat tercihi ve sınırlarını kullanarak en fazla {{count}} öğeyi listeler."
+        },
+        "sellDupes": {
+          "title": "Yinelenen öğeler listelensin mi?",
+          "keepOne": "Her öğeden bir kopya saklanır."
+        },
+        "removeListings": {
+          "title": "Tüm aktif listelemeler kaldırılsın mı?"
+        },
+        "duration": "Tahmini süre: {{time}}. İşlem tamamlanana kadar uygulamayı açık bırakın."
+      },
+      "filter": {
+        "label": "Filtre",
+        "cards": "Koleksiyon kartları",
+        "foil": "Parlak",
+        "backgrounds": "Arka planlar",
+        "emoticons": "İfadeler",
+        "boosters": "Hızlandırma paketleri",
+        "sale": "Satışta",
+        "dupes": "Yinelenenler",
+        "badge": "Rozeti var",
+        "locked": "Kilitli",
+        "selected": "Seçili"
+      },
+      "sort": {
+        "label": "Sırala",
+        "game-asc": "Oyun (A-Z)",
+        "game-desc": "Oyun (Z-A)",
+        "badge-desc": "Rozet seviyesi"
+      },
+      "empty": {
+        "title": "Öğe bulunamadı",
+        "description": "Mevcut arama ve filtrelerle eşleşen satılabilir öğe yok.",
+        "noItemsDescription": "Henüz Steam Pazarı'nda satılabilecek bir öğeniz yok. Kastığınız koleksiyon kartları burada görünecektir."
+      },
+      "priceData": {
+        "sellOrders": "Satış emirleri",
+        "buyOrders": "Alış emirleri"
+      },
       "settings": {
+        "currency": {
+          "title": "Para birimi",
+          "description": "Pazar fiyatlarının hangi para biriminde getirileceğini ve öğelerin hangi para biriminde listeleneceğini belirler.",
+          "fromWallet": "Steam Cüzdanınızın para birimi."
+        },
         "pricePreference": {
+          "title": "Varsayılan fiyat",
+          "description": "Öğeleri toplu listelerken hangi fiyatın kullanılacağını belirler.",
           "options": {
+            "highestBuyOrder": "En yüksek alış emri",
             "lowestSellOrder": "En düşük fiyatlı satış emri"
           }
         },
@@ -676,9 +1029,11 @@
           "description": "Otomatik olarak doldurulan veya manuel olarak girilen her liste fiyatına {{value}} ekler."
         },
         "sellLimit": {
+          "title": "Fiyat sınırı",
           "description": "Sadece {{min}} ve {{max}} arasındaki fiyatta ürünleri listele."
         },
         "sellDelay": {
+          "title": "Listeleme gecikmesi",
           "description": "Aşırı satış sınırlamasından kaçınmak için her bir öğenin listelenmesi arasında {{value}} saniye kadar bekleyin."
         }
       },
@@ -686,8 +1041,19 @@
         "noListings": "Aktif market listelemeniz bulunmamaktadır.",
         "removedListings": "{{total}} listelenmelerden {{count}} adet listeleme kaldırıldı",
         "removeFailed": "Listelenme silinemiyor.",
+        "noneEligible": "Listelenmeye uygun öğe bulunamadı — envanter ayarlarınızdaki fiyat sınırlarını kontrol edin.",
+        "currencyChanged": "Para birimi, Steam Cüzdanınızla eşleşecek şekilde {{currency}} olarak ayarlandı.",
         "priceFetchCooldown": "Lütfen daha fazla ürün fiyatı getirmeden önce {{seconds}} saniye kadar bekleyiniz",
-        "itemLocked": "Bu öğe kilitlenmiş listelenemez."
+        "itemLocked": "Bu öğe kilitlenmiş listelenemez.",
+        "priceOutOfRange": "{{price}}, yapılandırdığınız fiyat sınırının ({{min}}-{{max}}) dışında.",
+        "listed_one": "{{count}} öğe listelendi",
+        "listed_other": "{{count}} öğe listelendi",
+        "listFailed_one": "{{count}} öğe listelenemedi",
+        "listFailed_other": "{{count}} öğe listelenemedi",
+        "skippedLocked_one": "{{count}} kilitli öğe atlandı",
+        "skippedLocked_other": "{{count}} kilitli öğe atlandı",
+        "skippedOutOfRange_one": "Fiyat sınırınızın dışındaki {{count}} öğe atlandı",
+        "skippedOutOfRange_other": "Fiyat sınırınızın dışındaki {{count}} öğe atlandı"
       },
       "errors": {
         "title": "Envanteriniz güncellenemedi",
@@ -697,13 +1063,95 @@
         "priceRateLimited": "Steam şu anda fiyat aramalarında hız sınırlayıcı uygulama yapıyor. Lütfen kısa bir süre sonra tekrar deneyin.",
         "itemNotFound": "Bu öğe önbelleğe alınmış envanterinizde bulunamadı.",
         "listingsFetchFailed": "Aktif pazar listelemeleriniz okunamadı.",
-        "settingsIoFailed": "Envanter ayarlarınızı okunamadı veya üzerine yazılamadı."
+        "settingsIoFailed": "Envanter ayarlarınızı okunamadı veya üzerine yazılamadı.",
+        "scanFailed": "Steam'deki rozetleriniz kontrol edilemedi. Birazdan tekrar deneyin."
+      },
+      "tabs": {
+        "items": "Öğeler",
+        "badges": "Rozetler",
+        "gems": "Cevherler"
+      },
+      "badges": {
+        "craftAll": "Tümünü işle",
+        "craft": "İşle",
+        "levelsToCraft": "İşlenecek seviyeler",
+        "levelChange": "Seviye {{from}} → {{to}} · +{{xp}} XP",
+        "someFailed": "Bazı rozetler kontrol edilemedi. Tekrar denemek için yenileyin.",
+        "progress": {
+          "scanning": "Rozetleriniz kontrol ediliyor…",
+          "crafting": "Rozetler işleniyor…",
+          "count": "{{done}} / {{total}}"
+        },
+        "empty": {
+          "title": "İşlenmeye hazır rozet yok",
+          "description": "Bir oyunun koleksiyon kartlarının tam setine sahip olduğunuzda rozeti burada işlenmeye hazır olarak görünür."
+        },
+        "confirm": {
+          "title": "{{name}} rozeti işlensin mi?",
+          "warning": "Rozet işlemek kartları tüketir ve geri alınamaz."
+        },
+        "toasts": {
+          "crafted_one": "{{count}} rozet işlendi (+{{xp}} XP)",
+          "crafted_other": "{{count}} rozet işlendi (+{{xp}} XP)"
+        },
+        "results": {
+          "nothingToCraft": "Kart seti artık tam değil",
+          "rateLimited": "Steam istekleri sınırlıyor. Daha sonra tekrar deneyin.",
+          "cancelled": "İşleme başlamadan durduruldu",
+          "failed": "Steam işleme talebini kabul etmedi",
+          "title_one": "{{count}} rozet işlenemedi",
+          "title_other": "{{count}} rozet işlenemedi"
+        },
+        "readyLevels_one": "{{count}} seviye hazır · +{{xp}} XP",
+        "readyLevels_other": "{{count}} seviye hazır · +{{xp}} XP",
+        "total_one": "{{count}} rozet · +{{xp}} XP",
+        "total_other": "{{count}} rozet · +{{xp}} XP"
+      },
+      "gems": {
+        "turnIn": "Cevhere dönüştür",
+        "cantBeSold": "Satılamaz",
+        "sacks": "Çuvallar",
+        "pack": "Çuvalla",
+        "unpack": "Çuvalı aç",
+        "sackSize": "Bir çuval 1.000 cevher alır.",
+        "warning": "Bu işlem geri alınamaz.",
+        "running": "Öğeler cevhere dönüştürülüyor…",
+        "received": "{{gems}} cevher alındı",
+        "empty": "Cevhere dönüştürülecek öğe yok",
+        "notTurnedIn_one": "{{count}} öğe cevhere dönüştürülemedi",
+        "notTurnedIn_other": "{{count}} öğe cevhere dönüştürülemedi"
+      },
+      "boosters": {
+        "make": "Paket oluştur",
+        "openAll": "Tümünü aç",
+        "daily": "Günlük paketler",
+        "dailyDescription": "Bu oyunlar için her gün yukarıdan aşağıya doğru bir hızlandırma paketi oluşturur.",
+        "keep": "Saklanacak cevher",
+        "notEnough": "Yeterli cevher yok",
+        "alreadyMade": "Bugün zaten oluşturuldu",
+        "empty": "Paket oluşturulacak oyun yok",
+        "made_one": "{{count}} paket oluşturuldu",
+        "made_other": "{{count}} paket oluşturuldu",
+        "notMade_one": "{{count}} paket oluşturulamadı",
+        "notMade_other": "{{count}} paket oluşturulamadı"
+      }
+    },
+    "stats": {
+      "hoursIdled": "Boşta çalıştırılan saat",
+      "itemsListed": "Listelenen öğe",
+      "topGames": "Öne çıkan oyunlar",
+      "proTitle": "PRO'nun sizin için yaptıkları",
+      "recap": {
+        "title": "{{year}} özeti",
+        "ready": "{{year}} özetiniz hazır"
       }
     },
     "settings": {
+      "title": "Ayarlar",
       "general": {
         "title": "Genel",
         "account": {
+          "displayNameLabel": "Görünen ad",
           "steamIdLabel": "Steam Kimliği"
         },
         "apiKey": {
@@ -716,15 +1164,410 @@
           "description": "Aralıklarla Steam durumunuzu yeniler bu sayede steam de boşta durumda gözükmezsiniz."
         },
         "runAtStartup": {
-          "label": "Açılışta çalıştır"
+          "label": "Açılışta çalıştır",
+          "description": "Bilgisayarınızda oturum açtığınızda Steam Game Idler'ı otomatik olarak başlatır."
         },
         "startMinimized": {
-          "label": "Simge durumunda başlat"
+          "label": "Simge durumunda başlat",
+          "description": "Steam Game Idler'ı penceresini açmadan arka planda başlatır."
         },
         "closeToTray": {
-          "label": "Küçük simge olarak kapat"
+          "label": "Küçük simge olarak kapat",
+          "description": "Pencereyi kapattığınızda Steam Game Idler'ın arka planda çalışmaya devam etmesini sağlar."
+        },
+        "autoUpdateGamesList": {
+          "label": "Oyun listesini otomatik güncelle",
+          "description": "Manuel yenilemeye gerek kalmadan güncel kalması için oyun listenizi arka planda sessizce yeniler."
+        },
+        "personaState": {
+          "label": "Çevrimiçi durumu",
+          "description": "Oturum açıkken arkadaşlarınıza hangi durumda görüneceğinizi seçin.",
+          "options": {
+            "online": "Çevrimiçi",
+            "busy": "Meşgul",
+            "away": "Dışarıda",
+            "snooze": "Uyuyor",
+            "lookingToTrade": "Takas Yapmak İstiyor",
+            "lookingToPlay": "Oynamak İstiyor",
+            "invisible": "Görünmez",
+            "offline": "Çevrimdışı"
+          }
+        },
+        "invisibleWhileIdling": "Boşta çalıştırırken görünmez ol",
+        "customIdleStatus": {
+          "label": "Boşta çalıştırırken özel durum",
+          "description": "Boşta çalıştırırken arkadaşlarınızın gördüğü \"[oyun] oynuyor\" metnini kendi özel mesajınızla değiştirir.",
+          "placeholder": "örn. Koleksiyon kartı kasıyor"
+        },
+        "gamesOnly": {
+          "label": "Yalnızca oyunları göster",
+          "description": "Kütüphanenizde yalnızca sahip olduğunuz ve aile paylaşımıyla gelen oyunları gösterir; DLC, müzik, video ve araçları gizler. Bu ayarı değiştirmek oyun listenizi yeniler."
+        },
+        "language": {
+          "label": "Dil",
+          "description": "Uygulamanın görüntüleme dilini seçin.",
+          "helpTranslate": "SGI'nin çevirisine katkıda bulunun"
         }
+      },
+      "subscription": {
+        "title": "Abonelik",
+        "status": {
+          "title": "Abonelik durumu",
+          "description": "Mevcut planınız ve faturalandırma ayrıntılarınız.",
+          "inactive": "Etkin değil",
+          "renewsOn": "{{date}} tarihinde yenilenir",
+          "cancelsOn": "{{date}} tarihinde iptal edilir",
+          "manage": "Aboneliği yönet",
+          "upgrade": "Yükselt"
+        },
+        "licenseKey": {
+          "title": "Lisans anahtarı",
+          "description": "Bu cihazda PRO özelliklerinin kilidini açmak için bir lisans anahtarı etkinleştirin.",
+          "placeholder": "Lisans anahtarınızı girin",
+          "activate": "Etkinleştir",
+          "activated": "Lisans anahtarı etkinleştirildi",
+          "copied": "Lisans anahtarı kopyalandı"
+        },
+        "transfer": {
+          "title": "Bu lisans anahtarı aktarılsın mı?",
+          "description": "Bu lisans anahtarı zaten başka bir cihazda etkin. Burada etkinleştirmek diğer cihazda devre dışı bırakacaktır."
+        },
+        "errors": {
+          "activationFailed": "Bu lisans anahtarı etkinleştirilemedi. Doğru olduğundan emin olup tekrar deneyin."
+        }
+      },
+      "customization": {
+        "title": "Özelleştirme",
+        "tooltips": {
+          "label": "İpuçlarını devre dışı bırak",
+          "description": "Uygulama genelinde fareyle üzerine gelindiğinde açılan ipuçlarını gizler."
+        },
+        "gameCardStyle": {
+          "label": "Oyun kartı stili",
+          "description": "Oyun listelerinizdeki oyun kartlarının şeklini seçin.",
+          "cover": "Kapak görseli",
+          "banner": "Afiş görseli"
+        },
+        "background": {
+          "label": "Arka plan görseli",
+          "description": "Uygulamanın arka planı olarak özel bir görsel kullanın.",
+          "choose": "Görsel seç",
+          "saved": "Arka plan güncellendi",
+          "cleared": "Arka plan temizlendi",
+          "signatureThemeActive": "İmza teması etkinken arka plan görselleri devre dışıdır."
+        },
+        "theme": {
+          "label": "Tema",
+          "description": "Uygulama için bir renk teması seçin.",
+          "saved": "Tema güncellendi",
+          "names": {
+            "default": "Varsayılan",
+            "blue": "Mavi",
+            "red": "Kırmızı",
+            "purple": "Mor",
+            "pink": "Pembe",
+            "orange": "Turuncu",
+            "black": "Siyah",
+            "white": "Beyaz",
+            "ember": "Kor",
+            "abyss": "Uçurum",
+            "sugarDay": "Şeker Gündüz",
+            "sugarNight": "Şeker Gece",
+            "lofiRain": "Lo-fi Yağmur",
+            "fireflies": "Ateş Böcekleri",
+            "blackHole": "Kara Delik",
+            "lavaLamp": "Lav Lambası",
+            "circuit": "Devre",
+            "luxe": "Lüks"
+          }
+        },
+        "font": {
+          "label": "Yazı tipi",
+          "description": "Uygulamanın yazı tipini seçin.",
+          "saved": "Yazı tipi güncellendi"
+        },
+        "errors": {
+          "backgroundInvalid": "Bu görsel kullanılamadı — dosya türünü ve boyutunu kontrol edip tekrar deneyin."
+        }
+      },
+      "steamCredentials": {
+        "title": "Steam Kimlik Bilgileri",
+        "description": "Kart Kasma ve Envanter Yöneticisi özelliklerini kullanmak için Steam kimlik bilgileri gereklidir.",
+        "agentModeNote": "Gerekli değil. Bu hesap Steam üzerinden giriş yapar ve Steam Topluluğu oturumunu otomatik olarak alır.",
+        "automaticDescription": "Steam Topluluğu'nda otomatik olarak oturum açar ve çerezleri buraya kaydeder.",
+        "errors": {
+          "storeIoFailed": "Kayıtlı Steam kimlik bilgileriniz okunamadı veya yazılamadı."
+        }
+      },
+      "freeGames": {
+        "notifications": {
+          "label": "Ücretsiz oyun bildirimleri",
+          "description": "Steam'de yeni bir ücretsiz oyun sunulduğunda bildirim alın."
+        },
+        "autoRedeem": {
+          "label": "Ücretsiz oyunları otomatik al",
+          "description": "Yeni keşfedilen ücretsiz oyunları bu hesap için otomatik olarak alır.",
+          "signIn": "Steam'e giriş yap",
+          "reauthenticate": "Yeniden doğrula",
+          "sessionEstablished": "Steam Mağazası'nda oturum açıldı",
+          "sessionCleared": "Steam Mağazası'ndan çıkış yapıldı"
+        },
+        "errors": {
+          "ioFailed": "Bu hesabın ücretsiz oyun ayarları okunamadı veya yazılamadı."
+        }
+      },
+      "gameSettings": {
+        "title": "Oyun Ayarları",
+        "maxPlaytimeSection": "Oynama Süresi",
+        "maxPlaytimeScopeNote": "Bir oyunun boşta çalıştırılabildiği her yerde geçerlidir — manuel ve otomatik boşta çalıştırma, başarım açıcı ve kart kasma.",
+        "idlingScopeNote": "Yalnızca manuel ve otomatik boşta çalıştırılan oyunlar için geçerlidir — başarım açıcının aşağıda kendi ayrı sınırı vardır.",
+        "globalMaxPlaytime": {
+          "label": "Maksimum oynama süresi (tüm oyunlar)",
+          "description": "Bir oyunun toplam oynama süresi bu dakikaya ulaştığında oyunu otomatik olarak durdurur ve kuyruklardan kaldırır."
+        },
+        "maxPlaytime": {
+          "label": "Maksimum oynama süresi",
+          "description": "Bu oyunun toplam oynama süresi bu dakikaya ulaştığında oyunu otomatik olarak durdurur ve kuyruklardan kaldırır. Ayarlanırsa yukarıdaki değeri geçersiz kılar."
+        },
+        "globalMaxIdleTime": {
+          "label": "Maksimum boşta kalma süresi (tüm oyunlar)",
+          "description": "Bu kadar dakika geçtikten sonra boşta çalıştırmayı otomatik olarak durdurur."
+        },
+        "maxIdleTime": {
+          "label": "Maksimum boşta kalma süresi",
+          "description": "Bu kadar dakika geçtikten sonra bu oyunu boşta çalıştırmayı otomatik olarak durdurur. Ayarlanırsa yukarıdaki değeri geçersiz kılar."
+        },
+        "maxAchievementUnlocks": {
+          "label": "Maksimum başarım açma sayısı",
+          "description": "Bu oyunda bu kadar başarım açıldıktan sonra başarım açıcıyı durdurur."
+        }
+      },
+      "keybinds": {
+        "title": "Kısayol Tuşları",
+        "zoom": "Yakınlaştırma",
+        "zoomIn": "Yakınlaştır",
+        "zoomOut": "Uzaklaştır",
+        "resetZoom": "Yakınlaştırmayı sıfırla",
+        "scrollUp": "Yukarı kaydır",
+        "scrollDown": "Aşağı kaydır",
+        "navigation": "Gezinme",
+        "nextPage": "Sonraki sayfa",
+        "prevPage": "Önceki sayfa",
+        "openSearch": "Aramayı aç",
+        "toggleSettings": "Ayarları aç/kapat",
+        "toggleSidebar": "Kenar çubuğunu aç/kapat"
+      },
+      "help": {
+        "title": "Yardım",
+        "troubleshooting": "Sorun Giderme"
+      },
+      "debug": {
+        "title": "Hata Ayıklama",
+        "system": {
+          "portable": "Taşınabilir sürüm",
+          "installed": "Kurulu sürüm"
+        },
+        "logs": {
+          "viewFile": "Günlük dosyasını görüntüle",
+          "clear": "Günlükleri temizle",
+          "cleared": "Günlükler temizlendi",
+          "empty": "Henüz günlük kaydı yok"
+        },
+        "settingsFile": {
+          "viewFile": "Ayarlar dosyasını aç"
+        },
+        "exportSettings": {
+          "button": "Ayarları dışa aktar",
+          "success": "Ayarlar panoya kopyalandı",
+          "error": "Ayarlar dışa aktarılamadı"
+        },
+        "resetSettings": {
+          "button": "Ayarları sıfırla",
+          "success": "Ayarlar varsayılana sıfırlandı",
+          "confirmTitle": "Ayarlar varsayılana sıfırlansın mı?",
+          "confirmDescription": "Özel Steam Web API anahtarınızı ve oturum açtıysanız bu hesabın başarım açıcı, envanter yöneticisi, kart kasma ve ücretsiz oyun ayarlarını varsayılana sıfırlar. Oturum açmış hesaplarınız açık kalır."
+        },
+        "clearData": {
+          "button": "Verileri temizle",
+          "confirmTitle": "Tüm yerel veriler temizlensin mi?",
+          "confirmDescription": "Tüm hesaplardan çıkış yapar, çalışan tüm otomasyonları durdurur, günlükleri temizler ve bu cihazda yerel olarak saklanan uygulama verilerini (son aramalar, envanter kilitleri vb.) siler. Bu işlem geri alınamaz.",
+          "kept": "İstatistikleriniz ve başarım geçmişiniz korunur."
+        },
+        "lockAllAchievements": {
+          "button": "Tüm uygulama başarımlarını kilitle",
+          "confirmTitle": "Her uygulamadaki tüm başarımlar kilitlensin mi?",
+          "success": "{{games}} uygulamada {{achievements}} başarım kilitlendi"
+        },
+        "allAchievementsRun": {
+          "running": "Kütüphaneniz işleniyor. Bu işlem bitene kadar uygulamayı açık tutun.",
+          "progress": "{{total}} uygulamadan {{completed}} tanesi tamamlandı · {{achievements}} başarım değiştirildi. Bu işlem bitene kadar uygulamayı açık tutun."
+        },
+        "unlockAllAchievements": {
+          "button": "Tüm uygulama başarımlarını aç",
+          "confirmTitle": "Her uygulamadaki tüm başarımlar açılsın mı?",
+          "success": "{{games}} uygulamada {{achievements}} başarım açıldı"
+        },
+        "errors": {
+          "logIoFailed": "Günlük dosyası okunamadı veya yazılamadı.",
+          "achievementUnlockerRunning": "Önce başarım açıcıyı durdurun — aynı başarımlar üzerinde çakışabilir veya değişiklikleri geri alabilir.",
+          "libraryRunInProgress": "Tüm oyunların başarımları zaten kilitleniyor veya açılıyor. Önce o işlemin bitmesini bekleyin."
+        },
+        "allAchievementsDescription": "Bu işlem, modlar ve araçlar dahil bu hesabın sahip olduğu her uygulamayı değiştirir. Büyük bir kütüphanede dakikalar hatta saatler sürebilir.",
+        "allAchievementsFailed": "{{failed}} uygulama güncellenemedi — ayrıntılar için günlüğü kontrol edin."
+      },
+      "footer": {
+        "github": "Kaynak kodunu GitHub'da görüntüle"
+      },
+      "errors": {
+        "title": "Ayarlar yüklenemedi",
+        "ioFailed": "Ayarlar dosyanız okunamadı veya yazılamadı.",
+        "apiKeyInvalid": "Steam bu API anahtarını reddetti. Kontrol edip tekrar deneyin.",
+        "credentialStoreFailed": "API anahtarınızı saklamak için sisteminizin güvenli kimlik bilgisi deposuna erişilemedi."
       }
+    },
+    "plugins": {
+      "browse": "Göz At",
+      "new": "Yeni",
+      "installed": "Yüklü",
+      "installFile": "Dosyadan yükle",
+      "loadFolder": "Klasörden yükle",
+      "fromFolder": "Klasörden yüklendi",
+      "emptyTitle": "SGI'ye yeni özellikler ekleyin",
+      "emptyDescription": "Eklentiler, bizim ve diğer geliştiricilerin oluşturduğu ek özelliklerdir.",
+      "agentOnly": "Eklentiler yalnızca Steam ile Giriş yönteminde çalışır.",
+      "unsigned": "İmzasız",
+      "notRunning": "Bir hesapta oturum açıldığında başlar",
+      "stopped": "Durduruldu: {{reason}}",
+      "version": "{{author}} tarafından · Sürüm {{version}}",
+      "failed": "Eklenti yüklenemedi. {{error}}",
+      "actionFailed": "Bu eklentide bir sorun oluştu. {{error}}",
+      "install": {
+        "title": "{{name}} yüklensin mi?",
+        "updateTitle": "{{name}} güncellensin mi?",
+        "permissions": "Şu işlemlere izin verilecek:",
+        "newPermissions": "Yeni izinler",
+        "noNew": "Herhangi bir yeni izin gerektirmiyor.",
+        "none": "Herhangi bir izin gerektirmiyor.",
+        "reviewed": "Bu sürüm incelenmiş ve imzalanmıştır, ancak kurulum riski yine de size aittir.",
+        "disclaimer": "Eklentiler şifrenizi veya giriş bilgilerinizi asla göremez.",
+        "unsignedWarning": "Bu eklenti incelenmemiştir. Kurulum riski tamamen size aittir.",
+        "confirmDangerous": "Bu eklentinin Steam hesabımı kaybetmeme yol açabileceğini anlıyorum",
+        "allow": "İzin ver ve yükle",
+        "allowUpdate": "İzin ver ve güncelle"
+      },
+      "remove": {
+        "title": "{{name}} kaldırılsın mı?",
+        "description": "Bu işlem eklentinin ayarlarını ve kayıtlı verilerini de siler."
+      },
+      "permissions": {
+        "notifications": "Bildirim gösterme",
+        "clipboard": "Panonuzu okuma ve değiştirme",
+        "idle": "Oyunlarınızı boşta çalıştırma",
+        "features": "SGI'nin kendi özelliklerini görme ve durdurma",
+        "featuresStart": "SGI'nin kendi özelliklerini başlatma",
+        "discordStatus": "Discord profilinizde durum gösterme",
+        "secrets": "Sisteminizin güvenli kimlik bilgisi deposuna gizli veriler kaydetme",
+        "netAny": "Herhangi bir web sitesine bağlanma",
+        "net": "{{host}} adresine bağlanma",
+        "steamAny": "Tüm Steam hizmetlerini kullanma",
+        "steam": "Steam'in {{service}} hizmetini kullanma",
+        "steamWrite": "Steam'in {{service}} hizmeti üzerinden değişiklik yapma",
+        "steamMessages": "Herhangi bir Steam mesajını gönderme ve alma",
+        "steamGameServers": "Oyunlarınızın sunucularıyla iletişim kurma",
+        "steamGameServersHint": "Bu işlem öğeleri silebilir.",
+        "steamWebRead": "Steam web sitesini sizin adınıza okuma",
+        "steamWeb": "Steam web sitesinde sizin adınıza her türlü işlemi yapma",
+        "steamWebHint": "Buna takas, satış ve satın alma işlemleri de dahildir.",
+        "steamGuard": "Steam Guard kurma veya kaldırma",
+        "steamGuardHint": "Bu işlem hesabınıza erişiminizi kaybetmenize yol açabilir.",
+        "steamChat": "Steam mesajlarınızı okuma ve gönderme",
+        "steamFriends": "Arkadaş listenizi görme",
+        "steamPlayer": "Profilinizi ve oyunlarınızı görme",
+        "steamEcon": "Takas tekliflerinizi görme ve yanıtlama",
+        "steamFriendsWrite": "Favori arkadaşlarınızı değiştirme",
+        "steamPlayerWrite": "Profilinizi ve arkadaşlarınızı değiştirme",
+        "steamGroups": "Steam grup sohbetlerinizi okuma, gönderme ve yönetme",
+        "steamNotifications": "Steam bildirimlerinizi görme"
+      },
+      "openLink": {
+        "title": "{{name}} bir bağlantı açmak istiyor",
+        "open": "Bağlantıyı aç"
+      },
+      "add": "Yükle",
+      "by": "{{author}} tarafından",
+      "listFailed": "Eklentiler yüklenemedi",
+      "updateTo": "{{version}} sürümüne güncelle",
+      "whatsNew": "{{version}} sürümündeki yenilikler",
+      "viewSource": "Kaynak kodunu görüntüle",
+      "unavailable": "Kullanılamıyor",
+      "unavailableReason": "SGI, yaşanan bir sorun nedeniyle bu eklentiyi devre dışı bıraktı.",
+      "harmful": {
+        "title": "{{name}} zararlı bulundu",
+        "description": "SGI bu eklentiyi devre dışı bıraktı, bu nedenle artık hiçbir işlem yapamaz. Yüklü olduğu süre boyunca şu yetkilere sahipti:",
+        "advice": "Steam hesabınızda sizin yapmadığınız takaslar, pazar listelemeleri veya mesajlar gibi işlemler olup olmadığını kontrol edin."
+      },
+      "view": "Görüntüle",
+      "official": "Resmi",
+      "about": "Hakkında",
+      "reportProblem": "Sorun bildir",
+      "restart": "Yeniden başlat",
+      "rate": "Bu eklentiyi puanla",
+      "yourRating": "Puanınız",
+      "rated": "Puanınız için teşekkürler",
+      "rateFailed": "Puanınız kaydedilemedi. Lütfen tekrar deneyin.",
+      "facts": {
+        "version": "Sürüm",
+        "updated": "Güncelleme",
+        "size": "Boyut",
+        "needs": "Gereksinim"
+      },
+      "create": {
+        "title": "Kendi eklentinizi oluşturun",
+        "description": "Bir özellik fikriniz mi var? Geliştirin ve paylaşın."
+      },
+      "removeAll": {
+        "button": "Tümünü kaldır",
+        "title": "Tüm eklentiler kaldırılsın mı?",
+        "description": "Bu işlem tüm eklentilerin ayarlarını ve kayıtlı verilerini de siler."
+      },
+      "sort": {
+        "installs": "En çok yüklenen",
+        "rating": "En yüksek puanlı",
+        "newest": "Önce en yeni",
+        "oldest": "Önce en eski",
+        "updated": "Son güncellenen"
+      },
+      "needsVersion": "SGI {{version}} veya daha yenisi gerekir",
+      "autoUpdates": "Otomatik güncellemeler",
+      "installs_one": "{{number}} yükleme",
+      "installs_other": "{{number}} yükleme"
+    },
+    "ads": {
+      "label": "Reklam",
+      "remove": "Reklamları kaldır"
+    },
+    "leaderboard": {
+      "title": "Liderlik Tablosu",
+      "myStats": "İstatistiklerim",
+      "allTime": "Tüm zamanlar",
+      "streak": "Günlük seri",
+      "nextRace": "Yeni yarış: {{when}}",
+      "final": "Final sonuçları, {{month}}",
+      "everyone": "Hepimiz birlikte",
+      "empty": "Henüz burada kimse yok. İlk katılan siz olun!",
+      "welcome": "Liderlik tablosuna hoş geldiniz",
+      "welcomeText": "SGI kullanan diğer herkesle karşılaştırmanızı görün. Her ay yeni bir yarış başlar.",
+      "join": "Liderlik tablosuna katıl",
+      "decline": "Hayır teşekkürler, sadece bakıyorum",
+      "legal": "Katılarak, <terms>Hizmet Şartlarımızda</terms> ve <privacy>Gizlilik Politikamızda</privacy> açıklandığı şekilde Steam adınızın, profil fotoğrafınızın ve SGI istatistiklerinizin liderlik tablosunda herkese açık olarak gösterilmesini kabul edersiniz. İstediğiniz zaman ayrılabilirsiniz.",
+      "settingText": "Diğer SGI kullanıcılarıyla yarışın. Puanlarınız katıldığınız günden itibaren sayılır.",
+      "agentOnly": "Katılmak için Steam ile Giriş gereklidir.",
+      "nothingYet": "Henüz burada gösterilecek bir şey yok.",
+      "next": "#{{place}} sıraya ulaşmak için {{amount}} kaldı",
+      "first": "Lider sizsiniz",
+      "leave": "Ayrıl ve puanlarımı sil",
+      "leaveText": "Bu cihazdaki istatistikleriniz saklanır. Geri dönerseniz sıfırdan başlarsınız.",
+      "removed": "Bu hesap liderlik tablosuna katılamaz. Bunun bir hata olduğunu düşünüyorsanız Discord üzerinden bize ulaşın."
     }
   }
 }
