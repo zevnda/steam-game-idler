@@ -75,8 +75,7 @@ namespace SteamUtility.Cli
             }
 
             Console.WriteLine(
-                JsonEnvelope.SerializeResponse(
-                    null,
+                CliEnvelope.Serialize(
                     result.Ok,
                     result.Result,
                     // The envelope's `error` field is the stable machine code (matches the daemon

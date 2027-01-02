@@ -120,14 +120,14 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="SteamKit2" Version="4.0.0-Beta.2" />
+    <PackageReference Include="SteamKit2" Version="4.0.0-Beta.3" />
   </ItemGroup>
 
   <!-- SteamKit2 4 marks itself as trimmable, so PublishTrimmed would strip every message type it
-       can't see being used. The overloads called here (`ClientMsgProtobuf`, `CreateService`) build
-       their protobuf-net contracts by reflection, which the trimmer can't follow, so a stripped type
-       would only fail at runtime. Keeping these three whole is what SteamKit2 3 did by default. -->
-  <ItemGroup>
+       can't see being used. Everything here passes SteamKit2's ready-made message models now, which
+       the trimmer can follow, but keeping these three whole costs a normal build nothing but size
+       and is what has shipped so far. A native build leaves out what isn't used. -->
+  <ItemGroup Condition="'$(PublishAot)' != 'true'">
     <TrimmerRootAssembly Include="SteamKit2" />
     <TrimmerRootAssembly Include="protobuf-net" />
     <TrimmerRootAssembly Include="protobuf-net.Core" />
@@ -177,6 +177,8 @@
            Backends/SteamworksInit.cs - the Steamworks.NET backend implementation, its
                                  init/shutdown session wrapper, and the shared SteamAPI init +
                                  failure classification both of those (and Cli/'s idle) go through.
+         - Core/Services/GameWhitelistProvider.cs - the candidate list for SteamworksLocalBackend's
+                                 ownership check.
          - Core/Services/SteamPathHelper.cs, Core/Services/SteamLanguageHelper.cs - Win32 registry
                                  reads, reachable only from SteamworksLocalBackend above, nothing in
                                  the daemon (SteamKit2) path.
@@ -193,6 +195,7 @@
     <Compile Remove="Backends\SteamworksLocalBackend.cs" />
     <Compile Remove="Backends\SteamworksSession.cs" />
     <Compile Remove="Backends\SteamworksInit.cs" />
+    <Compile Remove="Core\Services\GameWhitelistProvider.cs" />
     <Compile Remove="Core\Services\SteamPathHelper.cs" />
     <Compile Remove="Core\Services\SteamLanguageHelper.cs" />
     <Compile Remove="Core\AppInfoParsing\**\*.cs" />
@@ -210,7 +213,25 @@
     <TrimMode>partial</TrimMode>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(PublishTrimmed)' == 'true'">
+  <!-- SGI Cloud builds this natively (`-p:PublishAot=true`, Linux only), for a quarter of the memory.
+       A native program can't make code while it runs, so anything that needs that would only fail at
+       the moment it's used. These are the compiler's checks for it. They're errors in every build of
+       the daemon, also in a normal one, so it can't break without anybody noticing. CLI mode is
+       Windows-only and never built natively. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != 'win-x64'">
+    <!-- Not IsAotCompatible: that also lets a normal build strip this project's own code. -->
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != 'win-x64'">
+    <GlobalAnalyzerConfigFiles Include="native.globalconfig" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(PublishAot)' == 'true'">
+    <OptimizationPreference>Size</OptimizationPreference>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishTrimmed)' == 'true' and '$(PublishAot)' != 'true'">
     <_DefaultValueAttributeSupport>true</_DefaultValueAttributeSupport>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>

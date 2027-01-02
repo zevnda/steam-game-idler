@@ -394,13 +394,18 @@ impl AgentManager {
                 Ok(true)
             }
             Ok(response) => {
+                let code = response.error.as_deref().unwrap_or("unknown_error");
                 tracing::warn!(
                     account = %key,
-                    error = response.error.as_deref().unwrap_or("unknown_error"),
+                    error = code,
                     "agent session resume via saved token failed"
                 );
                 self.discard_session(&key, &process, "failed session resume")
                     .await;
+                // A process that closed says nothing about the sign-in, only Steam's answer does.
+                if super::is_unavailable(code) {
+                    return Err(AppError::Agent(code.to_string()));
+                }
                 Ok(false)
             }
             Err(e) => {

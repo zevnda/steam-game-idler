@@ -20,11 +20,6 @@ namespace SteamUtility.Daemon
     // the protocol surface.
     public sealed class DaemonHost
     {
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNameCaseInsensitive = true,
-        };
-
         private SteamBot _bot = null!;
         private AuthFlow _authFlow = null!;
         private IdlingManager _idlingManager = null!;
@@ -34,6 +29,7 @@ namespace SteamUtility.Daemon
         private FreeLicenseManager _freeLicenseManager = null!;
         private AchievementProgressManager _achievementProgressManager = null!;
         private SteamMessageBridge _messageBridge = null!;
+        private readonly MemoryCleaner _memoryCleaner = new();
 
         // `appIds` is everything the host asked to idle; `familyLockedAppIds` the subset Steam
         // Families is holding back because someone else in the family is playing it (see
@@ -42,11 +38,8 @@ namespace SteamUtility.Daemon
         {
             IpcServer.SendEvent(
                 "idle_state",
-                new
-                {
-                    appIds = _idlingManager.CurrentAppIds,
-                    familyLockedAppIds = _idlingManager.FamilyLockedAppIds,
-                }
+                new IdleStateEvent(_idlingManager.CurrentAppIds, _idlingManager.FamilyLockedAppIds),
+                IpcJsonContext.Default.IdleStateEvent
             );
         }
 
@@ -70,21 +63,20 @@ namespace SteamUtility.Daemon
             {
                 IpcServer.SendEvent(
                     "status_changed",
-                    new
-                    {
-                        loggedOn = result == EResult.OK,
-                        result = result.ToString(),
-                        steamId = _bot.SteamID != null ? ((ulong)_bot.SteamID).ToString() : null,
-                    }
+                    new StatusChangedEvent(
+                        result == EResult.OK,
+                        result.ToString(),
+                        _bot.SteamID != null ? ((ulong)_bot.SteamID).ToString() : null
+                    ),
+                    IpcJsonContext.Default.StatusChangedEvent
                 );
             };
             _bot.Disconnected += (willReconnect, wasKicked) =>
             {
                 IpcServer.SendEvent(
                     "status_changed",
-                    new
-                    {
-                        loggedOn = false,
+                    new StatusChangedEvent(
+                        LoggedOn: false,
                         // "Reconnecting" lets the Rust host (steam_agent/process.rs) tell this
                         // transient, self-recovering disconnect apart from a genuinely dead
                         // session - see that file's handle_line for why the distinction matters.
@@ -97,11 +89,12 @@ namespace SteamUtility.Daemon
                         // *playing* (EResult.LoggedInElsewhere itself) is not this case - it
                         // reconnects, so it reports "Reconnecting" here, with the pause carried
                         // separately by the playing_session event below.
-                        result = wasKicked
+                        Result: wasKicked
                             ? "LoggedInElsewhere"
                             : (willReconnect ? "Reconnecting" : "Disconnected"),
-                        steamId = (string?)null,
-                    }
+                        SteamId: null
+                    ),
+                    IpcJsonContext.Default.StatusChangedEvent
                 );
             };
             _bot.SessionRejected += result =>
@@ -114,7 +107,11 @@ namespace SteamUtility.Daemon
                 // Sent ahead of the status_changed pair that follows this rejection: the first of
                 // those clears the Rust host's cached SteamID64, which it needs to find and stop
                 // this account's automation - see steam_agent/process.rs's handle_line.
-                IpcServer.SendEvent("session_rejected", new { result = result.ToString() });
+                IpcServer.SendEvent(
+                    "session_rejected",
+                    new SessionRejectedEvent(result.ToString()),
+                    IpcJsonContext.Default.SessionRejectedEvent
+                );
             };
             // Lets the Rust host pause/resume its own automation loops (the achievement unlocker)
             // and show the user why nothing is idling - see SteamBot.PlayingBlocked. `appId` is the
@@ -123,7 +120,8 @@ namespace SteamUtility.Daemon
             {
                 IpcServer.SendEvent(
                     "playing_session",
-                    new { blocked, appId = appId == 0 ? (uint?)null : appId }
+                    new PlayingSessionEvent(blocked, appId == 0 ? null : appId),
+                    IpcJsonContext.Default.PlayingSessionEvent
                 );
             };
 
@@ -153,7 +151,7 @@ namespace SteamUtility.Daemon
             IpcRequest? request;
             try
             {
-                request = JsonSerializer.Deserialize<IpcRequest>(line, JsonOptions);
+                request = JsonSerializer.Deserialize(line, IpcJsonContext.Default.IpcRequest);
             }
             catch (Exception ex)
             {
@@ -168,6 +166,7 @@ namespace SteamUtility.Daemon
                 return;
             }
 
+            _memoryCleaner.JobStarted();
             try
             {
                 switch (request.Cmd)
@@ -246,17 +245,21 @@ namespace SteamUtility.Daemon
 
                     // The sign-in can't be used again afterwards
                     case "end_sign_in":
-                        IpcServer.SendResponse(
+                        IpcServer.SendResult(
                             request.Id,
-                            true,
-                            new { ended = await _authFlow.EndSignInAsync() }
+                            new EndSignInResult(await _authFlow.EndSignInAsync()),
+                            IpcJsonContext.Default.EndSignInResult
                         );
                         break;
 
                     case "get_web_session":
                     {
                         var session = await _authFlow.GetWebSessionAsync();
-                        IpcServer.SendResponse(request.Id, true, session);
+                        IpcServer.SendResult(
+                            request.Id,
+                            session,
+                            IpcJsonContext.Default.WebSessionResult
+                        );
                         break;
                     }
 
@@ -300,7 +303,11 @@ namespace SteamUtility.Daemon
                             request.GamesOnly ?? false,
                             request.Language ?? "english"
                         );
-                        IpcServer.SendResponse(request.Id, true, new { games });
+                        IpcServer.SendResult(
+                            request.Id,
+                            new OwnedGamesResult(games),
+                            IpcJsonContext.Default.OwnedGamesResult
+                        );
                         break;
                     }
 
@@ -310,7 +317,11 @@ namespace SteamUtility.Daemon
                             _bot,
                             request.AppIds ?? new List<uint>()
                         );
-                        IpcServer.SendResponse(request.Id, true, new { progress });
+                        IpcServer.SendResult(
+                            request.Id,
+                            new AchievementProgressResult(progress),
+                            IpcJsonContext.Default.AchievementProgressResult
+                        );
                         break;
                     }
 
@@ -318,7 +329,11 @@ namespace SteamUtility.Daemon
                     {
                         var appId = request.AppId ?? throw new InvalidAppIdException();
                         var result = await _freeLicenseManager.RequestFreeLicenseAsync(_bot, appId);
-                        IpcServer.SendResponse(request.Id, true, result);
+                        IpcServer.SendResult(
+                            request.Id,
+                            result,
+                            IpcJsonContext.Default.FreeLicenseResult
+                        );
                         break;
                     }
 
@@ -335,15 +350,10 @@ namespace SteamUtility.Daemon
                             _bot,
                             parsedGroups
                         );
-                        IpcServer.SendResponse(
+                        IpcServer.SendResult(
                             request.Id,
-                            true,
-                            new
-                            {
-                                achievements,
-                                stats,
-                                groups,
-                            }
+                            new AchievementsResult(achievements, stats, groups),
+                            IpcJsonContext.Default.AchievementsResult
                         );
                         break;
                     }
@@ -357,7 +367,7 @@ namespace SteamUtility.Daemon
                             request.AchievementId ?? "",
                             request.Unlock ?? false
                         );
-                        IpcServer.SendResponse(request.Id, true, new { success = true });
+                        SendSuccess(request.Id);
                         break;
                     }
 
@@ -372,7 +382,11 @@ namespace SteamUtility.Daemon
                             steamId,
                             changes
                         );
-                        IpcServer.SendResponse(request.Id, true, new { succeeded, failed });
+                        IpcServer.SendResult(
+                            request.Id,
+                            new BulkAchievementsResult(succeeded, failed),
+                            IpcJsonContext.Default.BulkAchievementsResult
+                        );
                         break;
                     }
 
@@ -384,7 +398,7 @@ namespace SteamUtility.Daemon
                             steamId,
                             request.Stats ?? new List<StatUpdateRequest>()
                         );
-                        IpcServer.SendResponse(request.Id, true, new { success = true });
+                        SendSuccess(request.Id);
                         break;
                     }
 
@@ -392,7 +406,7 @@ namespace SteamUtility.Daemon
                     {
                         var steamId = RequireSteamId();
                         await _achievementHandler.ResetAllStatsAsync(request.AppId ?? 0, steamId);
-                        IpcServer.SendResponse(request.Id, true, new { success = true });
+                        SendSuccess(request.Id);
                         break;
                     }
 
@@ -407,7 +421,7 @@ namespace SteamUtility.Daemon
                             request.AwaitReply ?? true,
                             request.TimeoutMs
                         );
-                        IpcServer.SendResponse(request.Id, true, reply);
+                        SendReply(request.Id, reply);
                         break;
                     }
 
@@ -420,7 +434,7 @@ namespace SteamUtility.Daemon
                             request.TimeoutMs,
                             request.AllowSteamGuard ?? false
                         );
-                        IpcServer.SendResponse(request.Id, true, reply);
+                        SendReply(request.Id, reply);
                         break;
                     }
 
@@ -434,7 +448,7 @@ namespace SteamUtility.Daemon
                             request.AwaitReply ?? true,
                             request.TimeoutMs
                         );
-                        IpcServer.SendResponse(request.Id, true, reply);
+                        SendReply(request.Id, reply);
                         break;
                     }
 
@@ -462,6 +476,24 @@ namespace SteamUtility.Daemon
                 var (code, _) = ExceptionMapper.Map(ex, "Daemon");
                 IpcServer.SendResponse(request.Id, false, error: code);
             }
+            finally
+            {
+                _memoryCleaner.JobDone();
+            }
+        }
+
+        private static void SendSuccess(string? id) =>
+            IpcServer.SendResult(id, new SuccessResult(true), IpcJsonContext.Default.SuccessResult);
+
+        // Null when no answer was asked for
+        private static void SendReply(string? id, SteamReply? reply)
+        {
+            if (reply == null)
+            {
+                IpcServer.SendResponse(id, true);
+                return;
+            }
+            IpcServer.SendResult(id, reply, IpcJsonContext.Default.SteamReply);
         }
 
         private static byte[] DecodePayload(string? payloadB64)

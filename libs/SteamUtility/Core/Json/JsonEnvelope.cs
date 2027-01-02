@@ -1,5 +1,7 @@
-using System.Collections.Generic;
+using System.Buffers;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace SteamUtility.Core.Json
 {
@@ -8,49 +10,70 @@ namespace SteamUtility.Core.Json
     // daemon's IPC responses/events - one shared serialization point instead of the two independent
     // ad hoc JSON-building implementations the pre-merge projects had (Newtonsoft.Json anonymous
     // objects in the old CLI, a hand-built Dictionary<string,object?> in the old IpcServer).
+    //
+    // What goes into it always comes with its type's generated JSON code (`JsonTypeInfo`, see
+    // IpcJsonContext). A native build can't make that code while running, so without it a message
+    // would only fail at the moment it's sent.
     public static class JsonEnvelope
     {
-        public static readonly JsonSerializerOptions Options = new()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        };
+        public static string SerializeResponse(string? id, bool ok, string? error = null) =>
+            Write(json =>
+            {
+                WriteHead(json, id, ok);
+                if (ok)
+                {
+                    json.WriteNull("result");
+                }
+                else
+                {
+                    json.WriteString("error", error);
+                }
+            });
 
-        public static string SerializeResponse(
-            string? id,
-            bool ok,
-            object? result = null,
-            string? error = null
-        )
+        public static string SerializeResult<T>(string? id, T result, JsonTypeInfo<T> type) =>
+            Write(json =>
+            {
+                WriteHead(json, id, true);
+                json.WritePropertyName("result");
+                JsonSerializer.Serialize(json, result, type);
+            });
+
+        public static string SerializeEvent(string eventName) =>
+            Write(json => json.WriteString("event", eventName));
+
+        // The payload's fields sit next to `event`, not in an object of their own.
+        public static string SerializeEvent<T>(string eventName, T payload, JsonTypeInfo<T> type)
         {
-            var envelope = new Dictionary<string, object?>();
-            if (id != null)
+            var fields = JsonSerializer.SerializeToElement(payload, type);
+            return Write(json =>
             {
-                envelope["id"] = id;
-            }
-            envelope["ok"] = ok;
-            if (ok)
-            {
-                envelope["result"] = result;
-            }
-            else
-            {
-                envelope["error"] = error;
-            }
-            return JsonSerializer.Serialize(envelope, Options);
+                json.WriteString("event", eventName);
+                foreach (var field in fields.EnumerateObject())
+                {
+                    field.WriteTo(json);
+                }
+            });
         }
 
-        public static string SerializeEvent(string eventName, object? payload = null)
+        private static void WriteHead(Utf8JsonWriter json, string? id, bool ok)
         {
-            var envelope = new Dictionary<string, object?> { ["event"] = eventName };
-            if (payload != null)
+            if (id != null)
             {
-                var json = JsonSerializer.SerializeToElement(payload, Options);
-                foreach (var prop in json.EnumerateObject())
-                {
-                    envelope[prop.Name] = prop.Value;
-                }
+                json.WriteString("id", id);
             }
-            return JsonSerializer.Serialize(envelope, Options);
+            json.WriteBoolean("ok", ok);
+        }
+
+        private static string Write(Action<Utf8JsonWriter> writeFields)
+        {
+            var buffer = new ArrayBufferWriter<byte>();
+            using (var json = new Utf8JsonWriter(buffer))
+            {
+                json.WriteStartObject();
+                writeFields(json);
+                json.WriteEndObject();
+            }
+            return Encoding.UTF8.GetString(buffer.WrittenSpan);
         }
     }
 }

@@ -1,0 +1,19 @@
+# The compiler's checks for a native build, as errors. Used by every build of the daemon (see
+# SteamUtility.csproj), and only for our own code: the libraries' own warnings stay warnings.
+is_global = true
+
+dotnet_diagnostic.IL2026.severity = error
+dotnet_diagnostic.IL2055.severity = error
+dotnet_diagnostic.IL2057.severity = error
+dotnet_diagnostic.IL2060.severity = error
+dotnet_diagnostic.IL2067.severity = error
+dotnet_diagnostic.IL2070.severity = error
+dotnet_diagnostic.IL2072.severity = error
+dotnet_diagnostic.IL2075.severity = error
+dotnet_diagnostic.IL2077.severity = error
+dotnet_diagnostic.IL2080.severity = error
+dotnet_diagnostic.IL2087.severity = error
+dotnet_diagnostic.IL2090.severity = error
+dotnet_diagnostic.IL2091.severity = error
+dotnet_diagnostic.IL3050.severity = error
+dotnet_diagnostic.IL3051.severity = error

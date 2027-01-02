@@ -208,6 +208,11 @@ export default function PrivacyPolicy() {
                 idled, cards farmed and how long it was online, so SGI can show it to you
               </li>
               <li>
+                <span className='text-text-primary font-medium'>How much it uses:</span> Its memory,
+                processor and internet use over the last week, so we can see when the server gets
+                busy
+              </li>
+              <li>
                 <span className='text-text-primary font-medium'>Connected phones:</span> The type of
                 each phone or browser you connect, and when it was last used
               </li>

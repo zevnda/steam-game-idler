@@ -240,12 +240,8 @@ namespace SteamUtility.Daemon.Bot
             {
                 IpcServer.SendEvent(
                     "steam_message",
-                    new
-                    {
-                        reply.MsgType,
-                        reply.IsProto,
-                        reply.PayloadB64,
-                    }
+                    new SteamMessageEvent(reply.MsgType, reply.IsProto, reply.PayloadB64),
+                    IpcJsonContext.Default.SteamMessageEvent
                 );
             }
         }
@@ -293,13 +289,17 @@ namespace SteamUtility.Daemon.Bot
                 && SteamMessagePolicy.CanReceiveNotification(method)
             )
             {
-                IpcServer.SendEvent("steam_notification", new { method, payloadB64 = payload });
+                IpcServer.SendEvent(
+                    "steam_notification",
+                    new SteamNotificationEvent(method, payload),
+                    IpcJsonContext.Default.SteamNotificationEvent
+                );
             }
         }
 
         private void HandleGc(IPacketMsg packetMsg)
         {
-            var body = new ClientMsgProtobuf<CMsgGCClient>(packetMsg).Body;
+            var body = new ClientMsgProtobuf<CMsgGCClient>(packetMsg, SteamKitProtobuf.Model).Body;
             var isProto = MsgUtil.IsProtoBuf(body.msgtype);
             var msgType = MsgUtil.GetGCMsg(body.msgtype);
 
@@ -329,13 +329,8 @@ namespace SteamUtility.Daemon.Bot
             {
                 IpcServer.SendEvent(
                     "steam_gc_message",
-                    new
-                    {
-                        appId = body.appid,
-                        msgType,
-                        isProto,
-                        payloadB64,
-                    }
+                    new SteamGcMessageEvent(body.appid, msgType, isProto, payloadB64),
+                    IpcJsonContext.Default.SteamGcMessageEvent
                 );
             }
         }

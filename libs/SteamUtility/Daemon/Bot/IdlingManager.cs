@@ -164,7 +164,8 @@ namespace SteamUtility.Daemon.Bot
             }
 
             var request = new ClientMsgProtobuf<CMsgClientGamesPlayed>(
-                EMsg.ClientGamesPlayedWithDataBlob
+                EMsg.ClientGamesPlayedWithDataBlob,
+                SteamKitProtobuf.Model
             );
             lock (_gate)
             {
@@ -321,7 +322,10 @@ namespace SteamUtility.Daemon.Bot
                 {
                     return;
                 }
-                var message = new ClientMsgProtobuf<CMsgClientSharedLibraryStopPlaying>(packetMsg);
+                var message = new ClientMsgProtobuf<CMsgClientSharedLibraryStopPlaying>(
+                    packetMsg,
+                    SteamKitProtobuf.Model
+                );
                 _owner.OnSharedLibraryStopPlaying(message.Body);
             }
         }

@@ -308,6 +308,15 @@ Before writing any Rust that calls SteamUtility, read the C# side (`Program.cs` 
 point) and check the command and field names. Don't assume a command exists or that a field is
 named the way you'd expect. A few bugs have come from exactly that.
 
+The daemon can also be built as a native program (`-p:PublishAot=true`, Linux), which is how SGI
+Cloud runs it. A native program can't make code while it runs, so:
+
+- Everything the daemon sends has its own type in `Daemon/Ipc/IpcPayloads.cs`, with a line in
+  `IpcJsonContext`. Don't send objects made on the spot (`new { ... }`).
+- Every `ClientMsgProtobuf` gets `SteamKitProtobuf.Model`.
+
+The Linux and macOS builds check this and fail if it's broken. A Windows build doesn't.
+
 Two serde mistakes that have already caused real bugs on these messages:
 
 - `#[serde(rename_all = "camelCase", tag = "...")]` on an enum only renames the variant names, not
